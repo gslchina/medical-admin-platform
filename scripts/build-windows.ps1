@@ -1,0 +1,17 @@
+﻿$ErrorActionPreference = 'Stop'
+Set-Location (Split-Path $PSScriptRoot -Parent)
+if (-not [Environment]::Is64BitOperatingSystem) { throw 'Windows x64 is required.' }
+if (-not (Test-Path '.build-env/Scripts/python.exe')) {
+    py -3.12 -m venv .build-env
+    if ($LASTEXITCODE -ne 0) { throw 'Install Python 3.12 x64 on the build machine first.' }
+}
+$BuildPython = Join-Path $PWD '.build-env/Scripts/python.exe'
+& $BuildPython -m pip install -r requirements.txt pyinstaller==6.11.1
+if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
+& $BuildPython -m unittest discover -s tests -p 'test_workflows.py' -v
+if ($LASTEXITCODE -ne 0) { throw 'Business tests failed.' }
+& $BuildPython -m PyInstaller --noconfirm --clean --windowed --name MedicalAdmin --add-data 'medical_admin/static;medical_admin/static' launcher.py
+if ($LASTEXITCODE -ne 0) { throw 'Packaging failed.' }
+Copy-Item 'docs/使用说明.md' 'dist/MedicalAdmin/使用说明.md'
+Compress-Archive -Path 'dist/MedicalAdmin' -DestinationPath 'dist/MedicalAdmin-Windows-x64.zip' -Force
+Write-Host 'Built dist/MedicalAdmin-Windows-x64.zip. Extract before running MedicalAdmin.exe.'

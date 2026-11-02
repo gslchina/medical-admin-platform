@@ -1,2 +1,74 @@
-# medical-admin-platform
-医务管理平台：用于个人日常医务管理、工作台账及统计分析，开发测试使用。
+# 医务工作台
+
+个人使用的本地医务管理平台。科室和人员是基础档案，关联病区、床位、轮转和全院通讯录，支持生效日期及历史查询。当前为可运行的第一版开发实现。
+
+界面示例（测试数据）：
+
+![全院总览](docs/screenshots/dashboard.png)
+
+## 运行
+
+开发环境需要 Python 3.12（已在 3.12 验证）：
+
+```bash
+python -m pip install -r requirements.txt
+python launcher.py
+```
+
+程序绑定本机 `127.0.0.1:8765`，自动打开浏览器；数据存放在程序旁的 `data/medical.sqlite3`。重复启动检测已运行的本机服务。后台运行与自定义数据目录：
+
+```bash
+python -m medical_admin.server --no-browser --data-dir /path/to/private-data --port 8765
+```
+
+全部前端资源随程序提供，运行无需联网。应用自带 HTTP 服务仅用于个人本地工作流，不部署为多人网络服务。
+
+## 已实现
+
+- 科室、人员、病区、床位、轮转、通讯录手动新增和维护，关联详情、搜索、筛选、排序。
+- 工号文本保存；全院床号唯一；关联标识稳定，名称修改不会断开关联。
+- 生效日期版本、历史快照、未来变更、关联停用检查、主任任职检查、乐观并发保护。
+- 人员调科、退休／离职、轮转科室自动计算、正式定科；轮转重叠检查和到期待处理。
+- 床位批量生成和调整；初始数量台账；核对后切换明细统计；全院核定床位独立维护。
+- 轮转计划复制、按月查看科室接收名单；本科默认 12 个月、硕士默认 6 个月。
+- 全院通讯录，关联人员电话共用；其他部门仅作为通讯录分组。
+- 标准 XLSX 模板、导入预检、空值不覆盖、原子导入、筛选导出、科室／床位汇总导出。
+- 每日首次使用自动备份，保留最近 30 份每日备份；手动备份、下载、恢复前保护备份。
+- 最新维护批次可撤销；后续已有工作时拒绝整批回滚，支持依据历史版本纠错。
+
+## Windows 免安装构建
+
+目标为 Windows 10/11 x64。**目前没有在这两种桌面系统上完成实机验收，也没有提交预编译 EXE。** Linux 上的源码和浏览器测试不代表 Windows 兼容性验收。
+
+在 Windows 构建电脑安装 Python 3.12 x64，执行：
+
+```powershell
+./scripts/build-windows.ps1
+```
+
+输出 `dist/MedicalAdmin-Windows-x64.zip`。最终使用电脑无需安装 Python；完整解压后运行 `MedicalAdmin.exe`，不能仅复制 EXE，须保留 `_internal` 资源目录。
+
+仓库提供手动触发的 GitHub Actions 构建流程，生成 ZIP 并对打包后的本地服务执行启动检查。该流程尚未在本次会话中运行；Windows Server 构建检查也不替代 Windows 10 和 11 的实机验证。
+
+## 验证
+
+```bash
+python -m unittest discover -s tests -v
+node --check medical_admin/static/app.js
+```
+
+HTTP 测试需要允许绑定本机端口。浏览器测试额外需要 Playwright 和 Chromium，仅使用临时数据库，结束自动清理：
+
+```bash
+python tests/browser_smoke.py
+```
+
+默认浏览器路径 `/usr/bin/chromium`，可通过 `CHROMIUM_PATH` 指定已有 Chromium 可执行文件。
+
+## 文档
+
+- [使用说明](docs/使用说明.md)
+- [实现说明及交付边界](docs/实现说明.md)
+- [Windows 验收清单](docs/Windows验收.md)
+
+真实数据、备份、依赖和构建产物不会进入版本控制；仓库不附带任何医院真实资料。

@@ -1,0 +1,294 @@
+import calendar
+import json
+import sqlite3
+import uuid
+from datetime import date, datetime
+from pathlib import Path
+from .schema import SCHEMAS
+
+class ValidationError(ValueError):
+    pass
+
+class Conflict(ValidationError):
+    pass
+
+def iso(value):
+    try:
+        return date.fromisoformat(value).isoformat()
+    except (TypeError, ValueError):
+        raise ValidationError('请填写有效日期（YYYY-MM-DD）')
+
+def add_months(value, months):
+    d = date.fromisoformat(value)
+    m = d.month - 1 + months
+    y = d.year + m // 12
+    return date(y, m % 12 + 1, min(d.day, calendar.monthrange(y, m % 12 + 1)[1])).isoformat()
+
+class Store:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.connect() as c:
+            c.executescript('''
+            CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+            INSERT OR IGNORE INTO meta VALUES('schema','1');
+            CREATE TABLE IF NOT EXISTS versions(
+                seq INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL,
+                id TEXT NOT NULL, effective TEXT NOT NULL, payload TEXT NOT NULL,
+                created TEXT NOT NULL, reason TEXT NOT NULL, batch TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS version_lookup ON versions(entity,id,effective,seq);
+            CREATE TABLE IF NOT EXISTS audit(
+                seq INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL,
+                action TEXT NOT NULL, detail TEXT NOT NULL);
+            ''')
+    def connect(self):
+        c = sqlite3.connect(self.path, timeout=10)
+        c.row_factory = sqlite3.Row
+        return c
+    def revision(self, c):
+        return c.execute("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='audit'),0)").fetchone()[0]
+    def snapshot(self, c, at):
+        at = iso(at)
+        out = {k: {} for k in SCHEMAS}
+        rows = c.execute('SELECT * FROM versions WHERE effective<=? ORDER BY effective,seq', (at,))
+        for row in rows:
+            data = json.loads(row['payload'])
+            out[row['entity']][row['id']] = dict(data, id=row['id'], effective=row['effective'], seq=row['seq'])
+        return out
+    def current(self, at):
+        with self.connect() as c:
+            return self.snapshot(c, at)
+    def normalize(self, entity, payload):
+        if entity not in SCHEMAS or not isinstance(payload, dict):
+            raise ValidationError('未知资料类型')
+        out = {}
+        for field in SCHEMAS[entity]['fields']:
+            key = field['key']
+            value = str(payload.get(key, '床位明细' if key=='count_mode' else '')).strip()
+            if field['required'] and not value:
+                raise ValidationError(field['label'] + '不能为空')
+            if len(value) > 10000:
+                raise ValidationError(field['label'] + '内容过长')
+            if value and field['kind'] == 'select' and value not in field['options']:
+                raise ValidationError(field['label'] + '选项无效')
+            if value and field['kind'] == 'date':
+                value = iso(value)
+            if field['kind'] == 'number':
+                try:
+                    value = int(value)
+                    if value < 0: raise ValueError()
+                except ValueError:
+                    raise ValidationError(field['label'] + '应为非负整数')
+            out[key] = value
+        if entity == 'people' and out['rotation_start'] and not out['rotation_end']:
+            months = {'本科':12, '硕士研究生':6}.get(out['education'])
+            if months:
+                # Inclusive end: period ends the day before its anniversary.
+                from datetime import timedelta
+                out['rotation_end'] = (date.fromisoformat(add_months(out['rotation_start'], months)) - timedelta(days=1)).isoformat()
+        if entity == 'people' and out['rotation_start'] and out['rotation_end'] and out['rotation_end'] < out['rotation_start']:
+            raise ValidationError('计划结束日期不能早于轮转开始日期')
+        if entity == 'contacts':
+            if out['person'] and (out['phone'] or out['short_phone']):
+                raise ValidationError('关联人员的手机号和短号请在人员档案维护；本条可填写其他号码')
+            if not any(out[k] for k in ('person','phone','short_phone','extra')):
+                raise ValidationError('请至少填写一种联系方式')
+        if entity == 'rotations' and out['end'] < out['start']:
+            raise ValidationError('轮转结束日期不能早于开始日期')
+        return out
+    def validate_state(self, state, at):
+        for entity, key in [('departments','name'),('people','employee_no'),('wards','name'),('beds','number')]:
+            seen = set()
+            for row in state[entity].values():
+                val = row[key]
+                if val in seen:
+                    raise ValidationError(f'{at}：{SCHEMAS[entity]["label"]}的{key}重复：{val}')
+                seen.add(val)
+        allocation_keys = set()
+        for row in state['allocations'].values():
+            key = (row['ward'], row['department'])
+            if key in allocation_keys: raise ValidationError('同一病区、科室不能重复登记分配数量，请修改已有记录')
+            allocation_keys.add(key)
+        if len(state['settings']) > 1:
+            raise ValidationError('全院核定床位只保留一份档案，请修改已有记录')
+        for entity, rows in state.items():
+            for row in rows.values():
+                for field in SCHEMAS[entity]['fields']:
+                    if field['kind'] == 'ref' and row.get(field['key']):
+                        target = state[field['options']].get(row[field['key']])
+                        if not target:
+                            raise ValidationError(f'{at}：{field["label"]}不存在或尚未生效')
+                        active_link = row.get('status') not in ('取消','停用','离职','退休')
+                        if entity == 'rotations' and row['end'] < at:
+                            active_link = False
+                        if active_link and target.get('status') == '停用':
+                            raise ValidationError(f'{at}：{field["label"]}已停用，请先处理关联记录')
+        directors = set()
+        for d in state['departments'].values():
+            if d['status'] == '启用' and d['director']:
+                p = state['people'][d['director']]
+                if p['status'] != '在职' or p['department'] != d['id']:
+                    raise ValidationError('主任必须是在职且已归属本科室的人员，请先处理主任任职')
+                if p['id'] in directors:
+                    raise ValidationError('同一人不能同时设为两个科室的主任')
+                directors.add(p['id'])
+        grouped = {}
+        for r in state['rotations'].values():
+            if r['status'] == '取消': continue
+            p = state['people'][r['person']]
+            if r['end'] >= at and p['status'] != '在职':
+                raise ValidationError('离职或退休前，请取消尚未结束的轮转安排')
+            if p['completed_date'] and r['end'] >= p['completed_date']:
+                raise ValidationError('定科前请将轮转阶段结束日期调整到定科前一天')
+            grouped.setdefault(r['person'], []).append(r)
+        for rows in grouped.values():
+            rows.sort(key=lambda r:r['start'])
+            for a,b in zip(rows, rows[1:]):
+                if b['start'] <= a['end']:
+                    raise ValidationError('同一人员的轮转阶段日期重叠（起止日期均包含当天）')
+    def apply(self, changes, revision=None, reason='手动维护', dry_run=False, batch=None):
+        if not isinstance(changes, list) or not changes or len(changes)>5000:
+            raise ValidationError('每批需包含 1–5000 条记录')
+        batch = batch or str(uuid.uuid4())
+        c = self.connect()
+        try:
+            c.execute('BEGIN IMMEDIATE')
+            if revision is not None and self.revision(c) != revision:
+                raise Conflict('数据已变化，请刷新后重试，避免覆盖其他窗口的修改')
+            ids = []
+            touched = set()
+            for change in changes:
+                entity = change['entity']
+                record_id = change.get('id') or str(uuid.uuid4())
+                if (entity,record_id) in touched:
+                    raise ValidationError('同一批次中不能重复修改同一条记录')
+                touched.add((entity,record_id))
+                existing = c.execute('SELECT 1 FROM versions WHERE entity=? AND id=?',(entity,record_id)).fetchone()
+                if change.get('id') and not existing:
+                    raise ValidationError('记录不存在，请刷新')
+                effective = iso(change['effective'])
+                payload = self.normalize(entity, change['data'])
+                before = self.snapshot(c,effective) if entity in ('departments','wards') else None
+                previous_row = c.execute('SELECT payload FROM versions WHERE entity=? AND id=? AND effective<=? ORDER BY effective DESC,seq DESC LIMIT 1',(entity,record_id,effective)).fetchone()
+                previous = json.loads(previous_row['payload']) if previous_row else None
+                if entity=='wards' and previous and previous.get('count_mode')=='数量台账' and payload['count_mode']=='床位明细':
+                    allocations=self.bed_summary(before)
+                    if any(x['ward']==record_id and x['quantity']!=x['detail'] for x in allocations):
+                        raise ValidationError('该病区数量台账与床位明细不一致，请在分配汇总核对差额后再切换')
+                if entity=='people' and payload['completed_date'] and (not previous or previous['completed_date']!=payload['completed_date']):
+                    if not payload['department'] or effective!=payload['completed_date']:
+                        raise ValidationError('正式定科必须选择科室，生效日期应与实际完成日期一致')
+                c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
+                    (entity,record_id,effective,json.dumps(payload,ensure_ascii=False),datetime.now().isoformat(timespec='seconds'),reason,batch))
+                ids.append(record_id)
+                if entity=='departments':
+                    old_director=previous.get('director','') if previous else ''
+                    new_director=payload['director'] if payload['status']=='启用' else ''
+                    if old_director!=new_director:
+                        for person_id,add_role in [(old_director,False),(new_director,True)]:
+                            if not person_id: continue
+                            person=before['people'].get(person_id)
+                            if not person: continue
+                            person_data=self.normalize('people',person)
+                            roles=[x.strip() for x in person_data['position'].replace('；',';').split(';') if x.strip()]
+                            if add_role:
+                                if '科主任' not in roles: roles.append('科主任')
+                            else: roles=[x for x in roles if x!='科主任']
+                            person_data['position']='；'.join(roles)
+                            c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
+                                ('people',person_id,effective,json.dumps(person_data,ensure_ascii=False),datetime.now().isoformat(timespec='seconds'),'科室主任任职同步：'+reason,batch))
+            # Validate every boundary, including future records, so retroactive edits cannot corrupt links.
+            boundaries = [r[0] for r in c.execute('SELECT DISTINCT effective FROM versions ORDER BY effective')]
+            for boundary in boundaries:
+                self.validate_state(self.snapshot(c,boundary),boundary)
+            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)', (datetime.now().isoformat(timespec='seconds'),'保存', json.dumps(dict(batch=batch,count=len(changes),reason=reason),ensure_ascii=False)))
+            revision = self.revision(c)
+            if dry_run: c.rollback()
+            else: c.commit()
+            return dict(ids=ids,batch=batch,revision=revision)
+        except Exception:
+            c.rollback()
+            raise
+        finally:
+            c.close()
+    def view(self, at):
+        with self.connect() as c:
+            s = self.snapshot(c, at)
+            rev = self.revision(c)
+            earliest = c.execute('SELECT MIN(effective) FROM versions').fetchone()[0]
+        people = []
+        rotations = list(s['rotations'].values())
+        for raw in s['people'].values():
+            p = dict(raw)
+            p['current_department'] = p['department']
+            p['rotation_label'] = ''
+            if not p['completed_date'] or at < p['completed_date']:
+                stages = sorted([r for r in rotations if r['person']==p['id'] and r['status']=='有效'],key=lambda r:r['start'])
+                active = next((r for r in stages if r['start']<=at<=r['end']),None)
+                if active and p['status']=='在职':
+                    p['current_department'] = active['department']
+                    p['rotation_label'] = '轮转'
+                elif p['rotation_start'] and not p['department'] and p['status']=='在职':
+                    past = [r for r in stages if r['end']<at]
+                    future = [r for r in stages if r['start']>at]
+                    if past and not future:
+                        p['current_department'] = past[-1]['department']
+                        p['rotation_label'] = '到期待处理'
+                    else: p['rotation_label']='待安排'
+            people.append(p)
+        s['people'] = {p['id']:p for p in people}
+        live = [p for p in people if p['status']=='在职']
+        allocations = self.bed_summary(s)
+        for d in s['departments'].values():
+            members = [p for p in live if p['current_department']==d['id']]
+            d['people_count']=len(members)
+            d['rotation_count']=sum(bool(p['rotation_label']) for p in members)
+            d['bed_count']=sum(b['count'] for b in allocations if b['department']==d['id'])
+        return dict(data={k:list(v.values()) for k,v in s.items()}, revision=rev, earliest=earliest, date=at,
+            bed_summary=allocations, stats=dict(people=len(live),doctors=sum(p['category']=='医生' for p in live),technicians=sum(p['category']=='医技' for p in live),departments=sum(d['status']=='启用' for d in s['departments'].values()),beds=sum(b['count'] for b in allocations),approved=sum(x['approved_beds'] for x in s['settings'].values()),rotating=sum(p['rotation_label']=='轮转' for p in live),pending=sum(bool(p['rotation_label']) and p['rotation_label']!='轮转' for p in live)))
+    def bed_summary(self, state):
+        out=[]
+        for ward in state['wards'].values():
+            mode=ward.get('count_mode','床位明细')
+            for dept in state['departments'].values():
+                detail=sum(b['ward']==ward['id'] and b['department']==dept['id'] for b in state['beds'].values())
+                quantity=sum(b['count'] for b in state['allocations'].values() if b['ward']==ward['id'] and b['department']==dept['id'])
+                count=quantity if mode=='数量台账' else detail
+                if count or detail or quantity:
+                    out.append(dict(ward=ward['id'],department=dept['id'],count=count,detail=detail,quantity=quantity,mode=mode))
+        return out
+    def undo_batch(self, batch, revision):
+        c=self.connect()
+        try:
+            c.execute('BEGIN IMMEDIATE')
+            if self.revision(c)!=revision: raise Conflict('数据已变化，请刷新后重试')
+            rows=c.execute('SELECT * FROM versions WHERE batch=?',(batch,)).fetchall()
+            if not rows: raise ValidationError('批次不存在或已撤销')
+            if c.execute('SELECT 1 FROM versions WHERE seq>? LIMIT 1',(max(r['seq'] for r in rows),)).fetchone():
+                raise ValidationError('此批次之后已有维护记录，请使用历史版本纠错，避免覆盖后续工作')
+            c.execute('DELETE FROM versions WHERE batch=?',(batch,))
+            for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
+                self.validate_state(self.snapshot(c,boundary[0]),boundary[0])
+            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(datetime.now().isoformat(timespec='seconds'),'撤销批次',json.dumps([dict(r) for r in rows],ensure_ascii=False)))
+            c.commit()
+        except Exception:
+            c.rollback();raise
+        finally:c.close()
+        return {'ok':True}
+    def history(self, entity=None, record_id=None):
+        with self.connect() as c:
+            if entity and record_id:
+                rows=c.execute('SELECT * FROM versions WHERE entity=? AND id=? ORDER BY effective DESC,seq DESC',(entity,record_id))
+            else: rows=c.execute('SELECT * FROM versions ORDER BY seq DESC LIMIT 100')
+            return [dict(r,payload=json.loads(r['payload'])) for r in rows]
+    def backup(self, folder, name=None):
+        folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
+        target=folder/(name or ('manual-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3'))
+        with self.connect() as source, sqlite3.connect(target) as dest:
+            source.backup(dest)
+        return target
+    def daily_backup(self, folder):
+        folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
+        name='daily-'+date.today().isoformat()+'.sqlite3'
+        if not (folder/name).exists(): self.backup(folder,name)
+        for old in sorted(folder.glob('daily-*.sqlite3'))[:-30]: old.unlink()

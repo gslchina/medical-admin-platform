@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>医务工作台</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<aside class="sidebar"><a class="brand" href="#dashboard"><span class="brand-mark">医</span><span>医务工作台<small>MEDICAL WORKSPACE</small></span></a><div class="nav-label">工作空间</div><nav id="nav"></nav><div class="sidebar-bottom"><span class="online"></span> 本地离线工作台<small>资料保存在这台电脑</small><button id="shutdown" class="quiet">退出程序 ↗</button></div></aside>
+<div class="workspace"><header class="topbar"><span id="breadcrumb">工作空间 / 全院总览</span><div class="top-actions"><span class="date-label">查看日期</span><input type="date" id="asof" aria-label="查看日期"><button id="today" class="quiet">回到今天</button><span class="avatar">医务</span></div></header>
+<main><div class="page-heading"><div><div class="eyebrow">HOSPITAL ADMINISTRATION</div><h1 id="page-title">全院总览</h1><p id="page-subtitle">把科室、人员与床位信息连接在一起。</p></div><div id="actions" class="actions"></div></div><div id="historical" class="notice hidden"></div><div id="content"></div></main><footer>医务工作台 · 本地版 <span id="footer-date"></span></footer></div>
+<dialog id="editor"><form id="edit-form"><div class="dialog-head"><div><div class="eyebrow">维护资料</div><h2 id="edit-title"></h2></div><button type="button" class="close" data-close="editor" aria-label="关闭">×</button></div><div id="form-fields" class="form-grid"></div><div id="form-error" class="form-error" role="alert"></div><div class="dialog-foot"><button type="button" data-close="editor">取消</button><button type="submit" class="primary">保存资料</button></div></form></dialog>
+<dialog id="detail"><div class="dialog-head"><div><div class="eyebrow">关联档案</div><h2 id="detail-title"></h2></div><button class="close" data-close="detail" aria-label="关闭">×</button></div><div id="detail-content"></div></dialog>
+<dialog id="utility"><div class="dialog-head"><h2 id="utility-title"></h2><button class="close" data-close="utility" aria-label="关闭">×</button></div><div id="utility-content"></div></dialog>
+<div id="toast" role="status" class="toast hidden"></div><script src="/app.js"></script>
+</body></html>

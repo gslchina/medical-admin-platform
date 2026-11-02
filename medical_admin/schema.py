@@ -1,0 +1,14 @@
+# Shared API/UI definitions: key, label, input type, required, options/reference.
+def f(key, label, kind='text', required=False, options=None):
+    return dict(key=key, label=label, kind=kind, required=required, options=options)
+
+SCHEMAS = {
+ 'departments': dict(label='科室', fields=[f('name','科室名称',required=True),f('aliases','简称／别名'),f('category','类别','select',True,['临床','医技']),f('director','主任','ref',False,'people'),f('locations','楼幢楼层（每行一处，如 1号楼 / 3层）','textarea'),f('status','状态','select',True,['启用','停用']),f('notes','备注','textarea')]),
+ 'people': dict(label='人员', fields=[f('employee_no','工号',required=True),f('name','姓名',required=True),f('category','人员类别','select',True,['医生','医技']),f('department','定科／所属科室','ref',False,'departments'),f('title','具体职称'),f('grade','职称级别','select',False,['正高','副高','中级','初级','未定级']),f('position','职务'),f('specialty','专业'),f('education','最高学历','select',False,['博士研究生','硕士研究生','本科','大专','其他']),f('college','本科院校'),f('masters_college','硕士院校'),f('status','在职状态','select',True,['在职','离职','退休']),f('phone','手机号'),f('short_phone','院内短号'),f('rotation_start','轮转开始日期','date'),f('rotation_end','计划结束日期','date'),f('completed_date','实际完成日期','date'),f('notes','备注','textarea')]),
+ 'wards': dict(label='病区', fields=[f('name','病区名称',required=True),f('building','楼幢',required=True),f('floor','楼层',required=True),f('count_mode','统计依据','select',True,['床位明细','数量台账']),f('status','状态','select',True,['启用','停用']),f('notes','备注','textarea')]),
+ 'allocations': dict(label='初始分配数量', fields=[f('ward','病区','ref',True,'wards'),f('department','科室','ref',True,'departments'),f('count','开放床位数','number',True),f('notes','备注','textarea')]),
+ 'beds': dict(label='床位', fields=[f('number','床号',required=True),f('ward','病区','ref',True,'wards'),f('room','房间号'),f('department','所属科室','ref',True,'departments'),f('notes','备注','textarea')]),
+ 'rotations': dict(label='轮转阶段', fields=[f('person','人员','ref',True,'people'),f('department','轮转科室','ref',True,'departments'),f('start','开始日期','date',True),f('end','结束日期','date',True),f('status','状态','select',True,['有效','取消']),f('notes','备注／调整原因','textarea')]),
+ 'contacts': dict(label='通讯录', fields=[f('name','联系人／电话名称',required=True),f('kind','类型','select',True,['个人','公用']),f('person','关联人员','ref',False,'people'),f('department','关联临床／医技科室','ref',False,'departments'),f('group','其他部门／分组'),f('phone','手机号／固定电话'),f('short_phone','短号'),f('extra','其他号码及用途','textarea'),f('status','状态','select',True,['启用','停用']),f('notes','备注','textarea')]),
+ 'settings': dict(label='核定床位', fields=[f('name','名称',required=True),f('approved_beds','全院核定床位数','number',True),f('notes','备注','textarea')]),
+}
