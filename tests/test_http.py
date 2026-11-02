@@ -10,7 +10,7 @@ import urllib.request
 from http.cookiejar import CookieJar
 from pathlib import Path
 from openpyxl import load_workbook
-from medical_admin.db import Store
+from medical_admin.db import Store, ClosingConnection
 from medical_admin.server import Server
 from medical_admin.auth import Auth
 
@@ -120,6 +120,18 @@ class HttpWorkflow(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/auth/login',dict(password='test-password-2026'))
         self.assertEqual(error.exception.code,401)
         self.request('/api/auth/login',dict(password='replacement-password-2026'))
+        self.assertEqual(self.request('/api/state?date=2026-01-01')['stats']['departments'],1)
+    def test_version_one_backup_is_migrated_and_future_version_rejected(self):
+        self.add('内科');saved=self.request('/api/backup',{})
+        raw=self.request('/api/backup/download?name='+saved['name'])
+        path=Path(self.temp.name)/'legacy.sqlite3';path.write_bytes(raw)
+        with sqlite3.connect(path,factory=ClosingConnection) as c:c.execute("UPDATE meta SET value='1' WHERE key='schema'")
+        self.request('/api/restore',dict(file=base64.b64encode(path.read_bytes()).decode()))
+        self.assertEqual(self.request('/api/state?date=2026-01-01')['stats']['departments'],1)
+        with self.store.connect() as c:self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'2')
+        with sqlite3.connect(path,factory=ClosingConnection) as c:c.execute("UPDATE meta SET value='999' WHERE key='schema'")
+        with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/restore',dict(file=base64.b64encode(path.read_bytes()).decode()))
+        self.assertEqual(error.exception.code,400)
         self.assertEqual(self.request('/api/state?date=2026-01-01')['stats']['departments'],1)
 
 if __name__=='__main__':unittest.main()

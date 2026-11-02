@@ -5,6 +5,7 @@ from pathlib import Path
 from openpyxl import load_workbook, Workbook
 from medical_admin.db import Store, ValidationError, Conflict
 from medical_admin.excel import workbook, preview
+from medical_admin.schema import UNASSIGNED
 
 class Workflows(unittest.TestCase):
     def setUp(self):
@@ -16,7 +17,7 @@ class Workflows(unittest.TestCase):
     def save(self,k,data,at='2026-01-01',id=None):
         return self.store.apply([dict(entity=k,id=id,effective=at,data=data)])['ids'][0]
     def person(self,**kw):
-        return self.save('people',dict(employee_no='001',name='张三',category='医生',status='在职',**kw))
+        return self.save('people',dict(employee_no='001',name='张三',category='医生',status='在职',department=UNASSIGNED,position='无')|kw)
     def row(self,k,id,at='2026-01-01'):
         return self.store.current(at)[k][id]
     def stage(self,p,dept,start,end):
@@ -78,7 +79,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(self.store.view('2026-05-31')['stats']['people'],1)
     def test_optimistic_lock_and_dry_run(self):
         with self.store.connect() as c:rev=self.store.revision(c)
-        ch=[dict(entity='people',effective='2026-01-01',data=dict(name='测试',employee_no='002',category='医技',status='在职'))]
+        ch=[dict(entity='people',effective='2026-01-01',data=dict(name='测试',employee_no='002',category='医技',status='在职',department=UNASSIGNED,position='无'))]
         self.store.apply(ch,revision=rev,dry_run=True)
         self.assertEqual(len(self.store.current('2026-01-01')['people']),0)
         self.store.apply(ch,revision=rev)
@@ -111,7 +112,7 @@ class Workflows(unittest.TestCase):
         self.assertEqual(self.store.view('2026-02-01')['stats']['beds'],2)
         self.assertEqual(self.store.view('2026-01-01')['stats']['beds'],2)
     def test_undo_latest_only_keeps_later_work(self):
-        first=self.store.apply([dict(entity='people',effective='2026-01-01',data=dict(employee_no='01',name='甲',category='医生',status='在职'))])
+        first=self.store.apply([dict(entity='people',effective='2026-01-01',data=dict(employee_no='01',name='甲',category='医生',status='在职',department=UNASSIGNED,position='无'))])
         self.person()
         with self.store.connect() as c:revision=self.store.revision(c)
         with self.assertRaisesRegex(ValidationError,'之后已有'):

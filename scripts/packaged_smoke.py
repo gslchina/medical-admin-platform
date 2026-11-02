@@ -66,7 +66,13 @@ def main():
             assert subprocess.run(launch,timeout=20).returncode==0
             department=save('departments',dict(name='测试科室',category='临床',status='启用'))
             ward=save('wards',dict(name='测试病区',building='1号楼',floor='3层',status='启用'))
-            person=save('people',dict(name='测试人员',employee_no='00001',category='医生',status='在职',department=department,phone='01000000000'))
+            person=save('people',dict(name='测试人员',employee_no='00001',category='医生',status='在职',department=department,position='无',phone='01000000000'))
+            activity_data=dict(person=person,kind='进修',start='2026-01-10',end='2026-01-20',destination='模拟进修',off_duty='脱岗',status='有效')
+            activity=save('activities',activity_data)
+            assert request('/api/state?date=2026-01-15')['stats']['off_duty']==1
+            assert request('/api/state?date=2026-01-21')['stats']['overdue']==1
+            save('activities',dict(activity_data,returned='2026-01-22'),activity,'2026-01-22')
+            assert request('/api/state?date=2026-01-22')['stats']['off_duty']==0
             save('beds',dict(number='00001',ward=ward,department=department))
             view=request('/api/state?date=2026-01-01')
             assert view['stats']['people']==1 and view['stats']['beds']==1
@@ -80,6 +86,7 @@ def main():
             save('people',dict(view['data']['people'][0],phone='02000000000'),person,'2026-02-01')
             assert request('/api/state?date=2026-01-01')['data']['people'][0]['phone']=='01000000000'
             assert request('/api/state?date=2026-02-01')['data']['people'][0]['phone']=='02000000000'
+            assert request('/api/state?date=2026-02-01')['data']['activities'][0]['current_status']=='已返回'
             # A fresh process must reload retained data from a path with spaces and Chinese characters.
             stop();start()
             assert request('/api/state?date=2026-02-01')['data']['people'][0]['phone']=='02000000000'

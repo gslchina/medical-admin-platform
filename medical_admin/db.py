@@ -2,9 +2,9 @@ import calendar
 import json
 import sqlite3
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
-from .schema import SCHEMAS
+from .schema import SCHEMAS, UNASSIGNED
 
 class ClosingConnection(sqlite3.Connection):
     """Keep SQLite transaction semantics and release file handles at scope exit."""
@@ -37,9 +37,20 @@ class Store:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
+            existing = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone()
+            version = c.execute("SELECT value FROM meta WHERE key='schema'").fetchone() if existing else None
+            if existing and (not version or version[0] not in ('1', '2')):
+                raise ValidationError('数据库版本不支持，请勿使用旧程序打开较新的资料')
+            if version and version[0] == '1':
+                # Preserve the entire v1 database before changing even its metadata.
+                folder = self.path.parent/'backups'
+                folder.mkdir(exist_ok=True)
+                target = folder/('before-schema-1-to-2-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
+                with sqlite3.connect(target, factory=ClosingConnection) as dest:
+                    c.backup(dest)
             c.executescript('''
             CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-            INSERT OR IGNORE INTO meta VALUES('schema','1');
+            INSERT OR IGNORE INTO meta VALUES('schema','2');
             CREATE TABLE IF NOT EXISTS versions(
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL,
                 id TEXT NOT NULL, effective TEXT NOT NULL, payload TEXT NOT NULL,
@@ -49,6 +60,10 @@ class Store:
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL,
                 action TEXT NOT NULL, detail TEXT NOT NULL);
             ''')
+            if version and version[0] == '1':
+                c.execute("UPDATE meta SET value='2' WHERE key='schema'")
+                c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
+                          (datetime.now().isoformat(timespec='seconds'),'升级数据版本','1 → 2；保留所有原始版本，增加人员安排；旧缺失字段待补充'))
     def connect(self):
         c = sqlite3.connect(self.path, timeout=10, factory=ClosingConnection)
         c.row_factory = sqlite3.Row
@@ -66,14 +81,15 @@ class Store:
     def current(self, at):
         with self.connect() as c:
             return self.snapshot(c, at)
-    def normalize(self, entity, payload):
+    def normalize(self, entity, payload, allow_legacy=False):
         if entity not in SCHEMAS or not isinstance(payload, dict):
             raise ValidationError('未知资料类型')
         out = {}
         for field in SCHEMAS[entity]['fields']:
             key = field['key']
             value = str(payload.get(key, '床位明细' if key=='count_mode' else '')).strip()
-            if field['required'] and not value:
+            legacy_field = allow_legacy and entity == 'people' and key in ('department','position')
+            if field['required'] and not value and not legacy_field:
                 raise ValidationError(field['label'] + '不能为空')
             if len(value) > 10000:
                 raise ValidationError(field['label'] + '内容过长')
@@ -94,6 +110,8 @@ class Store:
                 # Inclusive end: period ends the day before its anniversary.
                 from datetime import timedelta
                 out['rotation_end'] = (date.fromisoformat(add_months(out['rotation_start'], months)) - timedelta(days=1)).isoformat()
+        if entity == 'departments' and out['name'] == '未定科':
+            raise ValidationError('“未定科”是人员归属选项，请勿建立同名科室')
         if entity == 'people' and out['rotation_start'] and out['rotation_end'] and out['rotation_end'] < out['rotation_start']:
             raise ValidationError('计划结束日期不能早于轮转开始日期')
         if entity == 'contacts':
@@ -103,6 +121,11 @@ class Store:
                 raise ValidationError('请至少填写一种联系方式')
         if entity == 'rotations' and out['end'] < out['start']:
             raise ValidationError('轮转结束日期不能早于开始日期')
+        if entity == 'activities':
+            if out['end'] < out['start']:
+                raise ValidationError('预计结束日期不能早于开始日期')
+            if out['returned'] and out['returned'] < out['start']:
+                raise ValidationError('实际返回日期不能早于开始日期')
         return out
     def validate_state(self, state, at):
         for entity, key in [('departments','name'),('people','employee_no'),('wards','name'),('beds','number')]:
@@ -123,6 +146,8 @@ class Store:
             for row in rows.values():
                 for field in SCHEMAS[entity]['fields']:
                     if field['kind'] == 'ref' and row.get(field['key']):
+                        if entity == 'people' and field['key'] == 'department' and row['department'] == UNASSIGNED:
+                            continue
                         target = state[field['options']].get(row[field['key']])
                         if not target:
                             raise ValidationError(f'{at}：{field["label"]}不存在或尚未生效')
@@ -154,6 +179,11 @@ class Store:
             for a,b in zip(rows, rows[1:]):
                 if b['start'] <= a['end']:
                     raise ValidationError('同一人员的轮转阶段日期重叠（起止日期均包含当天）')
+        for activity in state['activities'].values():
+            self.normalize('activities', activity)
+            if (activity['status'] == '有效' and (not activity['returned'] or activity['returned'] > at)
+                    and state['people'][activity['person']]['status'] != '在职'):
+                raise ValidationError('离职或退休前，请先结束或取消未完成的请假、进修、培训记录')
     def apply(self, changes, revision=None, reason='手动维护', dry_run=False, batch=None):
         if not isinstance(changes, list) or not changes or len(changes)>5000:
             raise ValidationError('每批需包含 1–5000 条记录')
@@ -184,8 +214,11 @@ class Store:
                     if any(x['ward']==record_id and x['quantity']!=x['detail'] for x in allocations):
                         raise ValidationError('该病区数量台账与床位明细不一致，请在分配汇总核对差额后再切换')
                 if entity=='people' and payload['completed_date'] and (not previous or previous['completed_date']!=payload['completed_date']):
-                    if not payload['department'] or effective!=payload['completed_date']:
+                    if payload['department'] in ('',UNASSIGNED) or effective!=payload['completed_date']:
                         raise ValidationError('正式定科必须选择科室，生效日期应与实际完成日期一致')
+                if entity=='activities' and payload['returned'] and (not previous or previous['returned']!=payload['returned']):
+                    if effective!=payload['returned']:
+                        raise ValidationError('登记返回的生效日期应与实际返回日期一致')
                 c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
                     (entity,record_id,effective,json.dumps(payload,ensure_ascii=False),datetime.now().isoformat(timespec='seconds'),reason,batch))
                 ids.append(record_id)
@@ -197,12 +230,13 @@ class Store:
                             if not person_id: continue
                             person=before['people'].get(person_id)
                             if not person: continue
-                            person_data=self.normalize('people',person)
+                            person_data=self.normalize('people',person,allow_legacy=True)
                             roles=[x.strip() for x in person_data['position'].replace('；',';').split(';') if x.strip()]
+                            roles=[x for x in roles if x!='无']
                             if add_role:
                                 if '科主任' not in roles: roles.append('科主任')
                             else: roles=[x for x in roles if x!='科主任']
-                            person_data['position']='；'.join(roles)
+                            person_data['position']='；'.join(roles) or '无'
                             c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
                                 ('people',person_id,effective,json.dumps(person_data,ensure_ascii=False),datetime.now().isoformat(timespec='seconds'),'科室主任任职同步：'+reason,batch))
             # Validate every boundary, including future records, so retroactive edits cannot corrupt links.
@@ -228,7 +262,7 @@ class Store:
         rotations = list(s['rotations'].values())
         for raw in s['people'].values():
             p = dict(raw)
-            p['current_department'] = p['department']
+            p['current_department'] = '' if p['department'] == UNASSIGNED else p['department']
             p['rotation_label'] = ''
             if not p['completed_date'] or at < p['completed_date']:
                 stages = sorted([r for r in rotations if r['person']==p['id'] and r['status']=='有效'],key=lambda r:r['start'])
@@ -236,7 +270,7 @@ class Store:
                 if active and p['status']=='在职':
                     p['current_department'] = active['department']
                     p['rotation_label'] = '轮转'
-                elif p['rotation_start'] and not p['department'] and p['status']=='在职':
+                elif not p['current_department'] and p['status']=='在职':
                     past = [r for r in stages if r['end']<at]
                     future = [r for r in stages if r['start']>at]
                     if past and not future:
@@ -244,6 +278,18 @@ class Store:
                         p['rotation_label'] = '到期待处理'
                     else: p['rotation_label']='待安排'
             people.append(p)
+        # Expected end is inclusive. Return day is the first day back on duty.
+        activities = list(s['activities'].values())
+        for activity in activities:
+            activity['current_status'] = self.activity_status(activity, at)
+        for p in people:
+            active = [a for a in activities if a['person'] == p['id'] and a['current_status'] in ('进行中','到期未确认')]
+            p['activity_ids'] = [a['id'] for a in active]
+            p['activity_labels'] = list(dict.fromkeys('到期未确认' if a['current_status']=='到期未确认' else a['kind']+'中' for a in active))
+            p['off_duty'] = p['status']=='在职' and any(a['off_duty']=='脱岗' for a in active)
+            detached = [a for a in active if a['off_duty']=='脱岗']
+            p['return_expected'] = max((a['end'] for a in detached),default='') if not any(a['current_status']=='到期未确认' for a in detached) else ''
+            p['needs_completion'] = not p['department'] or not p['position']
         s['people'] = {p['id']:p for p in people}
         live = [p for p in people if p['status']=='在职']
         allocations = self.bed_summary(s)
@@ -252,8 +298,19 @@ class Store:
             d['people_count']=len(members)
             d['rotation_count']=sum(bool(p['rotation_label']) for p in members)
             d['bed_count']=sum(b['count'] for b in allocations if b['department']==d['id'])
+            d['off_duty_count']=sum(p['off_duty'] for p in members)
+        away_ids = {p['id'] for p in live if p['off_duty']}
+        soon = (date.fromisoformat(at)+timedelta(days=30)).isoformat()
+        returning = {p['id'] for p in live if p['off_duty'] and at<=p['return_expected']<=soon}
+        overdue = {a['person'] for a in activities if a['person'] in away_ids and a['off_duty']=='脱岗' and a['current_status']=='到期未确认'}
         return dict(data={k:list(v.values()) for k,v in s.items()}, revision=rev, earliest=earliest, date=at,
-            bed_summary=allocations, stats=dict(people=len(live),doctors=sum(p['category']=='医生' for p in live),technicians=sum(p['category']=='医技' for p in live),departments=sum(d['status']=='启用' for d in s['departments'].values()),beds=sum(b['count'] for b in allocations),approved=sum(x['approved_beds'] for x in s['settings'].values()),rotating=sum(p['rotation_label']=='轮转' for p in live),pending=sum(bool(p['rotation_label']) and p['rotation_label']!='轮转' for p in live)))
+            bed_summary=allocations, stats=dict(people=len(live),doctors=sum(p['category']=='医生' for p in live),technicians=sum(p['category']=='医技' for p in live),departments=sum(d['status']=='启用' for d in s['departments'].values()),beds=sum(b['count'] for b in allocations),approved=sum(x['approved_beds'] for x in s['settings'].values()),rotating=sum(p['rotation_label']=='轮转' for p in live),pending=sum(bool(p['rotation_label']) and p['rotation_label']!='轮转' for p in live),off_duty=len(away_ids),returning=len(returning),overdue=len(overdue)))
+    @staticmethod
+    def activity_status(activity, at):
+        if activity['status']=='取消': return '已取消'
+        if activity['returned'] and at>=activity['returned']: return '已返回'
+        if at<activity['start']: return '待开始'
+        return '到期未确认' if at>activity['end'] else '进行中'
     def bed_summary(self, state):
         out=[]
         for ward in state['wards'].values():
