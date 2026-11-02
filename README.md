@@ -82,6 +82,7 @@ python tests/browser_smoke.py
 
 ## 文档
 
+- [全虚拟数据测试与演示](docs/虚拟数据测试.md)
 - [使用说明](docs/使用说明.md)
 - [实现说明及交付边界](docs/实现说明.md)
 - [本次自行验证报告](docs/验证报告.md)
