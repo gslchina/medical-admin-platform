@@ -12,10 +12,12 @@ import urllib.request
 import webbrowser
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.cookies import SimpleCookie
 from pathlib import Path
 from .db import Store, ValidationError, Conflict, ClosingConnection
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
+from .auth import Auth, LoginRequired, RateLimited, COOKIE
 
 STATIC=Path(__file__).parent/'static'
 MAX_BODY=16*1024*1024
@@ -26,6 +28,8 @@ class Server(ThreadingHTTPServer):
         self.store=store
         self.token=secrets.token_urlsafe(32)
         self.lock=threading.RLock()
+        self.auth=Auth(store.path.parent)
+        self.login_token=secrets.token_urlsafe(32)
         self.backups=store.path.parent/'backups'
         store.daily_backup(self.backups)
         super().__init__(address,Handler)
@@ -34,19 +38,33 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,fmt,*args):
         # Never log uploaded contents or contact data.
         pass
-    def send(self,status,data,ctype='application/json; charset=utf-8',filename=None):
+    def send(self,status,data,ctype='application/json; charset=utf-8',filename=None,cookie=None):
         if not isinstance(data,bytes):data=json.dumps(data,ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header('Content-Type',ctype)
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Referrer-Policy','no-referrer')
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
         if filename:self.send_header('Content-Disposition',"attachment; filename*=UTF-8''"+urllib.parse.quote(filename))
+        if cookie is not None:
+            value=f'{COOKIE}={cookie}; HttpOnly; SameSite=Strict; Path=/'
+            if not cookie:value+='; Max-Age=0'
+            self.send_header('Set-Cookie',value)
         self.end_headers();self.wfile.write(data)
     def route(self):
         parts=urllib.parse.urlsplit(self.path)
         return parts.path,dict(urllib.parse.parse_qsl(parts.query))
+    def session(self):
+        try:
+            cookie=SimpleCookie(self.headers.get('Cookie',''))
+            return cookie[COOKIE].value if COOKIE in cookie else ''
+        except Exception:
+            return ''
+    def require_login(self):
+        if not self.server.auth.authenticated(self.session(),touch=True):
+            raise LoginRequired('请先登录，或登录已过期')
     def allowed(self):
         port=self.server.server_port
         if self.headers.get('Host') not in (f'127.0.0.1:{port}',f'localhost:{port}'):
@@ -61,6 +79,10 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 path,q=self.route();at=q.get('date',date.today().isoformat());store=self.server.store
                 if path=='/api/health':return self.send(200,dict(app='medical-admin-platform',version='0.1.0'))
+                if path=='/api/auth/status':
+                    return self.send(200,dict(configured=self.server.auth.credentials is not None,authenticated=self.server.auth.authenticated(self.session()),token=self.server.login_token))
+                if path.startswith('/api/'):
+                    self.require_login()
                 if path=='/api/bootstrap':return self.send(200,dict(schemas=SCHEMAS,token=self.server.token))
                 if path=='/api/state':return self.send(200,store.view(at))
                 if path=='/api/history':return self.send(200,store.history(q.get('entity'),q.get('id')))
@@ -81,23 +103,43 @@ class Handler(BaseHTTPRequestHandler):
                     name=q['name']
                     if Path(name).name!=name or not name.endswith('.sqlite3'):raise ValidationError('备份名称无效')
                     return self.send(200,(self.server.backups/name).read_bytes(),'application/octet-stream',name)
-                files={'/':'index.html','/app.js':'app.js','/style.css':'style.css'}
+                files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/app.js':'app.js','/style.css':'style.css','/login.js':'login.js','/login.css':'login.css'}
                 if path in files:
                     name=files[path];mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8'}[name.rsplit('.',1)[1]]
                     return self.send(200,(STATIC/name).read_bytes(),mime)
                 self.send(404,dict(error='未找到'))
+        except LoginRequired as e:self.send(401,dict(error=str(e)))
         except (ValidationError,KeyError,FileNotFoundError) as e:self.send(400,dict(error=str(e)))
         except Exception:self.send(500,dict(error='读取失败，请重试并检查本地文件权限'))
     def do_POST(self):
         if not self.allowed():return
-        if self.headers.get('X-App-Token')!=self.server.token:
-            return self.send(403,dict(error='请刷新页面后重试'))
         try:
+            path,q=self.route();store=self.server.store
+            public_auth=path in ('/api/auth/setup','/api/auth/login')
+            expected=self.server.login_token if public_auth else self.server.token
+            with self.server.lock:
+                if not public_auth:self.require_login()
+                if self.headers.get('X-App-Token')!=expected:
+                    return self.send(403,dict(error='请刷新页面后重试'))
             size=int(self.headers.get('Content-Length','0'))
             if size<=0 or size>MAX_BODY:raise ValidationError('请求过大或内容为空')
             body=json.loads(self.rfile.read(size))
-            path,q=self.route();store=self.server.store
             with self.server.lock:
+                # Recheck after reading the body: another request may have logged out.
+                if not public_auth:self.require_login()
+                auth=self.server.auth
+                if path=='/api/auth/setup':
+                    session=auth.setup(body.get('password'))
+                    return self.send(200,dict(ok=True),cookie=session)
+                if path=='/api/auth/login':
+                    session=auth.login(body.get('password'))
+                    return self.send(200,dict(ok=True),cookie=session)
+                if path=='/api/auth/logout':
+                    auth.logout(self.session())
+                    return self.send(200,dict(ok=True),cookie='')
+                if path=='/api/auth/password':
+                    session=auth.change_password(body.get('old_password'),body.get('password'))
+                    return self.send(200,dict(ok=True),cookie=session)
                 store.daily_backup(self.server.backups)
                 if path=='/api/save':
                     result=store.apply(body['changes'],body.get('revision'),body.get('reason','手动维护'),body.get('preview',False))
@@ -140,6 +182,8 @@ class Handler(BaseHTTPRequestHandler):
                     result={'ok':True};threading.Thread(target=self.server.shutdown,daemon=True).start()
                 else:return self.send(404,dict(error='未找到'))
             self.send(200,result)
+        except LoginRequired as e:self.send(401,dict(error=str(e)))
+        except RateLimited as e:self.send(429,dict(error=str(e)))
         except Conflict as e:self.send(409,dict(error=str(e)))
         except (ValidationError,KeyError,ValueError,sqlite3.DatabaseError,TypeError) as e:self.send(400,dict(error=str(e)))
         except Exception:self.send(500,dict(error='保存失败；原有资料未被覆盖，请检查磁盘空间及文件权限'))

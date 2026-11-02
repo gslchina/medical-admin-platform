@@ -7,10 +7,12 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from http.cookiejar import CookieJar
 from pathlib import Path
 from openpyxl import load_workbook
 from medical_admin.db import Store
 from medical_admin.server import Server
+from medical_admin.auth import Auth
 
 class HttpWorkflow(unittest.TestCase):
     def setUp(self):
@@ -19,14 +21,16 @@ class HttpWorkflow(unittest.TestCase):
         self.server=Server(('127.0.0.1',0),self.store)
         self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
         self.base='http://127.0.0.1:'+str(self.server.server_port)
-        self.opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self.cookies=CookieJar()
+        self.opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPCookieProcessor(self.cookies))
+        self.request('/api/auth/setup',dict(password='test-password-2026'))
     def tearDown(self):
         self.server.shutdown();self.server.server_close();self.thread.join();self.temp.cleanup()
     def request(self,path,body=None,token=True,headers=None):
         h={} if headers is None else headers.copy()
         if body is not None:
             h['Content-Type']='application/json'
-            if token:h['X-App-Token']=self.server.token
+            if token:h['X-App-Token']=self.server.login_token if path in ('/api/auth/setup','/api/auth/login') else self.server.token
         req=urllib.request.Request(self.base+path,data=None if body is None else json.dumps(body).encode(),headers=h)
         with self.opener.open(req) as r:
             raw=r.read();return json.loads(raw) if 'application/json' in r.headers['Content-Type'] else raw
@@ -62,5 +66,60 @@ class HttpWorkflow(unittest.TestCase):
         current=self.request('/api/state?date=2026-01-01')
         self.assertEqual(current['stats']['departments'],0)
         self.assertGreater(current['revision'],v['revision'])
+    def test_unauthenticated_cannot_read_or_write(self):
+        self.add('内科');self.cookies.clear()
+        self.assertIn('login-form',self.request('/').decode())
+        for path in ['/api/bootstrap','/api/state','/api/history','/api/backups','/api/report','/api/export?entity=people','/api/backup/download?name=anything.sqlite3']:
+            with self.subTest(path=path),self.assertRaises(urllib.error.HTTPError) as error:
+                self.request(path)
+            self.assertEqual(error.exception.code,401)
+        for path in ['/api/save','/api/undo','/api/import/preview','/api/restore','/api/backup','/api/shutdown','/api/auth/password']:
+            with self.subTest(path=path),self.assertRaises(urllib.error.HTTPError) as error:
+                self.request(path,{})
+            self.assertEqual(error.exception.code,401)
+    def test_first_run_setup_is_required_and_cannot_be_repeated(self):
+        first_run=Path(self.temp.name)/'first-run';first_run.mkdir()
+        self.server.auth=Auth(first_run);self.cookies.clear()
+        self.assertFalse(self.request('/api/auth/status')['configured'])
+        with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/state')
+        self.assertEqual(error.exception.code,401)
+        with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/auth/setup',dict(password='short'))
+        self.assertEqual(error.exception.code,400)
+        self.request('/api/auth/setup',dict(password='first-run-password'))
+        self.assertTrue(self.request('/api/auth/status')['authenticated'])
+        with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/auth/setup',dict(password='replacement-password'))
+        self.assertEqual(error.exception.code,400)
+    def test_logout_revokes_cookie_and_login_requires_token(self):
+        cookie=next(iter(self.cookies))
+        old_cookie=f'{cookie.name}={cookie.value}'
+        self.request('/api/auth/logout',{})
+        self.assertFalse(self.request('/api/auth/status')['authenticated'])
+        with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/state',headers={'Cookie':old_cookie})
+        self.assertEqual(error.exception.code,401)
+        for token,headers in [(False,{}),(True,{'Origin':'https://other.example'})]:
+            with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/auth/login',dict(password='test-password-2026'),token,headers)
+            self.assertEqual(error.exception.code,403)
+        self.request('/api/auth/login',dict(password='test-password-2026'))
+        self.assertTrue(self.request('/api/auth/status')['authenticated'])
+        self.assertIn('HttpOnly',self._login_cookie_headers())
+    def _login_cookie_headers(self):
+        request=urllib.request.Request(self.base+'/api/auth/login',data=json.dumps(dict(password='test-password-2026')).encode(),headers={'X-App-Token':self.server.login_token})
+        with self.opener.open(request) as response:
+            cookie=response.headers['Set-Cookie']
+            self.assertIn('SameSite=Strict',cookie)
+            return cookie
+    def test_restore_does_not_restore_old_password(self):
+        self.add('内科');saved=self.request('/api/backup',{})
+        raw=self.request('/api/backup/download?name='+saved['name'])
+        old_cookie=next(iter(self.cookies)).value
+        self.request('/api/auth/password',dict(old_password='test-password-2026',password='replacement-password-2026'))
+        with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/state',headers={'Cookie':'medical_session='+old_cookie})
+        self.assertEqual(error.exception.code,401)
+        self.request('/api/restore',dict(file=base64.b64encode(raw).decode()))
+        self.request('/api/auth/logout',{})
+        with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/auth/login',dict(password='test-password-2026'))
+        self.assertEqual(error.exception.code,401)
+        self.request('/api/auth/login',dict(password='replacement-password-2026'))
+        self.assertEqual(self.request('/api/state?date=2026-01-01')['stats']['departments'],1)
 
 if __name__=='__main__':unittest.main()

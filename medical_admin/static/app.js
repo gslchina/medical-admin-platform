@@ -7,7 +7,7 @@ const pages={dashboard:['全院总览','◫','把科室、人员与床位信息�
 let bedTab='beds',statusFilter='',gradeFilter='',sortKey='',sortAsc=true;
 const entity=()=>page==='beds'?bedTab:page;
 function toast(msg){$('#toast').textContent=msg;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),4000);}
-async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{});const data=await r.json();if(!r.ok)throw Error(data.error||'请求失败');return data;}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{});const data=await r.json();if(r.status===401){editorDirty=false;location.replace('/');}if(!r.ok)throw Error(data.error||'请求失败');return data;}
 const items=k=>state.data[k]||[];
 const find=(k,id)=>items(k).find(r=>r.id===id);
 function name(k,id){const r=find(k,id);return r?(r.name||r.number):'—';}
@@ -118,4 +118,24 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else switch(b.dataset.action){case 'refresh':await refresh();break;case 'export':{const k=entity();location.href=`/api/export?entity=${k}&date=${state.date}&ids=${visibleRows.map(r=>r.id).join(',')}`;break;}case 'bulk':await bulk();break;case 'generate-beds':generateBeds();break;case 'copy-rotations':copyRotations();break;case 'rotation-month':rotationMonth();break;case 'bed-summary':bedSummary();break;case 'backup':{const r=await api('/api/backup',{});location.href='/api/backup/download?name='+encodeURIComponent(r.name);toast('已建立完整备份');renderData();break;}case 'restore':utility('恢复完整备份','<p>恢复将替换当前资料；操作前会自动建立当前数据的备份。</p><input type="file" id="restore-file" accept=".sqlite3"><button id="restore-confirm" class="danger">选择备份并恢复</button>');$('#restore-confirm').onclick=async()=>{try{const f=$('#restore-file').files[0];if(!f)throw Error('请选择备份文件');if(!confirm('确认使用此备份替换当前资料？'))return;await api('/api/restore',{file:await fileBase64(f)});location.reload();}catch(e){toast(e.message);}};break;}
  }catch(err){toast(err.message);}});
 $('#shutdown').onclick=async()=>{if(!confirm('确定退出本地服务？下次双击程序即可重新打开。'))return;try{await api('/api/shutdown',{});document.body.innerHTML='<main><h1>程序已退出</h1><p>数据已保存，可以关闭此网页。下次双击启动程序即可继续使用。</p></main>';}catch(e){toast(e.message);}};
+$('#logout').onclick=async()=>{
+ if(editorDirty&&!confirm('有未保存的内容，确定退出登录？'))return;
+ try{await api('/api/auth/logout',{});editorDirty=false;location.replace('/');}catch(e){toast(e.message);}
+};
+$('#change-password').onclick=()=>{
+ utility('修改管理员密码',`<form id="password-form"><label class="field"><span>当前密码</span><input id="old-password" type="password" autocomplete="current-password" required maxlength="256"></label><label class="field"><span>新密码（至少 10 个字符）</span><input id="new-password" type="password" autocomplete="new-password" required minlength="10" maxlength="256"></label><label class="field"><span>确认新密码</span><input id="repeat-password" type="password" autocomplete="new-password" required maxlength="256"></label><p id="password-error" class="form-error" role="alert"></p><p class="small">修改后，其他已登录窗口需要重新登录。</p><button type="submit" class="primary">保存新密码</button></form>`);
+ $('#password-form').onsubmit=async event=>{
+  event.preventDefault();const error=$('#password-error'),button=event.target.querySelector('button');error.textContent='';
+  if($('#new-password').value!==$('#repeat-password').value){error.textContent='两次输入的新密码不一致';return;}
+  button.disabled=true;
+  try{await api('/api/auth/password',{old_password:$('#old-password').value,password:$('#new-password').value});event.target.reset();editorDirty=false;location.reload();}catch(e){error.textContent=e.message;}finally{button.disabled=false;}
+ };
+};
+async function checkSession(){
+ try{const status=await(await fetch('/api/auth/status')).json();if(!status.authenticated){editorDirty=false;location.replace('/');}}catch(e){/* A temporary network failure does not discard unsaved work. */}
+}
+// Status polling never extends the server's idle timeout.
+setInterval(checkSession,30000);
+window.addEventListener('pageshow',event=>{if(event.persisted)checkSession();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession();});
 (async()=>{try{const b=await api('/api/bootstrap');schemas=b.schemas;token=b.token;await refresh();}catch(e){$('#content').innerHTML=empty('连接本地服务失败',e.message);}})();

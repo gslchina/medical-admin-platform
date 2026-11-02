@@ -225,3 +225,5 @@ __marimo__/
 *.sqlite3-journal
 .build-env/
 .build-mac-env/
+auth.json
+.auth-*

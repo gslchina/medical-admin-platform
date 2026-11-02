@@ -21,7 +21,16 @@ with tempfile.TemporaryDirectory() as directory:
             browser=p.chromium.launch(executable_path=executable,headless=True,args=['--no-sandbox'])
             page=browser.new_page(viewport={'width':1440,'height':1050});errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
-            page.goto('http://127.0.0.1:18876');page.wait_for_selector('.stats')
+            page.goto('http://127.0.0.1:18876')
+            expect(page.locator('#login-title')).to_have_text('设置管理员密码')
+            page.screenshot(path='/tmp/medical-login.png',full_page=True)
+            for width,height in [(1366,768),(390,844)]:
+                page.set_viewport_size({'width':width,'height':height})
+                assert page.evaluate('() => document.documentElement.scrollWidth <= innerWidth')
+            page.set_viewport_size({'width':1440,'height':1050})
+            page.locator('#password').fill('browser-test-password-2026')
+            page.locator('#confirm-password').fill('browser-test-password-2026')
+            page.locator('#login-submit').click();page.wait_for_selector('.stats')
             page.locator('#asof').fill('2026-01-01');page.locator('#asof').dispatch_event('change')
             page.wait_for_function("() => document.querySelector('#footer-date').textContent.includes('2026-01-01')")
             def new(k,values):
@@ -97,6 +106,26 @@ with tempfile.TemporaryDirectory() as directory:
             # Backups and import previews are exercised through real HTTP in the browser context.
             result=page.evaluate("""async()=>{const b=await(await fetch('/api/bootstrap')).json();return await(await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':b.token},body:'{}'})).json()}""")
             assert result['name'].endswith('.sqlite3')
+            # A fresh browser context cannot read or modify business data.
+            stranger=browser.new_context()
+            locked=stranger.new_page();locked.goto('http://127.0.0.1:18876')
+            expect(locked.locator('#login-title')).to_have_text('欢迎回来')
+            assert locked.request.get('http://127.0.0.1:18876/api/state').status==401
+            assert locked.request.post('http://127.0.0.1:18876/api/save',data={'changes':[]}).status==401
+            stranger.close()
+            page.locator('#change-password').click()
+            page.locator('#old-password').fill('browser-test-password-2026')
+            page.locator('#new-password').fill('updated-browser-password-2026')
+            page.locator('#repeat-password').fill('updated-browser-password-2026')
+            with page.expect_navigation():page.locator('#password-form button[type=submit]').click()
+            page.wait_for_selector('#nav a')
+            page.locator('#logout').click()
+            expect(page.locator('#login-title')).to_have_text('欢迎回来')
+            page.locator('#password').fill('wrong-password');page.locator('#login-submit').click()
+            expect(page.locator('#login-error')).to_contain_text('密码不正确')
+            page.locator('#password').fill('updated-browser-password-2026');page.locator('#login-submit').click()
+            page.wait_for_selector('.stats')
+            expect(page.locator('.stat strong').nth(0)).to_have_text('2 人')
             assert not errors,errors
             browser.close()
             print('Browser smoke passed: manual create, linked contacts, rotation dates, beds, Excel download, history, backup; no JS errors.')

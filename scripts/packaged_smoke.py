@@ -14,6 +14,7 @@ import tempfile
 import time
 import urllib.request
 import zipfile
+from http.cookiejar import CookieJar
 from pathlib import Path
 
 
@@ -28,7 +29,7 @@ def main():
     with socket.socket() as probe:
         probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
     base=f'http://127.0.0.1:{port}'
-    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPCookieProcessor(CookieJar()))
     with tempfile.TemporaryDirectory(prefix='medical test 中文 ') as folder:
         launch=command+['--no-browser','--port',str(port),'--data-dir',folder]
         process=None
@@ -47,6 +48,8 @@ def main():
                 if process.poll() is not None:raise AssertionError('Service exited before readiness')
                 try:
                     assert request('/api/health')['app']=='medical-admin-platform'
+                    status=request('/api/auth/status');token=status['token']
+                    request('/api/auth/login' if status['configured'] else '/api/auth/setup',{'password':'smoke-test-password-2026'})
                     token=request('/api/bootstrap')['token']
                     return
                 except (OSError,ValueError):time.sleep(.2)
@@ -84,6 +87,11 @@ def main():
             assert result['before_restore']
             token=request('/api/bootstrap')['token']
             assert request('/api/state?date=2026-02-01')['data']['people'][0]['phone']=='01000000000'
+            request('/api/auth/logout',{})
+            assert not request('/api/auth/status')['authenticated']
+            status=request('/api/auth/status');token=status['token']
+            request('/api/auth/login',{'password':'smoke-test-password-2026'})
+            token=request('/api/bootstrap')['token']
             stop()
             print('PASS: startup, bundled assets, single instance, Unicode paths, data writes, history, XLSX, backup, restart persistence, restore, shutdown')
         finally:
