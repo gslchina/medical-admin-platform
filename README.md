@@ -48,7 +48,7 @@ python -m medical_admin.server --no-browser --data-dir /path/to/private-data --p
 
 输出 `dist/MedicalAdmin-Windows-x64.zip`。最终使用电脑无需安装 Python；完整解压后运行 `MedicalAdmin.exe`，不能仅复制 EXE，须保留 `_internal` 资源目录。
 
-仓库提供手动触发的 GitHub Actions 构建流程，生成 ZIP 并对打包后的本地服务执行启动检查。该流程尚未在本次会话中运行；Windows Server 构建检查也不替代 Windows 10 和 11 的实机验证。
+仓库提供 main 推送自动触发及手动触发的 GitHub Actions 构建流程，生成 ZIP 并对打包后的本地服务执行启动检查。该流程尚未在本次会话中运行；Windows Server 构建检查也不替代 Windows 10 和 11 的实机验证。
 
 ## 验证
 
@@ -69,6 +69,7 @@ python tests/browser_smoke.py
 
 - [使用说明](docs/使用说明.md)
 - [实现说明及交付边界](docs/实现说明.md)
+- [本次自行验证报告](docs/验证报告.md)
 - [Windows 验收清单](docs/Windows验收.md)
 
 真实数据、备份、依赖和构建产物不会进入版本控制；仓库不附带任何医院真实资料。

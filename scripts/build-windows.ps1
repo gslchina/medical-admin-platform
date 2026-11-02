@@ -8,7 +8,7 @@ if (-not (Test-Path '.build-env/Scripts/python.exe')) {
 $BuildPython = Join-Path $PWD '.build-env/Scripts/python.exe'
 & $BuildPython -m pip install -r requirements.txt pyinstaller==6.11.1
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
-& $BuildPython -m unittest discover -s tests -p 'test_workflows.py' -v
+& $BuildPython -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'Business tests failed.' }
 & $BuildPython -m PyInstaller --noconfirm --clean --windowed --name MedicalAdmin --add-data 'medical_admin/static;medical_admin/static' launcher.py
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed.' }

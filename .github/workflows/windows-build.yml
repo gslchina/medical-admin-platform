@@ -2,6 +2,7 @@ name: Windows portable build
 on:
   workflow_dispatch:
   push:
+    branches: ['main']
     tags: ['v*']
 permissions:
   contents: read
@@ -19,24 +20,7 @@ jobs:
         run: ./scripts/build-windows.ps1
       - name: Smoke test packaged executable
         shell: pwsh
-        run: |
-          $proc = Start-Process -FilePath './dist/MedicalAdmin/MedicalAdmin.exe' -ArgumentList '--no-browser','--port','18877','--data-dir',"$env:RUNNER_TEMP/medical-smoke" -PassThru
-          try {
-            $ready = $false
-            for ($attempt = 0; $attempt -lt 30; $attempt++) {
-              try {
-                $response = Invoke-RestMethod 'http://127.0.0.1:18877/api/health'
-                if ($response.app -eq 'medical-admin-platform') { $ready = $true; break }
-              } catch { Start-Sleep -Seconds 1 }
-            }
-            if (-not $ready) { throw 'Packaged service did not start' }
-            $state = Invoke-RestMethod 'http://127.0.0.1:18877/api/state'
-            if ($state.stats.people -ne 0) { throw 'Package must not contain user data' }
-            $bootstrap = Invoke-RestMethod 'http://127.0.0.1:18877/api/bootstrap'
-            Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:18877/api/shutdown' -Headers @{'X-App-Token'=$bootstrap.token} -ContentType 'application/json' -Body '{}'
-          } finally {
-            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id }
-          }
+        run: python scripts/packaged_smoke.py dist/MedicalAdmin/MedicalAdmin.exe
       - uses: actions/upload-artifact@v4
         with:
           name: MedicalAdmin-Windows-x64

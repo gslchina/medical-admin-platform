@@ -64,6 +64,8 @@ def preview(store, entity, raw, at, sheet=None):
         if not heads: raise ValidationError('工作表为空')
         fields=SCHEMAS[entity]['fields']; by_label={f['label']:f for f in fields}
         columns=[by_label.get(str(h).strip()) for h in heads]
+        known=[f['key'] for f in columns if f]
+        if len(set(known))!=len(known):raise ValidationError('存在重复表头，请每个字段只保留一列')
         if not any(columns): raise ValidationError('未识别表头，请下载模板后填写，表头须位于第一行')
         s=store.current(at)
         key={'people':'employee_no','departments':'name','wards':'name','beds':'number','contacts':'name','settings':'name'}.get(entity)
@@ -84,7 +86,9 @@ def preview(store, entity, raw, at, sheet=None):
                         if len(matches)!=1:raise ValidationError(f['label']+'未找到唯一对应记录：'+v)
                         v=matches[0]['id']
                     incoming[f['key']]=v
-                if entity=='contacts' and incoming.get('person'):
+                if entity=='allocations':
+                    matches=[r for r in s[entity].values() if r['ward']==incoming.get('ward') and r['department']==incoming.get('department')]
+                elif entity=='contacts' and incoming.get('person'):
                     person_id=incoming['person']
                     person=s['people'][person_id]
                     phones={k:incoming.pop(k) for k in ('phone','short_phone') if k in incoming}

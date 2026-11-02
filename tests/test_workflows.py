@@ -117,6 +117,17 @@ class Workflows(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError,'之后已有'):
             self.store.undo_batch(first['batch'],revision)
         self.assertEqual(len(self.store.current('2026-01-01')['people']),2)
+    def test_reimport_allocation_updates_existing_pair(self):
+        original=self.save('allocations',dict(ward=self.ward,department=self.a,count=10))
+        w=Workbook();s=w.active;s.append(['病区','科室','开放床位数']);s.append(['一病区','内科',12]);b=io.BytesIO();w.save(b)
+        result=preview(self.store,'allocations',b.getvalue(),'2026-02-01')
+        self.assertFalse(result['errors']);self.assertEqual(result['changes'][0]['id'],original)
+        self.store.apply(result['changes'])
+        self.assertEqual(self.row('allocations',original,'2026-02-01')['count'],12)
+        self.assertEqual(self.row('allocations',original,'2026-01-01')['count'],10)
+    def test_duplicate_excel_headers_rejected(self):
+        w=Workbook();s=w.active;s.append(['工号','工号','姓名']);s.append(['001','002','测试']);b=io.BytesIO();w.save(b)
+        with self.assertRaisesRegex(ValidationError,'重复表头'):preview(self.store,'people',b.getvalue(),'2026-01-01')
     def test_linked_contacts_do_not_duplicate_phone(self):
         p=self.person(phone='123')
         with self.assertRaisesRegex(ValidationError,'人员档案'):
