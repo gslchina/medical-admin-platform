@@ -13,7 +13,7 @@ import webbrowser
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from .db import Store, ValidationError, Conflict
+from .db import Store, ValidationError, Conflict, ClosingConnection
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
 
@@ -111,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
                     temp=store.path.parent/('restore-'+secrets.token_hex(8)+'.sqlite3')
                     try:
                         temp.write_bytes(raw)
-                        with sqlite3.connect(f'file:{temp.as_posix()}?mode=ro',uri=True) as check:
+                        with sqlite3.connect(temp.resolve().as_uri()+'?mode=ro',uri=True,factory=ClosingConnection) as check:
                             if check.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValidationError('备份文件损坏')
                             if check.execute("SELECT value FROM meta WHERE key='schema'").fetchone()!=('1',):raise ValidationError('备份版本不支持')
                             expected={'meta','versions','audit'}
@@ -144,9 +144,15 @@ class Handler(BaseHTTPRequestHandler):
         except (ValidationError,KeyError,ValueError,sqlite3.DatabaseError,TypeError) as e:self.send(400,dict(error=str(e)))
         except Exception:self.send(500,dict(error='保存失败；原有资料未被覆盖，请检查磁盘空间及文件权限'))
 
-def main():
+def default_data_dir():
+    # App bundles can be read-only or replaced on upgrade. Keep user data outside.
+    if sys.platform == 'darwin' and getattr(sys, 'frozen', False):
+        return Path.home()/'Library'/'Application Support'/'MedicalAdmin'
     root=Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent.parent
-    p=argparse.ArgumentParser();p.add_argument('--data-dir',type=Path,default=root/'data');p.add_argument('--port',type=int,default=8765);p.add_argument('--no-browser',action='store_true');args=p.parse_args()
+    return root/'data'
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--data-dir',type=Path,default=default_data_dir());p.add_argument('--port',type=int,default=8765);p.add_argument('--no-browser',action='store_true');args=p.parse_args()
     url=f'http://127.0.0.1:{args.port}'
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url+'/api/health',timeout=1) as r:

@@ -15,7 +15,7 @@ python -m pip install -r requirements.txt
 python launcher.py
 ```
 
-程序绑定本机 `127.0.0.1:8765`，自动打开浏览器；数据存放在程序旁的 `data/medical.sqlite3`。重复启动检测已运行的本机服务。后台运行与自定义数据目录：
+程序绑定本机 `127.0.0.1:8765`，自动打开浏览器；源码和 Windows 包的数据存放在程序旁的 `data/medical.sqlite3`，Mac 应用包存放在 `~/Library/Application Support/MedicalAdmin/`。重复启动检测已运行的本机服务。后台运行与自定义数据目录：
 
 ```bash
 python -m medical_admin.server --no-browser --data-dir /path/to/private-data --port 8765
@@ -48,7 +48,17 @@ python -m medical_admin.server --no-browser --data-dir /path/to/private-data --p
 
 输出 `dist/MedicalAdmin-Windows-x64.zip`。最终使用电脑无需安装 Python；完整解压后运行 `MedicalAdmin.exe`，不能仅复制 EXE，须保留 `_internal` 资源目录。
 
-仓库提供 main 推送自动触发及手动触发的 GitHub Actions 构建流程，生成 ZIP 并对打包后的本地服务执行启动检查。该流程尚未在本次会话中运行；Windows Server 构建检查也不替代 Windows 10 和 11 的实机验证。
+仓库提供 main 推送自动触发及手动触发的 GitHub Actions 构建流程。接手时确认此前两次运行失败，原因包括 SQLite 连接退出作用域后未关闭；本次已修复并增加连接释放回归测试。最新运行结果以 Actions 为准；Windows Server 构建检查不替代 Windows 10 和 11 的实机验证。
+
+## Mac 运行与构建
+
+Apple Silicon Mac 源码环境配置后，可双击 `启动医务工作台.command`。构建 `.app`：
+
+```bash
+PYTHON=.venv/bin/python bash scripts/build-macos.sh
+```
+
+输出 `dist/MedicalAdmin.app` 和 `dist/MedicalAdmin-macOS-arm64.zip`。已在 macOS 26.2 arm64 实际构建，并通过包内可执行文件验收；未做开发者签名、公证及其他 macOS 版本验收。资料位置、源码与应用包间迁移见 [Mac 运行与打包](docs/Mac运行与打包.md)。
 
 ## 验证
 
@@ -63,7 +73,7 @@ HTTP 测试需要允许绑定本机端口。浏览器测试额外需要 Playwrig
 python tests/browser_smoke.py
 ```
 
-默认浏览器路径 `/usr/bin/chromium`，可通过 `CHROMIUM_PATH` 指定已有 Chromium 可执行文件。
+默认使用 Playwright 管理的 Chromium（先执行 `python -m playwright install chromium`），也可通过 `CHROMIUM_PATH` 指定已有浏览器可执行文件。
 
 ## 文档
 

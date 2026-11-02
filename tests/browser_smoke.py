@@ -17,7 +17,8 @@ with tempfile.TemporaryDirectory() as directory:
                 urllib.request.urlopen('http://127.0.0.1:18876/api/health',timeout=.2).close();break
             except Exception:time.sleep(.1)
         with sync_playwright() as p:
-            browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
+            executable=os.environ.get('CHROMIUM_PATH')
+            browser=p.chromium.launch(executable_path=executable,headless=True,args=['--no-sandbox'])
             page=browser.new_page(viewport={'width':1440,'height':1050});errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto('http://127.0.0.1:18876');page.wait_for_selector('.stats')

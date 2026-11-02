@@ -6,6 +6,14 @@ from datetime import date, datetime
 from pathlib import Path
 from .schema import SCHEMAS
 
+class ClosingConnection(sqlite3.Connection):
+    """Keep SQLite transaction semantics and release file handles at scope exit."""
+    def __exit__(self, *args):
+        try:
+            return super().__exit__(*args)
+        finally:
+            self.close()
+
 class ValidationError(ValueError):
     pass
 
@@ -42,7 +50,7 @@ class Store:
                 action TEXT NOT NULL, detail TEXT NOT NULL);
             ''')
     def connect(self):
-        c = sqlite3.connect(self.path, timeout=10)
+        c = sqlite3.connect(self.path, timeout=10, factory=ClosingConnection)
         c.row_factory = sqlite3.Row
         return c
     def revision(self, c):
@@ -284,7 +292,7 @@ class Store:
     def backup(self, folder, name=None):
         folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
         target=folder/(name or ('manual-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3'))
-        with self.connect() as source, sqlite3.connect(target) as dest:
+        with self.connect() as source, sqlite3.connect(target, factory=ClosingConnection) as dest:
             source.backup(dest)
         return target
     def daily_backup(self, folder):
