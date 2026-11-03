@@ -7,6 +7,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+import urllib.parse
 from http.cookiejar import CookieJar
 from pathlib import Path
 from openpyxl import load_workbook
@@ -36,6 +37,40 @@ class HttpWorkflow(unittest.TestCase):
             raw=r.read();return json.loads(raw) if 'application/json' in r.headers['Content-Type'] else raw
     def add(self,name):
         return self.request('/api/save',dict(changes=[dict(entity='departments',effective='2026-01-01',data=dict(name=name,category='临床',status='启用'))]))
+    def native_form(self,path='/auth/login',password='test-password-2026',token=None,**extra):
+        fields=dict(password=password,_token=self.server.login_token if token is None else token)|extra
+        request=urllib.request.Request(self.base+path,data=urllib.parse.urlencode(fields).encode(),headers={'Content-Type':'application/x-www-form-urlencoded'})
+        with self.opener.open(request) as response:
+            return response.url,response.read().decode()
+    def test_native_login_redirect_and_cookie_session(self):
+        self.cookies.clear()
+        url,html=self.native_form()
+        self.assertEqual(url,self.base+'/')
+        self.assertNotIn('test-password-2026',url)
+        self.assertIn('id="content"',html)
+        self.assertTrue(self.request('/api/auth/status')['authenticated'])
+    def test_native_wrong_password_and_csrf_redirect_without_login(self):
+        self.cookies.clear()
+        for password,token,code in [('wrong-password',None,'invalid'),('test-password-2026','bad-token','refresh')]:
+            url,html=self.native_form(password=password,token=token)
+            self.assertEqual(url,self.base+'/?login_error='+code)
+            self.assertNotIn(password,html)
+            self.assertFalse(self.request('/api/auth/status')['authenticated'])
+        request=urllib.request.Request(self.base+'/auth/login',data=urllib.parse.urlencode(dict(password='test-password-2026',_token=self.server.login_token)).encode(),headers={'Content-Type':'application/x-www-form-urlencoded','Origin':'https://other.example'})
+        with self.assertRaises(urllib.error.HTTPError) as error:self.opener.open(request)
+        self.assertEqual(error.exception.code,403)
+    def test_native_setup_requires_matching_passwords(self):
+        folder=Path(self.temp.name)/'native-setup';folder.mkdir()
+        self.server.auth=Auth(folder);self.cookies.clear()
+        url,_=self.native_form('/auth/setup',confirm_password='not-the-same')
+        self.assertTrue(url.endswith('login_error=mismatch'))
+        self.assertFalse(self.server.auth.path.exists())
+        url,_=self.native_form('/auth/setup',confirm_password='test-password-2026')
+        self.assertEqual(url,self.base+'/')
+        self.assertTrue(self.request('/api/auth/status')['authenticated'])
+        url,_=self.native_form('/auth/setup',password='changed-password-2026',confirm_password='changed-password-2026')
+        self.assertTrue(url.endswith('login_error=setup'))
+        self.server.auth.verify('test-password-2026')
     def test_mutation_token_origin_and_host(self):
         for token,headers in [(False,{}),(True,{'Origin':'https://other.example'}),(True,{'Host':'other.example'})]:
             with self.assertRaises(urllib.error.HTTPError) as e:self.request('/api/backup',{},token,headers)

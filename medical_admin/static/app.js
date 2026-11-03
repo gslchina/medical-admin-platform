@@ -8,7 +8,12 @@ const UNASSIGNED='__unassigned__';
 let bedTab='beds',dataTab='departments',activityMode='',activityKind='',activityState='',statusFilter='',gradeFilter='',sortKey='',sortAsc=true;
 const entity=()=>page==='beds'?bedTab:page==='data'?dataTab:page;
 function toast(msg){$('#toast').textContent=msg;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),4000);}
-async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{});const data=await r.json();if(r.status===401){editorDirty=false;location.replace('/');}if(!r.ok)throw Error(data.error||'请求失败');return data;}
+async function api(path,body){
+ const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{});
+ if(r.status===401){editorDirty=false;location.replace('/');throw Error('请重新登录');}
+ let data;try{data=JSON.parse(await r.text());}catch(e){throw Error(body?'未收到完整操作结果，请先刷新核对，避免重复提交。':'未收到完整资料，请点击 Reload 后重试。');}
+ if(!r.ok)throw Error(data.error||'请求失败');return data;
+}
 const items=k=>state.data[k]||[];
 const find=(k,id)=>items(k).find(r=>r.id===id);
 function name(k,id){if(k==='departments'&&id===UNASSIGNED)return '未定科';const r=find(k,id);return r?(r.name||r.number):'—';}
@@ -42,8 +47,6 @@ function renderDashboard(){
  const quick=layout.children[0].children[1],recent=layout.children[1].children[1];
  quick.classList.add('quick-search');recent.classList.add('recent-panel');
  content.insertBefore(quick,content.querySelector('.stats'));content.append(recent);
- const away=items('people').filter(p=>p.off_duty);
- content.querySelector('.stats').insertAdjacentHTML('afterend',`<section class="panel personnel-overview"><div class="panel-head"><div><h3>人员请假、进修与培训</h3><small>按 ${state.date} 展示；不改变在职人数及科室归属</small></div><button data-away-mode="">全部安排 →</button></div><div class="panel-body"><div class="calendar-row"><button data-away-mode="off_duty">当前脱岗 <strong>${state.stats.off_duty} 人</strong></button><button data-away-mode="returning">未来30天预计返回 <strong>${state.stats.returning} 人</strong></button><button data-away-mode="overdue">到期未确认 <strong>${state.stats.overdue} 人</strong></button></div>${away.length?`<div class="away-preview">${away.slice(0,6).map(p=>`<div class="activity">${ref('people',p.id)} <span class="small">${esc(name('departments',p.current_department))}</span> ${personActivityBadges(p)}</div>`).join('')}</div>`:'<p class="small">当前没有已登记的脱岗人员。可从人员详情登记请假、进修、培训。</p>'}</div></section>`);
  api('/api/history').then(rows=>{if(!$('#recent'))return;$('#recent').innerHTML=rows.slice(0,6).map(r=>`<div class="activity"><span class="activity-dot"></span><div><strong>${esc(schemas[r.entity].label)} · ${esc(r.payload.name||r.payload.number||(r.entity==='activities'?name('people',r.payload.person)+' · '+r.payload.kind:'轮转安排'))}</strong><small>生效 ${r.effective} · ${esc(r.reason)}</small></div></div>`).join('')||'<p class="small">尚无维护记录。保存资料后会显示在这里。</p>';}).catch(e=>toast(e.message));
  $('#global-search').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();$('#global-results').innerHTML=q?['people','departments','contacts','beds'].flatMap(k=>items(k).filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q))).slice(0,10).map(r=>`<div class="activity"><span>${badge(schemas[k].label)}</span><div>${ref(k,r.id)} <span class="small">${esc(r.phone||r.employee_no||'')}</span></div></div>`)).join('')||'<p>没有匹配结果</p>':'';});
 }
@@ -166,7 +169,6 @@ window.addEventListener('beforeunload',e=>{if(editorDirty){e.preventDefault();e.
 document.addEventListener('change',e=>{if(e.target.dataset.select)e.target.checked?selected.add(e.target.dataset.select):selected.delete(e.target.dataset.select);if(e.target.dataset.location){const t=$('[name="locations"]');const lines=new Set(t.value.split('\n').map(x=>x.trim()).filter(Boolean));e.target.checked?lines.add(e.target.dataset.location):lines.delete(e.target.dataset.location);t.value=[...lines].join('\n');editorDirty=true;}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-go]');if(!b)return;try{
  if(b.dataset.close){if(b.dataset.close==='editor'&&editorDirty&&!confirm('有未保存的内容，确定放弃？'))return;$('#'+b.dataset.close).close();if(b.dataset.close==='editor')editorDirty=false;}
- else if(b.hasAttribute('data-away-mode')){activityMode=b.dataset.awayMode;activityKind='';activityState='';query='';filter='';go('data/activities');render();}
  else if(b.dataset.return){openEditor('activities',b.dataset.return,{returned:state.date,_effective:state.date});$('#edit-title').textContent='登记返回／提前结束';$('[name="_reason"]').value='登记实际返回';}
  else if(b.dataset.new){const preset={};if(b.dataset.person)preset.person=b.dataset.person;if(b.dataset.department)preset.department=b.dataset.department;if(b.dataset.new==='settings')preset.name='全院核定床位';openEditor(b.dataset.new,null,preset);}
  else if(b.dataset.edit){openEditor(b.dataset.edit,b.dataset.id,{_advanced:!!b.closest('#detail')});}
@@ -195,7 +197,7 @@ $('#change-password').onclick=()=>{
  };
 };
 async function checkSession(){
- try{const status=await(await fetch('/api/auth/status')).json();if(!status.authenticated){editorDirty=false;location.replace('/');}}catch(e){/* A temporary network failure does not discard unsaved work. */}
+ try{const response=await fetch('/api/auth/status');if(!response.ok)return;const status=await response.json();if(status.authenticated===false){editorDirty=false;location.replace('/');}}catch(e){/* A temporary network failure does not discard unsaved work. */}
 }
 // Status polling never extends the server's idle timeout.
 setInterval(checkSession,30000);

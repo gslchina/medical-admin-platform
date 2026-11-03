@@ -20,6 +20,14 @@ with tempfile.TemporaryDirectory() as directory:
             executable=os.environ.get('CHROMIUM_PATH')
             browser=p.chromium.launch(executable_path=executable,headless=True,args=['--no-sandbox'])
             page=browser.new_page(viewport={'width':1440,'height':1050});errors=[]
+            fetch_logins=[]
+            def empty_login_response(route):
+                fetch_logins.append(route.request.url)
+                route.fulfill(status=200,content_type='application/json',body='')
+            # Reproduce the empty POST-response failure shown by the phone preview.
+            # Native form login must succeed without either fetch endpoint.
+            page.route('**/api/auth/login',empty_login_response)
+            page.route('**/api/auth/setup',empty_login_response)
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto('http://127.0.0.1:18876')
             expect(page.locator('#login-title')).to_have_text('设置管理员密码')
@@ -42,6 +50,10 @@ with tempfile.TemporaryDirectory() as directory:
                     else:field.fill(value)
                 page.locator('#editor button[type=submit]').click()
                 page.wait_for_function("() => !document.querySelector('#editor').open")
+            def arrangements(mode):
+                page.locator('nav a[href="#data"]').click()
+                page.locator('[data-go="data/activities"]').click()
+                page.locator('#activity-mode').select_option(mode)
             new('departments',dict(name='心内科',locations='1号楼 / 3层',category='临床'))
             page.locator('nav a[href="#data"]').click();page.get_by_role('button',name='新增科室',exact=False).click()
             page.locator('#editor [name=name]').fill('放射科');page.locator('#editor [name=category]').select_option('医技');page.locator('#editor button[type=submit]').click();page.wait_for_function("() => !document.querySelector('#editor').open")
@@ -120,9 +132,9 @@ with tempfile.TemporaryDirectory() as directory:
             page.locator('#detail [data-close]').click()
             page.locator('#asof').fill('2026-01-06');page.locator('#asof').dispatch_event('change')
             page.locator('nav a[href="#dashboard"]').click()
-            expect(page.locator('[data-away-mode="overdue"]')).to_contain_text('1 人')
-            expect(page.locator('[data-away-mode="off_duty"]')).to_contain_text('1 人')
-            page.locator('[data-away-mode="overdue"]').click()
+            expect(page.locator('.personnel-overview')).to_have_count(0)
+            expect(page.locator('.stats + .columns')).to_have_count(1)
+            arrangements('overdue')
             expect(page.locator('#row-count')).to_have_text('1 条记录')
             for width,height in [(1366,768),(390,844)]:
                 page.set_viewport_size({'width':width,'height':height})
@@ -137,8 +149,9 @@ with tempfile.TemporaryDirectory() as directory:
             expect(page.locator('#detail-content .details')).to_contain_text('2026-01-10')
             page.locator('#detail [data-close]').click()
             page.locator('nav a[href="#dashboard"]').click()
-            expect(page.locator('[data-away-mode="overdue"]')).to_contain_text('0 人')
-            page.locator('[data-away-mode="returning"]').click()
+            arrangements('overdue')
+            expect(page.locator('#row-count')).to_have_text('0 条记录')
+            page.locator('#activity-mode').select_option('returning')
             expect(page.locator('#row-count')).to_have_text('1 条记录')
             with page.expect_download() as exported:page.locator('[data-action="export"]').click()
             exported.value.save_as(Path(directory)/'arrangements.xlsx')
@@ -152,7 +165,8 @@ with tempfile.TemporaryDirectory() as directory:
             page.locator('#detail [data-close]').click()
             page.locator('#asof').fill('2026-01-07');page.locator('#asof').dispatch_event('change')
             page.locator('nav a[href="#dashboard"]').click()
-            expect(page.locator('[data-away-mode="off_duty"]')).to_contain_text('0 人')
+            arrangements('off_duty')
+            expect(page.locator('#row-count')).to_have_text('0 条记录')
             page.locator('nav a[href="#data"]').click();page.locator('[data-go="data/people"]').click()
             page.locator('tbody tr').filter(has_text='李医生').get_by_role('button',name='详情',exact=True).click()
             expect(page.locator('#detail-content')).to_contain_text('培训中')
@@ -184,6 +198,17 @@ with tempfile.TemporaryDirectory() as directory:
             page.locator('#password').fill('updated-browser-password-2026');page.locator('#login-submit').click()
             page.wait_for_selector('.stats')
             expect(page.locator('.stat strong').nth(0)).to_have_text('2 人')
+            assert not fetch_logins,fetch_logins
+            page.route('**/api/backup',lambda route:route.fulfill(status=200,content_type='application/json',body=''),times=1)
+            page.locator('nav a[href="#data"]').click();page.locator('[data-go="data/backups"]').click()
+            page.locator('[data-action="backup"]').click()
+            expect(page.locator('#toast')).to_contain_text('未收到完整操作结果')
+            broken=browser.new_context();broken_page=broken.new_page()
+            broken_page.route('**/api/auth/status',lambda route:route.fulfill(status=200,content_type='application/json',body=''))
+            broken_page.goto('http://127.0.0.1:18876')
+            expect(broken_page.locator('#login-error')).to_contain_text('预览未返回完整的登录状态')
+            expect(broken_page.locator('#login-submit')).to_be_disabled()
+            broken.close()
             assert not errors,errors
             browser.close()
             print('Browser smoke passed: manual create, linked contacts, rotation dates, beds, Excel download, history, backup; no JS errors.')

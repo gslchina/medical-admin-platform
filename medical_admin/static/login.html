@@ -6,9 +6,10 @@
   <section class="login-intro"><span class="brand-mark">医</span><p class="eyebrow">MEDICAL WORKSPACE</p><h1>医务工作台</h1><p>科室、人员与床位，<br>在一个安心的工作空间里。</p><span class="login-local">本机使用 · 资料留在这台电脑</span></section>
   <section class="login-card" aria-labelledby="login-title">
     <p class="eyebrow">你的工作空间</p><h2 id="login-title">正在连接…</h2><p id="login-description">正在检查登录状态。</p>
-    <form id="login-form" hidden>
-      <label class="field"><span>管理员密码</span><input id="password" type="password" autocomplete="current-password" required maxlength="256" autofocus></label>
-      <label class="field" id="confirm-field" hidden><span>确认密码</span><input id="confirm-password" type="password" autocomplete="new-password" maxlength="256"></label>
+    <form id="login-form" method="post" action="/auth/login" hidden>
+      <input id="login-token" type="hidden" name="_token">
+      <label class="field"><span>管理员密码</span><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" autofocus></label>
+      <label class="field" id="confirm-field" hidden><span>确认密码</span><input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" maxlength="256"></label>
       <p id="login-error" class="form-error" role="alert"></p>
       <button id="login-submit" type="submit" class="primary">登录工作台</button>
     </form>

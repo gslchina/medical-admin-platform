@@ -45,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('Referrer-Policy','same-origin')
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
         if filename:self.send_header('Content-Disposition',"attachment; filename*=UTF-8''"+urllib.parse.quote(filename))
         if cookie is not None:
@@ -56,6 +56,38 @@ class Handler(BaseHTTPRequestHandler):
     def route(self):
         parts=urllib.parse.urlsplit(self.path)
         return parts.path,dict(urllib.parse.parse_qsl(parts.query))
+    def login_redirect(self, error=None, cookie=None):
+        # A native form navigates on 303; no JSON response bridge is needed.
+        self.send_response(303)
+        self.send_header('Location','/?login_error='+error if error else '/')
+        self.send_header('Content-Length','0')
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Referrer-Policy','same-origin')
+        if cookie is not None:
+            self.send_header('Set-Cookie',f'{COOKIE}={cookie}; HttpOnly; SameSite=Strict; Path=/')
+        self.end_headers()
+    def login_form(self, path):
+        try:
+            size=int(self.headers.get('Content-Length','0'))
+            if not 0<size<=16384 or self.headers.get_content_type()!='application/x-www-form-urlencoded':
+                raise ValidationError('登录表单无效')
+            form=urllib.parse.parse_qs(self.rfile.read(size).decode('utf-8'),keep_blank_values=True,max_num_fields=8)
+            def field(key):
+                values=form.get(key,[])
+                return values[0] if len(values)==1 else ''
+            with self.server.lock:
+                if not secrets.compare_digest(field('_token').encode(),self.server.login_token.encode()):
+                    return self.login_redirect('refresh')
+                if path=='/auth/setup':
+                    if field('password')!=field('confirm_password'):
+                        return self.login_redirect('mismatch')
+                    token=self.server.auth.setup(field('password'))
+                else:token=self.server.auth.login(field('password'))
+            return self.login_redirect(cookie=token)
+        except RateLimited:return self.login_redirect('limited')
+        except LoginRequired:return self.login_redirect('invalid')
+        except (ValidationError,ValueError,TypeError):return self.login_redirect('setup' if path=='/auth/setup' else 'refresh')
+        except OSError:return self.login_redirect('storage')
     def session(self):
         try:
             cookie=SimpleCookie(self.headers.get('Cookie',''))
@@ -113,6 +145,8 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:self.send(500,dict(error='读取失败，请重试并检查本地文件权限'))
     def do_POST(self):
         if not self.allowed():return
+        if self.route()[0] in ('/auth/login','/auth/setup'):
+            return self.login_form(self.route()[0])
         try:
             path,q=self.route();store=self.server.store
             public_auth=path in ('/api/auth/setup','/api/auth/login')
