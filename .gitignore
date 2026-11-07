@@ -227,3 +227,6 @@ __marimo__/
 .build-mac-env/
 auth.json
 .auth-*
+
+# Local skill engine cache
+.skill-cache/
