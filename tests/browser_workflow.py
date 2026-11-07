@@ -184,6 +184,64 @@ class WorkflowBrowser(unittest.TestCase):
         self.asof(self.old)
         expect(self.page.locator('#list-table')).to_contain_text('旧号码')
 
+    def department(self,id=None):
+        self.page.evaluate("location.hash='departments'")
+        self.page.locator(f'#list-table [data-detail=departments][data-id="{id or self.b}"]').first.click()
+        expect(self.page.locator('#detail')).to_be_visible()
+
+    def seed_members(self):
+        for number,grade in [('0002','中级'),('0003','')]:
+            self.save('people',dict(employee_no=number,name='人员'+number,category='医生',department=self.b,
+                position='无',status='在职',grade=grade),self.old)
+        self.save('activities',dict(person=self.person,kind='进修',start=self.old,end=self.now,
+            destination='院外进修',off_duty='脱岗',status='有效'),self.old)
+
+    def seed_beds(self):
+        self.w1=self.save('wards',dict(name='一病区',building='1号楼',floor='3层',status='启用',count_mode='床位明细'),self.old)
+        self.w2=self.save('wards',dict(name='二病区',building='2号楼',floor='5层',status='启用',count_mode='数量台账'),self.old)
+        self.save('allocations',dict(ward=self.w2,department=self.b,count=5),self.old)
+        self.beds=[]
+        for ward,numbers in [(self.w1,['101','102']),(self.w2,['201','202'])]:
+            for number in numbers:
+                self.beds.append(self.save('beds',dict(number=number,ward=ward,department=self.b,room='房间'+number),self.old))
+
+    def test_department_members_and_grades(self):
+        self.seed_members();self.page.reload();self.department()
+        expect(self.page.locator('[data-member-scope=all]')).to_contain_text('3')
+        expect(self.page.locator('[data-member-scope=off_duty]')).to_contain_text('1')
+        expect(self.page.locator('[data-member-scope=on_duty]')).to_contain_text('2')
+        expect(self.page.locator('#department-grades')).to_contain_text('待补充')
+        self.page.locator('[data-member-scope=on_duty]').click()
+        expect(self.page.locator('#department-members .member-record')).to_have_count(2)
+        expect(self.page.locator('#department-members')).not_to_contain_text('测试医生')
+        expect(self.page.locator('#department-grades [data-grade="副高"]')).to_contain_text('0')
+        self.page.locator('[data-member-scope=off_duty]').click()
+        expect(self.page.locator('#department-members .member-record')).to_have_count(1)
+        expect(self.page.locator('#department-members')).to_contain_text('测试医生')
+
+    def test_department_beds_grouped_and_incomplete(self):
+        self.seed_beds();self.page.reload();self.department()
+        expect(self.page.locator('#department-beds')).to_contain_text('开放床位 · 7 张')
+        w1=self.page.locator(f'[data-bed-ward="{self.w1}"]')
+        w2=self.page.locator(f'[data-bed-ward="{self.w2}"]')
+        expect(w1).to_contain_text('101');expect(w1).not_to_contain_text('201')
+        expect(w2).to_contain_text('201');expect(w2).not_to_contain_text('101')
+        expect(w2).to_contain_text('待补齐 3 张')
+        expect(w2).to_contain_text('2号楼')
+
+    def test_department_empty_history_and_bed_navigation(self):
+        self.seed_beds();self.page.reload();self.department(self.a)
+        expect(self.page.locator('[data-member-scope=all]')).to_contain_text('0')
+        expect(self.page.locator('#department-beds')).to_contain_text('0 张')
+        self.page.locator('#detail [data-close]').click();self.department()
+        self.page.locator(f'[data-bed-ward="{self.w2}"] [data-bed-maintain]').click()
+        expect(self.page.locator('#detail')).not_to_be_visible()
+        expect(self.page.locator('#list-table')).to_contain_text('5')
+        expect(self.page.locator('#list-table')).to_contain_text('二病区')
+        self.save('beds',dict(self.store.current(self.now)['beds'][self.beds[0]],department=self.a),self.now,self.beds[0])
+        self.asof(self.old);self.department()
+        expect(self.page.locator('#department-beds')).to_contain_text('7 张')
+
 
 if __name__=='__main__':
     unittest.main()
