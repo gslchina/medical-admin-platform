@@ -159,6 +159,44 @@ class PersonnelChanges(unittest.TestCase):
         self.save('departments',dict(department,director=''),'2026-03-01',self.department)
         self.assertEqual(self.view('2026-03-01')['data']['people'][0]['position'],'无')
 
+    def activity_xlsx(self,*records):
+        return workbook('activities',records,self.view('2026-01-01')['data'],'2026-01-01')
+
+    def test_activity_reimport_is_unchanged(self):
+        raw=self.activity_xlsx(self.activity())
+        first=preview(self.store,'activities',raw,'2026-01-01')
+        self.assertFalse(first['errors']);self.store.apply(first['changes'])
+        second=preview(self.store,'activities',raw,'2026-01-01')
+        self.assertEqual(second['errors'],[]);self.assertEqual(second['changes'],[])
+        self.assertEqual(second['items'][0]['status'],'无变化')
+        self.assertEqual(len(self.view('2026-02-01')['data']['activities']),1)
+
+    def test_activity_import_duplicate_rows_and_conflicts(self):
+        raw=self.activity_xlsx(self.activity(),self.activity())
+        result=preview(self.store,'activities',raw,'2026-01-01')
+        self.assertEqual(result['errors'],[]);self.assertEqual(len(result['changes']),1)
+        self.assertEqual([r['status'] for r in result['items']],['新增','无变化'])
+        conflict=preview(self.store,'activities',self.activity_xlsx(self.activity(),self.activity(end='2026-03-31')),'2026-01-01')
+        self.assertTrue(conflict['errors'])
+        self.assertEqual(len(self.view('2026-02-01')['data']['activities']),0)
+
+    def test_returned_activity_reimport_old_file_keeps_return(self):
+        raw=self.activity_xlsx(self.activity())
+        id=self.save('activities',self.activity())
+        self.save('activities',self.activity(returned='2026-02-15'),'2026-02-15',id)
+        result=preview(self.store,'activities',raw,'2026-02-16')
+        self.assertEqual(result['errors'],[]);self.assertEqual(result['changes'],[])
+        self.assertEqual(self.view('2026-02-16')['stats']['off_duty'],0)
+        changed=preview(self.store,'activities',self.activity_xlsx(self.activity(end='2026-03-31')),'2026-02-16')
+        self.assertTrue(changed['errors'])
+
+    def test_activity_import_keeps_distinct_overlapping_events(self):
+        raw=self.activity_xlsx(self.activity(),self.activity(kind='请假',destination='事假'),self.activity(start='2026-02-05'))
+        result=preview(self.store,'activities',raw,'2026-01-01')
+        self.assertEqual(result['errors'],[]);self.assertEqual(len(result['changes']),3)
+        self.store.apply(result['changes'])
+        self.assertEqual(self.view('2026-02-05')['stats']['off_duty'],1)
+
 
 class VersionMigration(unittest.TestCase):
     def test_v1_backup_and_lossless_idempotent_migration(self):

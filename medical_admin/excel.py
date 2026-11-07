@@ -74,7 +74,7 @@ def preview(store, entity, raw, at, sheet=None):
         if not any(columns): raise ValidationError('未识别表头，请下载模板后填写，表头须位于第一行')
         s=store.current(at)
         key={'people':'employee_no','departments':'name','wards':'name','beds':'number','contacts':'name','settings':'name'}.get(entity)
-        changes=[];errors=[];items=[];person_changes={}
+        changes=[];errors=[];items=[];person_changes={};activity_seen={}
         for n,values in enumerate(source,2):
             if all(v is None for v in values):continue
             try:
@@ -93,7 +93,11 @@ def preview(store, entity, raw, at, sheet=None):
                         if len(matches)!=1:raise ValidationError(f['label']+'未找到唯一对应记录：'+v+'；请先维护对应资料，并核对名称及生效日期')
                         v=matches[0]['id']
                     incoming[f['key']]=v
-                if entity=='allocations':
+                if entity=='activities':
+                    activity_key=tuple(incoming.get(k,'') for k in ('person','kind','start'))
+                    matches=[r for r in s[entity].values() if tuple(r.get(k,'') for k in ('person','kind','start'))==activity_key]
+                    if not matches and activity_key in activity_seen:matches=[activity_seen[activity_key]]
+                elif entity=='allocations':
                     matches=[r for r in s[entity].values() if r['ward']==incoming.get('ward') and r['department']==incoming.get('department')]
                 elif entity=='contacts' and incoming.get('person'):
                     person_id=incoming['person']
@@ -112,6 +116,9 @@ def preview(store, entity, raw, at, sheet=None):
                 data.update(incoming)
                 data=store.normalize(entity,data)
                 identical=old and all(old.get(f['key'],'')==data[f['key']] for f in fields)
+                if entity=='activities':
+                    if old and not identical:raise ValidationError('同一人员、类型和开始日期存在不同记录，请在界面核对并手动维护，避免重复或覆盖')
+                    activity_seen[activity_key]=data
                 if not identical:changes.append(dict(entity=entity,id=old['id'] if old else None,effective=at,data=data))
                 items.append(dict(row=n,status='无变化' if identical else ('更新' if old else '新增'),name=data.get('name') or data.get('number') or str(n)))
             except ValidationError as e:errors.append(dict(row=n,message=str(e)))
