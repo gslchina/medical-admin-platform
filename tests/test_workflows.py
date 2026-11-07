@@ -47,6 +47,14 @@ class Workflows(unittest.TestCase):
         p=self.person();self.stage(p,self.a,'2026-01-01','2026-03-31')
         with self.assertRaisesRegex(ValidationError,'重叠'):self.stage(p,self.b,'2026-03-31','2026-04-30')
         self.assertEqual(len(self.store.current('2026-01-01')['rotations']),1)
+    def test_department_counts_separate_pending_rotation(self):
+        p=self.person();self.stage(p,self.a,'2026-01-01','2026-01-31')
+        for at, rotating, pending in [('2026-01-31',1,0),('2026-02-01',0,1)]:
+            v=self.store.view(at);d=next(d for d in v['data']['departments'] if d['id']==self.a)
+            self.assertEqual(d['rotation_count'],rotating)
+            self.assertEqual(d.get('pending_rotation_count'),pending)
+            self.assertEqual(d['people_count'],1)
+            self.assertEqual(v['stats']['rotating'],sum(d['rotation_count'] for d in v['data']['departments']))
     def test_global_bed_uniqueness_and_transfer(self):
         bed=self.save('beds',dict(number='0001',ward=self.ward,department=self.a))
         with self.assertRaises(ValidationError):self.save('beds',dict(number='0001',ward=self.ward,department=self.b))

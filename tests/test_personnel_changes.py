@@ -7,7 +7,7 @@ from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
 from medical_admin.db import Store, ValidationError, ClosingConnection
-from medical_admin.excel import preview, workbook
+from medical_admin.excel import preview, workbook, report
 from medical_admin.schema import SCHEMAS, UNASSIGNED
 
 
@@ -41,6 +41,29 @@ class PersonnelChanges(unittest.TestCase):
         self.assertEqual(self.view('2026-01-01')['stats']['people'],2)
         with self.assertRaisesRegex(ValidationError,'正式定科'):
             self.save('people',dict(row,completed_date='2026-01-01'),id=person)
+
+    def test_department_on_duty_counts_follow_dated_records(self):
+        for number in ['0002','0003']:
+            self.save('people',dict(employee_no=number,name=number,category='医生',department=self.department,position='无',status='在职'))
+        first=self.save('activities',self.activity())
+        second=self.save('activities',self.activity(kind='请假',destination='事假'))
+        people=self.view('2026-02-01')['data']['people']
+        other=next(p['id'] for p in people if p['employee_no']=='0002')
+        self.save('activities',self.activity(person=other,kind='培训',off_duty='不脱岗'))
+        for id,kind,destination in [(first,'进修','某医院进修'),(second,'请假','事假')]:
+            self.save('activities',self.activity(kind=kind,destination=destination,returned='2026-02-15'),'2026-02-15',id)
+        for at,away,on in [('2026-02-14',1,2),('2026-02-15',0,3)]:
+            v=self.view(at);d=v['data']['departments'][0]
+            self.assertEqual(d['people_count'],3)
+            self.assertEqual(d['off_duty_count'],away)
+            self.assertEqual(d.get('on_duty_count'),on)
+            wb=load_workbook(io.BytesIO(report(v,'departments')))
+            headers=[c.value for c in wb.active[2]]
+            values={label:wb.active.cell(3,i+1).value for i,label in enumerate(headers)}
+            self.assertEqual(values.get('当前科室人数'),3)
+            self.assertEqual(values.get('其中脱岗'),away)
+            self.assertEqual(values.get('目前在岗'),on)
+            wb.close()
 
     def test_import_matches_existing_department_and_requires_missing(self):
         def xlsx(department, position='无', employee='0002'):

@@ -296,9 +296,11 @@ class Store:
         for d in s['departments'].values():
             members = [p for p in live if p['current_department']==d['id']]
             d['people_count']=len(members)
-            d['rotation_count']=sum(bool(p['rotation_label']) for p in members)
+            d['rotation_count']=sum(p['rotation_label']=='轮转' for p in members)
+            d['pending_rotation_count']=sum(p['rotation_label']=='到期待处理' for p in members)
             d['bed_count']=sum(b['count'] for b in allocations if b['department']==d['id'])
             d['off_duty_count']=sum(p['off_duty'] for p in members)
+            d['on_duty_count']=len(members)-d['off_duty_count']
         away_ids = {p['id'] for p in live if p['off_duty']}
         soon = (date.fromisoformat(at)+timedelta(days=30)).isoformat()
         returning = {p['id'] for p in live if p['off_duty'] and at<=p['return_expected']<=soon}

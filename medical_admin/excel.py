@@ -127,10 +127,10 @@ def report(view, kind):
     data=view['data'];names={k:{r['id']:r.get('name',r.get('number','')) for r in rows} for k,rows in data.items()}
     ws.append(['统计日期',view['date']])
     if kind=='departments':
-        ws.append(['科室','类别','主任','在职人数','其中轮转','开放床位','正高','副高','中级','初级','未定级','待补充'])
+        ws.append(['科室','类别','主任','当前科室人数','其中轮转','开放床位','正高','副高','中级','初级','未定级','待补充','其中脱岗','目前在岗','到期待处理'])
         for d in data['departments']:
             people=[p for p in data['people'] if p['status']=='在职' and p['current_department']==d['id']]
-            ws.append([d['name'],d['category'],names['people'].get(d['director'],''),d['people_count'],d['rotation_count'],d['bed_count']]+[sum((p['grade'] or '待补充')==g for p in people) for g in ['正高','副高','中级','初级','未定级','待补充']])
+            ws.append([d['name'],d['category'],names['people'].get(d['director'],''),d['people_count'],d['rotation_count'],d['bed_count']]+[sum((p['grade'] or '待补充')==g for p in people) for g in ['正高','副高','中级','初级','未定级','待补充']]+[d['off_duty_count'],d['on_duty_count'],d['pending_rotation_count']])
     else:
         ws.append(['病区','楼幢','楼层','科室','开放床位数','已录入明细','统计依据'])
         wards={r['id']:r for r in data['wards']}
