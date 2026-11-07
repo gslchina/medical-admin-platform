@@ -133,7 +133,7 @@ class WorkflowBrowser(unittest.TestCase):
 
     def test_editor_ignores_out_of_order_baselines(self):
         self.edit();pending=[]
-        self.page.route('**/api/state?date='+self.old,lambda route:pending.append(route))
+        self.page.route('**/api/state?date='+self.old,lambda route:pending.append(route),times=1)
         self.field('_effective').fill(self.old)
         self.page.wait_for_timeout(100)
         self.effective(self.recent)
@@ -264,6 +264,30 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertEqual(self.record()['department'],self.a)
         self.assertEqual(self.record()['grade'],'副高')
         self.assertEqual(self.record()['phone'],'新号码')
+
+    def test_bulk_transfer_keeps_captured_date_during_delayed_read(self):
+        self.asof(self.old)
+        self.page.evaluate("location.hash='data/people'")
+        self.page.locator(f'[data-select="{self.person}"]').check()
+        self.page.locator('[data-action=bulk]').click()
+        self.page.locator('#bulk-dept').select_option(self.a)
+        self.page.locator('#bulk-date').fill(self.old)
+        pending=[]
+        self.page.route('**/api/state?date='+self.old,lambda route:pending.append(route),times=1)
+        self.page.locator('#bulk-save').click()
+        self.page.wait_for_timeout(100)
+        self.assertEqual(len(pending),1)
+        self.page.locator('#bulk-date').fill(self.now)
+        dialogs=[]
+        def accept(dialog):
+            dialogs.append(dialog.message);dialog.accept()
+        self.page.once('dialog',accept)
+        pending[0].continue_()
+        expect(self.page.locator('#utility')).not_to_be_visible()
+        self.assertIn(self.old,dialogs[0])
+        self.assertEqual(self.record()['grade'],'副高')
+        self.assertEqual(self.record()['phone'],'新号码')
+        self.assertEqual(self.record()['department'],self.b)
 
     def test_query_change_history_export_journey(self):
         from openpyxl import load_workbook
