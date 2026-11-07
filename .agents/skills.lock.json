@@ -169,6 +169,18 @@
         "LICENSE-SOURCE.md": "8e105fa9409647aac453e17321b9019e834b9e06d2760aacd18c0ed375e9641b",
         "SKILL.md": "f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f"
       }
+    },
+    {
+      "name": "humanizer",
+      "repository": "https://github.com/blader/humanizer",
+      "commit": "0ef9fe5bc3572734fd3ae6c448fe00a30cd5dcf0",
+      "upstream_path": ".",
+      "adaptation": "None; installed SKILL.md, LICENSE and agents/ metadata only; no runtime dependencies",
+      "files_sha256": {
+        "LICENSE": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96",
+        "SKILL.md": "0612f1dfb1672b0ea9b97e139bf1f06cabe98d8b27424fe8ff01e1fb4cc99cad",
+        "agents/openai.yaml": "9d87ff83149a04f86a372948b8ee35fa249de20923867bbc2a49304290aad736"
+      }
     }
   ]
 }
