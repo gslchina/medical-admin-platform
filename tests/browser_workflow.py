@@ -243,5 +243,57 @@ class WorkflowBrowser(unittest.TestCase):
         expect(self.page.locator('#department-beds')).to_contain_text('7 张')
 
 
+    def seed_contacts(self):
+        self.contact=self.save('contacts',dict(name='总值班',kind='公用',group='医务科',phone='固定电话-100',
+            extra='夜间应急：短号800',status='启用'),self.old)
+        self.linked=self.save('contacts',dict(name='医生关联项',kind='个人',person=self.person,status='启用',extra='专线用途'),self.old)
+
+    def search(self,text):
+        self.page.evaluate("location.hash='dashboard'")
+        self.page.locator('#global-search').fill(text)
+        return self.page.locator('#global-results')
+
+    def test_search_functional_department_and_phone_purpose(self):
+        self.seed_contacts();self.page.reload()
+        for text in ['医务科','总值班','夜间']:
+            results=self.search(text)
+            expect(results).to_contain_text('固定电话-100')
+            expect(results).to_contain_text('夜间应急')
+        self.page.evaluate("location.hash='contacts'")
+        self.page.locator('#search').fill('医务科')
+        expect(self.page.locator('#list-table')).to_contain_text('固定电话-100')
+        expect(self.page.locator('#list-table')).to_contain_text('夜间应急')
+
+    def test_search_linked_phone_uses_view_date(self):
+        self.seed_contacts();self.page.reload()
+        result=self.search('测试医生')
+        expect(result.locator(f'[data-detail=people][data-id="{self.person}"]')).to_have_count(1)
+        expect(result).to_contain_text('新号码')
+        self.asof(self.old)
+        self.page.locator('#global-search').fill('0001')
+        expect(self.page.locator('#global-results')).to_contain_text('旧号码')
+        expect(self.page.locator('#global-results')).not_to_contain_text('新号码')
+
+    def test_filtered_export_matches_visible_people_and_contacts(self):
+        from openpyxl import load_workbook
+        self.seed_members();self.seed_contacts();self.page.reload()
+        self.page.evaluate("location.hash='data/people'")
+        self.page.locator('#filter').select_option(self.b)
+        self.page.locator('#grade-filter').select_option('中级')
+        expect(self.page.locator('#row-count')).to_have_text('1 条记录')
+        with self.page.expect_download() as dl:self.page.locator('[data-action=export]').click()
+        file=Path(self.temp.name)/'people.xlsx';dl.value.save_as(file)
+        wb=load_workbook(file);self.assertEqual(wb.active.max_row,2)
+        self.assertEqual(wb.active['A2'].value,'0002');wb.close()
+        self.page.evaluate("location.hash='contacts'")
+        self.page.locator('#filter').select_option('医务科');self.page.locator('#search').fill('夜间')
+        expect(self.page.locator('#row-count')).to_have_text('1 条记录')
+        with self.page.expect_download() as dl:self.page.locator('[data-action=export]').click()
+        file=Path(self.temp.name)/'contacts.xlsx';dl.value.save_as(file)
+        wb=load_workbook(file);self.assertEqual(wb.active.max_row,2)
+        self.assertEqual(wb.active['A2'].value,'总值班')
+        self.assertEqual(wb['填写说明']['B1'].value,self.now);wb.close()
+
+
 if __name__=='__main__':
     unittest.main()

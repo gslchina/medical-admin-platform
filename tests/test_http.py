@@ -95,6 +95,24 @@ class HttpWorkflow(unittest.TestCase):
         wb=load_workbook(io.BytesIO(raw));self.assertEqual(wb.active['A3'].value,'内科');wb.close()
         raw=self.request('/api/export?entity=people&template=1&date=2026-01-01')
         wb=load_workbook(io.BytesIO(raw));self.assertEqual(wb.active['A1'].value,'工号');wb.close()
+    def test_filtered_contacts_export_uses_historical_projection(self):
+        department=self.add('内科')['ids'][0]
+        def save(kind,data,at='2026-01-01',id=None):
+            return self.request('/api/save',dict(changes=[dict(entity=kind,data=data,effective=at,id=id)]))['ids'][0]
+        person=save('people',dict(employee_no='0001',name='测试医生',category='医生',department=department,position='无',status='在职',phone='旧号码'))
+        raw=self.request('/api/state?date=2026-01-01')['data']['people'][0]
+        save('people',dict(raw,phone='新号码'),'2026-02-01',person)
+        contact=save('contacts',dict(name='总值班',kind='公用',group='医务科',phone='100',extra='夜间800',status='启用'))
+        save('contacts',dict(name='无关',kind='公用',group='后勤',phone='200',status='启用'))
+        for at,phone in [('2026-01-01','旧号码'),('2026-02-01','新号码')]:
+            raw=self.request('/api/export?entity=contacts&date='+at+'&ids='+person+','+contact)
+            wb=load_workbook(io.BytesIO(raw));headers=[c.value for c in wb.active[1]]
+            rows=[dict(zip(headers,values)) for values in wb.active.iter_rows(min_row=2,values_only=True)]
+            self.assertEqual(len(rows),2)
+            self.assertEqual({r['联系人／电话名称'] for r in rows},{'测试医生','总值班'})
+            self.assertEqual(next(r['手机号／固定电话'] for r in rows if r['联系人／电话名称']=='测试医生'),phone)
+            wb.close()
+
     def test_latest_batch_undo_and_stale_revision(self):
         saved=self.add('内科');v=self.request('/api/state?date=2026-01-01')
         self.request('/api/undo',dict(batch=saved['batch'],revision=v['revision']))
