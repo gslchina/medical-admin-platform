@@ -142,4 +142,20 @@ class Workflows(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError,'人员档案'):
             self.save('contacts',dict(name='张三',kind='个人',person=p,phone='456',status='启用'))
 
+    def test_initial_baseline_import_then_manual_change(self):
+        fresh=Store(Path(self.temp.name)/'fresh.sqlite3')
+        def xlsx(headers,rows):
+            wb=Workbook();wb.active.append(headers)
+            for row in rows:wb.active.append(row)
+            raw=io.BytesIO();wb.save(raw);return raw.getvalue()
+        departments=preview(fresh,'departments',xlsx(['科室名称','类别','状态'],[['新内科','临床','启用']]),'2026-01-01')
+        self.assertFalse(departments['errors']);fresh.apply(departments['changes'])
+        people=preview(fresh,'people',xlsx(['工号','姓名','人员类别','所属科室','职务','在职状态'],[['0001','初始人员','医生','新内科','无','在职']]),'2026-01-01')
+        self.assertFalse(people['errors']);person=fresh.apply(people['changes'])['ids'][0]
+        row=fresh.current('2026-01-01')['people'][person]
+        fresh.apply([dict(entity='people',id=person,effective='2026-02-01',data=dict(row,phone='手动新增号码',grade='副高'))])
+        self.assertEqual(fresh.current('2026-01-31')['people'][person]['phone'],'')
+        self.assertEqual(fresh.current('2026-02-01')['people'][person]['phone'],'手动新增号码')
+        self.assertEqual(len(fresh.history('people',person)),2)
+
 if __name__=='__main__':unittest.main()
