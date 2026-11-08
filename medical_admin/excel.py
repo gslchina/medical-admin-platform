@@ -129,11 +129,19 @@ def preview(store, entity, raw, at, sheet=None):
         return dict(changes=changes,items=items,errors=errors,sheets=wb.sheetnames)
     finally:wb.close()
 
-def report(view, kind):
-    wb=Workbook();ws=wb.active;ws.title='科室汇总' if kind=='departments' else '床位分配汇总'
+def report(view, kind, ids=None):
+    wb=Workbook();ws=wb.active;ws.title={'departments':'科室汇总','rotating':'当前轮转人员'}.get(kind,'床位分配汇总')
     data=view['data'];names={k:{r['id']:r.get('name',r.get('number','')) for r in rows} for k,rows in data.items()}
     ws.append(['统计日期',view['date']])
-    if kind=='departments':
+    if kind=='rotating':
+        ws.append(['工号','姓名','类别','当前轮转科室','当前阶段开始','当前阶段结束','职称','职务','电话','短号'])
+        selected=None if ids is None else set(ids)
+        stages={r['person']:r for r in data['rotations'] if r['status']=='有效' and r['start']<=view['date']<=r['end']}
+        for p in data['people']:
+            if p['status']!='在职' or p['rotation_label']!='轮转' or (selected is not None and p['id'] not in selected):continue
+            stage=stages[p['id']]
+            ws.append([p['employee_no'],p['name'],p['category'],names['departments'].get(p['current_department'],''),stage['start'],stage['end'],p['title'],p['position'],p['phone'],p['short_phone']])
+    elif kind=='departments':
         ws.append(['科室','类别','主任','当前科室人数','其中轮转','开放床位','正高','副高','中级','初级','未定级','待补充','其中脱岗','目前在岗','到期待处理'])
         for d in data['departments']:
             people=[p for p in data['people'] if p['status']=='在职' and p['current_department']==d['id']]

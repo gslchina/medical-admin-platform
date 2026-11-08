@@ -95,6 +95,40 @@ class HttpWorkflow(unittest.TestCase):
         wb=load_workbook(io.BytesIO(raw));self.assertEqual(wb.active['A3'].value,'内科');wb.close()
         raw=self.request('/api/export?entity=people&template=1&date=2026-01-01')
         wb=load_workbook(io.BytesIO(raw));self.assertEqual(wb.active['A1'].value,'工号');wb.close()
+
+    def test_theme_assets_are_available_before_login(self):
+        self.cookies.clear()
+        html=self.request('/').decode()
+        self.assertIn('href="/style.css"',html)
+        css=self.request('/style.css').decode()
+        self.assertIn('.app-header',css)
+        self.assertIn('.login-page',css)
+        self.assertIn('departmentWorkspace',self.request('/app.js').decode())
+
+    def test_empty_export_ids_are_an_empty_selection(self):
+        self.add('内科')
+        for suffix,expected in [('&ids=',1),('',2)]:
+            wb=load_workbook(io.BytesIO(self.request('/api/export?entity=departments&date=2026-01-01'+suffix)))
+            self.assertEqual(wb.active.max_row,expected);wb.close()
+
+    def test_current_rotation_report_projects_department_and_stage_at_date(self):
+        a=self.add('内科')['ids'][0];b=self.add('外科')['ids'][0]
+        def save(kind,data):
+            return self.request('/api/save',dict(changes=[dict(entity=kind,effective='2026-01-01',data=data)]))['ids'][0]
+        person=save('people',dict(employee_no='0001',name='轮转医生',category='医生',department='__unassigned__',position='无',status='在职'))
+        for department,start,end in [(a,'2026-01-01','2026-01-31'),(b,'2026-02-01','2026-02-28')]:
+            save('rotations',dict(person=person,department=department,start=start,end=end,status='有效'))
+        for at,dept,start,end in [('2026-01-15','内科','2026-01-01','2026-01-31'),('2026-02-15','外科','2026-02-01','2026-02-28')]:
+            for suffix,expected in [('',3),('&ids='+person,3),('&ids=',2),('&ids=unrelated',2)]:
+                wb=load_workbook(io.BytesIO(self.request('/api/report?kind=rotating&date='+at+suffix)))
+                self.assertEqual(wb.active.title,'当前轮转人员')
+                self.assertEqual(wb.active.max_row,expected)
+                if expected==3:
+                    headers=[c.value for c in wb.active[2]];row=dict(zip(headers,next(wb.active.iter_rows(min_row=3,values_only=True))))
+                    self.assertEqual((row['工号'],row['当前轮转科室'],row['当前阶段开始'],row['当前阶段结束']),('0001',dept,start,end))
+                wb.close()
+        wb=load_workbook(io.BytesIO(self.request('/api/report?kind=rotating&date=2026-03-01')))
+        self.assertEqual(wb.active.max_row,2);wb.close()
     def test_filtered_contacts_export_uses_historical_projection(self):
         department=self.add('内科')['ids'][0]
         def save(kind,data,at='2026-01-01',id=None):

@@ -66,6 +66,7 @@ with tempfile.TemporaryDirectory() as directory:
                 page.locator('nav a[href="#data"]').click()
                 page.locator('[data-go="data/activities"]').click()
                 page.locator('#activity-mode').select_option(mode)
+            page.locator('#content [data-go="data/departments"]').click()
             new('departments',dict(name='心内科',locations='1号楼 / 3层',category='临床'))
             page.locator('nav a[href="#data"]').click();page.get_by_role('button',name='新增科室',exact=False).click()
             effective('2026-01-01')
@@ -114,6 +115,7 @@ with tempfile.TemporaryDirectory() as directory:
             expect(page.locator('#detail-content')).to_contain_text('轮转计划')
             page.locator('#detail [data-edit="people"]').click()
             effective('2026-01-01')
+            page.locator('#person-more summary').click()
             page.locator('#editor [name=notes]').fill('详情页联动验证')
             submit_editor()
             expect(page.locator('#editor')).not_to_be_visible()
@@ -133,7 +135,7 @@ with tempfile.TemporaryDirectory() as directory:
             expect(page.locator('tbody tr').filter(has_text='001')).to_contain_text('心内科')
             # Register through the department, then verify individual and hospital views.
             assert page.locator('nav a[href="#people"]').count()==0
-            page.locator('nav a[href="#departments"]').click()
+            page.evaluate("location.hash='departments/list'")
             expect(page.locator('#page-title')).to_have_text('科室管理')
             page.locator('tbody tr').filter(has_text='心内科').get_by_role('button',name='详情',exact=True).click()
             page.locator('#detail').get_by_role('button',name='李医生',exact=True).first.click()
@@ -151,7 +153,9 @@ with tempfile.TemporaryDirectory() as directory:
             page.locator('#asof').fill('2026-01-06');page.locator('#asof').dispatch_event('change')
             page.locator('nav a[href="#dashboard"]').click()
             expect(page.locator('.personnel-overview')).to_have_count(0)
-            expect(page.locator('.stats + .columns')).to_have_count(1)
+            expect(page.locator('#department-directory')).to_have_count(0)
+            expect(page.locator('.overview-columns')).to_have_count(1)
+            expect(page.locator('#quick-contacts')).to_be_visible()
             arrangements('overdue')
             expect(page.locator('#row-count')).to_have_text('1 条记录')
             for width,height in [(1366,768),(390,844)]:
@@ -204,12 +208,14 @@ with tempfile.TemporaryDirectory() as directory:
             assert locked.request.get('http://127.0.0.1:18876/api/state').status==401
             assert locked.request.post('http://127.0.0.1:18876/api/save',data={'changes':[]}).status==401
             stranger.close()
+            page.locator('.account-menu summary').click()
             page.locator('#change-password').click()
             page.locator('#old-password').fill('browser-test-password-2026')
             page.locator('#new-password').fill('updated-browser-password-2026')
             page.locator('#repeat-password').fill('updated-browser-password-2026')
             with page.expect_navigation():page.locator('#password-form button[type=submit]').click()
             page.wait_for_selector('#nav a')
+            page.locator('.account-menu summary').click()
             page.locator('#logout').click()
             expect(page.locator('#login-title')).to_have_text('欢迎回来')
             page.locator('#password').fill('wrong-password');page.locator('#login-submit').click()

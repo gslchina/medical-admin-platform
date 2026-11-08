@@ -55,7 +55,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers();self.wfile.write(data)
     def route(self):
         parts=urllib.parse.urlsplit(self.path)
-        return parts.path,dict(urllib.parse.parse_qsl(parts.query))
+        return parts.path,dict(urllib.parse.parse_qsl(parts.query,keep_blank_values=True))
     def login_redirect(self, error=None, cookie=None):
         # A native form navigates on 303; no JSON response bridge is needed.
         self.send_response(303)
@@ -120,7 +120,8 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/history':return self.send(200,store.history(q.get('entity'),q.get('id')))
                 if path=='/api/backups':return self.send(200,[dict(name=p.name,size=p.stat().st_size) for p in sorted(self.server.backups.glob('*.sqlite3'),reverse=True)])
                 if path=='/api/report':
-                    return self.send(200,report(store.view(at),q.get('kind','departments')),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','汇总-'+at+'.xlsx')
+                    ids=q['ids'].split(',') if 'ids' in q else None
+                    return self.send(200,report(store.view(at),q.get('kind','departments'),ids),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','汇总-'+at+'.xlsx')
                 if path=='/api/export':
                     entity=q['entity'];view=store.view(at);rows=view['data'][entity]
                     if entity=='contacts' and q.get('template')!='1':
@@ -135,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
                     name=q['name']
                     if Path(name).name!=name or not name.endswith('.sqlite3'):raise ValidationError('备份名称无效')
                     return self.send(200,(self.server.backups/name).read_bytes(),'application/octet-stream',name)
-                files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/app.js':'app.js','/style.css':'style.css','/login.js':'login.js','/login.css':'login.css'}
+                files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/app.js':'app.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css'}
                 if path in files:
                     name=files[path];mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8'}[name.rsplit('.',1)[1]]
                     return self.send(200,(STATIC/name).read_bytes(),mime)

@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "title": "调整科室 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "department"
+    },
+    {
+      "width": 1440,
+      "title": "职称／职务变更 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "title"
+    },
+    {
+      "width": 1440,
+      "title": "在职状态变更 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "status"
+    },
+    {
+      "width": 1366,
+      "title": "调整科室 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "department"
+    },
+    {
+      "width": 1366,
+      "title": "职称／职务变更 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "title"
+    },
+    {
+      "width": 1366,
+      "title": "在职状态变更 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "status"
+    },
+    {
+      "width": 390,
+      "title": "调整科室 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "department"
+    },
+    {
+      "width": 390,
+      "title": "职称／职务变更 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "title"
+    },
+    {
+      "width": 390,
+      "title": "在职状态变更 · 虚拟人员001",
+      "bodyOverflow": false,
+      "dialogOverflow": false,
+      "focused": "status"
+    }
+  ],
+  "pageErrors": []
+}

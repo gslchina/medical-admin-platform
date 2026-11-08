@@ -1,0 +1,37 @@
+{
+  "scope": "temporary synthetic database, macOS Chrome",
+  "date": "2026-11-08",
+  "people": 1000,
+  "beds": 3000,
+  "versions": 5230,
+  "state_ms": [
+    35.57,
+    36.45,
+    34.71,
+    38.7,
+    35.15
+  ],
+  "state_median_ms": 35.57,
+  "login_to_dashboard_ms": 249.77,
+  "lists": [
+    {
+      "route": "data/people",
+      "initial_rows": 1000,
+      "render_ms": 71.37,
+      "filter_to_paint_ms": 23.5
+    },
+    {
+      "route": "beds/beds",
+      "initial_rows": 3000,
+      "render_ms": 185.16,
+      "filter_to_paint_ms": 14.8
+    },
+    {
+      "route": "contacts",
+      "initial_rows": 1000,
+      "render_ms": 64.86,
+      "filter_to_paint_ms": 18.9
+    }
+  ],
+  "page_errors": []
+}

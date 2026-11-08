@@ -81,7 +81,10 @@ class WorkflowBrowser(unittest.TestCase):
         expect(self.page.locator('#editor')).to_be_visible()
 
     def field(self,key):
-        return self.page.locator(f'#editor [name="{key}"]')
+        field=self.page.locator(f'#editor [name="{key}"]')
+        more=self.page.locator('#person-more')
+        if more.count() and not field.is_visible():more.locator('summary').click()
+        return field
 
     def effective(self,at,keep=True):
         handler=lambda dialog:dialog.accept() if keep else dialog.dismiss()
@@ -99,6 +102,193 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('#editor button[type=submit]').click()
         expect(self.page.locator('#editor')).not_to_be_visible()
 
+    def test_dashboard_people_and_departments_open_matching_status(self):
+        self.save('departments',dict(name='停用科室',category='医技',status='停用'),self.recent)
+        self.save('people',dict(employee_no='0099',name='离职人员',category='医生',department=self.a,
+            position='无',status='离职'),self.recent)
+        self.page.reload()
+        self.page.locator('.stat').nth(0).click()
+        expect(self.page.locator('#status-filter')).to_have_value('在职')
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(1)
+        expect(self.page.locator('#list-table')).not_to_contain_text('离职人员')
+        self.page.locator('#status-filter').select_option('')
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
+        self.page.evaluate("location.hash='dashboard'")
+        self.page.locator('.stat').nth(3).click()
+        expect(self.page.locator('#status-filter')).to_have_value('启用')
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
+        self.page.reload()
+        expect(self.page.locator('#status-filter')).to_have_value('启用')
+        self.page.locator('#status-filter').select_option('')
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(3)
+
+    def test_dashboard_beds_open_count_basis_before_number_details(self):
+        self.seed_beds();self.page.reload()
+        self.page.locator('.stat').nth(2).click()
+        expect(self.page.locator('#bed-summary')).to_be_visible()
+        expect(self.page.locator('#bed-summary')).to_contain_text('共 7 张')
+        expect(self.page.locator('#bed-summary')).to_contain_text('数量台账')
+        expect(self.page.locator('#bed-summary')).to_contain_text('床号待补齐 3 张')
+        expect(self.page.locator('#bed-summary tbody tr')).to_have_count(2)
+        self.page.reload()
+        expect(self.page.locator('#bed-summary')).to_contain_text('共 7 张')
+        self.page.locator('[data-tab=beds]').click()
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(4)
+
+    def test_dashboard_current_rotations_list_people_and_export_at_view_date(self):
+        from openpyxl import load_workbook
+        trainee=self.save('people',dict(employee_no='0088',name='轮转医生',category='医生',department='__unassigned__',
+            position='无',status='在职'),self.old)
+        for start,end in [(self.old,(date.today()-timedelta(days=1)).isoformat()),
+                          (self.now,(date.today()+timedelta(days=30)).isoformat())]:
+            self.save('rotations',dict(person=trainee,department=self.b,start=start,end=end,status='有效'),self.old)
+        self.page.reload()
+        self.page.evaluate("location.hash='rotations/current'")
+        expect(self.page.locator('#row-count')).to_have_text('1 人')
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(1)
+        expect(self.page.locator('#list-table')).to_contain_text('轮转医生')
+        with self.page.expect_download() as dl:self.page.locator('[data-action=export]').click()
+        file=Path(self.temp.name)/'rotating.xlsx';dl.value.save_as(file)
+        wb=load_workbook(file);self.assertEqual(wb.active.max_row,3)
+        headers=[c.value for c in wb.active[2]]
+        row=dict(zip(headers,next(wb.active.iter_rows(min_row=3,values_only=True))))
+        self.assertEqual((row['当前轮转科室'],row['当前阶段开始']),('外科',self.now));wb.close()
+        self.asof((date.today()+timedelta(days=31)).isoformat())
+        expect(self.page.locator('#row-count')).to_have_text('0 人')
+        expect(self.page.locator('[data-action=export]')).to_be_disabled()
+        self.page.locator('[data-go=rotations]').click()
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
+
+    def test_bed_tab_reclick_clears_department_scope(self):
+        self.seed_beds();self.page.reload()
+        self.page.locator('.stat').nth(2).click()
+        self.page.locator(f'#bed-summary [data-bed-maintain=beds][data-ward="{self.w1}"]').click()
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
+        self.page.locator('[data-tab=beds]').click()
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(4)
+
+    def test_home_workspace_selects_department_without_modal_and_keeps_scope_separate(self):
+        self.seed_members();self.seed_beds();self.page.reload();self.page.evaluate("location.hash='departments'")
+        self.page.locator(f'[data-workspace-department="{self.b}"]').click()
+        expect(self.page.locator('#workspace-department')).to_contain_text('外科')
+        expect(self.page.locator('#detail')).not_to_be_visible()
+        self.page.locator('[data-workspace-tab=people]').click()
+        expect(self.page.locator('#workspace-members .member-record')).to_have_count(3)
+        self.page.locator('[data-workspace-scope=on_duty]').click()
+        expect(self.page.locator('#workspace-members .member-record')).to_have_count(2)
+        self.page.locator('.workspace-tabs [data-workspace-tab=beds]').click()
+        expect(self.page.locator('#workspace-pane')).to_contain_text('待补齐 3 张')
+        self.page.locator(f'#workspace-pane [data-detail=beds][data-id="{self.beds[0]}"]').click()
+        expect(self.page.locator('#detail')).to_be_visible()
+        self.page.locator('#detail [data-close]').click()
+        expect(self.page.locator('.workspace-tabs [data-workspace-tab=beds]')).to_have_attribute('aria-pressed','true')
+        self.page.locator('[data-workspace-tab=people]').click()
+        expect(self.page.locator('#workspace-members .member-record')).to_have_count(2)
+        self.page.locator('[data-workspace-tab=archive]').click()
+        self.page.locator('[data-workspace-history]').click()
+        expect(self.page.locator('[data-department-tab=archive]')).to_have_attribute('aria-pressed','true')
+
+    def test_quick_contacts_use_real_enabled_records_and_follow_manual_phone_changes(self):
+        self.seed_contacts()
+        self.save('contacts',dict(name='停用公用号码',kind='公用',group='医务科',phone='停用100',status='停用'),self.old)
+        self.page.reload()
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('固定电话-100')
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('夜间应急')
+        expect(self.page.locator('#quick-contact-list')).not_to_contain_text('停用100')
+        self.page.locator('#quick-contact-search').fill('测试医生')
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('新号码')
+        self.page.locator(f'#quick-contact-list [data-detail=people][data-id="{self.person}"]').click()
+        self.page.locator('#detail [data-edit=people]').click()
+        self.field('phone').fill('快速联系新号码');self.submit()
+        self.page.locator('#detail [data-close]').click()
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('快速联系新号码')
+        self.asof(self.old)
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('旧号码')
+        expect(self.page.locator('#quick-contact-list')).not_to_contain_text('快速联系新号码')
+        self.save('people',dict(self.record(),status='离职'),self.now,self.person)
+        self.asof(self.now)
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('没有匹配')
+
+    def test_home_workspace_history_beds_and_mobile_picker(self):
+        self.seed_beds()
+        row=self.store.current(self.now)['beds'][self.beds[0]]
+        self.save('beds',dict(row,department=self.a),self.now,self.beds[0])
+        self.page.reload();self.page.evaluate("location.hash='departments'")
+        self.page.locator(f'[data-workspace-department="{self.b}"]').click()
+        expect(self.page.locator('.workspace-tabs [data-workspace-tab=beds]')).to_have_attribute('aria-pressed','true')
+        expect(self.page.locator('#workspace-bed-total')).to_have_text('6 张')
+        self.asof(self.old)
+        expect(self.page.locator('#workspace-bed-total')).to_have_text('7 张')
+        self.page.set_viewport_size(dict(width=390,height=844))
+        self.page.locator('#department-picker').select_option(self.a)
+        expect(self.page.locator('#workspace-title')).to_have_text('内科')
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+
+    def test_home_workspace_empty_history_and_directory_no_match(self):
+        self.page.evaluate("location.hash='departments'")
+        self.page.locator('#department-search').fill('不存在科室')
+        expect(self.page.locator('#department-directory-list')).to_contain_text('没有匹配科室')
+        self.page.locator('#department-search').fill('')
+        self.page.evaluate("location.hash='dashboard'")
+        self.page.locator('#quick-contact-search').fill('没有此号码')
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('没有匹配')
+        self.page.evaluate("location.hash='departments'")
+        self.asof((date.today()-timedelta(days=100)).isoformat())
+        expect(self.page.locator('#workspace-department')).to_contain_text('暂无启用科室')
+        expect(self.page.locator('#department-picker option')).to_have_count(0)
+
+    def test_home_workspace_keyboard_keeps_focus_after_switching_section(self):
+        self.page.evaluate("location.hash='departments'")
+        button=self.page.locator('.workspace-tabs [data-workspace-tab=people]')
+        button.focus();self.page.keyboard.press('Enter')
+        expect(button).to_have_attribute('aria-pressed','true')
+        expect(button).to_be_focused()
+        self.page.keyboard.press('Tab')
+        expect(self.page.locator('.workspace-tabs [data-workspace-tab=beds]')).to_be_focused()
+
+    def test_department_workspace_switches_sections_and_restores_bed_tab(self):
+        self.seed_members();self.seed_beds();self.seed_contacts();self.page.reload();self.department()
+        self.assertGreater(self.page.locator('#detail').bounding_box()['width'],1000)
+        expect(self.page.locator('#department-members')).to_be_visible()
+        expect(self.page.locator('#department-beds')).not_to_be_visible()
+        self.page.locator('[data-department-tab=beds]').click()
+        expect(self.page.locator('#department-beds')).to_be_visible()
+        expect(self.page.locator('#department-members')).not_to_be_visible()
+        self.page.locator(f'#department-beds [data-detail=beds][data-id="{self.beds[0]}"]').click()
+        self.page.locator('#detail-back').click()
+        expect(self.page.locator('[data-department-tab=beds]')).to_have_attribute('aria-pressed','true')
+        expect(self.page.locator('#department-beds')).to_be_visible()
+        self.page.locator('[data-department-tab=contacts]').click()
+        expect(self.page.locator('#department-contacts')).to_contain_text('新号码')
+        self.page.locator('[data-department-tab=contacts]').focus()
+        self.page.keyboard.press('Enter')
+        expect(self.page.locator('#department-contacts')).to_be_visible()
+        self.page.locator('[data-department-tab=archive]').click()
+        self.page.locator('#detail summary').filter(has_text='科室基本资料').click()
+        expect(self.page.locator('#department-archive')).to_contain_text('外科')
+        self.page.locator('#detail [data-close]').click()
+        self.asof(self.old);self.department()
+        self.page.locator('[data-department-tab=people]').click()
+        expect(self.page.locator('#department-members')).not_to_contain_text('测试医生')
+
+    def test_confirmed_pages_separate_overview_and_department_directory(self):
+        expect(self.page.locator('#department-directory')).to_have_count(0)
+        expect(self.page.locator('.overview-columns')).to_be_visible()
+        expect(self.page.locator('#quick-contacts')).to_be_visible()
+        expect(self.page.locator('.stat-label')).to_have_text(['在职人员','目前在岗','开放床位','启用科室'])
+        self.page.locator('[data-overview-department]').first.click()
+        expect(self.page.locator('#department-directory')).to_be_visible()
+        expect(self.page.locator('#workspace-department')).to_be_visible()
+        expect(self.page.locator('.stat')).to_have_count(0)
+        self.page.locator('#nav a[href="#dashboard"]').click()
+        expect(self.page.locator('#department-directory')).to_have_count(0)
+
+    def test_overview_on_duty_card_excludes_detached_people(self):
+        self.seed_members();self.page.reload()
+        self.page.locator('.stat').nth(1).click()
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
+        expect(self.page.locator('#list-table')).not_to_contain_text('测试医生')
+
     def test_settled_person_edit(self):
         self.edit();self.field('phone').fill('今天电话');self.submit()
         self.assertEqual(self.record()['phone'],'今天电话')
@@ -108,6 +298,32 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('#editor button[type=submit]').click()
         expect(self.page.locator('#form-error')).to_contain_text('生效日期')
 
+    def test_top_navigation_and_account_menu_work_on_desktop_and_mobile(self):
+        for width,height in [(1366,768),(390,844)]:
+            self.page.set_viewport_size(dict(width=width,height=height))
+            expect(self.page.locator('.app-header #nav a')).to_have_count(6)
+            self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            for route in ['departments','beds','rotations','contacts','data','dashboard']:
+                self.page.locator(f'#nav a[href="#{route}"]').click()
+                expect(self.page.locator(f'#nav a[href="#{route}"]')).to_have_class('active')
+            self.page.locator('.account-menu summary').click()
+            expect(self.page.locator('#change-password')).to_be_visible()
+            expect(self.page.locator('#logout')).to_be_visible()
+            expect(self.page.locator('#shutdown')).to_be_visible()
+            self.page.locator('#change-password').click()
+            expect(self.page.locator('#password-form')).to_be_visible()
+            self.page.locator('#utility [data-close]').click()
+            if self.page.locator('.account-menu').evaluate('(d)=>d.open'):
+                self.page.locator('.account-menu summary').click()
+        self.page.locator('.account-menu summary').focus()
+        self.page.keyboard.press('Enter')
+        self.page.locator('#logout').click()
+        expect(self.page.locator('#password')).to_be_visible()
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        self.page.locator('#password').fill('workflow-test-password')
+        self.page.locator('#login-submit').click()
+        expect(self.page.locator('.app-header #nav a')).to_have_count(6)
+
     def test_historical_edit_baseline(self):
         self.asof(self.old);self.edit()
         expect(self.field('_effective')).to_have_value(self.now)
@@ -116,6 +332,27 @@ class WorkflowBrowser(unittest.TestCase):
         self.field('phone').fill('今天电话');self.submit()
         self.assertEqual((self.record()['department'],self.record()['grade']),(self.b,'副高'))
         self.assertEqual(self.record(at=self.old)['phone'],'旧号码')
+
+    def test_history_query_keeps_last_selected_date_when_responses_reverse(self):
+        self.page.evaluate("location.hash='contacts'")
+        expect(self.page.locator('#list-table')).to_contain_text('新号码')
+        pending=[]
+        self.page.route('**/api/state?date='+self.old,lambda route:pending.append(route),times=1)
+        self.page.locator('#asof').fill(self.old)
+        for _ in range(40):
+            if pending:break
+            self.page.wait_for_timeout(25)
+        self.assertEqual(len(pending),1)
+        with self.page.expect_response(lambda response:'/api/state?date='+self.now in response.url):
+            self.page.locator('#asof').fill(self.now)
+        expect(self.page.locator('#footer-date')).to_contain_text(self.now)
+        with self.page.expect_response(lambda response:'/api/state?date='+self.old in response.url):
+            pending[0].continue_()
+        self.page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+        expect(self.page.locator('#asof')).to_have_value(self.now)
+        expect(self.page.locator('#footer-date')).to_contain_text(self.now)
+        expect(self.page.locator('#list-table')).to_contain_text('新号码')
+        expect(self.page.locator('#list-table')).not_to_contain_text('旧号码')
 
     def test_effective_date_change_keeps_only_intended_edits(self):
         self.edit();self.field('phone').fill('有意修改')
@@ -184,8 +421,114 @@ class WorkflowBrowser(unittest.TestCase):
         self.asof(self.old)
         expect(self.page.locator('#list-table')).to_contain_text('旧号码')
 
+    def test_existing_person_editor_prioritizes_common_fields_without_losing_archive(self):
+        self.save('people',dict(self.record(),college='原院校',specialty='原专业'),self.recent,self.person)
+        self.page.reload();self.edit()
+        for key in ['department','title','grade','position','phone','short_phone']:
+            expect(self.page.locator(f'#editor [name="{key}"]')).to_be_visible()
+        expect(self.page.locator('#editor [name=college]')).not_to_be_visible()
+        self.field('phone').fill('快捷维护电话');self.submit()
+        self.assertEqual((self.record()['college'],self.record()['specialty']),('原院校','原专业'))
+        self.assertEqual(self.record()['phone'],'快捷维护电话')
+        self.edit();self.page.locator('#person-more summary').click()
+        expect(self.page.locator('#editor [name=college]')).to_have_value('原院校')
+
+    def test_new_person_and_settlement_keep_full_editor(self):
+        self.page.evaluate("location.hash='data/people'")
+        self.page.locator('[data-new=people]').first.click()
+        expect(self.page.locator('#editor [name=college]')).to_be_visible()
+        expect(self.page.locator('#editor [name=completed_date]')).to_be_visible()
+        self.page.locator('#editor [data-close=editor]').first.click()
+        self.page.locator(f'#list-table [data-detail=people][data-id="{self.person}"]').first.click()
+        self.page.locator('#detail [data-settle]').click()
+        expect(self.page.locator('#editor [name=completed_date]')).to_be_visible()
+
+    def test_detail_back_restores_department_scope_and_list_filters(self):
+        self.seed_members();self.page.reload()
+        self.page.set_viewport_size(dict(width=1366,height=600))
+        self.page.evaluate("location.hash='departments/list'")
+        self.page.locator('#search').fill('外科');self.page.locator('#filter').select_option('临床')
+        self.page.locator(f'#list-table [data-detail=departments][data-id="{self.b}"]').first.click()
+        self.page.locator('[data-member-scope=off_duty]').click()
+        archive=self.page.locator('#detail details.detail-section').filter(has=self.page.get_by_text('科室基本资料',exact=True))
+        self.page.locator('[data-department-tab=archive]').click()
+        archive.locator('summary').click()
+        self.page.locator('[data-department-tab=people]').click()
+        scroll=self.page.locator('#detail').evaluate('(d)=>{d.scrollTop=120;return d.scrollTop}')
+        self.page.locator('#detail').get_by_role('button',name='测试医生',exact=True).first.click()
+        expect(self.page.locator('#detail')).to_have_js_property('scrollTop',0)
+        expect(self.page.locator('#detail-back')).to_contain_text('外科')
+        self.page.locator('#detail').evaluate('(d)=>d.scrollTop=d.scrollHeight')
+        expect(self.page.locator('#detail-back')).to_be_in_viewport()
+        self.page.locator('#detail-back').click()
+        expect(self.page.locator('#detail-title')).to_have_text('外科')
+        expect(self.page.locator('[data-member-scope=off_duty]')).to_have_class('active')
+        expect(self.page.locator('#department-members .member-record')).to_have_count(1)
+        expect(archive).to_have_attribute('open','')
+        expect(self.page.locator('#detail')).to_have_js_property('scrollTop',scroll)
+        self.page.locator('#detail [data-close]').click()
+        expect(self.page.locator('#search')).to_have_value('外科')
+        expect(self.page.locator('#filter')).to_have_value('临床')
+
+    def test_detail_back_reads_saved_changes_and_clears_after_close(self):
+        self.department()
+        self.page.locator('#detail').get_by_role('button',name='测试医生',exact=True).first.click()
+        self.page.locator('#detail [data-edit=people]').click()
+        self.field('phone').fill('返回后新电话');self.submit()
+        self.page.locator('#detail-back').click()
+        expect(self.page.locator('#detail-title')).to_have_text('外科')
+        expect(self.page.locator('#detail-content')).to_contain_text('返回后新电话')
+        expect(self.page.locator('#detail-back')).not_to_be_visible()
+        self.page.locator('#detail [data-close]').click();self.department(self.a)
+        expect(self.page.locator('#detail-back')).not_to_be_visible()
+
+    def test_detail_back_ignores_late_child_history(self):
+        self.department();pending=[]
+        pattern='**/api/history?entity=people&id='+self.person
+        self.page.route(pattern,lambda route:pending.append(route),times=1)
+        self.page.locator('#detail').get_by_role('button',name='测试医生',exact=True).first.click()
+        for _ in range(40):
+            if pending:break
+            self.page.wait_for_timeout(25)
+        self.assertEqual(len(pending),1)
+        self.page.locator('#detail-back').click()
+        expect(self.page.locator('#detail-title')).to_have_text('外科')
+        with self.page.expect_response(lambda response:'/api/history?entity=people&id='+self.person in response.url):
+            pending[0].continue_()
+        self.page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+        expect(self.page.locator('#detail-title')).to_have_text('外科')
+        expect(self.page.locator('#detail-back')).not_to_be_visible()
+
+    def test_detail_back_late_parent_history_preserves_new_interaction(self):
+        self.seed_members();self.page.reload()
+        self.page.set_viewport_size(dict(width=1366,height=600));self.department()
+        archive=self.page.locator('#detail details.detail-section').filter(has=self.page.get_by_text('科室基本资料',exact=True))
+        self.page.locator('[data-department-tab=archive]').click()
+        archive.locator('summary').click()
+        self.page.locator('[data-department-tab=people]').click()
+        self.page.locator('#detail').evaluate('(d)=>d.scrollTop=180')
+        self.page.locator('#detail').get_by_role('button',name='测试医生',exact=True).first.click()
+        pending=[]
+        self.page.route('**/api/history?entity=departments&id='+self.b,lambda route:pending.append(route),times=1)
+        self.page.locator('#detail-back').click()
+        expect(self.page.locator('#detail-title')).to_have_text('外科')
+        for _ in range(40):
+            if pending:break
+            self.page.wait_for_timeout(25)
+        self.assertEqual(len(pending),1)
+        self.page.locator('[data-department-tab=archive]').click()
+        archive.locator('summary').click()
+        self.page.locator('[data-department-tab=contacts]').click()
+        self.page.locator('#detail').evaluate('(d)=>d.scrollTop=0')
+        with self.page.expect_response(lambda response:'/api/history?entity=departments&id='+self.b in response.url):
+            pending[0].continue_()
+        self.page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+        expect(self.page.locator('#detail')).to_have_js_property('scrollTop',0)
+        self.assertFalse(archive.evaluate('(d)=>d.open'))
+        expect(self.page.locator('[data-department-tab=contacts]')).to_have_attribute('aria-pressed','true')
+
     def department(self,id=None):
-        self.page.evaluate("location.hash='departments'")
+        self.page.evaluate("location.hash='departments/list'")
         self.page.locator(f'#list-table [data-detail=departments][data-id="{id or self.b}"]').first.click()
         expect(self.page.locator('#detail')).to_be_visible()
 
@@ -237,6 +580,7 @@ class WorkflowBrowser(unittest.TestCase):
         expect(self.page.locator('[data-member-scope=all]')).to_contain_text('0')
         expect(self.page.locator('#department-beds')).to_contain_text('0 张')
         self.page.locator('#detail [data-close]').click();self.department()
+        self.page.locator('[data-department-tab=beds]').click()
         self.page.locator(f'[data-bed-ward="{self.w2}"] [data-bed-maintain]').click()
         expect(self.page.locator('#detail')).not_to_be_visible()
         expect(self.page.locator('#list-table')).to_contain_text('5')
@@ -334,9 +678,10 @@ class WorkflowBrowser(unittest.TestCase):
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             self.assertTrue(self.page.locator('#detail').evaluate('(d)=>d.scrollWidth<=d.clientWidth'))
             self.page.screenshot(path=str(output/f'department-{width}.png'))
+            self.page.locator('[data-department-tab=beds]').click()
             self.page.locator('#department-beds').scroll_into_view_if_needed()
             self.page.screenshot(path=str(output/f'beds-{width}.png'))
-            self.page.locator('.department-header').scroll_into_view_if_needed()
+            self.page.locator('[data-department-tab=people]').click()
         self.page.locator('#detail [data-close]').click();self.edit();self.field('phone').fill('核对电话号码')
         self.page.locator('#editor button[type=submit]').click();expect(self.page.locator('#edit-preview')).to_be_visible()
         for width,height in [(1366,768),(1440,1050),(390,844)]:
@@ -396,6 +741,149 @@ class WorkflowBrowser(unittest.TestCase):
         wb=load_workbook(file);self.assertEqual(wb.active.max_row,2)
         self.assertEqual(wb.active['A2'].value,'总值班')
         self.assertEqual(wb['填写说明']['B1'].value,self.now);wb.close()
+
+
+    def test_named_navigation_dialogs_and_keyboard_sort_focus(self):
+        expect(self.page.get_by_role('link',name='返回全院总览')).to_be_visible()
+        self.page.locator('#nav a[href="#data"]').click()
+        expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('数据管理')
+        self.page.evaluate("location.hash='data/people'")
+        sort=self.page.locator('[data-sort="name"]')
+        sort.focus();sort.press('Enter')
+        expect(self.page.locator('th[aria-sort="ascending"]')).to_contain_text('姓名')
+        expect(self.page.locator('[data-sort="name"]')).to_be_focused()
+        self.page.locator('[data-sort="name"]').press('Enter')
+        expect(self.page.locator('th[aria-sort="descending"]')).to_contain_text('姓名')
+        self.page.locator('[data-new="people"]').click()
+        expect(self.page.get_by_role('dialog',name='新增人员')).to_be_visible()
+        self.page.locator('#editor .close').click()
+        self.page.locator(f'[data-detail="people"][data-id="{self.person}"]').first.click()
+        expect(self.page.get_by_role('dialog',name='测试医生')).to_be_visible()
+        self.page.locator('#detail [data-close]').click()
+        self.page.evaluate("location.hash='data/exchange'")
+        self.page.locator('[data-import="people"]').click()
+        expect(self.page.get_by_role('dialog',name='导入人员')).to_be_visible()
+
+    def test_skip_to_content_keeps_route_and_search(self):
+        self.page.evaluate("location.hash='data/people'")
+        self.page.locator('#search').fill('测试医生')
+        self.page.locator('.skip-link').focus()
+        self.page.locator('.skip-link').press('Enter')
+        expect(self.page).to_have_url(self.url+'/#data/people')
+        expect(self.page.locator('#main-content')).to_be_focused()
+        expect(self.page.locator('#search')).to_have_value('测试医生')
+
+    def test_mobile_data_section_picker_preserves_all_sections(self):
+        self.page.set_viewport_size({'width':390,'height':844})
+        self.page.evaluate("location.hash='data/people'")
+        picker=self.page.get_by_role('combobox',name='资料分区')
+        picker.select_option('exchange')
+        expect(self.page.locator('[data-import="people"]')).to_be_visible()
+        self.page.get_by_role('combobox',name='资料分区').select_option('people')
+        expect(self.page.locator('#list-table')).to_be_visible()
+        expect(self.page.locator('[data-new="people"]')).to_be_visible()
+
+    def test_manual_maintenance_exchange_and_dated_confirmation(self):
+        self.page.evaluate("location.hash='data/people'")
+        self.page.wait_for_selector('#list-table')
+        self.assertEqual(self.page.locator('#actions [data-import]').count(),0)
+        self.page.locator('#actions [data-go="data/exchange"]').click()
+        expect(self.page.locator('[data-import="people"]')).to_be_visible()
+        self.asof(self.old)
+        self.edit()
+        self.field('phone').fill('待核对号码')
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#edit-preview')).to_contain_text('查看日期：'+self.old)
+        expect(self.page.locator('#edit-preview')).to_contain_text('本次生效日期：'+self.now)
+        # Preflight must remain read-only until the second confirmation.
+        self.assertEqual(self.record()['phone'],'新号码')
+
+    def test_bed_adjustment_returns_to_selected_department(self):
+        ward=self.save('wards',dict(name='测试病区',building='一号楼',floor='2层',count_mode='床位明细',status='启用'),self.old)
+        self.save('beds',dict(number='B001',ward=ward,department=self.b),self.old)
+        self.page.reload();self.page.wait_for_selector('#global-search')
+        self.page.evaluate("location.hash='departments'")
+        self.page.locator(f'[data-workspace-department="{self.b}"]').click()
+        self.page.locator('.workspace-tabs [data-workspace-tab="beds"]').click()
+        self.page.locator('#workspace-pane [data-bed-maintain]').click()
+        expect(self.page.locator('#filter')).to_have_value(ward)
+        expect(self.page.locator('#row-count')).to_have_text('1 条记录')
+        self.page.locator('[data-return-department]').click()
+        expect(self.page.locator('#workspace-title')).to_have_text('外科')
+        expect(self.page.locator('#workspace-bed-total')).to_have_text('1 张')
+
+
+    def open_person_change(self,kind):
+        self.page.evaluate("location.hash='data/people'")
+        self.page.locator(f'[data-detail="people"][data-id="{self.person}"]').first.click()
+        self.page.locator(f'[data-person-change="{kind}"]').click()
+        expect(self.page.locator('#editor')).to_be_visible()
+
+    def test_person_change_department_uses_today_baseline_and_keeps_archive(self):
+        self.asof(self.old)
+        self.open_person_change('department')
+        expect(self.field('department')).to_have_value(self.b)
+        expect(self.field('department')).to_be_focused()
+        expect(self.field('_effective')).to_have_value(self.now)
+        expect(self.page.locator('#person-more')).not_to_have_attribute('open','')
+        self.field('department').select_option(self.a)
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#edit-preview')).to_contain_text('外科')
+        expect(self.page.locator('#edit-preview')).to_contain_text('内科')
+        self.assertEqual(self.record()['department'],self.b)
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        row=self.record()
+        self.assertEqual(row['department'],self.a)
+        self.assertEqual((row['grade'],row['phone']),('副高','新号码'))
+        self.assertEqual(self.record(at=self.recent)['department'],self.b)
+
+    def test_person_change_professional_reloads_date_without_losing_mode(self):
+        self.open_person_change('professional')
+        expect(self.field('title')).to_be_focused()
+        self.field('title').fill('主任医师')
+        self.field('grade').select_option('正高')
+        self.field('position').fill('教学主任')
+        self.effective(self.recent,keep=True)
+        expect(self.field('title')).to_be_visible()
+        expect(self.field('title')).to_have_value('主任医师')
+        self.submit()
+        row=self.record()
+        self.assertEqual((row['title'],row['grade'],row['position']),('主任医师','正高','教学主任'))
+        self.assertEqual(row['phone'],'新号码')
+        self.assertEqual(row['department'],self.b)
+        self.assertEqual(self.record(at=self.old)['title'],'主治医师')
+
+    def test_person_change_retirement_keeps_history_and_no_preset(self):
+        self.open_person_change('status')
+        expect(self.field('status')).to_have_value('在职')
+        expect(self.field('status')).to_be_focused()
+        self.field('status').select_option('退休')
+        self.submit()
+        self.assertEqual(self.record()['status'],'退休')
+        self.assertEqual(self.record()['phone'],'新号码')
+        self.assertEqual(self.record(at=self.old)['status'],'在职')
+        self.assertEqual(self.store.view(self.now)['stats']['people'],0)
+
+    def test_person_change_director_retirement_refused_without_writes(self):
+        self.save('departments',dict(self.store.current(self.now)['departments'][self.b],director=self.person),self.now,self.b)
+        self.page.reload();self.page.wait_for_selector('#global-search')
+        before=len(self.store.history())
+        self.open_person_change('status')
+        self.field('status').select_option('离职')
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#form-error')).to_contain_text('主任')
+        self.assertEqual(self.record()['status'],'在职')
+        self.assertEqual(len(self.store.history()),before)
+
+    def test_person_change_invalid_folded_field_is_revealed(self):
+        self.open_person_change('department')
+        self.field('employee_no').fill('')
+        self.page.locator('#person-more summary').click()
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#editor [name="employee_no"]')).to_be_visible()
+        expect(self.page.locator('#editor [name="employee_no"]')).to_be_focused()
+        self.assertEqual(self.record()['employee_no'],'0001')
 
 
 if __name__=='__main__':
