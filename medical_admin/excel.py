@@ -2,7 +2,7 @@ import io
 from datetime import date, datetime
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
-from .schema import SCHEMAS, UNASSIGNED
+from .schema import SCHEMAS, UNASSIGNED, MOBILE
 from .db import ValidationError
 
 MAX_ROWS=5000
@@ -18,6 +18,8 @@ def workbook(entity, rows, state, at, template=False):
             if f['kind']=='ref' and v:
                 if entity=='people' and f['key']=='department' and v==UNASSIGNED:
                     vals.append('未定科');continue
+                if entity in ('allocations','beds') and v==MOBILE:
+                    vals.append('机动床位');continue
                 obj=next((x for x in state[f['options']] if x['id']==v),{})
                 v=obj.get('employee_no') if f['options']=='people' else obj.get('name','')
             vals.append(v)
@@ -38,13 +40,13 @@ def workbook(entity, rows, state, at, template=False):
         tip='必填' if f['required'] else '选填'
         if f['kind']=='ref':tip+='；填写工号' if f['options']=='people' else '；填写正式名称'
         if entity=='people' and f['key']=='department':tip+='；未定科人员明确填写“未定科”，其余科室须先建立'
-        if entity=='people' and f['key']=='position':tip+='；无职务填写“无”'
-        if f['kind']=='select':tip+='；'+ ' / '.join(f['options'])
+        if entity=='people' and f['key']=='position':tip+='；可留空'
+        if f['kind']=='select' or f['key']=='position':tip+='；'+ ' / '.join(f['options'])
         guide.append([f['label'],tip])
     if template:
         from openpyxl.worksheet.datavalidation import DataValidation
         for i,f in enumerate(fields,1):
-            if f['kind']=='select':
+            if f['kind']=='select' or f['key']=='position':
                 dv=DataValidation(type='list',formula1='"'+','.join(f['options'])+'"',allow_blank=not f['required'])
                 dv.errorTitle='选项不正确';dv.error='请选择下拉选项';dv.showErrorMessage=True
                 ws.add_data_validation(dv)
@@ -67,13 +69,15 @@ def preview(store, entity, raw, at, sheet=None):
         heads=next(source,None)
         if not heads: raise ValidationError('工作表为空')
         fields=SCHEMAS[entity]['fields']; by_label={f['label']:f for f in fields}
-        if entity=='people':by_label['定科／所属科室']=next(f for f in fields if f['key']=='department')
+        if entity=='people':
+            by_label['定科／所属科室']=next(f for f in fields if f['key']=='department')
+            by_label['具体职称']=next(f for f in fields if f['key']=='title')
         columns=[by_label.get(str(h).strip()) for h in heads]
         known=[f['key'] for f in columns if f]
         if len(set(known))!=len(known):raise ValidationError('存在重复表头，请每个字段只保留一列')
         if not any(columns): raise ValidationError('未识别表头，请下载模板后填写，表头须位于第一行')
         s=store.current(at)
-        key={'people':'employee_no','departments':'name','wards':'name','beds':'number','contacts':'name','settings':'name'}.get(entity)
+        key={'people':'employee_no','departments':'name','wards':'name','beds':'number','contacts':'name','settings':'name','buildings':'name'}.get(entity)
         changes=[];errors=[];items=[];person_changes={};activity_seen={}
         for n,values in enumerate(source,2):
             if all(v is None for v in values):continue
@@ -88,6 +92,8 @@ def preview(store, entity, raw, at, sheet=None):
                     if f['kind']=='ref':
                         if entity=='people' and f['key']=='department' and v=='未定科':
                             incoming[f['key']]=UNASSIGNED;continue
+                        if entity in ('allocations','beds') and f['key']=='department' and v=='机动床位':
+                            incoming[f['key']]=MOBILE;continue
                         target_key='employee_no' if f['options']=='people' else 'name'
                         matches=[r for r in s[f['options']].values() if r[target_key]==v]
                         if len(matches)!=1:raise ValidationError(f['label']+'未找到唯一对应记录：'+v+'；请先维护对应资料，并核对名称及生效日期')
@@ -97,6 +103,13 @@ def preview(store, entity, raw, at, sheet=None):
                     activity_key=tuple(incoming.get(k,'') for k in ('person','kind','start'))
                     matches=[r for r in s[entity].values() if tuple(r.get(k,'') for k in ('person','kind','start'))==activity_key]
                     if not matches and activity_key in activity_seen:matches=[activity_seen[activity_key]]
+                elif entity=='beds':
+                    matches=[r for r in s[entity].values() if r['number']==incoming.get('number')]
+                    if incoming.get('ward'):
+                        building=s['wards'][incoming['ward']]['building']
+                        matches=[r for r in matches if s['wards'][r['ward']]['building']==building]
+                    if len(matches)>1:
+                        raise ValidationError('床号在多个楼幢存在，请填写病区以明确楼幢')
                 elif entity=='allocations':
                     matches=[r for r in s[entity].values() if r['ward']==incoming.get('ward') and r['department']==incoming.get('department')]
                 elif entity=='contacts' and incoming.get('person'):
@@ -151,7 +164,7 @@ def report(view, kind, ids=None):
         wards={r['id']:r for r in data['wards']}
         for r in view['bed_summary']:
             w=wards[r['ward']]
-            ws.append([w['name'],w['building'],w['floor'],names['departments'][r['department']],r['count'],r['detail'],r['mode']])
+            ws.append([w['name'],w['building'],w['floor'],('机动床位' if r['department']==MOBILE else names['departments'][r['department']]),r['count'],r['detail'],r['mode']])
     for row in ws:
         for c in row:
             if isinstance(c.value,str):c.data_type='s'

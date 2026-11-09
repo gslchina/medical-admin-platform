@@ -30,10 +30,22 @@ class PersonnelChanges(unittest.TestCase):
     def view(self, at):
         return self.store.view(at)
 
+    def test_department_outgoing_study_deduplicates_and_follows_dates(self):
+        self.save('activities',self.activity())
+        self.save('activities',self.activity(destination='另一进修事项'))
+        def count(at):return self.view(at)['data']['departments'][0]['study_count']
+        self.assertEqual(count('2026-01-31'),0)
+        self.assertEqual(count('2026-02-10'),1)
+        self.assertEqual(count('2026-03-01'),1)
+        self.assertEqual(self.view('2026-02-10')['data']['departments'][0]['study_person_ids'],[self.person])
+        for a in self.view('2026-03-01')['data']['activities']:
+            self.save('activities',dict(a,returned='2026-03-02'),'2026-03-02',a['id'])
+        self.assertEqual(count('2026-03-02'),0)
+
     def test_required_fields_and_explicit_unassigned(self):
         data=dict(employee_no='0002',name='新员工',category='医技',status='在职',position='无')
         with self.assertRaisesRegex(ValidationError,'所属科室'):self.save('people',data)
-        with self.assertRaisesRegex(ValidationError,'职务'):self.save('people',dict(data,department=UNASSIGNED,position=''))
+        self.assertEqual(self.store.normalize('people',dict(data,department=UNASSIGNED,position=''))['position'],'')
         person=self.save('people',dict(data,department=UNASSIGNED))
         row=next(p for p in self.view('2026-01-01')['data']['people'] if p['id']==person)
         self.assertEqual(row['current_department'],'')
@@ -74,7 +86,7 @@ class PersonnelChanges(unittest.TestCase):
         self.assertFalse(result['errors']);self.store.apply(result['changes'])
         self.assertEqual(len(self.view('2026-01-01')['data']['departments']),1)
         self.assertEqual(result['changes'][0]['data']['department'],self.department)
-        for department,position in [('不存在科室','无'),(None,'无'),('心内科',None)]:
+        for department,position in [('不存在科室','无'),(None,'无')]:
             result=preview(self.store,'people',xlsx(department,position,employee='0003'),'2026-01-01')
             self.assertTrue(result['errors'])
         result=preview(self.store,'people',xlsx('未定科'),'2026-02-01')
@@ -214,14 +226,14 @@ class VersionMigration(unittest.TestCase):
                 c.execute('INSERT INTO versions VALUES(1,?,?,?,?,?,?,?)',('people','stable-id','2026-01-01',raw,'2026-01-01','初始','batch-1'))
                 c.execute("INSERT INTO audit VALUES(1,'2026-01-01','保存','原始审计')")
             store=Store(path)
-            backups=list((Path(folder)/'backups').glob('before-schema-1-to-2-*.sqlite3'))
+            backups=list((Path(folder)/'backups').glob('before-schema-1-to-3-*.sqlite3'))
             self.assertEqual(len(backups),1)
             with sqlite3.connect(backups[0], factory=ClosingConnection) as c:
                 self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'1')
                 self.assertEqual(c.execute('SELECT payload FROM versions').fetchone()[0],raw)
             with store.connect() as c:
                 self.assertEqual(c.execute('SELECT payload FROM versions').fetchone()[0],raw)
-                self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'2')
+                self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'3')
                 self.assertEqual(c.execute('SELECT detail FROM audit WHERE seq=1').fetchone()[0],'原始审计')
             view=store.view('2026-01-01')
             self.assertEqual(view['data']['people'][0]['id'],'stable-id')
@@ -229,4 +241,20 @@ class VersionMigration(unittest.TestCase):
             self.assertEqual(view['data']['activities'],[])
             revision=view['revision'];Store(path)
             self.assertEqual(store.view('2026-01-01')['revision'],revision)
-            self.assertEqual(len(list((Path(folder)/'backups').glob('before-schema-1-to-2-*'))),1)
+            self.assertEqual(len(list((Path(folder)/'backups').glob('before-schema-1-to-3-*'))),1)
+
+class OptionalPosition(unittest.TestCase):
+    def test_position_optional_and_options(self):
+        import tempfile
+        from pathlib import Path
+        from medical_admin.db import Store
+        from medical_admin.schema import SCHEMAS, UNASSIGNED
+        with tempfile.TemporaryDirectory() as folder:
+            s=Store(Path(folder)/'test.sqlite3')
+            s.apply([dict(entity='people',effective='2026-11-09',data=dict(employee_no='1',name='测试',category='医生',department=UNASSIGNED,status='在职'))])
+            p=s.view('2026-11-09')['data']['people'][0]
+            self.assertEqual(p['position'],'')
+            self.assertFalse(p['needs_completion'])
+            f=next(f for f in SCHEMAS['people']['fields'] if f['key']=='position')
+            self.assertFalse(f['required'])
+            self.assertEqual(f['options'],['科主任','副主任','主任助理','组长','科员'])

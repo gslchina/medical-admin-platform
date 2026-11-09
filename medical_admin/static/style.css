@@ -338,7 +338,7 @@ body:not(.login-page){padding-left:86px}
 #nav a{flex-direction:column;justify-content:center;gap:8px;min-height:75px;padding:10px 1px;border:1px solid transparent;font-size:11px;text-align:center;flex-shrink:0}#nav a .nav-icon{display:block;font-size:23px;width:auto;line-height:1.2}#nav a.active{border-color:#b58b53;background:linear-gradient(#79523b,#483123);box-shadow:inset 0 0 0 2px #302219}
 .account-menu{margin:0}.account-menu>summary{font-size:0;gap:3px}.account-menu>summary:after{font-size:12px}.account-popover{left:65px;right:auto;top:auto;bottom:0}
 .topbar{height:67px;border-bottom:1px solid #8e6a3d;padding:0 28px}.topbar #breadcrumb{font-family:"Songti SC",serif;font-size:17px;color:#ddbd8a;max-width:none}
-.overview-columns{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start}.overview-columns .table-wrap{max-height:510px}.overview-columns td{padding-top:17px;padding-bottom:17px}
+.overview-columns{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start}.overview-departments{overflow:visible}.overview-columns .table-wrap{max-height:none;overflow:visible}.overview-columns td{padding-top:10px;padding-bottom:10px}.overview-departments th{top:0;z-index:2}
 #quick-contact-search{width:100%;background:#efdbb7;color:#75502b;border:1px solid #ad814a;padding:9px 10px;font-size:12px}
 .workspace-directory{background:linear-gradient(90deg,#443426,#53402d,#403024);border-color:#9d7745}.workspace-directory-note{color:#bba078}.workspace-directory-search input{background:#32251c;color:#dec295;border-color:#86633c}.workspace-directory-search input::placeholder{color:#a88a63}
 .workspace-directory-item strong{color:#dec297}.workspace-directory-item small{color:#ac9069}.workspace-directory-item>span:last-child{color:#bea078}.workspace-directory-item:hover:not(.active){background:#a9783920}.workspace-directory-footer{border-color:#87643e}.workspace-directory-footer .quiet{color:#c3a272}.workspace-directory-heading{background:#35271f}
@@ -452,3 +452,8 @@ input::placeholder,textarea::placeholder,#global-search::placeholder,#quick-cont
  .person-change-context{padding:12px}
  .person-change-context strong,.person-change-context span{overflow-wrap:anywhere}
 }
+
+@media(max-width:760px){.overview-columns .table-wrap{overflow-x:auto}.overview-departments th{position:static}}
+
+.overview-departments table{white-space:normal}.overview-departments th,.overview-departments td{padding-left:12px;padding-right:12px}.overview-departments td:not(:first-child){white-space:nowrap}
+@media(max-width:760px){.overview-departments table{min-width:660px}}

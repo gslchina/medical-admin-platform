@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as directory:
+    screenshots=Path(directory)/'screenshots'; screenshots.mkdir()
     proc=subprocess.Popen([sys.executable,'-m','medical_admin.server','--no-browser','--port','18876','--data-dir',directory],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     try:
         for _ in range(50):
@@ -31,7 +32,7 @@ with tempfile.TemporaryDirectory() as directory:
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto('http://127.0.0.1:18876')
             expect(page.locator('#login-title')).to_have_text('设置管理员密码')
-            page.screenshot(path='/tmp/medical-login.png',full_page=True)
+            page.screenshot(path=str(screenshots/'medical-login.png'),full_page=True)
             for width,height in [(1366,768),(390,844)]:
                 page.set_viewport_size({'width':width,'height':height})
                 assert page.evaluate('() => document.documentElement.scrollWidth <= innerWidth')
@@ -67,13 +68,16 @@ with tempfile.TemporaryDirectory() as directory:
                 page.locator('[data-go="data/activities"]').click()
                 page.locator('#activity-mode').select_option(mode)
             page.locator('#content [data-go="data/departments"]').click()
+            page.locator('[data-go="data/buildings"]').click()
+            new('buildings',dict(name='1号楼',floors='10'))
+            page.locator('[data-go="data/departments"]').click()
             new('departments',dict(name='心内科',locations='1号楼 / 3层',category='临床'))
             page.locator('nav a[href="#data"]').click();page.get_by_role('button',name='新增科室',exact=False).click()
             effective('2026-01-01')
             page.locator('#editor [name=name]').fill('放射科');page.locator('#editor [name=category]').select_option('医技');submit_editor()
             page.locator('nav a[href="#data"]').click();page.locator('[data-go="data/people"]').click()
-            new('people',dict(employee_no='0001',name='李医生',category='医生',department='心内科',position='无',title='主治医师',grade='中级',phone='13800000000'))
-            new('people',dict(employee_no='0002',name='王新员工',category='医技',department='未定科',position='无',education='硕士研究生',rotation_start='2026-01-01'))
+            new('people',dict(employee_no='0001',name='李医生',category='医生',department='心内科',title='主治医师',grade='中级',phone='13800000000'))
+            new('people',dict(employee_no='0002',name='王新员工',category='医技',department='未定科',education='硕士研究生',rotation_start='2026-01-01'))
             page.locator('nav a[href="#rotations"]').click()
             new('rotations',dict(person='0002 · 王新员工',department='心内科',start='2026-01-01',end='2026-03-31'))
             new('rotations',dict(person='0002 · 王新员工',department='放射科',start='2026-04-01',end='2026-06-30'))
@@ -90,10 +94,10 @@ with tempfile.TemporaryDirectory() as directory:
             page.locator('nav a[href="#dashboard"]').click();page.wait_for_selector('.stats')
             expect(page.locator('.stat strong').nth(0)).to_have_text('2 人')
             page.locator('#toast').evaluate("e=>e.classList.add('hidden')")
-            page.screenshot(path='/tmp/medical-dashboard-populated.png',full_page=True)
+            page.screenshot(path=str(screenshots/'medical-dashboard-populated.png'),full_page=True)
             for width,height in [(1366,768),(1920,1080),(390,844)]:
                 page.set_viewport_size({'width':width,'height':height})
-                page.screenshot(path=f'/tmp/medical-layout-{width}.png',full_page=True)
+                page.screenshot(path=str(screenshots/f'medical-layout-{width}.png'),full_page=True)
                 dimensions=page.evaluate('() => ({width:innerWidth, document:document.documentElement.scrollWidth})')
                 assert dimensions['document']<=dimensions['width'],dimensions
             page.set_viewport_size({'width':1440,'height':1050})
@@ -144,7 +148,7 @@ with tempfile.TemporaryDirectory() as directory:
             page.locator('#detail [data-close]').click()
             page.locator('tbody tr').filter(has_text='心内科').get_by_role('button',name='详情',exact=True).click()
             expect(page.locator('[data-member-scope=off_duty]')).to_contain_text('1 人')
-            page.screenshot(path='/tmp/medical-department-activities.png',full_page=True)
+            page.screenshot(path=str(screenshots/'medical-department-activities.png'),full_page=True)
             page.locator('#detail').get_by_role('button',name='李医生',exact=True).first.click()
             expect(page.locator('#detail-content')).to_contain_text('院外进修验证')
             new('activities',dict(kind='培训',start='2026-01-01',end='2026-01-31',destination='不脱岗培训验证',off_duty='不脱岗'))
@@ -197,7 +201,7 @@ with tempfile.TemporaryDirectory() as directory:
             expect(page.locator('#detail .activity-record')).to_have_count(2)
             page.locator('#detail [data-close]').click()
             page.locator('nav a[href="#dashboard"]').click()
-            page.screenshot(path='/tmp/medical-personnel-dashboard.png',full_page=True)
+            page.screenshot(path=str(screenshots/'medical-personnel-dashboard.png'),full_page=True)
             # Backups and import previews are exercised through real HTTP in the browser context.
             result=page.evaluate("""async()=>{const b=await(await fetch('/api/bootstrap')).json();return await(await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':b.token},body:'{}'})).json()}""")
             assert result['name'].endswith('.sqlite3')

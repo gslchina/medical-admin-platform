@@ -4,7 +4,7 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from .schema import SCHEMAS, UNASSIGNED
+from .schema import SCHEMAS, UNASSIGNED, MOBILE
 
 class ClosingConnection(sqlite3.Connection):
     """Keep SQLite transaction semantics and release file handles at scope exit."""
@@ -39,18 +39,18 @@ class Store:
         with self.connect() as c:
             existing = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone()
             version = c.execute("SELECT value FROM meta WHERE key='schema'").fetchone() if existing else None
-            if existing and (not version or version[0] not in ('1', '2')):
+            if existing and (not version or version[0] not in ('1', '2', '3')):
                 raise ValidationError('数据库版本不支持，请勿使用旧程序打开较新的资料')
-            if version and version[0] == '1':
-                # Preserve the entire v1 database before changing even its metadata.
+            if version and version[0] in ('1', '2'):
+                # Preserve the complete old database before changing even its metadata.
                 folder = self.path.parent/'backups'
                 folder.mkdir(exist_ok=True)
-                target = folder/('before-schema-1-to-2-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
+                target = folder/('before-schema-'+version[0]+'-to-3-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
                 with sqlite3.connect(target, factory=ClosingConnection) as dest:
                     c.backup(dest)
             c.executescript('''
             CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-            INSERT OR IGNORE INTO meta VALUES('schema','2');
+            INSERT OR IGNORE INTO meta VALUES('schema','3');
             CREATE TABLE IF NOT EXISTS versions(
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL,
                 id TEXT NOT NULL, effective TEXT NOT NULL, payload TEXT NOT NULL,
@@ -60,10 +60,10 @@ class Store:
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL,
                 action TEXT NOT NULL, detail TEXT NOT NULL);
             ''')
-            if version and version[0] == '1':
-                c.execute("UPDATE meta SET value='2' WHERE key='schema'")
+            if version and version[0] in ('1', '2'):
+                c.execute("UPDATE meta SET value='3' WHERE key='schema'")
                 c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
-                          (datetime.now().isoformat(timespec='seconds'),'升级数据版本','1 → 2；保留所有原始版本，增加人员安排；旧缺失字段待补充'))
+                          (datetime.now().isoformat(timespec='seconds'),'升级数据版本',version[0]+' → 3；保留原始版本，增加楼幢、病区别称及机动床位'))
     def connect(self):
         c = sqlite3.connect(self.path, timeout=10, factory=ClosingConnection)
         c.row_factory = sqlite3.Row
@@ -128,13 +128,28 @@ class Store:
                 raise ValidationError('实际返回日期不能早于开始日期')
         return out
     def validate_state(self, state, at):
-        for entity, key in [('departments','name'),('people','employee_no'),('wards','name'),('beds','number')]:
+        for entity, key in [('buildings','name'),('departments','name'),('people','employee_no'),('wards','name'),('beds','number')]:
             seen = set()
             for row in state[entity].values():
                 val = row[key]
+                if entity=='beds':
+                    ward=state['wards'].get(row['ward'],{})
+                    val=(ward.get('building',''),val)
                 if val in seen:
                     raise ValidationError(f'{at}：{SCHEMAS[entity]["label"]}的{key}重复：{val}')
                 seen.add(val)
+        buildings = {b['name']: b for b in state['buildings'].values()}
+        for building in buildings.values():
+            if not 1 <= building['floors'] <= 200:
+                raise ValidationError('楼层数须为1至200')
+        for ward in state['wards'].values():
+            building = buildings.get(ward['building'])
+            if building:
+                floor = str(ward['floor']).removesuffix('层')
+                if not floor.isdigit() or not 1 <= int(floor) <= building['floors']:
+                    raise ValidationError('病区楼层超出所选楼幢范围')
+                if ward['status']=='启用' and building['status']!='启用':
+                    raise ValidationError('楼幢仍有关联的启用病区，不能停用')
         allocation_keys = set()
         for row in state['allocations'].values():
             key = (row['ward'], row['department'])
@@ -147,6 +162,8 @@ class Store:
                 for field in SCHEMAS[entity]['fields']:
                     if field['kind'] == 'ref' and row.get(field['key']):
                         if entity == 'people' and field['key'] == 'department' and row['department'] == UNASSIGNED:
+                            continue
+                        if entity in ('allocations','beds') and field['key']=='department' and row['department']==MOBILE:
                             continue
                         target = state[field['options']].get(row[field['key']])
                         if not target:
@@ -209,6 +226,10 @@ class Store:
                 before = self.snapshot(c,effective) if entity in ('departments','wards') else None
                 previous_row = c.execute('SELECT payload FROM versions WHERE entity=? AND id=? AND effective<=? ORDER BY effective DESC,seq DESC LIMIT 1',(entity,record_id,effective)).fetchone()
                 previous = json.loads(previous_row['payload']) if previous_row else None
+                if entity=='buildings' and previous and payload['name']!=previous['name']:
+                    linked=c.execute("SELECT payload FROM versions WHERE entity='wards'").fetchall()
+                    if any(json.loads(r[0]).get('building')==previous['name'] for r in linked):
+                        raise ValidationError('楼幢已有病区历史引用，名称不能直接修改；可维护别称')
                 if entity=='wards' and previous and previous.get('count_mode')=='数量台账' and payload['count_mode']=='床位明细':
                     allocations=self.bed_summary(before)
                     if any(x['ward']==record_id and x['quantity']!=x['detail'] for x in allocations):
@@ -289,15 +310,19 @@ class Store:
             p['off_duty'] = p['status']=='在职' and any(a['off_duty']=='脱岗' for a in active)
             detached = [a for a in active if a['off_duty']=='脱岗']
             p['return_expected'] = max((a['end'] for a in detached),default='') if not any(a['current_status']=='到期未确认' for a in detached) else ''
-            p['needs_completion'] = not p['department'] or not p['position']
+            p['needs_completion'] = not p['department']
         s['people'] = {p['id']:p for p in people}
         live = [p for p in people if p['status']=='在职']
         allocations = self.bed_summary(s)
         for d in s['departments'].values():
             members = [p for p in live if p['current_department']==d['id']]
+            d['study_person_ids']=[p['id'] for p in live if p['department']==d['id'] and any(a['person']==p['id'] and a['kind']=='进修' and a['off_duty']=='脱岗' and a['current_status'] in ('进行中','到期未确认') for a in activities)]
+            d['study_count']=len(d['study_person_ids'])
             d['people_count']=len(members)
             d['rotation_count']=sum(p['rotation_label']=='轮转' for p in members)
             d['pending_rotation_count']=sum(p['rotation_label']=='到期待处理' for p in members)
+            wards={w['id']:w for w in s['wards'].values()}
+            d['inpatient_locations']=list(dict.fromkeys(wards[b['ward']]['building']+' / '+wards[b['ward']]['floor'] for b in allocations if b['department']==d['id'] and b['count']))
             d['bed_count']=sum(b['count'] for b in allocations if b['department']==d['id'])
             d['off_duty_count']=sum(p['off_duty'] for p in members)
             d['on_duty_count']=len(members)-d['off_duty_count']
@@ -317,7 +342,7 @@ class Store:
         out=[]
         for ward in state['wards'].values():
             mode=ward.get('count_mode','床位明细')
-            for dept in state['departments'].values():
+            for dept in [*state['departments'].values(), {'id':MOBILE}]:
                 detail=sum(b['ward']==ward['id'] and b['department']==dept['id'] for b in state['beds'].values())
                 quantity=sum(b['count'] for b in state['allocations'].values() if b['ward']==ward['id'] and b['department']==dept['id'])
                 count=quantity if mode=='数量台账' else detail

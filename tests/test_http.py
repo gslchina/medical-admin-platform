@@ -215,7 +215,7 @@ class HttpWorkflow(unittest.TestCase):
         with sqlite3.connect(path,factory=ClosingConnection) as c:c.execute("UPDATE meta SET value='1' WHERE key='schema'")
         self.request('/api/restore',dict(file=base64.b64encode(path.read_bytes()).decode()))
         self.assertEqual(self.request('/api/state?date=2026-01-01')['stats']['departments'],1)
-        with self.store.connect() as c:self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'2')
+        with self.store.connect() as c:self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'3')
         with sqlite3.connect(path,factory=ClosingConnection) as c:c.execute("UPDATE meta SET value='999' WHERE key='schema'")
         with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/restore',dict(file=base64.b64encode(path.read_bytes()).decode()))
         self.assertEqual(error.exception.code,400)
