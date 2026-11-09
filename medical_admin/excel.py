@@ -2,7 +2,7 @@ import io
 from datetime import date, datetime
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
-from .schema import SCHEMAS, UNASSIGNED, MOBILE
+from .schema import SCHEMAS, UNASSIGNED, MOBILE, is_business_department
 from .db import ValidationError
 
 MAX_ROWS=5000
@@ -157,6 +157,7 @@ def report(view, kind, ids=None):
     elif kind=='departments':
         ws.append(['科室','类别','主任','当前科室人数','其中轮转','开放床位','正高','副高','中级','初级','未定级','待补充','其中脱岗','目前在岗','到期待处理'])
         for d in data['departments']:
+            if not is_business_department(d):continue
             people=[p for p in data['people'] if p['status']=='在职' and p['current_department']==d['id']]
             ws.append([d['name'],d['category'],names['people'].get(d['director'],''),d['people_count'],d['rotation_count'],d['bed_count']]+[sum((p['grade'] or '待补充')==g for p in people) for g in ['正高','副高','中级','初级','未定级','待补充']]+[d['off_duty_count'],d['on_duty_count'],d['pending_rotation_count']])
     else:

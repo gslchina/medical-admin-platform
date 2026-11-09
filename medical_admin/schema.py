@@ -6,6 +6,9 @@ UNASSIGNED = '__unassigned__'
 
 MOBILE = '__mobile__'
 
+def is_business_department(row):
+    return row.get('category') in ('临床', '医技')
+
 SCHEMAS = {
  'buildings': dict(label='楼幢', fields=[f('name','楼幢名称',required=True),f('aliases','别称'),f('floors','地上楼层数','number',True),f('status','状态','select',True,['启用','停用']),f('notes','备注','textarea')]),
  'departments': dict(label='科室', fields=[f('name','科室名称',required=True),f('aliases','简称／别名'),f('category','类别','select',True,['临床','医技','职能']),f('director','主任','ref',False,'people'),f('locations','楼幢楼层（每行一处，如 1号楼 / 3层）','textarea'),f('status','状态','select',True,['启用','停用']),f('notes','备注','textarea')]),

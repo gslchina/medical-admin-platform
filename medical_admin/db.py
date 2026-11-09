@@ -4,7 +4,7 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from .schema import SCHEMAS, UNASSIGNED, MOBILE
+from .schema import SCHEMAS, UNASSIGNED, MOBILE, is_business_department
 
 class ClosingConnection(sqlite3.Connection):
     """Keep SQLite transaction semantics and release file handles at scope exit."""
@@ -331,7 +331,7 @@ class Store:
         returning = {p['id'] for p in live if p['off_duty'] and at<=p['return_expected']<=soon}
         overdue = {a['person'] for a in activities if a['person'] in away_ids and a['off_duty']=='脱岗' and a['current_status']=='到期未确认'}
         return dict(data={k:list(v.values()) for k,v in s.items()}, revision=rev, earliest=earliest, date=at,
-            bed_summary=allocations, stats=dict(people=len(live),doctors=sum(p['category']=='医生' for p in live),technicians=sum(p['category']=='医技' for p in live),departments=sum(d['status']=='启用' for d in s['departments'].values()),beds=sum(b['count'] for b in allocations),approved=sum(x['approved_beds'] for x in s['settings'].values()),rotating=sum(p['rotation_label']=='轮转' for p in live),pending=sum(bool(p['rotation_label']) and p['rotation_label']!='轮转' for p in live),off_duty=len(away_ids),returning=len(returning),overdue=len(overdue)))
+            bed_summary=allocations, stats=dict(people=len(live),doctors=sum(p['category']=='医生' for p in live),technicians=sum(p['category']=='医技' for p in live),departments=sum(d['status']=='启用' and is_business_department(d) for d in s['departments'].values()),beds=sum(b['count'] for b in allocations),approved=sum(x['approved_beds'] for x in s['settings'].values()),rotating=sum(p['rotation_label']=='轮转' for p in live),pending=sum(bool(p['rotation_label']) and p['rotation_label']!='轮转' for p in live),off_duty=len(away_ids),returning=len(returning),overdue=len(overdue)))
     @staticmethod
     def activity_status(activity, at):
         if activity['status']=='取消': return '已取消'
