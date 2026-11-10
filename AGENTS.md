@@ -24,4 +24,6 @@ Impeccable 引擎不提交 Git，首次使用需要下载并按上游清单校�
 IMPECCABLE_HOME="$PWD/.skill-cache/impeccable" .agents/skills/impeccable/scripts/impeccable engine-probe
 ```
 
-Windows 使用随附的 `impeccable.cmd`。技能供开发工具使用，不打包进最终用户应用，不属于日常运行依赖。
+Windows 使用随附的 `impeccable.cmd`，而不是不带扩展名的POSIX入口。本机已于2026-11-10安装并校验Windows x64引擎0.1.18，普通沙箱中的engine-probe与context均通过。其他电脑首次使用仍需安装；用户目录不可写时可设置PowerShell环境变量 `$env:IMPECCABLE_HOME = Join-Path $PWD '.skill-cache/impeccable'` 后运行。完整命令与排查见 `docs/Impeccable引擎安装与排查.md`。
+
+技能供开发工具使用，不打包进最终用户应用，不属于日常运行依赖。context提示缺少PRODUCT.md/DESIGN.md与引擎未安装是两件事；已有产品与视觉依据见接手指南和界面设计约定，不因该提示擅自初始化或更换设计。
