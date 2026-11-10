@@ -456,6 +456,7 @@ input::placeholder,textarea::placeholder,#global-search::placeholder,#quick-cont
 @media(max-width:760px){.overview-columns .table-wrap{overflow-x:auto}.overview-departments th{position:static}}
 
 .field[hidden]{display:none}
+#editor .dialog-head{position:sticky;top:0;z-index:3}
 #edit-confirm{width:min(900px,calc(100% - 18px));padding:0}
 #edit-confirm[open]{display:flex;flex-direction:column;overflow:hidden}
 #edit-confirm>.dialog-head,#edit-confirm>.dialog-foot{flex:none}

@@ -126,11 +126,38 @@ let bedTab='beds',dataTab='departments',activityMode='',activityKind='',activity
 let renderedRoute=null,rotationCurrent=false;
 const entity=()=>page==='beds'?bedTab:page==='data'?dataTab:rotationCurrent?'people':page;
 function toast(msg){$('#toast').textContent=msg;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),4000);}
-async function api(path,body){
+let appDialogStack=[];
+const registeredDialogs=new WeakSet();
+function topAppDialog(){appDialogStack=appDialogStack.filter(d=>d.open);return appDialogStack[appDialogStack.length-1];}
+function showAppDialog(dialog){
+ if(!registeredDialogs.has(dialog)){
+  registeredDialogs.add(dialog);
+  dialog.addEventListener('cancel',event=>{event.preventDefault();requestDialogDismiss(dialog);});
+ }
+ if(!dialog.open)dialog.showModal();
+ appDialogStack=appDialogStack.filter(d=>d.open&&d!==dialog);appDialogStack.push(dialog);
+}
+function requestDialogDismiss(dialog){
+ if(!dialog?.open||dialog!==topAppDialog()||dialog.appPending)return;
+ if(['editor','edit-confirm'].includes(dialog.id)&&editorContext?.busy)return;
+ if(dialog.id==='edit-confirm'){clearEditorPreview();$('#editor button[type=submit]').focus();return;}
+ const dirty=dialog.id==='editor'?editorDirty:dialog.id==='utility'&&dialog.appDirty;
+ if(dirty&&!confirm('有未保存的内容，确定放弃？'))return;
+ if(dialog.id==='editor'){clearEditorPreview();editorDirty=false;++editorSequence;}
+ if(dialog.id==='detail')++detailSequence;
+ dialog.appDirty=false;dialog.close();
+}
+async function keepUtilityOpen(work){
+ const dialog=topAppDialog()?.id==='utility'?topAppDialog():null;
+ if(dialog){dialog.appPending=(dialog.appPending||0)+1;dialog.setAttribute('aria-busy','true');}
+ try{return await work();}finally{if(dialog){dialog.appPending--;if(!dialog.appPending)dialog.removeAttribute('aria-busy');}}
+}
+async function api(path,body){return keepUtilityOpen(async()=>{
  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{});
  if(r.status===401){editorDirty=false;location.replace('/');throw Error('请重新登录');}
  let data;try{data=JSON.parse(await r.text());}catch(e){throw Error(body?'未收到完整操作结果，请先刷新核对，避免重复提交。':'未收到完整资料，请点击 Reload 后重试。');}
  if(!r.ok)throw Error(data.error||'请求失败');return data;
+});
 }
 const items=k=>state.data[k]||[];
 const find=(k,id)=>items(k).find(r=>r.id===id);
@@ -297,9 +324,8 @@ async function loadEditorBaseline(entity,id,effective){const view=await api('/ap
 function ensureEditorConfirmation(){
  if($('#edit-confirm'))return;
  document.body.insertAdjacentHTML('beforeend',`<dialog id="edit-confirm" aria-labelledby="edit-confirm-title"><div class="dialog-head"><h2 id="edit-confirm-title">核对本次修改</h2><button type="button" id="edit-confirm-close" class="close" aria-label="返回修改">×</button></div><section id="edit-preview" class="edit-preview" hidden></section><div class="dialog-foot"><button type="button" id="edit-confirm-back" autofocus>返回修改</button><button type="submit" form="edit-form" id="edit-confirm-save" class="primary">确认保存</button></div></dialog>`);
- const back=()=>{if(editorContext?.busy)return;clearEditorPreview();$('#editor button[type=submit]').focus();};
+ const back=()=>requestDialogDismiss($('#edit-confirm'));
  $('#edit-confirm-back').onclick=back;$('#edit-confirm-close').onclick=back;
- $('#edit-confirm').addEventListener('cancel',event=>{event.preventDefault();back();});
 }
 function clearEditorPreview(){if(!editorContext)return;editorContext.fingerprint='';$('#edit-confirm')?.close();const preview=$('#edit-preview');if(preview){preview.hidden=true;preview.innerHTML='';}$('#editor button[type=submit]').textContent='核对并保存';}
 function editorSavePayload(c){return {changes:[{entity:c.entity,id:c.id,data:editorData(),effective:c.effective}],revision:c.revision,reason:$('#editor [name=_reason]').value||'手动维护'};}
@@ -359,7 +385,7 @@ async function openEditor(k,id=null,preset={},options={}){
  ensureEditorConfirmation();
  $('#form-fields').innerHTML='';
  renderEditorFields({...defaults,...editorContext.baseline,...(options.correction?.payload||{}),...preset},options.correction?'依据历史版本纠错':(editorContext.personChange?personChangeModes[editorContext.personChange].label:''));
- $('#editor button[type=submit]').disabled=false;$('#editor').showModal();
+ $('#editor button[type=submit]').disabled=false;showAppDialog($('#editor'));
  if(editorContext.personChange)$('#editor [name="'+personChangeModes[editorContext.personChange].fields[0]+'"]').focus();
  if(options.correction)editorDirty=true;
 }
@@ -379,7 +405,7 @@ $('#edit-form').addEventListener('submit',async e=>{
    const label=(key,value)=>{const f=schemas[c.entity].fields.find(f=>f.key===key);if(f.kind!=='ref')return esc(value||'—');if(value===MOBILE)return '机动床位';if(value===UNASSIGNED)return '未定科';const r=(c.view.data[f.options]||[]).find(r=>r.id===value);return esc(r?.name||r?.employee_no||value||'—');};
    const diff=editorDiff(c.baseline,data,schemas[c.entity].fields);
    $('#edit-preview').innerHTML=`<p>查看日期：${esc(state.date)} · 本次生效日期：${esc(effective)}${c.correction?' · 历史来源：'+esc(c.correction.effective):''}</p>${c.id&&!c.row?'<p>此纠错将补入该日期尚不存在的早期版本。</p>':''}<div class="table-wrap"><table><thead><tr><th>字段</th><th>原资料</th><th>本次资料</th></tr></thead><tbody>${diff.map(d=>`<tr><td>${esc(d.label)}</td><td>${label(d.key,d.before)}</td><td>${label(d.key,d.after)}</td></tr>`).join('')||'<tr><td colspan="3">资料没有变化</td></tr>'}</tbody></table></div><p class="small">确认后保存；未来已有版本不会自动重写。</p>`;
-   $('#edit-preview').hidden=false;c.fingerprint=fingerprint;$('#form-error').textContent='';$('#edit-confirm').showModal();$('#edit-confirm-back').focus();return;
+   $('#edit-preview').hidden=false;c.fingerprint=fingerprint;$('#form-error').textContent='';showAppDialog($('#edit-confirm'));$('#edit-confirm-back').focus();return;
   }
   for(const button of $$('#edit-confirm button'))button.disabled=true;
   await api('/api/save',payload);editorDirty=false;$('#edit-confirm').close();$('#editor').close();++editorSequence;await refresh();toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective);
@@ -426,12 +452,12 @@ async function detail(k,id,options={}){
  if(businessDepartment)html+=`<section id="department-archive" data-department-panel="archive"><details class="detail-section"><summary>科室基本资料</summary>${fields}</details>`;
  if(k==='people')html+=rotationWarnings(r)+`<div class="section-title">轮转计划</div><div class="panel-body">${items('rotations').filter(x=>x.person===id).sort((a,b)=>a.start.localeCompare(b.start)).map(x=>`<div class="stage">${ref('departments',x.department)} ${badge(x.status)}<small>${x.start} 至 ${x.end}</small><button class="quiet" data-edit="rotations" data-id="${x.id}">调整阶段</button></div>`).join('')||'<p>暂无轮转安排</p>'}</div>`;
  if(k==='people')html+=`<div class="section-title">请假、进修、培训 · 当前安排与完整记录</div><div class="panel-body">${personActivityBadges(r)}${activityRows(id).map(activityCard).join('')||'<p>尚无记录</p>'}</div>`;
- html+=businessDepartment?'<details class="detail-section"><summary>生效历史与修改记录</summary><div id="record-history">读取中…</div></details></section>':'<div class="section-title">生效历史与修改记录</div><div id="record-history">读取中…</div>';$('#detail-content').innerHTML=html;if(businessDepartment)selectDepartmentTab(departmentTab,false);if(options.restore)restoreDetailContext(options.restore);else if(changed)d.scrollTop=0;if(!$('#detail').open)$('#detail').showModal();
+ html+=businessDepartment?'<details class="detail-section"><summary>生效历史与修改记录</summary><div id="record-history">读取中…</div></details></section>':'<div class="section-title">生效历史与修改记录</div><div id="record-history">读取中…</div>';$('#detail-content').innerHTML=html;if(businessDepartment)selectDepartmentTab(departmentTab,false);if(options.restore)restoreDetailContext(options.restore);else if(changed)d.scrollTop=0;if(!$('#detail').open)showAppDialog($('#detail'));
  const restored=options.restore?JSON.stringify(detailContext()):null;
  try{const history=await api(`/api/history?entity=${k}&id=${id}`);if(sequence!==detailSequence)return;const restoreUnchanged=restored!==null&&JSON.stringify(detailContext())===restored;$('#record-history').innerHTML=history.map(h=>`<details class="history-item"><summary>${h.effective} 生效 · ${esc(h.reason)} <span class="subtext">保存于 ${esc(h.created)}</span></summary>${schemas[k].fields.map(f=>`<p>${f.label}：${f.kind==='ref'?esc(name(f.options,h.payload[f.key])):esc(h.payload[f.key]||'—')}</p>`).join('')}<button class="quiet" data-revert="${k}" data-id="${id}" data-seq="${h.seq}">以此版本填写纠错</button> <button class="quiet danger" data-undo="${h.batch}">撤销此批次</button></details>`).join('');if(restoreUnchanged)restoreDetailContext(options.restore);}catch(e){toast(e.message);}
 }
 function rotationWarnings(p){const stages=items('rotations').filter(r=>r.person===p.id&&r.status==='有效').sort((a,b)=>a.start.localeCompare(b.start));const warnings=[];const dayAfter=d=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+1);return a.toISOString().slice(0,10);};for(let i=1;i<stages.length;i++)if(dayAfter(stages[i-1].end)<stages[i].start)warnings.push(`${stages[i-1].end} 至 ${stages[i].start} 之间有未安排时间`);if(stages.length&&p.rotation_start&&stages[0].start!==p.rotation_start)warnings.push('首段轮转日期与指定起算日期不同');if(stages.length&&p.rotation_end&&stages[stages.length-1].end!==p.rotation_end&&!p.completed_date)warnings.push('最后一段结束日期与总计划结束日期不同，请核对是否为有意调整');return warnings.length?`<div class="panel-body"><div class="notice">${warnings.map(esc).join('<br>')}</div></div>`:'';}
-function utility(title,html){$('#utility-title').textContent=title;$('#utility-content').innerHTML=`<div class="utility-body">${html}</div>`;if(!$('#utility').open)$('#utility').showModal();}
+function utility(title,html){$('#utility').appDirty=false;$('#utility-title').textContent=title;$('#utility-content').innerHTML=`<div class="utility-body">${html}</div>`;if(!$('#utility').open)showAppDialog($('#utility'));}
 function selectHTML(k,id,required=true){return `<select id="${id}" ${required?'required':''}><option value="">请选择${schemas[k].label}</option>${items(k).map(r=>`<option value="${r.id}">${esc(r.name||r.number)}</option>`).join('')}</select>`;}
 async function bulk(){const k=entity();const ids=[...selected].filter(id=>visibleRows.some(r=>r.id===id));if(!ids.length)return toast('请先勾选需要调整的记录');utility('批量调科',`<p>已选择 ${ids.length} 条${schemas[k].label}记录。保存前请确认目标科室和生效日期。</p><label>目标科室 ${selectHTML('departments','bulk-dept')}</label><label>生效日期 <input type="date" id="bulk-date" value="${today()}"></label><label>调整原因 <input id="bulk-reason"></label><div id="bulk-preview"></div><button class="primary" id="bulk-save">预检查并保存</button>`);
  $('#bulk-save').onclick=async()=>{try{const dept=$('#bulk-dept').value;if(!dept)throw Error('请选择目标科室');const effective=$('#bulk-date').value,view=await api('/api/state?date='+encodeURIComponent(effective));const changes=ids.map(id=>{const r=(view.data[k]||[]).find(r=>r.id===id);if(!r)throw Error('部分记录在该日期尚不存在，请核对生效日期');if(k==='people'&&r.rotation_label)throw Error('轮转人员请在轮转模块调整');return {entity:k,id,effective,data:{...r,department:dept}};});await api('/api/save',{changes,revision:view.revision,preview:true});if(!confirm(`将 ${ids.length} 条记录调至 ${name('departments',dept)}，生效日期 ${effective}。确认保存？`))return;await api('/api/save',{changes,revision:view.revision,reason:$('#bulk-reason').value||'批量调科'});$('#utility').close();selected.clear();await refresh();toast('批量调整完成');}catch(e){toast(e.message);}};
@@ -439,7 +465,7 @@ async function bulk(){const k=entity();const ids=[...selected].filter(id=>visibl
 function importDialog(k){utility('导入'+schemas[k].label,`<p>使用标准模板，第一行为表头。工号、床号及电话号码按文本填写。空白值不覆盖已有信息。</p><a href="/api/export?entity=${k}&template=1&date=${state.date}">↓ 下载 Excel 模板</a><label>数据基准／生效日期 <input type="date" id="import-date" value="${state.date}"></label><label>工作表名称（留空取第一张） <input id="import-sheet"></label><label>选择 .xlsx 文件 <input id="import-file" type="file" accept=".xlsx"></label><button class="primary" id="import-preview">预检查</button><div id="import-result"></div>`);
  $('#import-preview').onclick=async()=>{try{const file=$('#import-file').files[0];if(!file)throw Error('请选择文件');const raw=await fileBase64(file);const p=await api('/api/import/preview',{entity:k,file:raw,date:$('#import-date').value,sheet:$('#import-sheet').value||null});$('#import-result').innerHTML=`<div class="notice">识别 ${p.items.length} 条；待保存 ${p.changes.length} 条；错误 ${p.errors.length} 条。</div>${p.errors.map(e=>`<p class="danger">第 ${esc(e.row)} 行：${esc(e.message)}</p>`).join('')}<div class="checklist">${p.items.map(r=>`<div>${r.row} · ${esc(r.name)} ${badge(r.status)}</div>`).join('')}</div>${!p.errors.length&&p.changes.length?'<button class="primary" id="import-commit">确认导入</button>':''}`;if($('#import-commit'))$('#import-commit').onclick=async()=>{try{await api('/api/save',{changes:p.changes,revision:p.revision,reason:'Excel 导入：'+file.name});$('#utility').close();await refresh();toast('导入完成');}catch(e){toast(e.message);}};}catch(e){toast(e.message);}};
 }
-async function fileBase64(file){if(file.size>10*1024*1024)throw Error('文件不能超过 10 MB');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});}
+async function fileBase64(file){return keepUtilityOpen(async()=>{if(file.size>10*1024*1024)throw Error('文件不能超过 10 MB');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});});}
 function renderDataTools(){const setting=items('settings')[0];$('#content').innerHTML=`<div class="settings-grid"><section class="panel"><div class="panel-head"><h3>全院核定床位</h3></div><div class="panel-body"><h1>${state.stats.approved} <small>张</small></h1><p>核定床位作为规模参考，开放床位按明细独立统计。</p><button ${setting?`data-edit="settings" data-id="${setting.id}"`:'data-new="settings"'}>维护核定床位</button></div></section><section class="panel"><div class="panel-head"><h3>Excel 数据交换</h3></div><div class="panel-body"><p>首次建档可先维护科室与病区，再导入人员和床位；之后以手动维护为主。</p><div class="calendar-row">${['buildings','departments','people','wards','allocations','beds','rotations','contacts','activities'].map(k=>`<button data-import="${k}">${schemas[k].label}导入</button>`).join('')}</div></div></section><section class="panel"><div class="panel-head"><h3>备份与恢复</h3></div><div class="panel-body"><p>每天首次使用自动备份，保留最近 30 份每日备份。手动备份不会自动清理。</p><div class="actions"><button class="primary" data-action="backup">立即备份并下载</button><button data-action="restore">从备份恢复</button></div><div id="backup-list"></div></div></section><section class="panel"><div class="panel-head"><h3>本地工作空间</h3></div><div class="panel-body"><p>资料保存在当前运行方式对应的资料目录。迁移时使用完整业务备份，登录密码独立保存。Excel 导出不包含全部历史，不能代替备份。</p><div class="actions"><a href="/api/report?kind=departments&date=${state.date}">导出科室人员汇总</a><a href="/api/report?kind=beds&date=${state.date}">导出床位分配汇总</a></div><p>首次建档日期：${state.earliest||'尚未建档'}<br>当前数据版本：${state.revision}<br>日常运行不需要网络连接。</p></div></section></div>`;api('/api/backups').then(rows=>{if($('#backup-list'))$('#backup-list').innerHTML=rows.slice(0,8).map(r=>`<div class="activity"><a href="/api/backup/download?name=${encodeURIComponent(r.name)}">${esc(r.name)}</a><small>${Math.round(r.size/1024)} KB</small></div>`).join('');}).catch(e=>toast(e.message));}
 function generateBeds(){utility('批量建立床位',`<p>按连续数字生成床号，同一楼幢内重复时整批拒绝。可分房间逐批创建。</p><label>床号前缀 <input id="bed-prefix" placeholder="例如 A-"></label><label>起始编号 <input id="bed-first" type="number" min="0" value="1"></label><label>数量（最多 500） <input id="bed-count" type="number" min="1" max="500" value="10"></label><label>数字位数 <input id="bed-width" type="number" min="1" max="8" value="3"></label><label>病区 ${selectHTML('wards','bed-ward')}</label><label>科室 ${selectHTML('departments','bed-dept')}</label><label>房间 <input id="bed-room"></label><label>生效日期 <input id="bed-date" type="date" value="${state.date}"></label><button class="primary" id="bed-generate">生成并保存</button>`);$('#bed-generate').onclick=async()=>{try{const n=Number($('#bed-count').value),first=Number($('#bed-first').value),width=Number($('#bed-width').value);if(!Number.isInteger(n)||n<1||n>500||!Number.isInteger(first)||first<0||width<1||width>8)throw Error('编号、数量或位数不正确');const changes=Array.from({length:n},(_,i)=>({entity:'beds',effective:$('#bed-date').value,data:{number:$('#bed-prefix').value+String(first+i).padStart(width,'0'),ward:$('#bed-ward').value,department:$('#bed-dept').value,room:$('#bed-room').value,notes:''}}));await api('/api/save',{changes,revision:state.revision,reason:'批量建立床位'});$('#utility').close();await refresh();toast('床位已建立');}catch(e){toast(e.message);}};}
 function copyRotations(){utility('复制轮转计划',`<p>复制一名人员的有效阶段给其他人员。默认保留原日期，可整体平移若干天；保存前检查时间冲突。</p><label>计划来源 ${selectHTML('people','copy-source')}</label><label>日期平移天数 <input id="copy-days" type="number" value="0"></label><label>目标人员（复选）</label><div class="checklist">${items('people').filter(p=>p.status==='在职').map(p=>`<label><input type="checkbox" name="copy-target" value="${p.id}">${esc(p.employee_no+' '+p.name)}</label>`).join('')}</div><button id="copy-save" class="primary">复制并保存</button>`);$('#copy-save').onclick=async()=>{try{const source=$('#copy-source').value,days=Number($('#copy-days').value),targets=$$('[name="copy-target"]:checked').map(x=>x.value);if(!Number.isInteger(days)||!targets.length||targets.includes(source))throw Error('请选择不同的目标人员并填写整数天数');const stages=items('rotations').filter(r=>r.person===source&&r.status==='有效');if(!stages.length)throw Error('来源人员没有有效计划');const shift=d=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+days);return a.toISOString().slice(0,10);};const changes=targets.flatMap(id=>stages.map(r=>({entity:'rotations',effective:state.date,data:{...r,person:id,start:shift(r.start),end:shift(r.end)}})));await api('/api/save',{changes,revision:state.revision,reason:'复制轮转计划'});$('#utility').close();await refresh();toast('计划已复制；请检查各人员的轮转总期限');}catch(e){toast(e.message);}};}
@@ -448,7 +474,26 @@ function bedSummaryContent(){return `<p class="summary-total">统计日期：${s
 function bedSummary(){go('beds/summary');}
 window.addEventListener('hashchange',()=>{bedContext=pendingBedContext;pendingBedContext=null;query='';filter='';statusFilter='';gradeFilter='';sortKey='';selected.clear();render();if(!document.querySelector('dialog[open]'))$('#main-content').focus({preventScroll:true});});
 $('#asof').value=today();$('#asof').addEventListener('change',()=>refresh().catch(e=>toast(e.message)));$('#today').onclick=()=>{$('#asof').value=today();refresh().catch(e=>toast(e.message));};
-for(const dialog of $$('dialog'))dialog.addEventListener('cancel',e=>{if(dialog.id==='editor'&&editorDirty&&!confirm('有未保存的内容，确定放弃？'))e.preventDefault();});
+let backdropPress=null;
+const outsideDialog=(dialog,event)=>{const r=dialog.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;};
+document.addEventListener('pointerdown',event=>{
+ const dialog=topAppDialog();
+ backdropPress=dialog&&event.button===0&&event.isPrimary&&event.target===dialog&&outsideDialog(dialog,event)?{dialog,pointerId:event.pointerId,released:false}:null;
+},true);
+document.addEventListener('pointerup',event=>{
+ const press=backdropPress;
+ if(press)press.released=press.pointerId===event.pointerId&&press.dialog===topAppDialog()&&event.target===press.dialog&&outsideDialog(press.dialog,event);
+},true);
+document.addEventListener('pointercancel',()=>{backdropPress=null;},true);
+document.addEventListener('click',event=>{
+ const press=backdropPress;backdropPress=null;
+ if(press?.released&&press.dialog===topAppDialog()&&event.target===press.dialog&&outsideDialog(press.dialog,event)){
+  event.preventDefault();event.stopPropagation();requestDialogDismiss(press.dialog);
+ }
+},true);
+for(const type of ['input','change'])document.addEventListener(type,event=>{
+ if(event.target.closest('#utility')&&event.target.matches('input:not([type=month]),textarea,select'))$('#utility').appDirty=true;
+});
 window.addEventListener('beforeunload',e=>{if(editorDirty){e.preventDefault();e.returnValue='';}});
 document.addEventListener('change',e=>{if(e.target.dataset.select)e.target.checked?selected.add(e.target.dataset.select):selected.delete(e.target.dataset.select);if(e.target.dataset.location){const t=$('[name="locations"]');const lines=new Set(t.value.split('\n').map(x=>x.trim()).filter(Boolean));e.target.checked?lines.add(e.target.dataset.location):lines.delete(e.target.dataset.location);t.value=[...lines].join('\n');editorDirty=true;}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-go]');if(!b)return;try{
@@ -458,7 +503,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(b.dataset.memberScope){departmentScope=b.dataset.memberScope;$('#department-personnel').innerHTML=departmentMemberHTML($('#detail').dataset.id);for(const button of $$('[data-member-scope]'))button.classList.toggle('active',button.dataset.memberScope===departmentScope);}
  else if(b.dataset.returnDepartment){bedContext=null;filter='';departmentWorkspace.openDepartment(b.dataset.returnDepartment);}
  else if(b.dataset.bedMaintain){const returnDepartment=page==='departments'||($('#detail').open&&$('#detail').dataset.entity==='departments')?b.dataset.department:'';bedTab=b.dataset.bedMaintain;pendingBedContext={department:b.dataset.department,ward:b.dataset.ward,returnDepartment};$('#detail').close();if(location.hash==='#beds/'+bedTab){bedContext=pendingBedContext;pendingBedContext=null;query='';filter='';selected.clear();render();}else go('beds/'+bedTab);}
- else if(b.dataset.close){if(b.dataset.close==='editor'&&editorDirty&&!confirm('有未保存的内容，确定放弃？'))return;$('#'+b.dataset.close).close();if(b.dataset.close==='editor'){editorDirty=false;++editorSequence;}}
+ else if(b.dataset.close){requestDialogDismiss($('#'+b.dataset.close));}
  else if(b.dataset.return){await openEditor('activities',b.dataset.return,{returned:today(),_effective:today()});$('#edit-title').textContent='登记返回／提前结束';$('[name="_reason"]').value='登记实际返回';}
  else if(b.dataset.new){const preset={};if(bedContext&&['beds','allocations'].includes(b.dataset.new))Object.assign(preset,bedContext);if(b.dataset.person)preset.person=b.dataset.person;if(b.dataset.department)preset.department=b.dataset.department;if(b.dataset.new==='settings')preset.name='全院核定床位';await openEditor(b.dataset.new,null,preset);}
  else if(b.dataset.personChange){await openEditor('people',b.dataset.id,{}, {personChange:b.dataset.personChange});}

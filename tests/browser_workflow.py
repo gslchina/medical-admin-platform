@@ -193,6 +193,94 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('#edit-confirm-back').click()
         expect(self.field('name')).to_have_value('测试部门办公室电话')
 
+    def click_backdrop(self):
+        self.page.mouse.click(3,3)
+
+    def test_backdrop_closes_only_top_dialog_and_clean_editor(self):
+        self.page.evaluate("location.hash='data/people'")
+        self.page.locator(f'[data-detail="people"][data-id="{self.person}"]').first.click()
+        self.page.locator(f'#detail [data-edit="people"][data-id="{self.person}"]').click()
+        expect(self.page.locator('#editor')).to_be_visible()
+        self.click_backdrop()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        expect(self.page.locator('#detail')).to_be_visible()
+        self.click_backdrop()
+        expect(self.page.locator('#detail')).not_to_be_visible()
+        self.page.evaluate("location.hash='dashboard'")
+        self.page.locator('[data-overview-people=on_duty]').first.click()
+        expect(self.page.locator('#utility')).to_be_visible()
+        self.click_backdrop()
+        expect(self.page.locator('#utility')).not_to_be_visible()
+
+    def test_backdrop_dirty_editor_cancel_then_discard(self):
+        self.edit();self.field('phone').fill('未保存输入')
+        before=len(self.store.history())
+        self.page.once('dialog',lambda d:d.dismiss());self.click_backdrop()
+        expect(self.page.locator('#editor')).to_be_visible()
+        expect(self.field('phone')).to_have_value('未保存输入')
+        self.page.once('dialog',lambda d:d.accept());self.click_backdrop()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        self.assertEqual(len(self.store.history()),before)
+        self.assertEqual(self.record()['phone'],'新号码')
+
+    def test_backdrop_confirm_returns_to_editor_and_drag_does_not_close(self):
+        self.edit();self.field('phone').fill('核对后返回')
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#edit-confirm')).to_be_visible()
+        self.click_backdrop()
+        expect(self.page.locator('#edit-confirm')).not_to_be_visible()
+        expect(self.page.locator('#editor')).to_be_visible()
+        expect(self.field('phone')).to_have_value('核对后返回')
+        box=self.page.locator('#editor .dialog-head h2').bounding_box()
+        self.page.mouse.move(box['x']+10,box['y']+10);self.page.mouse.down()
+        self.page.mouse.move(3,3);self.page.mouse.up()
+        expect(self.page.locator('#editor')).to_be_visible()
+        self.page.locator('#form-fields').click(position={'x':5,'y':5})
+        expect(self.page.locator('#editor')).to_be_visible()
+
+    def test_backdrop_saving_keeps_confirmation_open(self):
+        self.edit();self.field('phone').fill('保存中不可退出')
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#edit-confirm')).to_be_visible()
+        pending=[];self.page.route('**/api/save',lambda route:pending.append(route))
+        self.page.locator('#edit-confirm-save').click()
+        self.click_backdrop()
+        expect(self.page.locator('#edit-confirm')).to_be_visible()
+        pending[0].continue_()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        self.assertEqual(self.record()['phone'],'保存中不可退出')
+
+    def test_editor_header_stays_visible_when_scrolled(self):
+        self.edit();self.field('phone').fill('滚动检查')
+        for width,height in ((1440,1050),(1366,768),(390,844)):
+            self.page.set_viewport_size(dict(width=width,height=height))
+            self.page.locator('#editor').evaluate('(e)=>e.scrollTop=e.scrollHeight')
+            self.assertTrue(self.page.locator('#editor').evaluate('(e)=>e.querySelector(".dialog-head").getBoundingClientRect().top>=e.getBoundingClientRect().top-1'))
+            self.page.screenshot(path=str(Path(tempfile.gettempdir())/f'medical-dialog-header-{width}.png'))
+
+    def test_import_backdrop_preserves_selection_and_blocks_during_request(self):
+        from openpyxl import Workbook
+        book=Workbook();book.active.append(['电话名称／个人姓名','类型','短号','状态']);book.active.append(['测试公用电话','公用','1234','启用'])
+        stream=io.BytesIO();book.save(stream);book.close()
+        self.page.evaluate("location.hash='data/exchange'")
+        self.page.locator('[data-import="contacts"]').click()
+        self.page.locator('#import-file').set_input_files(dict(name='contacts.xlsx',mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer=stream.getvalue()))
+        self.page.once('dialog',lambda d:d.dismiss());self.click_backdrop()
+        expect(self.page.locator('#utility')).to_be_visible()
+        pending=[];self.page.route('**/api/import/preview',lambda route:pending.append(route))
+        self.page.locator('#import-preview').click()
+        expect(self.page.locator('#utility')).to_have_attribute('aria-busy','true')
+        self.click_backdrop()
+        self.page.locator('#utility [data-close="utility"]').click()
+        self.page.keyboard.press('Escape')
+        expect(self.page.locator('#utility')).to_be_visible()
+        self.assertEqual(len(pending),1)
+        pending[0].continue_()
+        expect(self.page.locator('#import-result')).to_contain_text('待保存 1 条')
+        self.page.once('dialog',lambda d:d.accept());self.click_backdrop()
+        expect(self.page.locator('#utility')).not_to_be_visible()
+        self.assertFalse(self.store.current(self.now)['contacts'])
+
     def test_overview_all_statistics_open_details(self):
         self.seed_beds();self.page.reload()
         for mode,label in [('all','当前科室人数'),('on_duty','目前在岗'),('study','外出进修'),('rotation','当前轮转'),('beds','开放床位')]:
