@@ -50,7 +50,7 @@ class Buildings(unittest.TestCase):
         upgraded=Store(self.s.path)
         self.assertEqual(upgraded.view('2026-11-09')['data']['wards'][0]['name'],'旧病区')
         self.assertEqual(auth.read_text(),'unchanged')
-        self.assertEqual(len(list((self.s.path.parent/'backups').glob('before-schema-2-to-3-*'))),1)
+        self.assertEqual(len(list((self.s.path.parent/'backups').glob('before-schema-2-to-4-*'))),1)
 
     def test_bed_numbers_unique_per_building_and_excel_match(self):
         from medical_admin.excel import workbook,preview

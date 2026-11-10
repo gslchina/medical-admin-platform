@@ -190,7 +190,7 @@ class Handler(BaseHTTPRequestHandler):
                         temp.write_bytes(raw)
                         with sqlite3.connect(temp.resolve().as_uri()+'?mode=ro',uri=True,factory=ClosingConnection) as check:
                             if check.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValidationError('备份文件损坏')
-                            if check.execute("SELECT value FROM meta WHERE key='schema'").fetchone() not in (('1',),('2',),('3',)):raise ValidationError('备份版本不支持')
+                            if check.execute("SELECT value FROM meta WHERE key='schema'").fetchone() not in (('1',),('2',),('3',),('4',)):raise ValidationError('备份版本不支持')
                             expected={'meta','versions','audit'}
                             tables={r[0] for r in check.execute("SELECT name FROM sqlite_master WHERE type='table'")}
                             if not expected.issubset(tables):raise ValidationError('备份不完整')

@@ -226,14 +226,14 @@ class VersionMigration(unittest.TestCase):
                 c.execute('INSERT INTO versions VALUES(1,?,?,?,?,?,?,?)',('people','stable-id','2026-01-01',raw,'2026-01-01','初始','batch-1'))
                 c.execute("INSERT INTO audit VALUES(1,'2026-01-01','保存','原始审计')")
             store=Store(path)
-            backups=list((Path(folder)/'backups').glob('before-schema-1-to-3-*.sqlite3'))
+            backups=list((Path(folder)/'backups').glob('before-schema-1-to-4-*.sqlite3'))
             self.assertEqual(len(backups),1)
             with sqlite3.connect(backups[0], factory=ClosingConnection) as c:
                 self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'1')
                 self.assertEqual(c.execute('SELECT payload FROM versions').fetchone()[0],raw)
             with store.connect() as c:
                 self.assertEqual(c.execute('SELECT payload FROM versions').fetchone()[0],raw)
-                self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'3')
+                self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'4')
                 self.assertEqual(c.execute('SELECT detail FROM audit WHERE seq=1').fetchone()[0],'原始审计')
             view=store.view('2026-01-01')
             self.assertEqual(view['data']['people'][0]['id'],'stable-id')
@@ -241,7 +241,7 @@ class VersionMigration(unittest.TestCase):
             self.assertEqual(view['data']['activities'],[])
             revision=view['revision'];Store(path)
             self.assertEqual(store.view('2026-01-01')['revision'],revision)
-            self.assertEqual(len(list((Path(folder)/'backups').glob('before-schema-1-to-3-*'))),1)
+            self.assertEqual(len(list((Path(folder)/'backups').glob('before-schema-1-to-4-*'))),1)
 
 class OptionalPosition(unittest.TestCase):
     def test_position_optional_and_options(self):

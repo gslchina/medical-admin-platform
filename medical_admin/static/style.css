@@ -455,5 +455,6 @@ input::placeholder,textarea::placeholder,#global-search::placeholder,#quick-cont
 
 @media(max-width:760px){.overview-columns .table-wrap{overflow-x:auto}.overview-departments th{position:static}}
 
+.field[hidden]{display:none}
 .overview-departments table{white-space:normal}.overview-departments th,.overview-departments td{padding-left:12px;padding-right:12px}.overview-departments td:not(:first-child){white-space:nowrap}
 @media(max-width:760px){.overview-departments table{min-width:660px}}

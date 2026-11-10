@@ -143,8 +143,8 @@ class HttpWorkflow(unittest.TestCase):
             wb=load_workbook(io.BytesIO(raw));headers=[c.value for c in wb.active[1]]
             rows=[dict(zip(headers,values)) for values in wb.active.iter_rows(min_row=2,values_only=True)]
             self.assertEqual(len(rows),2)
-            self.assertEqual({r['联系人／电话名称'] for r in rows},{'测试医生','总值班'})
-            self.assertEqual(next(r['手机号／固定电话'] for r in rows if r['联系人／电话名称']=='测试医生'),phone)
+            self.assertEqual({r['电话名称／个人姓名'] for r in rows},{'测试医生','总值班'})
+            self.assertEqual(next(r['手机号／固定电话'] for r in rows if r['电话名称／个人姓名']=='测试医生'),phone)
             wb.close()
 
     def test_latest_batch_undo_and_stale_revision(self):
@@ -215,7 +215,7 @@ class HttpWorkflow(unittest.TestCase):
         with sqlite3.connect(path,factory=ClosingConnection) as c:c.execute("UPDATE meta SET value='1' WHERE key='schema'")
         self.request('/api/restore',dict(file=base64.b64encode(path.read_bytes()).decode()))
         self.assertEqual(self.request('/api/state?date=2026-01-01')['stats']['departments'],1)
-        with self.store.connect() as c:self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'3')
+        with self.store.connect() as c:self.assertEqual(c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0],'4')
         with sqlite3.connect(path,factory=ClosingConnection) as c:c.execute("UPDATE meta SET value='999' WHERE key='schema'")
         with self.assertRaises(urllib.error.HTTPError) as error:self.request('/api/restore',dict(file=base64.b64encode(path.read_bytes()).decode()))
         self.assertEqual(error.exception.code,400)

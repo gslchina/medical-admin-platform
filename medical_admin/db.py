@@ -39,18 +39,18 @@ class Store:
         with self.connect() as c:
             existing = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone()
             version = c.execute("SELECT value FROM meta WHERE key='schema'").fetchone() if existing else None
-            if existing and (not version or version[0] not in ('1', '2', '3')):
+            if existing and (not version or version[0] not in ('1', '2', '3', '4')):
                 raise ValidationError('数据库版本不支持，请勿使用旧程序打开较新的资料')
-            if version and version[0] in ('1', '2'):
+            if version and version[0] in ('1', '2', '3'):
                 # Preserve the complete old database before changing even its metadata.
                 folder = self.path.parent/'backups'
                 folder.mkdir(exist_ok=True)
-                target = folder/('before-schema-'+version[0]+'-to-3-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
+                target = folder/('before-schema-'+version[0]+'-to-4-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
                 with sqlite3.connect(target, factory=ClosingConnection) as dest:
                     c.backup(dest)
             c.executescript('''
             CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-            INSERT OR IGNORE INTO meta VALUES('schema','3');
+            INSERT OR IGNORE INTO meta VALUES('schema','4');
             CREATE TABLE IF NOT EXISTS versions(
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL,
                 id TEXT NOT NULL, effective TEXT NOT NULL, payload TEXT NOT NULL,
@@ -60,10 +60,10 @@ class Store:
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL,
                 action TEXT NOT NULL, detail TEXT NOT NULL);
             ''')
-            if version and version[0] in ('1', '2'):
-                c.execute("UPDATE meta SET value='3' WHERE key='schema'")
+            if version and version[0] in ('1', '2', '3'):
+                c.execute("UPDATE meta SET value='4' WHERE key='schema'")
                 c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
-                          (datetime.now().isoformat(timespec='seconds'),'升级数据版本',version[0]+' → 3；保留原始版本，增加楼幢、病区别称及机动床位'))
+                          (datetime.now().isoformat(timespec='seconds'),'升级数据版本',version[0]+' → 4；保留原始版本，支持楼幢、机动床位、科室层级和通讯录联系人'))
     def connect(self):
         c = sqlite3.connect(self.path, timeout=10, factory=ClosingConnection)
         c.row_factory = sqlite3.Row
@@ -173,6 +173,12 @@ class Store:
                             active_link = False
                         if active_link and target.get('status') == '停用':
                             raise ValidationError(f'{at}：{field["label"]}已停用，请先处理关联记录')
+        for department in state['departments'].values():
+            parent_id = department.get('parent', '')
+            if parent_id:
+                parent = state['departments'][parent_id]
+                if parent_id == department['id'] or parent.get('parent'):
+                    raise ValidationError('上级科室须为一级科室，不能关联自身、形成循环或建立三级科室')
         directors = set()
         for d in state['departments'].values():
             if d['status'] == '启用' and d['director']:

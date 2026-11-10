@@ -72,6 +72,7 @@ def preview(store, entity, raw, at, sheet=None):
         if entity=='people':
             by_label['定科／所属科室']=next(f for f in fields if f['key']=='department')
             by_label['具体职称']=next(f for f in fields if f['key']=='title')
+        if entity=='contacts':by_label['联系人／电话名称']=next(f for f in fields if f['key']=='name')
         columns=[by_label.get(str(h).strip()) for h in heads]
         known=[f['key'] for f in columns if f]
         if len(set(known))!=len(known):raise ValidationError('存在重复表头，请每个字段只保留一列')
@@ -121,6 +122,8 @@ def preview(store, entity, raw, at, sheet=None):
                         existing_person.update(phones)
                         person_changes[person_id]=existing_person
                     matches=[r for r in s[entity].values() if r.get('person')==person_id]
+                elif entity=='contacts':
+                    matches=[r for r in s[entity].values() if r.get('name')==incoming.get('name') and (not incoming.get('department') or r.get('department')==incoming['department'])]
                 else:
                     matches=[r for r in s[entity].values() if key and r.get(key)==incoming.get(key)]
                 if len(matches)>1:raise ValidationError('名称对应多个记录，请在界面手动维护')
