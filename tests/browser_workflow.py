@@ -16,6 +16,48 @@ from medical_admin.server import Server
 
 
 class WorkflowBrowser(unittest.TestCase):
+    def test_medical_blue_theme_and_mobile_controls(self):
+        self.assertEqual(self.page.locator('body').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(244, 247, 251)')
+        self.assertEqual(self.page.locator('.app-header').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
+        active=self.page.locator('#nav a.active')
+        self.assertEqual(active.evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(239, 246, 255)')
+        active.focus()
+        self.assertEqual(active.evaluate('(e)=>getComputedStyle(e).outlineStyle'),'solid')
+        zero=self.page.locator('[data-overview-people="beds"]').first
+        self.assertEqual(zero.evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+        self.assertEqual(self.page.locator('button.stat strong').first.evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+        self.page.set_viewport_size(dict(width=390,height=844))
+        for selector in ('#asof','#global-search','#quick-contact-search'):
+            self.assertEqual(self.page.locator(selector).evaluate('(e)=>getComputedStyle(e).fontSize'),'16px')
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+
+    def test_medical_blue_login_and_dialog_surfaces(self):
+        self.edit()
+        self.assertEqual(self.page.locator('#editor').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
+        self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)')
+        self.assertEqual(self.page.locator('#editor button[type=submit]').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(37, 99, 235)')
+        self.field('name').evaluate('(e)=>e.disabled=true')
+        self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(241, 245, 249)')
+        self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).color'),'rgb(148, 163, 184)')
+        self.field('name').evaluate('(e)=>e.disabled=false')
+        context=self.browser.new_context(viewport=dict(width=390,height=844))
+        self.addCleanup(context.close)
+        page=context.new_page();page.goto(self.url)
+        expect(page.locator('#login-title')).to_have_text('欢迎回来')
+        self.assertEqual(page.locator('.login-card').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
+        self.assertEqual(page.locator('#password').evaluate('(e)=>getComputedStyle(e).fontSize'),'16px')
+        self.assertGreaterEqual(page.locator('#login-submit').bounding_box()['height'],44)
+        self.assertTrue(page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+
+    def test_medical_blue_phone_display_preserves_text(self):
+        self.save('contacts',dict(name='号码字号测试',kind='公用',phone='00123456789',short_phone='0012',status='启用'),self.old)
+        self.page.goto(self.url+'/#contacts')
+        self.page.reload()
+        phone=self.page.locator('#list-table .phone').filter(has_text='00123456789')
+        expect(phone).to_have_text('00123456789')
+        self.assertEqual(phone.evaluate('(e)=>getComputedStyle(e).fontSize'),'18px')
+        expect(self.page.locator('#list-table .phone').filter(has_text='0012').last).to_have_text('0012')
+
     @classmethod
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
@@ -309,10 +351,12 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
 
     def test_overview_uses_page_scroll_for_all_departments(self):
-        for i in range(19):self.save('departments',dict(name=f'测试科室{i:02d}',category='临床',status='启用'),self.old)
+        # Leave enough document scroll range for the header to reach the top,
+        # independently of the theme's row and heading metrics.
+        for i in range(29):self.save('departments',dict(name=f'测试科室{i:02d}',category='临床',status='启用'),self.old)
         self.page.reload()
         table=self.page.locator('.overview-columns .table-wrap')
-        expect(table.locator('tbody tr')).to_have_count(21)
+        expect(table.locator('tbody tr')).to_have_count(31)
         self.assertTrue(table.evaluate('(e)=>e.scrollHeight<=e.clientHeight+1'))
         row=table.locator('tbody tr').first.bounding_box()
         self.assertLessEqual(row['height'],44)
@@ -448,6 +492,49 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('[data-workspace-tab=archive]').click()
         self.page.locator('[data-workspace-history]').click()
         expect(self.page.locator('[data-department-tab=archive]')).to_have_attribute('aria-pressed','true')
+
+    def test_quick_contact_compact_three_fields_and_copy(self):
+        self.save('contacts',dict(name='测试部门电话',kind='公用',department=self.a,contact_name='测试联系人',short_phone='6305',extra='6317',status='启用'),self.old)
+        self.page.reload()
+        self.page.locator('#quick-contact-search').fill('测试联系人')
+        row=self.page.locator('#quick-contact-list .quick-contact-row')
+        expect(row).to_contain_text('测试部门电话')
+        expect(row.locator('.quick-contact-person')).to_have_text('测试联系人')
+        expect(row.locator('[data-quick-copy="6305"]')).to_be_visible()
+        expect(row.locator('[data-quick-copy="6317"]')).to_be_visible()
+        expect(row).not_to_contain_text('联系人：')
+        expect(row).not_to_contain_text('短号')
+        expect(row.locator('.quick-contact-name')).to_have_attribute('title','内科')
+        self.page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async(v)=>{window.copiedQuickNumber=v}}})")
+        row.locator('[data-quick-copy="6305"]').focus();self.page.keyboard.press('Enter')
+        expect(self.page.locator('#toast')).to_contain_text('已复制 6305')
+        self.assertEqual(self.page.evaluate('window.copiedQuickNumber'),'6305')
+        for width,height in ((1440,1050),(1366,768),(1000,900),(390,844)):
+            self.page.set_viewport_size(dict(width=width,height=height))
+            self.assertTrue(row.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
+            self.assertTrue(self.page.locator('#quick-contacts').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
+            self.page.screenshot(path=str(Path(tempfile.gettempdir())/f'medical-quick-contact-compact-{width}.png'))
+        row.locator('.quick-contact-name').click()
+        expect(self.page.locator('#detail')).to_be_visible()
+        expect(self.page.locator('#detail-content')).to_contain_text('测试联系人')
+        self.page.keyboard.press('Escape')
+        self.page.evaluate("location.hash='contacts'")
+        expect(self.page.locator('#list-table')).to_contain_text('联系人')
+        expect(self.page.locator('#list-table')).to_contain_text('类型')
+        expect(self.page.locator('#list-table')).to_contain_text('状态')
+
+    def test_quick_contact_long_number_preserves_purpose_and_copy_failure(self):
+        self.save('contacts',dict(name='测试办公室固定电话',kind='公用',department=self.a,contact_name='测试联系人',phone='021-12345678',extra='夜间应急：8000',status='启用'),self.old)
+        self.page.reload();self.page.locator('#quick-contact-search').fill('021-12345678')
+        row=self.page.locator('#quick-contact-list .quick-contact-row')
+        expect(row).to_have_class('quick-contact-row has-long-number')
+        expect(row.locator('.quick-contact-extra')).to_have_text('夜间应急：8000')
+        self.page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('unavailable')}}})")
+        row.locator('[data-quick-copy="021-12345678"]').click()
+        expect(self.page.locator('#toast')).to_contain_text('无法复制')
+        for width,height in ((1000,900),(390,844)):
+            self.page.set_viewport_size(dict(width=width,height=height))
+            self.assertTrue(row.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
 
     def test_quick_contacts_use_real_enabled_records_and_follow_manual_phone_changes(self):
         self.seed_contacts()
@@ -1034,7 +1121,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.reload()
         self.page.locator('#quick-contact-search').fill('测试联系人')
         expect(self.page.locator('#quick-contact-list')).to_contain_text('6322')
-        expect(self.page.locator('#quick-contact-list')).to_contain_text('总务科 / 仓库')
+        expect(self.page.locator('#quick-contact-list .quick-contact-name')).to_have_attribute('title','总务科 / 仓库')
         for q in ('总务科','后勤','仓库','测试联系人'):
             expect(self.search(q)).to_contain_text('6322')
         self.page.evaluate("location.hash='contacts'")

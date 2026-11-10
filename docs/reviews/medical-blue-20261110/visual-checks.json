@@ -1,0 +1,118 @@
+{
+  "checks": [
+    {
+      "route": "dashboard",
+      "width": 1440,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "departments",
+      "width": 1440,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "beds",
+      "width": 1440,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "rotations",
+      "width": 1440,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "contacts",
+      "width": 1440,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "data/people",
+      "width": 1440,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "dashboard",
+      "width": 1366,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "departments",
+      "width": 1366,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "beds",
+      "width": 1366,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "rotations",
+      "width": 1366,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "contacts",
+      "width": 1366,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "data/people",
+      "width": 1366,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "dashboard",
+      "width": 390,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "departments",
+      "width": 390,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "beds",
+      "width": 390,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "rotations",
+      "width": 390,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "contacts",
+      "width": 390,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "data/people",
+      "width": 390,
+      "overflow": false,
+      "background": "rgb(244, 247, 251)"
+    },
+    {
+      "route": "dashboard-zoom-equivalent",
+      "width": 720,
+      "overflow": false
+    }
+  ],
+  "js_errors": []
+}

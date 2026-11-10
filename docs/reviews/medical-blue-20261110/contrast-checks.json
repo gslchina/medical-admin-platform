@@ -1,0 +1,58 @@
+[
+  {
+    "selector": "#page-title",
+    "color": "rgb(15, 23, 42)",
+    "background": "rgb(244, 247, 251)",
+    "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif",
+    "size": "28px",
+    "contrast": 16.61470137497158
+  },
+  {
+    "selector": ".page-heading p",
+    "color": "rgb(82, 98, 122)",
+    "background": "rgb(244, 247, 251)",
+    "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif",
+    "size": "12px",
+    "contrast": 5.770501648366961
+  },
+  {
+    "selector": "#nav a.active",
+    "color": "rgb(37, 99, 235)",
+    "background": "rgb(239, 246, 255)",
+    "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif",
+    "size": "12px",
+    "contrast": 4.749275280080391
+  },
+  {
+    "selector": "#nav a:not(.active)",
+    "color": "rgb(82, 98, 122)",
+    "background": "rgb(255, 255, 255)",
+    "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif",
+    "size": "12px",
+    "contrast": 6.200417335618319
+  },
+  {
+    "selector": "button.stat strong",
+    "color": "rgb(37, 99, 235)",
+    "background": "rgb(255, 255, 255)",
+    "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif",
+    "size": "36px",
+    "contrast": 5.168555560022562
+  },
+  {
+    "selector": "[data-overview-people=\"beds\"]",
+    "color": "rgb(37, 99, 235)",
+    "background": "rgb(255, 255, 255)",
+    "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif",
+    "size": "14px",
+    "contrast": 5.168555560022562
+  },
+  {
+    "selector": "#global-search",
+    "color": "rgb(15, 23, 42)",
+    "background": "rgb(255, 255, 255)",
+    "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif",
+    "size": "14px",
+    "contrast": 17.85253496299567
+  }
+]
