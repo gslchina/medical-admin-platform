@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as directory:
             def submit_editor():
                 page.locator('#editor button[type=submit]').click()
                 expect(page.locator('#edit-preview')).to_be_visible()
-                page.locator('#editor button[type=submit]').click()
+                page.locator('#edit-confirm-save').click()
                 expect(page.locator('#editor')).not_to_be_visible()
             def new(k,values):
                 page.locator(f'[data-new="{k}"]').first.click()

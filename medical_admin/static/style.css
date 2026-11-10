@@ -456,5 +456,13 @@ input::placeholder,textarea::placeholder,#global-search::placeholder,#quick-cont
 @media(max-width:760px){.overview-columns .table-wrap{overflow-x:auto}.overview-departments th{position:static}}
 
 .field[hidden]{display:none}
+#edit-confirm{width:min(900px,calc(100% - 18px));padding:0}
+#edit-confirm[open]{display:flex;flex-direction:column;overflow:hidden}
+#edit-confirm>.dialog-head,#edit-confirm>.dialog-foot{flex:none}
+#edit-confirm .edit-preview{margin:0;padding:20px 24px;border:0;overflow:auto;min-height:0}
+#edit-confirm table{width:100%;table-layout:fixed;white-space:normal}
+#edit-confirm th,#edit-confirm td{overflow-wrap:anywhere;vertical-align:top}
+#edit-confirm .table-wrap{overflow:visible}
+@media(max-width:760px){#edit-confirm .edit-preview{padding:16px}#edit-confirm th,#edit-confirm td{padding:9px 7px}#edit-confirm .dialog-foot{gap:8px}}
 .overview-departments table{white-space:normal}.overview-departments th,.overview-departments td{padding-left:12px;padding-right:12px}.overview-departments td:not(:first-child){white-space:nowrap}
 @media(max-width:760px){.overview-departments table{min-width:660px}}
