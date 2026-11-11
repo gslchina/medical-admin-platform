@@ -16,6 +16,217 @@ from medical_admin.server import Server
 
 
 class WorkflowBrowser(unittest.TestCase):
+    def test_off_duty_and_rotation_dialogs_share_person_row_layout(self):
+        self.save('activities',dict(person=self.person,kind='外派',start=self.old,end=self.now,destination='合成外派',off_duty='脱岗',status='有效'),self.old)
+        p=self.save('people',dict(employee_no='0701',name='合成轮转人员',category='医生',department='__unassigned__',position='科员',status='在职'),self.old)
+        self.save('rotations',dict(person=p,department=self.b,start=self.old,end=self.now,status='有效'),self.old)
+        self.page.reload()
+        for width in [1440,390]:
+            self.page.set_viewport_size(dict(width=width,height=1050 if width>600 else 844))
+            layouts=[]
+            for trigger,record in [('[data-show-off-duty]','activities'),('[data-show-on-duty-rotations]','rotations')]:
+                self.page.locator(trigger).click()
+                expect(self.page.locator('#utility .personnel-summary-intro')).to_have_count(1)
+                row=self.page.locator('#utility .personnel-summary-row').first
+                expect(row.locator('.personnel-summary-record')).to_have_count(1)
+                expect(row.locator('.personnel-summary-heading button').last).to_have_text('人员详情')
+                layouts.append(row.locator('.personnel-summary-heading').evaluate('(e)=>({display:getComputedStyle(e).display,gap:getComputedStyle(e).gap,padding:getComputedStyle(e.parentElement).padding})'))
+                if record=='rotations':
+                    expect(row).to_contain_text(self.old);expect(row).to_contain_text(self.now)
+                row.locator(f'.personnel-summary-record [data-detail={record}]').click()
+                expect(self.page.locator('#detail')).to_have_attribute('data-entity',record)
+                self.page.locator('#detail [data-close]').click()
+                self.assertTrue(self.page.locator('#utility').evaluate('(d)=>d.scrollWidth<=d.clientWidth'))
+                self.page.locator('#utility [data-close]').click()
+            self.assertEqual(layouts[0],layouts[1])
+
+    def test_overview_hides_header_actions_and_shows_on_duty_rotations(self):
+        for no,name in [('0601','合成在岗轮转'),('0602','合成脱岗轮转')]:
+            person=self.save('people',dict(employee_no=no,name=name,category='医生',department='__unassigned__',status='在职'),self.old)
+            self.save('rotations',dict(person=person,department=self.b,start=self.old,end=self.now,status='有效'),self.old)
+            if no=='0602':
+                self.save('activities',dict(person=person,kind='请假',start=self.old,end=self.now,destination='合成请假',off_duty='脱岗',status='有效'),self.old)
+        self.page.reload()
+        expect(self.page.locator('.overview-departments .panel-head [data-new=activities]')).to_have_count(0)
+        expect(self.page.locator('.overview-departments .panel-head .export-link')).to_have_count(0)
+        expect(self.page.locator('.duty-stat .stat-main strong')).to_contain_text('2')
+        expect(self.page.locator('[data-show-on-duty-rotations]')).to_have_text('轮转1人')
+        self.page.locator('[data-show-on-duty-rotations]').click()
+        expect(self.page.locator('#utility-content')).to_contain_text('合成在岗轮转')
+        expect(self.page.locator('#utility-content')).not_to_contain_text('合成脱岗轮转')
+        self.page.locator('#utility [data-close]').click()
+        self.page.locator('.duty-stat .stat-main').click()
+        expect(self.page.locator('#list-table')).to_contain_text('合成在岗轮转')
+        expect(self.page.locator('#list-table')).not_to_contain_text('合成脱岗轮转')
+
+    def test_off_duty_dialog_refreshes_after_return_is_saved(self):
+        self.save('activities',dict(person=self.person,kind='外派',start=self.old,end=self.now,destination='合成支援',off_duty='脱岗',status='有效'),self.old)
+        self.page.reload();self.page.locator('[data-show-off-duty]').click()
+        self.page.locator('[data-away-kind="外派"]').click()
+        self.page.locator('#away-people [data-detail=activities]').click()
+        self.page.locator('#detail [data-edit=activities]').click()
+        self.field('returned').fill(self.now);self.submit()
+        self.page.locator('#detail [data-close]').click()
+        expect(self.page.locator('#away-people .away-person')).to_have_count(0)
+        expect(self.page.locator('#utility-content')).to_contain_text('共 0 人')
+        expect(self.page.locator('#away-people')).to_contain_text('暂无脱岗人员')
+
+    def test_rehired_status_totals_filters_and_contacts(self):
+        self.edit();self.field('status').select_option('退休返聘');self.submit()
+        self.page.goto(self.url+'/#overview');self.page.reload()
+        expect(self.page.locator('.workspace-stats')).to_contain_text('其中退休返聘 1 人')
+        self.page.locator('.workspace-stats [data-go="data/people/active"]').click()
+        expect(self.page.locator('#list-table')).to_contain_text('测试医生')
+        expect(self.page.locator('#list-table')).to_contain_text('退休返聘')
+        self.page.goto(self.url+'/#contacts')
+        expect(self.page.locator('#list-table')).to_contain_text('测试医生')
+
+    def test_overview_off_duty_summary_full_types_and_mobile(self):
+        for kind in ['外派','外派','进修','请假','培训']:
+            self.save('activities',dict(person=self.person,kind=kind,start=self.old,end=self.old,destination='合成'+kind,off_duty='脱岗',status='有效'),self.old)
+        self.page.reload()
+        cell=self.page.locator(f'[data-overview-people="off_duty"][data-department="{self.b}"]').locator('..')
+        expect(cell).to_contain_text('另 2 类')
+        self.page.locator(f'[data-overview-people="off_duty"][data-department="{self.b}"]').click()
+        expect(self.page.locator('#utility-title')).to_contain_text('当前脱岗人员')
+        expect(self.page.locator('[data-away-kind="外派"]')).to_contain_text('1')
+        self.page.locator('[data-away-kind="外派"]').click()
+        expect(self.page.locator('#away-people .away-person')).to_have_count(1)
+        expect(self.page.locator('#away-people')).to_contain_text('合成外派')
+        expect(self.page.locator('#away-people')).to_contain_text('到期未确认')
+        self.page.set_viewport_size(dict(width=390,height=844))
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        self.assertTrue(self.page.locator('#utility').evaluate('(d)=>d.scrollWidth<=d.clientWidth'))
+        self.page.locator('#utility [data-close]').click()
+        self.page.locator('[data-show-off-duty]').click()
+        expect(self.page.locator('#utility-title')).to_contain_text('全院')
+
+    def test_child_leader_picker_includes_parent_direct_staff_but_not_siblings(self):
+        child=self.save('departments',dict(name='代管测试组',parent=self.a,category='临床',status='启用'),self.old)
+        sibling=self.save('departments',dict(name='兄弟测试组',parent=self.a,category='临床',status='启用'),self.old)
+        parent_person=self.save('people',dict(employee_no='0501',name='合成一级人员',category='医生',department=self.a,position='副主任',status='在职'),self.old)
+        sibling_person=self.save('people',dict(employee_no='0502',name='合成兄弟人员',category='医生',department=sibling,status='在职'),self.old)
+        self.page.goto(self.url+'/#departments');self.page.reload()
+        self.page.locator(f'[data-directory-toggle="{self.a}"]').click() if not self.page.locator(f'[data-workspace-department="{child}"]').is_visible() else None
+        self.page.locator(f'[data-workspace-department="{child}"]').click()
+        self.page.locator('#workspace-department [data-edit=departments]').click()
+        expect(self.field('director').locator(f'option[value="{parent_person}"]')).to_have_count(1)
+        expect(self.field('director').locator(f'option[value="{sibling_person}"]')).to_have_count(0)
+        self.field('director').select_option(parent_person)
+        self.page.locator('#editor button[type=submit]').click()
+        self.page.locator('#edit-confirm-save').click()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        expect(self.page.locator('#workspace-department')).to_contain_text('合成一级人员（副主任）')
+        self.assertEqual(self.store.current(self.now)['people'][parent_person]['department'],self.a)
+
+    def test_leader_review_requires_confirmation_and_does_not_auto_assign_deputy(self):
+        child=self.save('departments',dict(name='待核对组',parent=self.a,category='临床',status='启用'),self.old)
+        for no,dep,role in [('0401',child,'组长'),('0402',self.a,'副主任'),('0403',child,'副主任')]:
+            self.save('people',dict(employee_no=no,name='候选'+no,category='医生',department=dep,position=role,status='在职'),self.old)
+        self.page.goto(self.url+'/#departments');self.page.reload()
+        self.page.locator('[data-review-leaders]').click()
+        self.page.locator('#leader-review-save').click()
+        expect(self.page.locator('#leader-review-status')).to_contain_text('请先选择')
+        expect(self.page.locator(f'[data-leader-choice="{child}"]')).to_be_enabled()
+        self.page.locator('#leader-review-unique').click()
+        expect(self.page.locator(f'[data-leader-choice="{child}"] option:checked')).to_contain_text('0401')
+        expect(self.page.locator(f'[data-leader-choice="{self.a}"]')).to_have_value('')
+        self.page.locator('#leader-review-save').click()
+        expect(self.page.locator('#leader-review-save')).to_have_text('确认保存所选负责人')
+        self.assertEqual(self.store.current(self.now)['departments'][child]['director'],'')
+        self.page.locator(f'[data-leader-choice="{child}"]').select_option('')
+        expect(self.page.locator('#leader-review-save')).to_have_text('核对所选关联')
+        self.page.locator('#leader-review-unique').click()
+        self.page.locator('#leader-review-save').click()
+        self.page.locator('#leader-review-save').click()
+        expect(self.page.locator('#utility')).not_to_be_visible()
+        self.assertTrue(self.store.current(self.now)['departments'][child]['director'])
+        self.assertEqual(self.store.current(self.now)['departments'][self.a]['director'],'')
+
+    def test_person_editor_explicit_leader_checkbox_is_in_confirmation_batch(self):
+        self.edit()
+        self.page.locator('#set-department-leader').check()
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#edit-preview')).to_contain_text('外科 · 负责人')
+        self.assertEqual(self.store.current(self.now)['departments'][self.b]['director'],'')
+        self.page.locator('#edit-confirm-save').click()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        self.assertEqual(self.store.current(self.now)['departments'][self.b]['director'],self.person)
+
+    def test_leader_candidate_confirmation_and_tree_directory(self):
+        child=self.save('departments',dict(name='合成治疗组',parent=self.a,category='临床',status='启用'),self.old)
+        leader=self.save('people',dict(employee_no='0301',name='合成组长',category='医生',department=child,position='组长',status='在职'),self.old)
+        self.page.goto(self.url+'/#departments');self.page.reload()
+        expect(self.page.locator('#department-directory')).to_contain_text('2 个一级')
+        self.page.locator('#department-search').fill('合成治疗组')
+        expect(self.page.locator('#department-directory-list')).to_contain_text('内科')
+        self.page.locator(f'[data-workspace-department="{child}"]').click()
+        expect(self.page.locator(f'[data-workspace-department="{child}"]')).to_be_focused()
+        expect(self.page.locator('#workspace-department')).to_contain_text('待确认')
+        expect(self.page.locator('#workspace-department')).to_contain_text('合成组长')
+        self.assertEqual(self.store.current(self.now)['departments'][child]['director'],'')
+        self.page.locator('[data-assign-leader]').click()
+        expect(self.field('director')).to_have_value(leader)
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#edit-confirm')).to_be_visible()
+        self.page.locator('#edit-confirm-save').click()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        expect(self.page.locator('#workspace-department')).to_contain_text('负责人：')
+        self.assertEqual(self.store.current(self.now)['departments'][child]['director'],leader)
+        self.assertEqual(self.store.current(self.now)['people'][leader]['position'],'组长')
+        self.page.set_viewport_size(dict(width=390,height=844))
+        expect(self.page.locator('#department-picker optgroup')).to_have_count(2)
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+
+    def test_rollup_bed_maintenance_keeps_child_owner_and_returns_parent(self):
+        child=self.save('departments',dict(name='床位二级组',parent=self.a,category='临床',status='启用'),self.old)
+        self.save('buildings',dict(name='合成楼',floors=2,status='启用'),self.old)
+        ward=self.save('wards',dict(name='合成病区',building='合成楼',floor='1层',count_mode='床位明细',status='启用'),self.old)
+        for number,dep in [('001',self.a),('002',child)]:
+            self.save('beds',dict(number=number,ward=ward,department=dep),self.old)
+        self.page.goto(self.url+'/#departments');self.page.reload()
+        expect(self.page.locator('#workspace-bed-total')).to_have_text('2 张')
+        childgroup=self.page.locator('.workspace-ward').filter(has=self.page.locator(f'[data-bed-maintain][data-department="{child}"]'))
+        expect(childgroup).to_contain_text('床位归属：内科 / 床位二级组')
+        self.page.locator(f'[data-bed-maintain][data-department="{child}"]').click()
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(1)
+        expect(self.page.locator('#list-table')).to_contain_text('002')
+        self.page.locator('[data-new=beds]').first.click()
+        expect(self.field('department')).to_have_value(child)
+        self.page.keyboard.press('Escape')
+        self.page.locator(f'[data-return-department="{self.a}"]').click()
+        expect(self.page.locator('#workspace-bed-total')).to_have_text('2 张')
+
+    def test_functional_hierarchy_excluded_from_business_counts_and_overview(self):
+        parent=self.save('departments',dict(name='合成职能部门',category='职能',status='启用'),self.old)
+        child=self.save('departments',dict(name='职能下级档案',parent=parent,category='临床',status='启用'),self.old)
+        self.page.reload()
+        expect(self.page.locator('button.stat[data-go="departments/active"]')).to_contain_text('二级 0 个')
+        expect(self.page.locator(f'.overview-departments [data-overview-department="{child}"]')).to_have_count(0)
+        self.page.evaluate("location.hash='data/departments'")
+        expect(self.page.locator('#list-table')).to_contain_text('职能下级档案')
+
+    def test_parent_department_rollup_overview_expansion_and_lists(self):
+        child=self.save('departments',dict(name='合成二级组',parent=self.a,category='临床',status='启用'),self.old)
+        for no,dep,grade in [('0100',self.a,'正高'),('0101',child,'中级')]:
+            self.save('people',dict(employee_no=no,name='合成人员'+no,department=dep,category='医生',status='在职',grade=grade,completed_date=self.old),self.old)
+        self.page.reload()
+        rootrow=self.page.locator('.overview-departments tr').filter(has=self.page.locator(f'[data-overview-department="{self.a}"]'))
+        expect(rootrow.locator('[data-overview-people=all]')).to_have_text('2 人')
+        expect(self.page.locator(f'.overview-departments [data-overview-department="{child}"]')).to_have_count(0)
+        rootrow.locator('[data-overview-expand]').click()
+        expect(self.page.locator(f'.overview-departments [data-overview-department="{child}"]')).to_be_visible()
+        rootrow.locator('[data-overview-people=all]').click()
+        expect(self.page.locator('#utility-content .activity')).to_have_count(2)
+        self.page.keyboard.press('Escape')
+        rootrow.locator('[data-overview-department]').click()
+        self.page.locator('[data-workspace-tab=people]').click()
+        expect(self.page.locator('#workspace-members .member-record')).to_have_count(2)
+        expect(self.page.locator('#workspace-department')).to_contain_text('直属 1 人')
+        self.page.evaluate("location.hash='data/people'")
+        self.page.locator('#filter').select_option(self.a)
+        expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
+
     def test_medical_blue_theme_and_mobile_controls(self):
         self.assertEqual(self.page.locator('body').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(244, 247, 251)')
         self.assertEqual(self.page.locator('.app-header').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
@@ -325,7 +536,7 @@ class WorkflowBrowser(unittest.TestCase):
 
     def test_overview_all_statistics_open_details(self):
         self.seed_beds();self.page.reload()
-        for mode,label in [('all','当前科室人数'),('on_duty','目前在岗'),('study','外出进修'),('rotation','当前轮转'),('beds','开放床位')]:
+        for mode,label in [('all','当前科室人数'),('on_duty','目前在岗'),('off_duty','当前脱岗人员'),('rotation','当前轮转'),('beds','开放床位')]:
             button=self.page.locator(f'[data-overview-people="{mode}"][data-department="{self.b}"]')
             expect(button).to_be_visible();button.click()
             expect(self.page.locator('#utility-title')).to_contain_text(label)
@@ -339,7 +550,7 @@ class WorkflowBrowser(unittest.TestCase):
         p=self.save('people',dict(employee_no='0099',name='轮转测试',category='医生',department='__unassigned__',status='在职'),self.now)
         self.save('rotations',dict(person=p,department=self.a,start=self.now,end=self.now,status='有效'),self.now)
         self.page.reload()
-        study=self.page.locator(f'[data-overview-people=study][data-department="{self.b}"]')
+        study=self.page.locator(f'[data-overview-people=off_duty][data-department="{self.b}"]')
         expect(study).to_have_text('1 人');study.click()
         expect(self.page.locator('#utility-content')).to_contain_text('测试医生')
         self.page.locator('#utility [data-close]').click()
@@ -633,7 +844,7 @@ class WorkflowBrowser(unittest.TestCase):
 
     def test_overview_on_duty_card_excludes_detached_people(self):
         self.seed_members();self.page.reload()
-        self.page.locator('.stat').nth(1).click()
+        self.page.locator('.duty-stat .stat-main').click()
         expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
         expect(self.page.locator('#list-table')).not_to_contain_text('测试医生')
 
@@ -820,7 +1031,8 @@ class WorkflowBrowser(unittest.TestCase):
         archive.locator('summary').click()
         self.page.locator('[data-department-tab=people]').click()
         scroll=self.page.locator('#detail').evaluate('(d)=>{d.scrollTop=120;return d.scrollTop}')
-        self.page.locator('#detail').get_by_role('button',name='测试医生',exact=True).first.click()
+        # Activate without Playwright scrolling the target before the app captures context.
+        self.page.locator('#detail').get_by_role('button',name='测试医生',exact=True).first.evaluate('(button)=>button.click()')
         expect(self.page.locator('#detail')).to_have_js_property('scrollTop',0)
         expect(self.page.locator('#detail-back')).to_contain_text('外科')
         self.page.locator('#detail').evaluate('(d)=>d.scrollTop=d.scrollHeight')
@@ -1336,7 +1548,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.open_person_change('status')
         self.field('status').select_option('离职')
         self.page.locator('#editor button[type=submit]').click()
-        expect(self.page.locator('#form-error')).to_contain_text('主任')
+        expect(self.page.locator('#form-error')).to_contain_text('负责人')
         self.assertEqual(self.record()['status'],'在职')
         self.assertEqual(len(self.store.history()),before)
 

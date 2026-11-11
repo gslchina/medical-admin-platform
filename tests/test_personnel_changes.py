@@ -167,7 +167,7 @@ class PersonnelChanges(unittest.TestCase):
     def test_director_role_does_not_append_none_as_another_job(self):
         department=self.view('2026-01-01')['data']['departments'][0]
         self.save('departments',dict(department,director=self.person),'2026-02-01',self.department)
-        self.assertEqual(self.view('2026-02-01')['data']['people'][0]['position'],'科主任')
+        self.assertEqual(self.view('2026-02-01')['data']['people'][0]['position'],'无')
         self.save('departments',dict(department,director=''),'2026-03-01',self.department)
         self.assertEqual(self.view('2026-03-01')['data']['people'][0]['position'],'无')
 

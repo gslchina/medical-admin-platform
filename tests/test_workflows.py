@@ -71,15 +71,15 @@ class Workflows(unittest.TestCase):
     def test_director_retirement_guard(self):
         p=self.person(department=self.a)
         self.save('departments',dict(self.row('departments',self.a),director=p),id=self.a)
-        with self.assertRaisesRegex(ValidationError,'主任'):
+        with self.assertRaisesRegex(ValidationError,'负责人'):
             self.save('people',dict(self.row('people',p),status='退休'),'2026-06-01',p)
-    def test_director_change_syncs_roles_preserving_other_jobs(self):
+    def test_leader_change_preserves_actual_jobs(self):
         p=self.person(department=self.a,position='教学秘书')
         self.save('departments',dict(self.row('departments',self.a),director=p),'2026-02-01',self.a)
-        self.assertEqual(self.row('people',p,'2026-02-01')['position'],'教学秘书；科主任')
+        self.assertEqual(self.row('people',p,'2026-02-01')['position'],'教学秘书')
         self.save('departments',dict(self.row('departments',self.a,'2026-02-01'),director=''),'2026-03-01',self.a)
         self.assertEqual(self.row('people',p,'2026-03-01')['position'],'教学秘书')
-        self.assertEqual(self.row('people',p,'2026-02-01')['position'],'教学秘书；科主任')
+        self.assertEqual(self.row('people',p,'2026-02-01')['position'],'教学秘书')
     def test_retirement_excludes_current_not_history(self):
         p=self.person(department=self.a)
         self.save('people',dict(self.row('people',p),status='退休'),'2026-06-01',p)

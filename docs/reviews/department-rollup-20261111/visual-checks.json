@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "page": "overview",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "page": "department",
+      "overflow": false
+    },
+    {
+      "width": 1366,
+      "page": "overview",
+      "overflow": false
+    },
+    {
+      "width": 1366,
+      "page": "department",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "page": "overview",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "page": "department",
+      "overflow": false
+    }
+  ],
+  "js_errors": []
+}

@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
 from .db import Store, ValidationError, Conflict, ClosingConnection
-from .schema import SCHEMAS
+from .schema import is_employed, SCHEMAS
 from .excel import workbook, preview, report
 from .auth import Auth, LoginRequired, RateLimited, COOKIE
 
@@ -128,7 +128,7 @@ class Handler(BaseHTTPRequestHandler):
                         people={p['id']:p for p in view['data']['people']}
                         linked={c['person'] for c in rows if c['person']}
                         rows=[dict(c,name=people[c['person']]['name'],department=people[c['person']]['current_department'],phone=people[c['person']]['phone'],short_phone=people[c['person']]['short_phone']) if c['person'] else c for c in rows]
-                        rows += [dict(id=p['id'],name=p['name'],kind='个人',person=p['id'],department=p['current_department'],phone=p['phone'],short_phone=p['short_phone'],status='启用' if p['status']=='在职' else '停用') for p in people.values() if p['id'] not in linked and (p['phone'] or p['short_phone'])]
+                        rows += [dict(id=p['id'],name=p['name'],kind='个人',person=p['id'],department=p['current_department'],phone=p['phone'],short_phone=p['short_phone'],status='启用' if is_employed(p) else '停用') for p in people.values() if p['id'] not in linked and (p['phone'] or p['short_phone'])]
                     if q.get('ids') is not None:rows=[r for r in rows if r['id'] in q['ids'].split(',')]
                     raw=workbook(entity,rows,view['data'],at,q.get('template')=='1')
                     return self.send(200,raw,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',SCHEMAS[entity]['label']+'-'+at+'.xlsx')
