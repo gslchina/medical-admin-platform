@@ -16,6 +16,235 @@ from medical_admin.server import Server
 
 
 class WorkflowBrowser(unittest.TestCase):
+    def test_cockpit_axis_and_composition_labels_use_available_width(self):
+        self.store.apply([dict(entity='people',data=dict(employee_no=f'FIT{i}',name=f'合成标签医技{i}',category='医技',department=self.a,status='在职',grade='中级'),effective=self.old) for i in range(3)])
+        self.page.reload()
+        for width in (1440,1920,1024,390):
+            self.page.set_viewport_size(dict(width=width,height=900))
+            self.page.wait_for_timeout(100)
+            geometry=self.page.evaluate('''()=>{const track=document.querySelector('.cockpit-track').getBoundingClientRect(),axis=document.querySelector('.cockpit-axis > div').getBoundingClientRect();return {track:track.width,axis:axis.width,x:track.x,axisX:axis.x}}''')
+            self.assertAlmostEqual(geometry['track'],geometry['axis'],delta=1)
+            self.assertAlmostEqual(geometry['x'],geometry['axisX'],delta=1)
+            self.assertTrue(self.page.locator('.composition-bar').evaluate('''bar=>{
+                if(bar.classList.contains('is-extreme'))return true;
+                const ratio=parseFloat(bar.querySelector('.composition-doctors').style.width)/100;
+                return [...bar.querySelectorAll('.composition-values > span')].every((e,i)=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width<=bar.clientWidth*(i?1-ratio:ratio)});
+            }'''))
+        self.page.set_viewport_size(dict(width=1440,height=900))
+        expect(self.page.locator('.composition-bar')).to_have_class('composition-bar is-extreme')
+        self.store.apply([dict(entity='people',data=dict(employee_no=f'DFIT{i}',name=f'合成标签医生{i}',category='医生',department=self.a,status='在职',grade='中级'),effective=self.old) for i in range(8)])
+        self.page.reload()
+        expect(self.page.locator('.composition-values')).to_contain_text('75.0%')
+        expect(self.page.locator('.composition-bar')).to_have_class('composition-bar is-extreme')
+
+    def test_cockpit_visual_match_layout_and_navigation(self):
+        self.save('people',dict(employee_no='V001',name='视觉回归医技',category='医技',department=self.a,status='退休返聘',grade='中级'),self.old)
+        self.seed_beds()
+        self.page.reload()
+        metrics=self.page.locator('.workspace-stats > .stat')
+        self.assertTrue(all(112<=b['height']<=128 for b in [e.bounding_box() for e in metrics.all()]))
+        self.assertEqual(self.page.locator('.app-header').bounding_box()['width'],100)
+        self.assertEqual(self.page.locator('.quick-search h3').evaluate('(e)=>getComputedStyle(e).fontSize'),'14px')
+        self.assertEqual(self.page.locator('.stat-label').first.evaluate('(e)=>getComputedStyle(e).justifyContent'),'flex-start')
+        expect(self.page.locator('.metric-icon')).to_have_count(5)
+        self.page.locator(f'[data-cockpit-select="{self.b}"]').click()
+        name=self.page.locator('[aria-pressed=true] > .cockpit-chart-name')
+        self.assertEqual(name.evaluate('(e)=>getComputedStyle(e).color'),'rgb(255, 255, 255)')
+        self.page.locator('[data-cockpit-clear]').click()
+        output=ROOT/'docs/reviews/dashboard-visual-match-20261112'
+        output.mkdir(parents=True,exist_ok=True)
+        for width in (1920,1440,1024,768,390):
+            self.page.set_viewport_size(dict(width=width,height=1080 if width>=1440 else 900))
+            self.page.locator('.composition-portraits img').evaluate('(img)=>img.decode()')
+            self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            self.assertTrue(metrics.evaluate_all('(es)=>es.every(e=>e.scrollHeight<=e.clientHeight+1)'))
+            self.page.screenshot(path=str(output/f'overview-{width}.png'),full_page=True)
+        self.page.locator('[data-cockpit-menu]').click()
+        expect(self.page.locator('#nav a')).to_have_count(6)
+        self.page.locator('#nav a').first.focus()
+        self.page.keyboard.press('Escape')
+        expect(self.page.locator('.app-header')).not_to_be_visible()
+        expect(self.page.locator('[data-cockpit-menu]')).to_be_focused()
+        self.page.locator('[data-cockpit-menu]').click()
+        self.page.locator('#nav a[href="#contacts"]').click()
+        self.assertNotIn('dashboard-layout',self.page.locator('body').get_attribute('class'))
+        expect(self.page.locator('#nav a[href="#contacts"]')).to_have_class('active')
+
+    def test_cockpit_visual_match_long_names_extreme_and_empty(self):
+        long_name='合成超长名称临床科室用于检查图表标签截断和完整明细入口'
+        dep=self.save('departments',dict(name=long_name,category='临床',status='启用'),self.old)
+        self.store.apply([dict(entity='people',data=dict(employee_no=f'VIS{i:03}',name=f'合成规模人员{i}',category='医生',department=dep,status='在职',grade='中级'),effective=self.old) for i in range(83)])
+        self.save('people',dict(employee_no='VIS900',name='合成医技',category='医技',department=dep,status='退休返聘',grade='副高'),self.old)
+        self.page.reload()
+        self.assertAlmostEqual(float(self.page.locator('.composition-doctors').evaluate('(e)=>e.style.width').rstrip('%')),84/85*100,places=3)
+        expect(self.page.locator('.composition-bar')).to_have_class('composition-bar is-extreme')
+        button=self.page.locator(f'[data-cockpit-select="{dep}"]')
+        self.assertIn(long_name,button.get_attribute('aria-label'))
+        button.click()
+        expect(self.page.locator('#cockpit-selection h3')).to_have_text(long_name)
+        self.page.locator('[data-cockpit-clear]').click()
+        output=ROOT/'docs/reviews/dashboard-visual-match-20261112'
+        output.mkdir(parents=True,exist_ok=True)
+        for width in (1440,720,390):
+            self.page.set_viewport_size(dict(width=width,height=900))
+            self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            expect(self.page.locator('.composition-values')).to_contain_text('84')
+            self.page.screenshot(path=str(output/f'long-extreme-{width}.png'),full_page=True)
+        self.asof((date.today()-timedelta(days=91)).isoformat())
+        expect(self.page.locator('#cockpit-chart')).to_contain_text('暂无匹配的启用科室')
+        expect(self.page.locator('.composition-header')).to_contain_text('0')
+        expect(self.page.locator('.composition-bar')).to_have_attribute('aria-label','医生 0 人，占 0.0%；医技 0 人，占 0.0%')
+        self.assertNotIn('NaN',self.page.locator('#content').inner_text())
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+
+    def test_cockpit_illustration_fills_right_column_and_keeps_contact_dialog(self):
+        expect(self.page.locator('.cockpit-inline-contacts')).to_have_count(0)
+        boxes=self.page.evaluate("""()=>{const a=document.querySelector('.overview-departments').getBoundingClientRect(),b=document.querySelector('#cockpit-selection').getBoundingClientRect();return {left:a.bottom,right:b.bottom,leftTop:a.top,rightTop:b.top}}""")
+        self.assertAlmostEqual(boxes['left'],boxes['right'],delta=1)
+        self.assertAlmostEqual(boxes['leftTop'],boxes['rightTop'],delta=1)
+        self.page.locator('.composition-portraits img').evaluate('(img)=>img.decode()')
+        self.assertTrue(self.page.locator('.composition-portraits img').evaluate('(img)=>img.naturalWidth>0'))
+        self.quick_contacts()
+        expect(self.page.locator('#quick-contact-search')).to_be_visible()
+
+    def test_cockpit_composition_ratio_and_rehired_list(self):
+        self.save('people',dict(employee_no='R900',name='合成返聘医技',category='医技',department=self.a,status='退休返聘',grade='中级'),self.old)
+        self.page.reload()
+        expect(self.page.locator('.composition-values')).to_contain_text('50.0%')
+        self.assertEqual(self.page.locator('.composition-doctors').evaluate('(e)=>e.style.width'),'50%')
+        self.page.emulate_media(reduced_motion='reduce')
+        self.page.reload()
+        self.assertEqual(self.page.locator('.composition-doctors').evaluate('(e)=>e.getAnimations().length'),0)
+        self.page.locator('[data-cockpit-rehired]').click()
+        expect(self.page.locator('#utility-content')).to_contain_text('合成返聘医技')
+        expect(self.page.locator('#utility-content')).not_to_contain_text('测试医生')
+        self.page.locator('#utility [data-close]').click()
+        output=Path(tempfile.gettempdir())/'medical-composition-review'
+        output.mkdir(exist_ok=True)
+        for width in (1440,1024,768,390):
+            self.page.set_viewport_size(dict(width=width,height=900))
+            self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            self.page.screenshot(path=str(output/f'composition-{width}.png'),full_page=True)
+
+    def test_cockpit_equal_gaps_independent_stats_and_three_two_alignment(self):
+        boxes=self.page.evaluate('''()=>{
+            const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height};};
+            return {search:box('.quick-search'),stats:box('.workspace-stats'),cards:[...document.querySelectorAll('.workspace-stats > .stat')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,h:r.height,bottom:r.bottom,bg:getComputedStyle(e).backgroundColor,radius:getComputedStyle(e).borderRadius};}),main:box('.cockpit-principal'),left:box('.overview-departments'),right:box('#cockpit-selection'),secondary:box('.cockpit-secondary'),lower:[...document.querySelectorAll('.cockpit-secondary > section')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right};}),ring:box('.composition-bar')};
+        }''')
+        self.assertAlmostEqual(boxes['cards'][1]['x']-boxes['cards'][0]['right'],16,delta=1)
+        self.assertAlmostEqual(boxes['stats']['y']-boxes['search']['bottom'],16,delta=1)
+        self.assertAlmostEqual(boxes['main']['y']-boxes['stats']['bottom'],16,delta=1)
+        self.assertAlmostEqual(boxes['secondary']['y']-boxes['main']['bottom'],16,delta=1)
+        self.assertAlmostEqual(boxes['left']['right'],boxes['cards'][2]['right'],delta=1)
+        self.assertAlmostEqual(boxes['right']['x'],boxes['cards'][3]['x'],delta=1)
+        self.assertAlmostEqual(boxes['right']['x']-boxes['left']['right'],16,delta=1)
+        self.assertAlmostEqual(boxes['lower'][1]['x']-boxes['lower'][0]['right'],16,delta=1)
+        self.assertLess(max(c['h'] for c in boxes['cards'])-min(c['h'] for c in boxes['cards']),1)
+        self.assertTrue(all(c['bg']=='rgb(255, 255, 255)' and c['radius']!='0px' for c in boxes['cards']))
+        self.assertGreaterEqual(boxes['ring']['w'],200)
+
+    def test_cockpit_missing_grades_are_not_chart_categories(self):
+        self.save('people',dict(self.record(),grade=''),self.now,self.person)
+        self.page.reload()
+        expect(self.page.locator('[data-cockpit-grade="待补充"]')).to_have_count(0)
+        expect(self.page.locator('.cockpit-secondary > section').first).to_contain_text('1 人未录入职称')
+        self.page.locator('[data-cockpit-mode=grades]').click()
+        expect(self.page.locator('.cockpit-legend')).not_to_contain_text('待补充')
+        row=self.page.locator(f'[data-cockpit-select="{self.b}"]')
+        expect(row).to_have_attribute('title','正高 0 人，副高 0 人，中级 0 人，初级 0 人，未定级 0 人；另 1 人未录入职称')
+        expect(self.page.locator('#cockpit-chart')).not_to_contain_text('NaN')
+
+    def test_cockpit_fixed_cards_with_25_departments_and_filter(self):
+        self.seed_beds()
+        synthetic=[]
+        for i in range(23):
+            dep=self.save('departments',dict(name=f'合成科室{i:02d}',category='医技' if i%3==0 else '临床',status='启用'),self.old)
+            self.save('allocations',dict(ward=self.w2,department=dep,count=i+1),self.old)
+            synthetic.extend(dict(entity='people',data=dict(employee_no=f'D{i:02d}{j:02d}',name=f'合成人员{i:02d}{j:02d}',category='医生',department=dep,status='在职',grade='中级'),effective=self.old) for j in range(i%18+1))
+        synthetic.extend(dict(entity='people',data=dict(employee_no=f'R{i:03d}',name=f'规模测试{i}',category='医生',department=self.a,status='在职',grade='中级'),effective=self.old) for i in range(84))
+        self.store.apply(synthetic)
+        self.page.reload()
+        chart=self.page.locator('.overview-departments')
+        side=self.page.locator('#cockpit-selection')
+        self.assertLessEqual(chart.bounding_box()['height'],520)
+        self.assertAlmostEqual(chart.bounding_box()['height'],side.bounding_box()['height'],delta=1)
+        expect(self.page.locator('#cockpit-chart [data-cockpit-select]')).to_have_count(25)
+        output=Path(tempfile.gettempdir())/'medical-cockpit-fixed-review'
+        output.mkdir(exist_ok=True)
+        for width,height in [(1440,1050),(1024,900),(768,1024),(390,844)]:
+            self.page.set_viewport_size(dict(width=width,height=height))
+            self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            self.page.screenshot(path=str(output/f'fixed-25-{width}.png'),full_page=True)
+        self.page.set_viewport_size(dict(width=1440,height=1050))
+        plot=self.page.locator('.cockpit-bars')
+        self.assertTrue(plot.evaluate('(e)=>e.scrollHeight>e.clientHeight'))
+        axis=self.page.locator('.cockpit-axis').inner_text()
+        plot.evaluate('(e)=>e.scrollTop=e.scrollHeight')
+        self.assertEqual(self.page.locator('.cockpit-axis').inner_text(),axis)
+        self.page.locator('#cockpit-category').select_option('医技')
+        expect(self.page.locator('#cockpit-chart [data-cockpit-select]')).to_have_count(8)
+        expect(self.page.locator('#cockpit-dept-count')).to_contain_text('8 个一级')
+        self.page.locator('#cockpit-category').select_option('')
+        self.page.locator('[data-cockpit-mode=grades]').click()
+        expect(self.page.locator('.cockpit-legend')).not_to_contain_text('待补充')
+        expect(self.page.locator('[data-cockpit-grade="待补充"]')).to_have_count(0)
+        heights=self.page.locator('.cockpit-secondary > section').evaluate_all('(es)=>es.map(e=>e.getBoundingClientRect().height)')
+        self.assertLess(max(heights)-min(heights),1)
+        self.assertLessEqual(max(heights),320)
+        self.page.set_viewport_size(dict(width=390,height=844))
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+
+    def test_cockpit_keyboard_sort_and_copy_feedback_inside_dialog(self):
+        self.save('contacts',dict(name='驾驶舱复制回归',kind='公用',phone='6610',status='启用'),self.old)
+        self.page.reload()
+        self.page.locator('[data-cockpit-sort]').focus()
+        self.page.keyboard.press('Enter')
+        expect(self.page.locator('[data-cockpit-sort]')).to_be_focused()
+        self.quick_contacts()
+        self.page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('unavailable')}}})")
+        self.page.locator('#quick-contacts-dialog [data-quick-copy="6610"]').click()
+        expect(self.page.locator('#quick-copy-status')).to_be_visible()
+        expect(self.page.locator('#quick-copy-status')).to_contain_text('无法复制')
+
+    def test_cockpit_charts_switch_select_and_keep_both_searches(self):
+        self.seed_beds()
+        self.save('contacts',dict(name='驾驶舱值班室',kind='公用',department=self.b,phone='6601',status='启用'),self.old)
+        self.page.reload()
+        expect(self.page.locator('[data-cockpit-mode=staff]')).to_have_attribute('aria-pressed','true')
+        self.page.locator(f'[data-cockpit-select="{self.b}"]').click()
+        expect(self.page.locator('#cockpit-selection')).to_contain_text('测试医生')
+        self.page.locator('[data-cockpit-mode=grades]').click()
+        expect(self.page.locator('#cockpit-chart')).to_contain_text('副高')
+        self.page.locator('[data-cockpit-mode=beds]').click()
+        expect(self.page.locator('#cockpit-chart')).to_contain_text('张')
+        self.page.locator('#global-search').fill('测试医生')
+        expect(self.page.locator('#global-results')).to_contain_text('测试医生')
+        self.page.locator('[data-cockpit-contacts]').click()
+        self.page.locator('#quick-contact-search').fill('6601')
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('驾驶舱值班室')
+        self.page.locator('#quick-contacts-dialog [data-close]').click()
+        self.page.locator('[data-cockpit-contacts]').click()
+        expect(self.page.locator('#quick-contact-search')).to_have_value('6601')
+
+    def test_cockpit_parent_scope_history_and_zero_mobile(self):
+        child=self.save('departments',dict(name='驾驶舱二级组',parent=self.a,category='临床',status='启用'),self.old)
+        self.save('people',dict(employee_no='0881',name='驾驶舱二级人员',category='医生',department=child,status='退休返聘',grade='正高',completed_date=self.old),self.old)
+        self.page.reload()
+        expect(self.page.locator('#cockpit-chart [data-cockpit-select]')).to_have_count(2)
+        self.page.locator(f'[data-cockpit-expand="{self.a}"]').click()
+        expect(self.page.locator(f'#cockpit-chart [data-cockpit-select="{child}"]')).to_be_visible()
+        self.page.locator(f'[data-cockpit-select="{self.a}"]').click()
+        expect(self.page.locator('#cockpit-selection')).to_contain_text('驾驶舱二级人员')
+        self.asof(self.old)
+        self.page.locator(f'[data-cockpit-select="{self.a}"]').click()
+        expect(self.page.locator('#cockpit-selection')).to_contain_text('测试医生')
+        self.page.locator('[data-cockpit-mode=beds]').click()
+        expect(self.page.locator('#cockpit-chart')).not_to_contain_text('NaN')
+        self.page.set_viewport_size(dict(width=390,height=844))
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        self.page.locator('[data-cockpit-menu]').click()
+        expect(self.page.locator('#nav a[href="#contacts"]')).to_be_visible()
+
     def test_off_duty_and_rotation_dialogs_share_person_row_layout(self):
         self.save('activities',dict(person=self.person,kind='外派',start=self.old,end=self.now,destination='合成外派',off_duty='脱岗',status='有效'),self.old)
         p=self.save('people',dict(employee_no='0701',name='合成轮转人员',category='医生',department='__unassigned__',position='科员',status='在职'),self.old)
@@ -74,7 +303,7 @@ class WorkflowBrowser(unittest.TestCase):
     def test_rehired_status_totals_filters_and_contacts(self):
         self.edit();self.field('status').select_option('退休返聘');self.submit()
         self.page.goto(self.url+'/#overview');self.page.reload()
-        expect(self.page.locator('.workspace-stats')).to_contain_text('其中退休返聘 1 人')
+        expect(self.page.locator('[data-cockpit-rehired]')).to_contain_text('其中退休返聘 1 人')
         self.page.locator('.workspace-stats [data-go="data/people/active"]').click()
         expect(self.page.locator('#list-table')).to_contain_text('测试医生')
         expect(self.page.locator('#list-table')).to_contain_text('退休返聘')
@@ -84,7 +313,7 @@ class WorkflowBrowser(unittest.TestCase):
     def test_overview_off_duty_summary_full_types_and_mobile(self):
         for kind in ['外派','外派','进修','请假','培训']:
             self.save('activities',dict(person=self.person,kind=kind,start=self.old,end=self.old,destination='合成'+kind,off_duty='脱岗',status='有效'),self.old)
-        self.page.reload()
+        self.page.reload();self.overview_table()
         cell=self.page.locator(f'[data-overview-people="off_duty"][data-department="{self.b}"]').locator('..')
         expect(cell).to_contain_text('另 2 类')
         self.page.locator(f'[data-overview-people="off_duty"][data-department="{self.b}"]').click()
@@ -201,7 +430,7 @@ class WorkflowBrowser(unittest.TestCase):
         parent=self.save('departments',dict(name='合成职能部门',category='职能',status='启用'),self.old)
         child=self.save('departments',dict(name='职能下级档案',parent=parent,category='临床',status='启用'),self.old)
         self.page.reload()
-        expect(self.page.locator('button.stat[data-go="departments/active"]')).to_contain_text('二级 0 个')
+        expect(self.page.locator('button.stat[data-go="departments/active"] strong')).to_have_text('2 个')
         expect(self.page.locator(f'.overview-departments [data-overview-department="{child}"]')).to_have_count(0)
         self.page.evaluate("location.hash='data/departments'")
         expect(self.page.locator('#list-table')).to_contain_text('职能下级档案')
@@ -210,7 +439,7 @@ class WorkflowBrowser(unittest.TestCase):
         child=self.save('departments',dict(name='合成二级组',parent=self.a,category='临床',status='启用'),self.old)
         for no,dep,grade in [('0100',self.a,'正高'),('0101',child,'中级')]:
             self.save('people',dict(employee_no=no,name='合成人员'+no,department=dep,category='医生',status='在职',grade=grade,completed_date=self.old),self.old)
-        self.page.reload()
+        self.page.reload();self.overview_table()
         rootrow=self.page.locator('.overview-departments tr').filter(has=self.page.locator(f'[data-overview-department="{self.a}"]'))
         expect(rootrow.locator('[data-overview-people=all]')).to_have_text('2 人')
         expect(self.page.locator(f'.overview-departments [data-overview-department="{child}"]')).to_have_count(0)
@@ -228,15 +457,18 @@ class WorkflowBrowser(unittest.TestCase):
         expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
 
     def test_medical_blue_theme_and_mobile_controls(self):
+        self.overview_table()
         self.assertEqual(self.page.locator('body').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(244, 247, 251)')
         self.assertEqual(self.page.locator('.app-header').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
         active=self.page.locator('#nav a.active')
         self.assertEqual(active.evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(239, 246, 255)')
         active.focus()
+        self.page.keyboard.press('ArrowRight')
         self.assertEqual(active.evaluate('(e)=>getComputedStyle(e).outlineStyle'),'solid')
         zero=self.page.locator('[data-overview-people="beds"]').first
         self.assertEqual(zero.evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
-        self.assertEqual(self.page.locator('button.stat strong').first.evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+        self.assertEqual(self.page.locator('button.stat strong').first.evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)')
+        self.quick_contacts()
         self.page.set_viewport_size(dict(width=390,height=844))
         for selector in ('#asof','#global-search','#quick-contact-search'):
             self.assertEqual(self.page.locator(selector).evaluate('(e)=>getComputedStyle(e).fontSize'),'16px')
@@ -446,6 +678,12 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('#edit-confirm-back').click()
         expect(self.field('name')).to_have_value('测试部门办公室电话')
 
+    def overview_table(self):
+        self.page.locator('[data-cockpit-mode=table]').click()
+
+    def quick_contacts(self):
+        self.page.locator('[data-cockpit-contacts]').click()
+
     def click_backdrop(self):
         self.page.mouse.click(3,3)
 
@@ -460,6 +698,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.click_backdrop()
         expect(self.page.locator('#detail')).not_to_be_visible()
         self.page.evaluate("location.hash='dashboard'")
+        self.overview_table()
         self.page.locator('[data-overview-people=on_duty]').first.click()
         expect(self.page.locator('#utility')).to_be_visible()
         self.click_backdrop()
@@ -535,9 +774,9 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertFalse(self.store.current(self.now)['contacts'])
 
     def test_overview_all_statistics_open_details(self):
-        self.seed_beds();self.page.reload()
+        self.seed_beds();self.page.reload();self.overview_table()
         for mode,label in [('all','当前科室人数'),('on_duty','目前在岗'),('off_duty','当前脱岗人员'),('rotation','当前轮转'),('beds','开放床位')]:
-            button=self.page.locator(f'[data-overview-people="{mode}"][data-department="{self.b}"]')
+            button=self.page.locator(f'.overview-departments [data-overview-people="{mode}"][data-department="{self.b}"]')
             expect(button).to_be_visible();button.click()
             expect(self.page.locator('#utility-title')).to_contain_text(label)
             expect(self.page.locator('#utility-content')).to_contain_text(self.now)
@@ -549,7 +788,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.save('activities',dict(person=self.person,kind='进修',start=self.now,end=self.now,destination='外院进修',off_duty='脱岗',status='有效'),self.now)
         p=self.save('people',dict(employee_no='0099',name='轮转测试',category='医生',department='__unassigned__',status='在职'),self.now)
         self.save('rotations',dict(person=p,department=self.a,start=self.now,end=self.now,status='有效'),self.now)
-        self.page.reload()
+        self.page.reload();self.overview_table()
         study=self.page.locator(f'[data-overview-people=off_duty][data-department="{self.b}"]')
         expect(study).to_have_text('1 人');study.click()
         expect(self.page.locator('#utility-content')).to_contain_text('测试医生')
@@ -561,21 +800,21 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.set_viewport_size(dict(width=390,height=844))
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
 
-    def test_overview_uses_page_scroll_for_all_departments(self):
+    def test_overview_uses_card_scroll_for_all_departments(self):
         # Leave enough document scroll range for the header to reach the top,
         # independently of the theme's row and heading metrics.
         for i in range(29):self.save('departments',dict(name=f'测试科室{i:02d}',category='临床',status='启用'),self.old)
-        self.page.reload()
+        self.page.reload();self.overview_table()
         table=self.page.locator('.overview-columns .table-wrap')
         expect(table.locator('tbody tr')).to_have_count(31)
-        self.assertTrue(table.evaluate('(e)=>e.scrollHeight<=e.clientHeight+1'))
+        self.assertTrue(table.evaluate('(e)=>e.scrollHeight>e.clientHeight'))
         row=table.locator('tbody tr').first.bounding_box()
         self.assertLessEqual(row['height'],44)
         output=Path(tempfile.gettempdir())/'medical-overview-scroll.png'
         self.page.screenshot(path=str(output),full_page=True)
         header=table.locator('th').first
-        self.page.evaluate('(y)=>window.scrollTo(0,y)',header.bounding_box()['y']+100)
-        self.assertAlmostEqual(header.bounding_box()['y'],0,delta=2)
+        table.evaluate('(e)=>e.scrollTop=100')
+        self.assertAlmostEqual(header.bounding_box()['y'],table.bounding_box()['y'],delta=2)
         self.page.set_viewport_size(dict(width=390,height=844))
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
 
@@ -630,7 +869,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('#status-filter').select_option('')
         expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
         self.page.evaluate("location.hash='dashboard'")
-        self.page.locator('.stat').nth(3).click()
+        self.page.locator('.stat[data-go="departments/active"]').click()
         expect(self.page.locator('#status-filter')).to_have_value('启用')
         expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
         self.page.reload()
@@ -640,7 +879,7 @@ class WorkflowBrowser(unittest.TestCase):
 
     def test_dashboard_beds_open_count_basis_before_number_details(self):
         self.seed_beds();self.page.reload()
-        self.page.locator('.stat').nth(2).click()
+        self.page.locator('.stat[data-go="beds/summary"]').click()
         expect(self.page.locator('#bed-summary')).to_be_visible()
         expect(self.page.locator('#bed-summary')).to_contain_text('共 7 张')
         expect(self.page.locator('#bed-summary')).to_contain_text('数量台账')
@@ -677,7 +916,7 @@ class WorkflowBrowser(unittest.TestCase):
 
     def test_bed_tab_reclick_clears_department_scope(self):
         self.seed_beds();self.page.reload()
-        self.page.locator('.stat').nth(2).click()
+        self.page.locator('.stat[data-go="beds/summary"]').click()
         self.page.locator(f'#bed-summary [data-bed-maintain=beds][data-ward="{self.w1}"]').click()
         expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
         self.page.locator('[data-tab=beds]').click()
@@ -706,7 +945,7 @@ class WorkflowBrowser(unittest.TestCase):
 
     def test_quick_contact_compact_three_fields_and_copy(self):
         self.save('contacts',dict(name='测试部门电话',kind='公用',department=self.a,contact_name='测试联系人',short_phone='6305',extra='6317',status='启用'),self.old)
-        self.page.reload()
+        self.page.reload();self.quick_contacts()
         self.page.locator('#quick-contact-search').fill('测试联系人')
         row=self.page.locator('#quick-contact-list .quick-contact-row')
         expect(row).to_contain_text('测试部门电话')
@@ -736,7 +975,7 @@ class WorkflowBrowser(unittest.TestCase):
 
     def test_quick_contact_long_number_preserves_purpose_and_copy_failure(self):
         self.save('contacts',dict(name='测试办公室固定电话',kind='公用',department=self.a,contact_name='测试联系人',phone='021-12345678',extra='夜间应急：8000',status='启用'),self.old)
-        self.page.reload();self.page.locator('#quick-contact-search').fill('021-12345678')
+        self.page.reload();self.quick_contacts();self.page.locator('#quick-contact-search').fill('021-12345678')
         row=self.page.locator('#quick-contact-list .quick-contact-row')
         expect(row).to_have_class('quick-contact-row has-long-number')
         expect(row.locator('.quick-contact-extra')).to_have_text('夜间应急：8000')
@@ -750,7 +989,7 @@ class WorkflowBrowser(unittest.TestCase):
     def test_quick_contacts_use_real_enabled_records_and_follow_manual_phone_changes(self):
         self.seed_contacts()
         self.save('contacts',dict(name='停用公用号码',kind='公用',group='医务科',phone='停用100',status='停用'),self.old)
-        self.page.reload()
+        self.page.reload();self.quick_contacts()
         expect(self.page.locator('#quick-contact-list')).to_contain_text('固定电话-100')
         expect(self.page.locator('#quick-contact-list')).to_contain_text('夜间应急')
         expect(self.page.locator('#quick-contact-list')).not_to_contain_text('停用100')
@@ -789,6 +1028,7 @@ class WorkflowBrowser(unittest.TestCase):
         expect(self.page.locator('#department-directory-list')).to_contain_text('没有匹配科室')
         self.page.locator('#department-search').fill('')
         self.page.evaluate("location.hash='dashboard'")
+        self.quick_contacts()
         self.page.locator('#quick-contact-search').fill('没有此号码')
         expect(self.page.locator('#quick-contact-list')).to_contain_text('没有匹配')
         self.page.evaluate("location.hash='departments'")
@@ -831,10 +1071,13 @@ class WorkflowBrowser(unittest.TestCase):
         expect(self.page.locator('#department-members')).not_to_contain_text('测试医生')
 
     def test_confirmed_pages_separate_overview_and_department_directory(self):
+        self.overview_table()
         expect(self.page.locator('#department-directory')).to_have_count(0)
         expect(self.page.locator('.overview-columns')).to_be_visible()
+        self.quick_contacts()
         expect(self.page.locator('#quick-contacts')).to_be_visible()
-        expect(self.page.locator('.stat-label')).to_have_text(['在职人员','目前在岗','开放床位','启用科室'])
+        self.page.locator('#quick-contacts-dialog [data-close]').click()
+        expect(self.page.locator('.stat-label')).to_have_text(['在职人员','目前在岗','当前脱岗','开放床位','启用科室'])
         self.page.locator('[data-overview-department]').first.click()
         expect(self.page.locator('#department-directory')).to_be_visible()
         expect(self.page.locator('#workspace-department')).to_be_visible()
@@ -863,8 +1106,12 @@ class WorkflowBrowser(unittest.TestCase):
             expect(self.page.locator('.app-header #nav a')).to_have_count(6)
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             for route in ['departments','beds','rotations','contacts','data','dashboard']:
+                if not self.page.locator(f'#nav a[href="#{route}"]').is_visible():
+                    self.page.locator('[data-cockpit-menu]').click()
                 self.page.locator(f'#nav a[href="#{route}"]').click()
                 expect(self.page.locator(f'#nav a[href="#{route}"]')).to_have_class('active')
+            if not self.page.locator('.account-menu summary').is_visible():
+                self.page.locator('[data-cockpit-menu]').click()
             self.page.locator('.account-menu summary').click()
             expect(self.page.locator('#change-password')).to_be_visible()
             expect(self.page.locator('#logout')).to_be_visible()
@@ -1275,6 +1522,8 @@ class WorkflowBrowser(unittest.TestCase):
             self.page.screenshot(path=str(output/f'search-{width}.png'),full_page=True)
 
     def search(self,text):
+        if self.page.locator('#quick-contacts-dialog').count() and self.page.locator('#quick-contacts-dialog').is_visible():
+            self.page.locator('#quick-contacts-dialog [data-close]').click()
         self.page.evaluate("location.hash='dashboard'")
         self.page.locator('#global-search').fill(text)
         return self.page.locator('#global-results')
@@ -1282,7 +1531,7 @@ class WorkflowBrowser(unittest.TestCase):
     def test_functional_departments_directory_and_contact_scope(self):
         functional=self.save('departments',dict(name='医务科',aliases='医疗事务',category='职能',status='启用'),self.old)
         self.save('contacts',dict(name='总值班',kind='公用',department=functional,phone='10086',short_phone='600',status='启用'),self.old)
-        self.page.reload()
+        self.page.reload();self.quick_contacts()
         expect(self.page.locator('.overview-departments')).not_to_contain_text('医务科')
         expect(self.page.locator('.stat').filter(has_text='启用科室').locator('strong')).to_contain_text('2')
         self.page.locator('#quick-contact-search').fill('医疗事务')
@@ -1331,6 +1580,7 @@ class WorkflowBrowser(unittest.TestCase):
         child=self.save('departments',dict(name='仓库',parent=parent,category='职能',status='启用'),self.old)
         self.save('contacts',dict(name='仓库电话',kind='公用',department=child,contact_name='测试联系人',short_phone='6322',status='启用'),self.old)
         self.page.reload()
+        self.quick_contacts()
         self.page.locator('#quick-contact-search').fill('测试联系人')
         expect(self.page.locator('#quick-contact-list')).to_contain_text('6322')
         expect(self.page.locator('#quick-contact-list .quick-contact-name')).to_have_attribute('title','总务科 / 仓库')

@@ -159,7 +159,9 @@ with tempfile.TemporaryDirectory() as directory:
             expect(page.locator('.personnel-overview')).to_have_count(0)
             expect(page.locator('#department-directory')).to_have_count(0)
             expect(page.locator('.overview-columns')).to_have_count(1)
+            page.locator('[data-cockpit-contacts]').click()
             expect(page.locator('#quick-contacts')).to_be_visible()
+            page.locator('#quick-contacts-dialog [data-close]').click()
             arrangements('overdue')
             expect(page.locator('#row-count')).to_have_text('1 条记录')
             for width,height in [(1366,768),(390,844)]:
