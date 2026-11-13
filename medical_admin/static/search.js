@@ -1,10 +1,10 @@
 /* Shared, offline search over an already dated API snapshot. No DOM or network access. */
 (function(root,factory){
  'use strict';
- const api=factory();
+ const api=factory(typeof module==='object'&&module.exports?require('./pinyin-pro.js'):root.pinyinPro);
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.MedicalSearch=api;
-})(typeof globalThis==='object'?globalThis:this,function(){
+})(typeof globalThis==='object'?globalThis:this,function(pinyinLibrary){
  'use strict';
  const text=value=>String(value??'').trim();
  const lower=value=>text(value).toLowerCase();
@@ -29,7 +29,7 @@
   function chain(id){const rows=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const d=departments.get(id);if(!d)break;rows.unshift(d);id=d.parent;}return rows;}
   const specialNames={__unassigned__:'未定科',__mobile__:'机动床位'};
   const path=id=>specialNames[id]||chain(id).map(d=>d.name).join(' / ');
-  const field=(r,label,value,rank=3,phone=false)=>{if(text(value))r.fields.push({label,value:text(value),rank,phone});};
+  const field=(r,label,value,rank=3,phone=false)=>{if(text(value))r.fields.push({label,value:text(value),rank,phone,normalized:lower(value),number:phone?phoneKey(value):''});};
   function departmentFields(r,id){if(specialNames[id])field(r,'科室',specialNames[id]);for(const d of chain(id)){field(r,'科室',d.name);field(r,'科室别名',d.aliases,2);}}
   function base(entity,row,active,context){return {entity,id:row.id,label:row.name||row.number||'',active,status:row.status||'',context,fields:[],channels:[],kind:row.kind||'',group:row.group||'',department:row.department||''};}
   function channel(r,c,active){
@@ -60,7 +60,7 @@
    const dept=p?(p.current_department||p.department):c.department;
    if(!r){r=base('contacts',c,active,[path(dept)||c.group,c.contact_name?'联系人：'+c.contact_name:'',c.status].filter(Boolean).join(' · '));r.sortPlace=path(dept)||c.group||'';r.contact_name=c.contact_name||'';records.push(r);}
    const resolved=p?{...c,name:p.name,phone:p.phone,short_phone:p.short_phone}:c;
-   field(r,p?'姓名':'电话名称',resolved.name,0);field(r,'联系人',c.contact_name,2);
+   field(r,p||c.kind==='个人'?'姓名':'电话名称',resolved.name,0);field(r,'联系人',c.contact_name,2);
    departmentFields(r,dept);field(r,'分组',c.group);field(r,'备注',c.notes,4);
    channel(r,resolved,active);
    if(c.contact_name)r.contact_name=[...new Set([r.contact_name,c.contact_name].filter(Boolean))].join('、');
@@ -77,15 +77,34 @@
   }
   return records;
  }
- function match(r,parts,query){
+ const pinyinFields=new Set(['姓名','电话名称','联系人','科室','科室名称','科室别名','分组']);
+ const latinKey=value=>lower(value).replace(/ü/g,'v');
+ function readings(f,cache){
+  if(!pinyinFields.has(f.label)||!/[\u3400-\u9fff]/.test(f.value)||!pinyinLibrary)return [];
+  const surname=['姓名','联系人'].includes(f.label)?'head':'off',key=surname+':'+f.value;
+  if(!cache.has(key))cache.set(key,f.value.split(/[^\p{L}\p{N}]+/u).filter(s=>/[\u3400-\u9fff]/.test(s)).map(segment=>{
+   const parts=pinyinLibrary.pinyin(segment,{type:'all',toneType:'none',surname,nonZh:'consecutive'});
+   return {full:latinKey(parts.map(p=>p.result).join('')),initials:latinKey(parts.map(p=>p.isZh?p.first:p.origin).join(''))};
+  }));
+  return cache.get(key);
+ }
+ function match(r,parts,query,cache){
   const hits=[];
   for(const token of parts){
    let best=null;
    for(const f of r.fields){
-    const numeric=f.phone&&phoneLike(token),value=numeric?phoneKey(f.value):lower(f.value),needle=numeric?phoneKey(token):token;
-    if(!value.includes(needle))continue;
-    const score=f.rank===0?(value===needle?0:value.startsWith(needle)?1:2):f.rank;
-    if(!best||score<best.score)best={score,field:f,token};
+    const numeric=f.phone&&phoneLike(token),value=numeric?f.number:f.normalized,needle=numeric?phoneKey(token):token;
+    if(value.includes(needle)){
+     const score=f.rank===0?(value===needle?0:value.startsWith(needle)?1:2):f.rank;
+     if(!best||score<best.score)best={score,field:f,token,kind:''};
+    }
+    if(/^[a-zü]{2,}$/i.test(token)&&(!best||best.score>=5))for(const reading of readings(f,cache)){
+     for(const [kind,key,base] of [['拼音',reading.full,5],['首字母',reading.initials,8]]){
+      const q=latinKey(token);if(!key.includes(q))continue;
+      const score=base+(key===q?0:key.startsWith(q)?1:2);
+      if(!best||score<best.score)best={score,field:f,token,kind};
+     }
+    }
    }
    if(!best)return null;hits.push(best);
   }
@@ -93,7 +112,7 @@
   const scores=hits.map(h=>h.score);
   return {...r,score:[Math.max(...scores),whole?0:1,scores.reduce((a,b)=>a+b,0)],reason:hits.map(h=>{
    const value=h.field.value,index=lower(value).indexOf(h.token),start=Math.max(0,index-12),snippet=value.slice(start,start+70);
-   return `匹配${h.field.label}：${start?'…':''}${snippet}${start+70<value.length?'…':''}`;
+   return `匹配${h.field.label}${h.kind}：${start?'…':''}${snippet}${start+70<value.length?'…':''}`;
   }).filter((v,i,all)=>all.indexOf(v)===i).join('；')};
  }
  function compare(a,b,quick=false){
@@ -102,14 +121,20 @@
    (quick?(a.sortPlace||'').localeCompare(b.sortPlace||'','zh-CN'):0)||a.label.localeCompare(b.label,'zh-CN')||
    (a.fields.find(f=>['工号','床号'].includes(f.label))?.value||'').localeCompare(b.fields.find(f=>['工号','床号'].includes(f.label))?.value||'','zh-CN')||a.id.localeCompare(b.id);
  }
- function search(query,view,{includeInactive=false,mode='global'}={}){
+ function searchRows(query,records,mode,cache){
   const parts=tokens(query);if(!parts.length)return [];
-  const rows=build(view,includeInactive).filter(r=>mode!=='quick'||(['people','contacts'].includes(r.entity)&&r.active&&r.channels.length));
-  return rows.map(r=>match(r,parts,query)).filter(Boolean).sort((a,b)=>compare(a,b,mode==='quick'));
+  const rows=records.filter(r=>mode!=='quick'||(['people','contacts'].includes(r.entity)&&r.active&&r.channels.length));
+  return rows.map(r=>match(r,parts,query,cache)).filter(Boolean).sort((a,b)=>compare(a,b,mode==='quick'));
  }
- function quickContacts(view,query=''){
-  const rows=text(query)?search(query,view,{mode:'quick'}):build(view,false).filter(r=>r.entity==='contacts'&&r.kind==='公用'&&r.channels.length).sort((a,b)=>compare(a,b,true));
+ function quickRows(records,query,cache){
+  const rows=text(query)?searchRows(query,records,'quick',cache):records.filter(r=>r.entity==='contacts'&&r.kind==='公用'&&r.channels.length).sort((a,b)=>compare(a,b,true));
   return rows.map(r=>({...r,name:r.label,person:r.person||'',phone:r.channels[0]?.phone||'',short_phone:r.channels[0]?.short_phone||'',extra:[...new Set(r.channels.map(c=>c.extra).filter(Boolean))].join('；'),status:'启用'}));
  }
- return {search,quickContacts,extraNumbers};
+ function createSession(view){
+  const active=build(view,false),all=build(view,true),cache=new Map();
+  return {search:(query,{includeInactive=false,mode='global'}={})=>searchRows(query,includeInactive?all:active,mode,cache),quickContacts:(query='')=>quickRows(active,query,cache)};
+ }
+ function search(query,view,{includeInactive=false,mode='global'}={}){return searchRows(query,build(view,includeInactive),mode,new Map());}
+ function quickContacts(view,query=''){return quickRows(build(view,false),query,new Map());}
+ return {search,quickContacts,extraNumbers,createSession};
 });

@@ -86,3 +86,40 @@ test('unassigned personnel and mobile beds use their visible department names',(
  assert.equal(engine.quickContacts(v,'未定科 张三')[0]?.person,'p');
  assert.equal(engine.search('机动床位 0012',v)[0]?.id,'b');
 });
+test('full pinyin, initials and mixed tokens match names and departments only',()=>{
+ const v=fixture();
+ assert.equal(engine.search('zhangsan',v)[0]?.id,'p');
+ assert.equal(engine.search('ZS',v)[0]?.id,'p');
+ assert.equal(engine.search('nk zs',v)[0]?.id,'p');
+ assert.equal(engine.quickContacts(v,'neike zhangsan')[0]?.person,'p');
+ assert.ok(engine.search('zs',v)[0]?.reason.includes('首字母'));
+ assert.equal(engine.search('yeban',v).length,0); // Uses/notes do not transliterate.
+ assert.equal(engine.search('z',v).length,0); // No single-initial broad matches.
+ v.data.people.push({id:'latin',name:'zhangsan',status:'在职'});
+ assert.equal(engine.search('zhangsan',v)[0]?.id,'latin');
+});
+test('surname pronunciation differs from department words and umlaut accepts v',()=>{
+ const v=fixture();v.data.people.push({id:'shan',name:'单明',status:'在职'},{id:'lv',name:'吕明',status:'在职'});
+ v.data.departments.push({id:'icu',name:'重症医学科',status:'启用'});
+ assert.equal(engine.search('shanming',v)[0]?.id,'shan');
+ assert.equal(engine.search('lvm',v)[0]?.id,'lv');
+ assert.equal(engine.search('zhongzheng',v)[0]?.id,'icu');
+});
+test('explicit sessions reuse their snapshot; fresh APIs and new sessions see updates',()=>{
+ assert.equal(typeof engine.createSession,'function');
+ const v=fixture(),session=engine.createSession(v);
+ assert.equal(session.search('zs')[0]?.id,'p');
+ assert.equal(session.search('废弃用途').length,0);
+ assert.equal(session.search('废弃用途',{includeInactive:true})[0]?.id,'p');
+ v.data.people[0].phone='更新号码';
+ assert.equal(session.search('02112345678')[0]?.id,'p');
+ assert.equal(engine.createSession(v).search('02112345678').length,0);
+ assert.equal(engine.search('更新号码',v)[0]?.id,'p');
+ assert.equal(session.quickContacts('zs')[0]?.phone,'021-12345678');
+});
+test('offline pinyin distribution matches pinned upstream bytes and includes license',()=>{
+ const {createHash}=require('node:crypto');
+ const root=path.dirname(enginePath);
+ assert.equal(createHash('sha256').update(fs.readFileSync(path.join(root,'pinyin-pro.js'))).digest('hex'),'a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc');
+ assert.match(fs.readFileSync(path.join(root,'pinyin-pro.LICENSE.txt'),'utf8'),/MIT License/);
+});

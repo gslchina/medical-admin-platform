@@ -74,6 +74,7 @@ class SearchBrowser(unittest.TestCase):
         search.fill('合成超长')
         self.page.locator('[data-search-more=people]').click()
         expect(self.page.locator('.search-result')).to_have_count(15)
+        expect(self.page.locator('.search-result').nth(5).locator('[data-detail=people]')).to_be_focused()
         self.asof(self.old)
         expect(self.page.locator('.search-result')).to_have_count(5)
         search=self.page.locator('#global-search');search.focus()
@@ -128,6 +129,51 @@ class SearchBrowser(unittest.TestCase):
         for width in (1440,390):
             self.page.set_viewport_size(dict(width=width,height=1000))
             self.page.screenshot(path=str(output/f'quick-{width}.png'),full_page=False)
+
+    def test_pinyin_clear_and_global_copy(self):
+        person=self.save('people',dict(employee_no='PY001',name='张三',category='医生',department=self.a,position='无',status='在职',phone='021-12345678',short_phone='6001'),self.old)
+        self.page.reload()
+        search=self.page.locator('#global-search')
+        search.fill('nk zs')
+        row=self.page.locator('[data-search-group=people] .search-result')
+        expect(row).to_contain_text('张三')
+        expect(row).to_contain_text('首字母')
+        output=Path(__file__).resolve().parents[1]/'docs/reviews/search-pinyin-20261113'
+        output.mkdir(parents=True,exist_ok=True)
+        for width in (1440,390):
+            self.page.set_viewport_size(dict(width=width,height=1000))
+            self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+            self.page.screenshot(path=str(output/f'global-{width}.png'),full_page=False)
+        self.page.evaluate("navigator.clipboard.writeText=async text=>{window.searchCopied=text}")
+        row.locator('[data-search-copy="6001"]').click()
+        self.assertEqual(self.page.evaluate('window.searchCopied'),'6001')
+        expect(self.page.locator('#toast')).to_contain_text('已复制')
+        self.page.evaluate("() => {navigator.clipboard.writeText=async()=>{throw Error('denied')}}")
+        row.locator('[data-search-copy="021-12345678"]').click()
+        expect(self.page.locator('#toast')).to_contain_text('手动选择号码 021-12345678')
+        self.page.locator('[data-clear-search=global-search]').click()
+        expect(search).to_be_empty();expect(search).to_be_focused()
+        expect(self.page.locator('#global-results')).to_be_empty()
+        expect(self.page.locator('[data-clear-search=global-search]')).not_to_be_visible()
+        self.page.locator('#toast').evaluate("e=>e.classList.add('hidden')")
+        self.quick_contacts();quick=self.page.locator('#quick-contact-search');quick.fill('neike zhangsan')
+        expect(self.page.locator('#quick-contact-list')).to_contain_text('张三')
+        for width in (1440,390):
+            self.page.set_viewport_size(dict(width=width,height=1000))
+            self.assertTrue(self.page.locator('#quick-contacts-dialog').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
+            self.page.screenshot(path=str(output/f'quick-{width}.png'),full_page=False)
+        self.page.locator('[data-clear-search=quick-contact-search]').click()
+        expect(quick).to_be_empty();expect(quick).to_be_focused()
+
+    def test_session_cache_refreshes_after_date_and_save(self):
+        self.page.reload();search=self.page.locator('#global-search');search.fill('csys')
+        expect(self.page.locator('#global-results')).to_contain_text('新号码')
+        self.asof(self.old)
+        expect(self.page.locator('#global-results')).to_contain_text('旧号码')
+        self.save('people',dict(self.record(at=self.old),phone='缓存更新号码'),self.old,self.person)
+        self.page.evaluate('refresh()')
+        expect(self.page.locator('#global-results')).to_contain_text('缓存更新号码')
+        expect(self.page.locator('#global-results')).not_to_contain_text('旧号码')
 
 if __name__=='__main__':
     unittest.main(defaultTest='SearchBrowser')

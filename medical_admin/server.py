@@ -136,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
                     name=q['name']
                     if Path(name).name!=name or not name.endswith('.sqlite3'):raise ValidationError('备份名称无效')
                     return self.send(200,(self.server.backups/name).read_bytes(),'application/octet-stream',name)
-                files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/app.js':'app.js','/search.js':'search.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css','/personnel-portraits.png':'personnel-portraits.png'}
+                files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/app.js':'app.js','/search.js':'search.js','/pinyin-pro.js':'pinyin-pro.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css','/personnel-portraits.png':'personnel-portraits.png'}
                 if path in files:
                     name=files[path];mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8','png':'image/png'}[name.rsplit('.',1)[1]]
                     return self.send(200,(STATIC/name).read_bytes(),mime)

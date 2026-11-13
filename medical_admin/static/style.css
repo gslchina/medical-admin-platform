@@ -1352,3 +1352,14 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
  .search-result-group > button { min-height:44px; }
  #quick-contacts-dialog #quick-contact-list { max-height:45vh; }
 }
+/* Search helpers and actions use the same controls as the existing workspace. */
+.search-input-row { display:flex; align-items:center; gap:8px; min-width:0; }
+.search-input-row > input { flex:1; min-width:0; width:100%; }
+.search-input-row > .search-clear { flex:none; min-height:36px; padding-inline:12px; }
+.search-input-row > .search-clear[hidden] { display:none; }
+.search-help { margin:4px 0 8px; font-size:12px; line-height:1.6; color:var(--color-text-secondary); overflow-wrap:anywhere; }
+.search-result-channel .search-copy-number { min-height:32px; padding:2px 0; text-align:left; overflow-wrap:anywhere; }
+@media(max-width:760px) {
+ .search-input-row > .search-clear,.search-result-channel .search-copy-number { min-height:44px; }
+ .search-help { font-size:14px; }
+}
