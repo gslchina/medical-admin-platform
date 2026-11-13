@@ -1353,7 +1353,7 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
  #quick-contacts-dialog #quick-contact-list { max-height:45vh; }
 }
 /* Search helpers and actions use the same controls as the existing workspace. */
-.search-input-row { display:flex; align-items:center; gap:8px; min-width:0; }
+.search-input-row { display:flex; align-items:center; gap:8px; min-width:0; min-height:44px; }
 .search-input-row > input { flex:1; min-width:0; width:100%; }
 .search-input-row > .search-clear { flex:none; min-height:36px; padding-inline:12px; }
 .search-input-row > .search-clear[hidden] { display:none; }
@@ -1362,4 +1362,18 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
 @media(max-width:760px) {
  .search-input-row > .search-clear,.search-result-channel .search-copy-number { min-height:44px; }
  .search-help { font-size:14px; }
+}
+/* Search results float over the dashboard; typing never changes card geometry. */
+.dashboard-layout .quick-search { position:relative; overflow:visible; z-index:5; }
+#global-search-popover { position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:30; display:flex; flex-direction:column; min-width:0; max-height:560px; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:12px; box-shadow:var(--shadow-popover); }
+#global-search-popover[hidden] { display:none; }
+.search-results-heading { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--color-divider); flex:none; }
+.search-results-title { font-size:16px; }
+#global-search-count { color:var(--color-text-secondary); font-size:14px; }
+.search-results-heading button { margin-left:auto; }
+.dashboard-layout #global-search-popover #global-results { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; min-height:0; margin:0; padding:0 16px 12px; }
+@media(max-width:760px) {
+ .search-results-heading { padding:8px 12px; gap:8px; }
+ .search-results-heading button { min-height:44px; }
+ .dashboard-layout #global-search-popover #global-results { padding-inline:12px; }
 }

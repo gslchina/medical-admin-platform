@@ -175,5 +175,56 @@ class SearchBrowser(unittest.TestCase):
         expect(self.page.locator('#global-results')).to_contain_text('缓存更新号码')
         expect(self.page.locator('#global-results')).not_to_contain_text('旧号码')
 
+    def test_search_overlay_never_moves_dashboard_cards(self):
+        for i in range(20):
+            self.save('people',dict(employee_no=f'LAY{i:03}',name=f'合成布局医生{i:02}',category='医生',department=self.a,position='无',status='在职',phone='021-12345678'),self.old)
+        self.page.reload()
+        geometry="""()=>({cards:[...document.querySelectorAll('.workspace-stats > .stat,.cockpit-principal')].map(e=>{let x=0,y=0,node=e;while(node){x+=node.offsetLeft;y+=node.offsetTop;node=node.offsetParent;}return [x,y,e.offsetWidth,e.offsetHeight]}),search:document.querySelector('.quick-search').getBoundingClientRect().height})"""
+        output=Path(__file__).resolve().parents[1]/'docs/reviews/search-overlay-20261113'
+        output.mkdir(parents=True,exist_ok=True)
+        for width in (1440,1024,768,390):
+            self.page.set_viewport_size(dict(width=width,height=1000))
+            search=self.page.locator('#global-search');search.fill('')
+            self.page.evaluate('scrollTo(0,0)')
+            before=self.page.evaluate(geometry)
+            search.fill('合成布局')
+            self.assertEqual(self.page.evaluate(geometry),before)
+            popup=self.page.locator('#global-search-popover')
+            expect(popup).to_be_visible()
+            self.page.locator('[data-search-more=people]').click()
+            self.assertEqual(self.page.evaluate(geometry),before)
+            self.assertTrue(self.page.locator('#global-results').evaluate('(e)=>e.scrollHeight>e.clientHeight'))
+            self.page.locator('#search-include-inactive').check()
+            self.assertEqual(self.page.evaluate(geometry),before)
+            search.fill('没有此布局结果')
+            self.assertEqual(self.page.evaluate(geometry),before)
+            search.fill('合成布局')
+            self.page.screenshot(path=str(output/f'global-{width}.png'),full_page=False)
+            self.page.keyboard.press('Escape')
+            expect(popup).not_to_be_visible();expect(search).to_have_value('合成布局');expect(search).to_be_focused()
+            search.click();expect(popup).to_be_visible()
+            search.press('ArrowDown')
+            expect(self.page.locator('#global-results [data-detail]').first).to_be_focused()
+            self.assertLessEqual(popup.bounding_box()['y']+popup.bounding_box()['height'],self.page.viewport_size['height']-7)
+            self.page.locator('.workspace-stats button').first.focus();expect(popup).not_to_be_visible()
+            search.click();self.page.locator('#page-title').click();expect(popup).not_to_be_visible()
+            search.click();self.page.locator('[data-search-results-close]').click()
+            expect(popup).not_to_be_visible();expect(search).to_be_focused()
+            self.page.locator('[data-clear-search=global-search]').click()
+            self.assertEqual(self.page.evaluate(geometry),before)
+            expect(popup).not_to_be_visible()
+
+    def test_search_overlay_stays_visible_in_short_viewport(self):
+        for width,height in ((390,300),(768,400)):
+            self.page.set_viewport_size(dict(width=width,height=height))
+            search=self.page.locator('#global-search');search.fill('测试')
+            popup=self.page.locator('#global-search-popover')
+            expect(popup).to_be_visible()
+            box=popup.bounding_box()
+            self.assertGreaterEqual(box['y'],0)
+            self.assertLessEqual(box['y']+box['height'],height)
+            expect(search).to_be_focused()
+            self.page.keyboard.press('Escape');expect(popup).not_to_be_visible()
+
 if __name__=='__main__':
     unittest.main(defaultTest='SearchBrowser')

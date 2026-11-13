@@ -7,7 +7,7 @@ const departmentWorkspace=(()=>{
  const expandedOverview=new Set();
  let cockpitMode='staff',cockpitSelected='',cockpitSorted=true,cockpitCategory='';
  let compositionObserver;
- let includeInactive=false,searchCounts={},contactLimit=10,searchDate='';
+ let includeInactive=false,searchCounts={},contactLimit=10,searchDate='',searchResultsOpen=false;
  const cockpitGrades=['正高','副高','中级','初级','未定级'];
  const cockpitRoots=()=>enabledDepartments().filter(d=>!d.parent&&(!cockpitCategory||d.category===cockpitCategory));
  const cockpitGradeTotal=d=>{const counts=gradeCounts(departmentMembers(d.id,'all'));return cockpitGrades.reduce((n,g)=>n+counts[g],0);};
@@ -89,7 +89,7 @@ const departmentWorkspace=(()=>{
   document.querySelector(`[data-overview-expand="${id}"]`)?.focus({preventScroll:true});
  });
  function searchControlHTML(id,value,label,example){
-  return `<div class="search-input-row"><input id="${id}" name="${id}" autocomplete="off" spellcheck="false" aria-label="${label}" aria-describedby="${id}-help" placeholder="${label}…" value="${esc(value)}"><button type="button" class="quiet search-clear" data-clear-search="${id}" aria-label="清空${label}" ${value?'':'hidden'}>清空</button></div><p class="search-help" id="${id}-help">${example}</p>`;
+  return `<div class="search-input-row"><input id="${id}" name="${id}" autocomplete="off" spellcheck="false" aria-label="${label}" aria-describedby="${id}-help" ${id==='global-search'?'role="combobox" aria-autocomplete="list" aria-haspopup="dialog" aria-controls="global-search-popover" aria-expanded="false"':''} placeholder="${label}…" value="${esc(value)}"><button type="button" class="quiet search-clear" data-clear-search="${id}" aria-label="清空${label}" ${value?'':'hidden'}>清空</button></div><p class="search-help" id="${id}-help">${example}</p>`;
  }
  function searchCopyHTML(number,label='号码'){
   return `<button type="button" class="link phone search-copy-number" data-search-copy="${esc(number)}" aria-label="复制${label}${esc(number)}" title="点击复制">${label==='短号'?'短号 ':''}${esc(number)}</button>`;
@@ -99,10 +99,33 @@ const departmentWorkspace=(()=>{
   const channels=r.channels.map(c=>{const row={...c};for(const k of ['phone','short_phone']){if(!c[k])continue;const key=String(c.active)+':'+c[k];if(seen.has(key))row[k]='';else seen.add(key);}return row;}).filter(c=>c.phone||c.short_phone||c.extra);
   return `<div class="activity search-result"><div class="search-result-body"><div class="search-result-heading">${ref(r.entity,r.id)}${r.status?`<span class="small">${esc(r.status)}</span>`:''}</div><div class="small">${esc(r.context)}</div>${channels.map(c=>`<div class="search-result-channel">${!c.active?'<span class="search-source-inactive">停用联系方式</span>':''}${c.phone?searchCopyHTML(c.phone):''}${c.short_phone?searchCopyHTML(c.short_phone,'短号'):''}${c.extra?`<small>${esc(c.extra)}</small>`:''}</div>`).join('')}<small class="search-match-reason">${esc(r.reason)}</small></div></div>`;
  }
+ function sizeSearchResults(){
+  const popup=$('#global-search-popover'),anchor=$('.quick-search'),input=$('#global-search');if(!popup||popup.hidden||!anchor||!input)return;
+  const viewport=window.visualViewport,viewTop=viewport?.offsetTop||0,viewLeft=viewport?.offsetLeft||0,viewBottom=viewTop+(viewport?.height||innerHeight),viewWidth=viewport?.width||innerWidth;
+  const card=anchor.getBoundingClientRect(),control=input.getBoundingClientRect(),below=viewBottom-card.bottom-16;
+  if(below>=180){
+   Object.assign(popup.style,{position:'absolute',top:'calc(100% + 8px)',left:'0',right:'0',width:'auto',maxHeight:Math.min(560,below)+'px'});
+  }else{
+   const above=Math.max(0,control.top-viewTop-16),under=Math.max(0,viewBottom-control.bottom-16),up=above>=under;
+   const height=Math.min(560,Math.max(60,up?above:under)),width=Math.min(card.width,viewWidth-16);
+   const top=up?Math.max(viewTop+8,control.top-8-height):Math.max(viewTop+8,Math.min(control.bottom+8,viewBottom-height-8));
+   Object.assign(popup.style,{position:'fixed',top:top+'px',left:Math.max(viewLeft+8,Math.min(card.left,viewLeft+viewWidth-width-8))+'px',right:'auto',width:width+'px',maxHeight:height+'px'});
+  }
+ }
+ function setSearchResultsOpen(open){
+  searchResultsOpen=Boolean(open&&globalQuery.trim());
+  const popup=$('#global-search-popover');if(popup)popup.hidden=!searchResultsOpen;
+  $('#global-search')?.setAttribute('aria-expanded',String(searchResultsOpen));
+  if(searchResultsOpen)sizeSearchResults();
+ }
+ function closeSearchResults(restoreFocus=false){
+  if(restoreFocus)$('#global-search')?.focus({preventScroll:true});
+  setSearchResultsOpen(false);
+ }
  function renderSearch(){
   const q=globalQuery.trim(),target=$('#global-results');if(!target)return;
   const status=$('#global-search-count');
-  if(!q){target.innerHTML='';if(status)status.textContent='';return;}
+  if(!q){target.innerHTML='';if(status)status.textContent='';setSearchResultsOpen(false);return;}
   const rows=searchRecords(q),keys=['people','departments','contacts','beds'],labels={people:'人员',departments:'科室',contacts:'联系方式',beds:'床号'};
   const groups=keys.map(k=>({key:k,rows:rows.filter(r=>r.entity===k)})).filter(g=>g.rows.length);
   groups.sort((a,b)=>{for(let i=0;i<3;i++){const difference=a.rows[0].score[i]-b.rows[0].score[i];if(difference)return difference;}return keys.indexOf(a.key)-keys.indexOf(b.key);});
@@ -111,6 +134,7 @@ const departmentWorkspace=(()=>{
    const count=searchCounts[g.key]||5;
    return `<section class="search-result-group" data-search-group="${g.key}" aria-labelledby="search-group-${g.key}"><h4 id="search-group-${g.key}" tabindex="-1">${labels[g.key]} <span>${g.rows.length} 项</span></h4>${g.rows.slice(0,count).map(searchResultHTML).join('')}${g.rows.length>count?`<button class="quiet small" data-search-more="${g.key}">显示更多${labels[g.key]}（已显示 ${count}/${g.rows.length}）</button>`:''}</section>`;
   }).join('')||'<p class="workspace-empty">没有匹配结果，请检查关键词，或勾选包含停用、退休及离职记录。</p>';
+  setSearchResultsOpen(searchResultsOpen);
  }
  function cockpitRows(){
   const all=enabledDepartments(),roots=cockpitRoots();
@@ -248,7 +272,7 @@ const departmentWorkspace=(()=>{
   if(!$('[data-cockpit-menu-close]')){const close=document.createElement('button');close.className='quiet cockpit-nav-close';close.textContent='关闭菜单';close.setAttribute('data-cockpit-menu-close','');$('.app-header').append(close);}
   $('#actions').innerHTML='<button class="quiet cockpit-menu-toggle" data-cockpit-menu aria-expanded="false" aria-controls="nav">菜单</button><button class="quiet" data-cockpit-contacts>快速联系</button>';
   $('#page-subtitle').textContent='人员状态、科室结构与床位资源';
-  $('#content').innerHTML=`<section class="panel quick-search"><div class="panel-head"><svg class="dashboard-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><h3>全局搜索</h3></div><div class="panel-body">${searchControlHTML('global-search',globalQuery,'搜索科室、人员、床号或联系方式','空格组合关键词；例如“内科 张三”“nk zs”或“zhangsan”，结果号码可点击复制。')}<div class="search-options"><label><input type="checkbox" id="search-include-inactive" ${includeInactive?'checked':''}>包含停用、退休及离职记录</label><span id="global-search-count" role="status"></span></div><div id="global-results"></div></div></section>${statHTML()}<div class="overview-columns cockpit-principal"><section class="panel overview-departments"><div class="panel-head"><div><h3>科室概况</h3></div><div class="cockpit-modes" aria-label="科室概况展示方式">${[['staff','人员状态'],['grades','职称结构'],['beds','床位分布'],['table','表格']].map(([mode,label])=>`<button class="quiet small" data-cockpit-mode="${mode}" aria-pressed="${cockpitMode===mode}" aria-controls="cockpit-chart">${label}</button>`).join('')}</div></div><div id="cockpit-chart"></div></section><div class="cockpit-right-column"><aside id="cockpit-selection" class="panel panel-body" aria-live="polite"></aside></div></div>${cockpitSecondaryHTML()}`;
+  $('#content').innerHTML=`<section class="panel quick-search"><div class="panel-head"><svg class="dashboard-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><h3>全局搜索</h3></div><div class="panel-body">${searchControlHTML('global-search',globalQuery,'搜索科室、人员、床号或联系方式','空格组合关键词；例如“内科 张三”“nk zs”或“zhangsan”，结果号码可点击复制。')}<div class="search-options"><label><input type="checkbox" id="search-include-inactive" ${includeInactive?'checked':''}>包含停用、退休及离职记录</label></div><section id="global-search-popover" role="dialog" aria-modal="false" aria-label="全局搜索结果" hidden><header class="search-results-heading"><strong class="search-results-title">搜索结果</strong><span id="global-search-count" role="status"></span><button type="button" class="quiet small" data-search-results-close>收起结果</button></header><div id="global-results"></div></section></div></section>${statHTML()}<div class="overview-columns cockpit-principal"><section class="panel overview-departments"><div class="panel-head"><div><h3>科室概况</h3></div><div class="cockpit-modes" aria-label="科室概况展示方式">${[['staff','人员状态'],['grades','职称结构'],['beds','床位分布'],['table','表格']].map(([mode,label])=>`<button class="quiet small" data-cockpit-mode="${mode}" aria-pressed="${cockpitMode===mode}" aria-controls="cockpit-chart">${label}</button>`).join('')}</div></div><div id="cockpit-chart"></div></section><div class="cockpit-right-column"><aside id="cockpit-selection" class="panel panel-body" aria-live="polite"></aside></div></div>${cockpitSecondaryHTML()}`;
   const off=$('.workspace-stats .stat[data-go=""]');if(off){off.removeAttribute('data-go');off.addEventListener('click',()=>showOffDuty());}
   renderSearch();renderCockpit();renderContacts();
  }
@@ -280,7 +304,7 @@ const departmentWorkspace=(()=>{
  function updateSearchInput(target){
   if(['global-search','quick-contact-search'].includes(target.id)){const clear=$(`[data-clear-search="${target.id}"]`);if(clear)clear.hidden=!target.value;}
   if(target.id==='quick-contact-search'){contactQuery=target.value.trim();contactLimit=10;renderContacts();}
-  if(target.id==='global-search'){globalQuery=target.value;searchCounts={};renderSearch();}
+  if(target.id==='global-search'){globalQuery=target.value;searchCounts={};searchResultsOpen=Boolean(globalQuery.trim());renderSearch();$('#global-results').scrollTop=0;}
  }
  document.addEventListener('compositionstart',event=>{if(['quick-contact-search','global-search'].includes(event.target.id))event.target.dataset.composing='true';});
  document.addEventListener('compositionend',event=>{delete event.target.dataset.composing;updateSearchInput(event.target);});
@@ -288,7 +312,7 @@ const departmentWorkspace=(()=>{
   if(event.target.id==='department-search'){directoryQuery=event.target.value.trim();$('#department-directory-list').innerHTML=directoryHTML();}
   if(!event.isComposing&&!event.target.dataset.composing)updateSearchInput(event.target);
  });
- document.addEventListener('change',event=>{if(event.target.id==='search-include-inactive'){includeInactive=event.target.checked;searchCounts={};renderSearch();}});
+ document.addEventListener('change',event=>{if(event.target.id==='search-include-inactive'){includeInactive=event.target.checked;searchCounts={};renderSearch();$('#global-results').scrollTop=0;}});
  document.addEventListener('click',event=>{
   const clear=event.target.closest('[data-clear-search]');
   if(clear){const input=$('#'+clear.dataset.clearSearch);input.value='';delete input.dataset.composing;updateSearchInput(input);input.focus();return;}
@@ -296,6 +320,21 @@ const departmentWorkspace=(()=>{
   if(more.hasAttribute('data-search-more')){const key=more.dataset.searchMore,firstNew=searchCounts[key]||5;searchCounts[key]=firstNew+10;renderSearch();const group=$(`[data-search-group="${key}"]`);(group.querySelectorAll('.search-result')[firstNew]?.querySelector('[data-detail]')||group.querySelector('h4')).focus();}
   else{const firstNew=contactLimit;contactLimit+=10;renderContacts();$('#quick-contact-list').querySelectorAll('.quick-contact-name')[firstNew]?.focus();}
  });
+ document.addEventListener('pointerdown',event=>{if(searchResultsOpen&&!event.target.closest('.quick-search'))closeSearchResults();});
+ document.addEventListener('focusin',event=>{if(event.target.id==='global-search')setSearchResultsOpen(true);else if(searchResultsOpen&&!event.target.closest('.quick-search'))closeSearchResults();});
+ document.addEventListener('click',event=>{
+  if(event.target.id==='global-search')setSearchResultsOpen(true);
+  if(event.target.closest('[data-search-results-close]'))closeSearchResults(true);
+ });
+ document.addEventListener('keydown',event=>{
+  if(document.querySelector('dialog[open]'))return;
+  if(event.key==='Escape'&&searchResultsOpen){event.preventDefault();event.stopPropagation();closeSearchResults(true);}
+  else if(event.key==='ArrowDown'&&event.target.id==='global-search'&&globalQuery.trim()){event.preventDefault();setSearchResultsOpen(true);$('#global-results [data-detail]')?.focus();}
+ });
+ window.addEventListener('resize',sizeSearchResults);
+ window.addEventListener('scroll',sizeSearchResults,{passive:true});
+ window.visualViewport?.addEventListener('resize',sizeSearchResults);
+ window.visualViewport?.addEventListener('scroll',sizeSearchResults);
  document.addEventListener('change',event=>{if(event.target.id==='department-picker'){selectedDepartment=event.target.value;expandedDirectory=find('departments',selectedDepartment)?.parent||selectedDepartment;scope='all';$('#department-directory-list').innerHTML=directoryHTML();renderSelected();}});
  function openDepartment(id){selectedDepartment=id;expandedDirectory=find('departments',id)?.parent||id;tab='beds';scope='all';go('departments');}
  return {render,renderDepartments,openDepartment};
