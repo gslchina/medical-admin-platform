@@ -1365,15 +1365,19 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
 }
 /* Search results float over the dashboard; typing never changes card geometry. */
 .dashboard-layout .quick-search { position:relative; overflow:visible; z-index:5; }
-#global-search-popover { position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:30; display:flex; flex-direction:column; min-width:0; max-height:560px; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:12px; box-shadow:var(--shadow-popover); }
+#global-search-popover { position:fixed; z-index:30; display:flex; flex-direction:column; min-width:0; max-height:360px; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:12px; box-shadow:var(--shadow-popover); }
 #global-search-popover[hidden] { display:none; }
-.search-results-heading { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--color-divider); flex:none; }
+.search-results-heading { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:8px 16px; border-bottom:1px solid var(--color-divider); flex:none; }
+.search-dropdown-tools { padding:8px 16px 0; flex:none; }
+#global-search-popover .search-options { margin-top:0; }
+#global-search-popover.is-constrained .search-help { display:none; }
 .search-results-title { font-size:16px; }
 #global-search-count { color:var(--color-text-secondary); font-size:14px; }
 .search-results-heading button { margin-left:auto; }
 .dashboard-layout #global-search-popover #global-results { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; min-height:0; margin:0; padding:0 16px 12px; }
 @media(max-width:760px) {
  .search-results-heading { padding:8px 12px; gap:8px; }
+ .search-dropdown-tools { padding-inline:12px; }
  .search-results-heading button { min-height:44px; }
  .dashboard-layout #global-search-popover #global-results { padding-inline:12px; }
 }
