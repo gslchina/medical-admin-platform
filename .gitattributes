@@ -1,0 +1,3 @@
+# Preserve upstream vendor bytes and their integrity hashes on every platform.
+medical_admin/static/pinyin-pro.js -text
+medical_admin/static/pinyin-pro.LICENSE.txt -text
