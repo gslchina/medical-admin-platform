@@ -7,6 +7,7 @@ const departmentWorkspace=(()=>{
  const expandedOverview=new Set();
  let cockpitMode='staff',cockpitSelected='',cockpitSorted=true,cockpitCategory='';
  let compositionObserver;
+ let includeInactive=false,searchCounts={},contactLimit=10,searchDate='';
  const cockpitGrades=['正高','副高','中级','初级','未定级'];
  const cockpitRoots=()=>enabledDepartments().filter(d=>!d.parent&&(!cockpitCategory||d.category===cockpitCategory));
  const cockpitGradeTotal=d=>{const counts=gradeCounts(departmentMembers(d.id,'all'));return cockpitGrades.reduce((n,g)=>n+counts[g],0);};
@@ -63,16 +64,17 @@ const departmentWorkspace=(()=>{
   return `<div class="workspace-phone-record"><div class="workspace-phone-heading">${ref(c.person?'people':'contacts',c.person||c.id)}${place?`<span>${esc(place)}</span>`:''}</div>${contactPersonHTML(c)}<div class="workspace-phone-numbers">${c.phone?`<strong class="phone">${esc(c.phone)}</strong>`:''}${c.short_phone?`<span>短号 <strong class="phone">${esc(c.short_phone)}</strong></span>`:''}</div>${c.extra?`<p class="workspace-phone-extra">${esc(c.extra)}</p>`:''}</div>`;
  }
  function quickContactHTML(c){
-  const extra=String(c.extra||'').trim(),extraIsNumber=/^\+?[\d()-]+$/.test(extra);
-  const numbers=[...new Set([c.phone,c.short_phone,extraIsNumber?extra:''].filter(Boolean))];
+  const channels=c.channels||[c],extras=[...new Set(channels.map(c=>String(c.extra||'').trim()).filter(Boolean))];
+  const numericExtra=extra=>/^\+?[\d()（）\-－\s]+$/.test(extra)&&/\d/.test(extra)&&MedicalSearch.extraNumbers(extra).length===1;
+  const numbers=[...new Set(channels.flatMap(c=>[c.phone,c.short_phone,numericExtra(c.extra||'')?c.extra:'']).filter(Boolean))];
   const place=c.department?departmentPath(c.department):c.group;
-  return `<div class="quick-contact-row ${numbers.some(n=>n.length>6)?'has-long-number':''}"><button class="link quick-contact-name" data-detail="${c.person?'people':'contacts'}" data-id="${esc(c.person||c.id)}" title="${esc(place||c.name)}">${esc(c.name)}</button><div class="quick-contact-numbers">${numbers.map(n=>`<button class="quick-contact-number" data-quick-copy="${esc(n)}" aria-label="复制${esc(c.name)}的号码${esc(n)}">${esc(n)}</button>`).join('')}${extra&&!extraIsNumber?`<span class="quick-contact-extra">${esc(extra)}</span>`:''}</div><span class="quick-contact-person">${esc(c.contact_name||'—')}</span></div>`;
+  return `<div class="quick-contact-row ${numbers.some(n=>n.length>6)?'has-long-number':''}"><div class="quick-contact-identity"><button class="link quick-contact-name" data-detail="${c.person?'people':'contacts'}" data-id="${esc(c.person||c.id)}" title="${esc(place||c.name)}">${esc(c.name)}</button>${place?`<small class="quick-contact-place">${esc(place)}</small>`:''}</div><div class="quick-contact-numbers">${numbers.map(n=>`<button class="quick-contact-number" data-quick-copy="${esc(n)}" aria-label="复制${esc(c.name)}的号码${esc(n)}">${esc(n)}</button>`).join('')}${extras.filter(e=>!numericExtra(e)).map(e=>`<span class="quick-contact-extra">${esc(e)}</span>`).join('')}</div><span class="quick-contact-person">${esc(c.contact_name||'—')}</span></div>`;
  }
  function renderContacts(){
-  const q=contactQuery.toLowerCase(),rows=sortContacts(activeContacts().filter(c=>q?contactSearchText(c).includes(q):c.kind==='公用'));
-  const limit=q?10:6;
-  if($('#quick-contact-list'))$('#quick-contact-list').innerHTML=rows.slice(0,limit).map(quickContactHTML).join('')||`<p class="workspace-empty">${q?'没有匹配的启用联系人':'尚未登记启用的公用电话，可在院内通讯录维护。'}</p>`;
+  const q=contactQuery.trim(),rows=MedicalSearch.quickContacts(state,q),limit=q?contactLimit:rows.length;
+  if($('#quick-contact-list'))$('#quick-contact-list').innerHTML=rows.slice(0,limit).map(quickContactHTML).join('')||`<p class="workspace-empty">${q?'没有匹配的启用联系人，请检查关键词。':'尚未登记启用的公用电话，可在院内通讯录维护。'}</p>`;
   if($('#quick-contact-count'))$('#quick-contact-count').textContent=rows.length>limit?`共 ${rows.length} 项，显示前 ${limit} 项`:`${rows.length} 项${q?'匹配':'公用电话'}`;
+  if($('#quick-contact-more'))$('#quick-contact-more').innerHTML=rows.length>limit?'<button class="quiet small" data-quick-more>显示更多联系方式</button>':'';
  }
  function overviewRowsHTML(){
   const all=enabledDepartments(),rows=cockpitRoots().flatMap(d=>expandedOverview.has(d.id)?[d,...all.filter(c=>c.parent===d.id)]:[d]);
@@ -85,9 +87,23 @@ const departmentWorkspace=(()=>{
   departmentWorkspace.render();
   document.querySelector(`[data-overview-expand="${id}"]`)?.focus({preventScroll:true});
  });
+ function searchResultHTML(r){
+  const seen=new Set();
+  const channels=r.channels.map(c=>{const row={...c};for(const k of ['phone','short_phone']){if(!c[k])continue;const key=String(c.active)+':'+c[k];if(seen.has(key))row[k]='';else seen.add(key);}return row;}).filter(c=>c.phone||c.short_phone||c.extra);
+  return `<div class="activity search-result"><div class="search-result-body"><div class="search-result-heading">${ref(r.entity,r.id)}${r.status?`<span class="small">${esc(r.status)}</span>`:''}</div><div class="small">${esc(r.context)}</div>${channels.map(c=>`<div class="search-result-channel">${!c.active?'<span class="search-source-inactive">停用联系方式</span>':''}${c.phone?`<span class="phone">${esc(c.phone)}</span>`:''}${c.short_phone?`<span class="phone">短号 ${esc(c.short_phone)}</span>`:''}${c.extra?`<small>${esc(c.extra)}</small>`:''}</div>`).join('')}<small class="search-match-reason">${esc(r.reason)}</small></div></div>`;
+ }
  function renderSearch(){
-  const q=globalQuery.trim();
-  $('#global-results').innerHTML=q?searchRecords(q).map(r=>`<div class="activity search-result"><span>${badge(schemas[r.entity].label)}</span><div>${ref(r.entity,r.id)} <span class="small">${esc(r.context)}</span><div class="phone">${esc(r.phone)} ${r.short_phone?'短号 '+esc(r.short_phone):''}</div>${r.extra?`<small>${esc(r.extra)}</small>`:''}</div></div>`).join('')||'<p>没有匹配结果</p>':'';
+  const q=globalQuery.trim(),target=$('#global-results');if(!target)return;
+  const status=$('#global-search-count');
+  if(!q){target.innerHTML='';if(status)status.textContent='';return;}
+  const rows=searchRecords(q),keys=['people','departments','contacts','beds'],labels={people:'人员',departments:'科室',contacts:'联系方式',beds:'床号'};
+  const groups=keys.map(k=>({key:k,rows:rows.filter(r=>r.entity===k)})).filter(g=>g.rows.length);
+  groups.sort((a,b)=>{for(let i=0;i<3;i++){const difference=a.rows[0].score[i]-b.rows[0].score[i];if(difference)return difference;}return keys.indexOf(a.key)-keys.indexOf(b.key);});
+  if(status)status.textContent=`共 ${rows.length} 项匹配`;
+  target.innerHTML=groups.map(g=>{
+   const count=searchCounts[g.key]||5;
+   return `<section class="search-result-group" data-search-group="${g.key}" aria-labelledby="search-group-${g.key}"><h4 id="search-group-${g.key}" tabindex="-1">${labels[g.key]} <span>${g.rows.length} 项</span></h4>${g.rows.slice(0,count).map(searchResultHTML).join('')}${g.rows.length>count?`<button class="quiet small" data-search-more="${g.key}">显示更多${labels[g.key]}（已显示 ${count}/${g.rows.length}）</button>`:''}</section>`;
+  }).join('')||'<p class="workspace-empty">没有匹配结果，请检查关键词，或勾选包含停用、退休及离职记录。</p>';
  }
  function cockpitRows(){
   const all=enabledDepartments(),roots=cockpitRoots();
@@ -159,7 +175,7 @@ const departmentWorkspace=(()=>{
  document.addEventListener('keydown',event=>{if(event.target.matches('[data-cockpit-rehired][role=button]')&&['Enter',' '].includes(event.key)){event.preventDefault();event.target.click();}});
  function openQuickContacts(){
   let dialog=$('#quick-contacts-dialog');
-  if(!dialog){dialog=document.createElement('dialog');dialog.id='quick-contacts-dialog';dialog.setAttribute('aria-labelledby','quick-contacts-title');dialog.innerHTML=`<div class="dialog-head"><h2 id="quick-contacts-title">快速联系</h2><button class="close" data-close="quick-contacts-dialog" aria-label="关闭">×</button></div><aside id="quick-contacts" class="workspace-quick-contacts"><div class="panel-body"><p class="small">公用电话 · 可搜全院人员</p><input id="quick-contact-search" aria-label="快速联系人搜索" placeholder="部门、人名、用途或号码"><div id="quick-contact-list"></div><div class="workspace-contact-footer"><small id="quick-contact-count"></small><button class="quiet small" data-cockpit-go-contacts>全院通讯录</button></div></div></aside>`;document.body.append(dialog);}
+  if(!dialog){dialog=document.createElement('dialog');dialog.id='quick-contacts-dialog';dialog.setAttribute('aria-labelledby','quick-contacts-title');dialog.innerHTML=`<div class="dialog-head"><h2 id="quick-contacts-title">快速联系</h2><button class="close" data-close="quick-contacts-dialog" aria-label="关闭">×</button></div><aside id="quick-contacts" class="workspace-quick-contacts"><div class="panel-body"><p class="small">搜索公用电话及有联系方式的在职、返聘人员</p><input id="quick-contact-search" name="quick-contact-search" autocomplete="off" spellcheck="false" aria-label="快速联系人搜索" placeholder="部门、人名、用途或号码"><div id="quick-contact-list"></div><div class="workspace-contact-footer"><small id="quick-contact-count" role="status"></small><span id="quick-contact-more"></span><button class="quiet small" data-cockpit-go-contacts>全院通讯录</button></div></div></aside>`;document.body.append(dialog);}
   $('#quick-contact-search').value=contactQuery;renderContacts();showAppDialog(dialog);$('#quick-contact-search').focus();
  }
  document.addEventListener('click',event=>{
@@ -221,10 +237,11 @@ const departmentWorkspace=(()=>{
   }).catch(e=>{if(sequence===renderSequence&&page==='departments')toast(e.message);});
  }
  function render(){
+  if(searchDate!==state.date){searchDate=state.date;searchCounts={};contactLimit=10;}
   if(!$('[data-cockpit-menu-close]')){const close=document.createElement('button');close.className='quiet cockpit-nav-close';close.textContent='关闭菜单';close.setAttribute('data-cockpit-menu-close','');$('.app-header').append(close);}
   $('#actions').innerHTML='<button class="quiet cockpit-menu-toggle" data-cockpit-menu aria-expanded="false" aria-controls="nav">菜单</button><button class="quiet" data-cockpit-contacts>快速联系</button>';
   $('#page-subtitle').textContent='人员状态、科室结构与床位资源';
-  $('#content').innerHTML=`<section class="panel quick-search"><div class="panel-head"><svg class="dashboard-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><h3>全局搜索</h3></div><div class="panel-body"><input id="global-search" aria-label="全局搜索" placeholder="搜索科室、人员、床号或联系方式" value="${esc(globalQuery)}"><div id="global-results"></div></div></section>${statHTML()}<div class="overview-columns cockpit-principal"><section class="panel overview-departments"><div class="panel-head"><div><h3>科室概况</h3></div><div class="cockpit-modes" aria-label="科室概况展示方式">${[['staff','人员状态'],['grades','职称结构'],['beds','床位分布'],['table','表格']].map(([mode,label])=>`<button class="quiet small" data-cockpit-mode="${mode}" aria-pressed="${cockpitMode===mode}" aria-controls="cockpit-chart">${label}</button>`).join('')}</div></div><div id="cockpit-chart"></div></section><div class="cockpit-right-column"><aside id="cockpit-selection" class="panel panel-body" aria-live="polite"></aside></div></div>${cockpitSecondaryHTML()}`;
+  $('#content').innerHTML=`<section class="panel quick-search"><div class="panel-head"><svg class="dashboard-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><h3>全局搜索</h3></div><div class="panel-body"><input id="global-search" name="global-search" autocomplete="off" spellcheck="false" aria-label="全局搜索" placeholder="搜索科室、人员、床号或联系方式" value="${esc(globalQuery)}"><div class="search-options"><label><input type="checkbox" id="search-include-inactive" ${includeInactive?'checked':''}>包含停用、退休及离职记录</label><span id="global-search-count" role="status"></span></div><div id="global-results"></div></div></section>${statHTML()}<div class="overview-columns cockpit-principal"><section class="panel overview-departments"><div class="panel-head"><div><h3>科室概况</h3></div><div class="cockpit-modes" aria-label="科室概况展示方式">${[['staff','人员状态'],['grades','职称结构'],['beds','床位分布'],['table','表格']].map(([mode,label])=>`<button class="quiet small" data-cockpit-mode="${mode}" aria-pressed="${cockpitMode===mode}" aria-controls="cockpit-chart">${label}</button>`).join('')}</div></div><div id="cockpit-chart"></div></section><div class="cockpit-right-column"><aside id="cockpit-selection" class="panel panel-body" aria-live="polite"></aside></div></div>${cockpitSecondaryHTML()}`;
   const off=$('.workspace-stats .stat[data-go=""]');if(off){off.removeAttribute('data-go');off.addEventListener('click',()=>showOffDuty());}
   renderSearch();renderCockpit();renderContacts();
  }
@@ -253,10 +270,21 @@ const departmentWorkspace=(()=>{
    else if(b.hasAttribute('data-workspace-history'))await detail('departments',selectedDepartment,{initialTab:'archive'});
   }catch(e){toast(e.message);}
  });
+ function updateSearchInput(target){
+  if(target.id==='quick-contact-search'){contactQuery=target.value.trim();contactLimit=10;renderContacts();}
+  if(target.id==='global-search'){globalQuery=target.value;searchCounts={};renderSearch();}
+ }
+ document.addEventListener('compositionstart',event=>{if(['quick-contact-search','global-search'].includes(event.target.id))event.target.dataset.composing='true';});
+ document.addEventListener('compositionend',event=>{delete event.target.dataset.composing;updateSearchInput(event.target);});
  document.addEventListener('input',event=>{
   if(event.target.id==='department-search'){directoryQuery=event.target.value.trim();$('#department-directory-list').innerHTML=directoryHTML();}
-  if(event.target.id==='quick-contact-search'){contactQuery=event.target.value.trim();renderContacts();}
-  if(event.target.id==='global-search'){globalQuery=event.target.value;renderSearch();}
+  if(!event.isComposing&&!event.target.dataset.composing)updateSearchInput(event.target);
+ });
+ document.addEventListener('change',event=>{if(event.target.id==='search-include-inactive'){includeInactive=event.target.checked;searchCounts={};renderSearch();}});
+ document.addEventListener('click',event=>{
+  const more=event.target.closest('[data-search-more],[data-quick-more]');if(!more)return;
+  if(more.hasAttribute('data-search-more')){const key=more.dataset.searchMore,firstNew=searchCounts[key]||5;searchCounts[key]=firstNew+10;renderSearch();const group=$(`[data-search-group="${key}"]`);(group.querySelectorAll('.search-result button')[firstNew]||group.querySelector('h4')).focus();}
+  else{const firstNew=contactLimit;contactLimit+=10;renderContacts();$('#quick-contact-list').querySelectorAll('.quick-contact-name')[firstNew]?.focus();}
  });
  document.addEventListener('change',event=>{if(event.target.id==='department-picker'){selectedDepartment=event.target.value;expandedDirectory=find('departments',selectedDepartment)?.parent||selectedDepartment;scope='all';$('#department-directory-list').innerHTML=directoryHTML();renderSelected();}});
  function openDepartment(id){selectedDepartment=id;expandedDirectory=find('departments',id)?.parent||id;tab='beds';scope='all';go('departments');}
@@ -446,17 +474,7 @@ function departmentContains(parent,id,view=state){return departmentChain(id,view
 function contactPersonHTML(c){return c.contact_name?`<span class="subtext">联系人：${esc(c.contact_name)}</span>`:'';}
 function isBusinessDepartment(row){return ['临床','医技'].includes(row?.category)&&departmentChain(row.id).every(d=>d.category!=='职能');}
 function contactSearchText(c,view=state){const p=(view.data.people||[]).find(p=>p.id===c.person);return [c.name,c.contact_name,p?.employee_no,...departmentChain(c.department,view).flatMap(d=>[d.name,d.aliases]),departmentPath(c.department,view),c.group,c.phone,c.short_phone,c.extra,c.notes,c.status].filter(Boolean).join(' ').toLowerCase();}
-function searchRecords(query,view=state){
- const q=query.trim().toLowerCase();if(!q)return [];
- const results=new Map();
- const add=r=>{const key=r.entity+':'+r.id,old=results.get(key);if(old){old.extra=[...new Set([old.extra,r.extra].filter(Boolean))].join('；');}else results.set(key,r);};
- for(const c of resolvedContacts(view))if(contactSearchText(c,view).includes(q))add({entity:c.person?'people':'contacts',id:c.person||c.id,label:c.name,context:[departmentPath(c.department,view)||c.group,c.contact_name?'联系人：'+c.contact_name:'',c.status==='停用'?'停用':''].filter(Boolean).join(' · '),phone:c.phone||'',short_phone:c.short_phone||'',extra:c.extra||''});
- for(const k of ['people','departments','beds'])for(const r of view.data[k]||[]){
-  const context=k==='people'?[r.employee_no,viewName('departments',r.current_department,view),r.status]:k==='beds'?[viewName('departments',r.department,view),viewName('wards',r.ward,view),r.room]:[r.category,r.locations,r.status];
-  if([...Object.values(r),...context].join(' ').toLowerCase().includes(q))add({entity:k,id:r.id,label:r.name||r.number,context:context.filter(Boolean).join(' · '),phone:r.phone||'',short_phone:r.short_phone||'',extra:''});
- }
- return [...results.values()].slice(0,40);
-}
+function searchRecords(query,view=state){return MedicalSearch.search(query,view,{includeInactive:$('#search-include-inactive')?.checked||false});}
 function personActivityBadges(person){return (person.activity_labels||[]).map(label=>badge(label,'amber')).join(' ');}
 function activityRows(personId){return items('activities').filter(a=>a.person===personId).sort((a,b)=>b.start.localeCompare(a.start));}
 function activityCard(a){

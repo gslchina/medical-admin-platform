@@ -1328,3 +1328,27 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
  .dashboard-layout .workspace-stats .stat-split .metric-icon { width:48px; height:48px; }
  .dashboard-layout .workspace-stats .stat-split .duty-breakdown > button { min-height:32px; }
 }
+/* Search results retain the existing Operate surface and wrap real record text. */
+.search-options { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:8px; color:var(--color-text-secondary); font-size:14px; }
+.search-options label { display:inline-flex; align-items:center; gap:8px; min-height:32px; cursor:pointer; }
+.search-options input[type=checkbox] { width:16px; height:16px; min-height:0; margin:0; accent-color:var(--color-primary); }
+.search-result-group { padding-block:12px; border-top:1px solid var(--color-divider); }
+.search-result-group h4 { display:flex; align-items:baseline; gap:12px; margin:0 0 8px; font-size:16px; }
+.search-result-group h4 span { color:var(--color-text-secondary); font-size:14px; font-weight:400; }
+.quick-search .search-result { display:block; padding-block:10px; }
+.search-result-body { min-width:0; overflow-wrap:anywhere; }
+.search-result-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; }
+.search-result-channel { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin-top:4px; }
+.search-result-channel small { white-space:pre-wrap; overflow-wrap:anywhere; }
+.search-source-inactive { font-size:14px; color:var(--color-text-secondary); }
+.search-match-reason { display:block; margin-top:6px; color:var(--color-text-secondary); font-size:14px; overflow-wrap:anywhere; }
+#quick-contacts .quick-contact-identity { min-width:0; }
+#quick-contacts .quick-contact-place { display:block; color:var(--color-text-secondary); font-size:12px; overflow-wrap:anywhere; }
+#quick-contacts .has-long-number .quick-contact-identity { grid-column:1 / -1; }
+#quick-contacts-dialog #quick-contact-list { display:block; max-height:50vh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+#quick-contacts-dialog .workspace-contact-footer { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+@media(max-width:760px) {
+ .search-options label { min-height:44px; }
+ .search-result-group > button { min-height:44px; }
+ #quick-contacts-dialog #quick-contact-list { max-height:45vh; }
+}
