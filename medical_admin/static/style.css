@@ -1381,3 +1381,27 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
  .search-results-heading button { min-height:44px; }
  .dashboard-layout #global-search-popover #global-results { padding-inline:12px; }
 }
+/* Approved dashboard heading and count standard; other business pages keep their headers. */
+.dashboard-layout #breadcrumb,.dashboard-layout #page-subtitle { display:none; }
+.dashboard-layout .topbar { justify-content:flex-end; }
+.dashboard-layout .page-heading h1 { margin:0; }
+.dashboard-layout .page-heading .actions { margin-left:auto; align-items:center; }
+.dashboard-layout .page-heading .actions > [data-cockpit-contacts] { font-size:16px; font-weight:600; color:var(--color-primary); padding:8px 0; min-height:44px; }
+.dashboard-layout .workspace-stats .duty-breakdown { justify-content:center; }
+.dashboard-layout .workspace-stats .approved-number { font:inherit; font-weight:700; color:var(--color-danger-text); }
+.dashboard-layout .workspace-stats .approved-value small { color:var(--color-text-secondary); }
+.dashboard-layout #content .dashboard-card-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; flex:none; height:64px; min-height:64px; padding:0 20px; gap:12px; border-bottom:1px solid var(--color-divider); }
+.dashboard-layout .dashboard-card-header h3 { margin:0; font-size:22px; line-height:28px; font-weight:700; color:var(--color-text-primary); white-space:nowrap; }
+.dashboard-layout .composition-header.dashboard-card-header { margin:-20px -20px 0; }
+.dashboard-layout .cockpit-right-column > #cockpit-selection.is-composition { scrollbar-gutter:auto; }
+.dashboard-layout .dashboard-count { display:inline-flex; align-items:baseline; justify-content:flex-end; gap:4px; white-space:nowrap; flex:none; }
+.dashboard-layout .dashboard-count > strong { display:inline; min-width:0; font-size:28px; line-height:34px; font-weight:700; color:var(--color-primary); font-variant-numeric:tabular-nums; }
+.dashboard-layout .dashboard-count > small { display:inline; font-size:14px; line-height:20px; font-weight:400; color:var(--color-text-secondary); }
+.dashboard-layout .cockpit-plans > button { min-height:44px; padding:2px 0; gap:14px; }
+.dashboard-layout .cockpit-plans > button > span:not(.dashboard-count) { line-height:18px; }
+.dashboard-layout .cockpit-plans > button > span:not(.dashboard-count) > small { line-height:16px; }
+.dashboard-layout .cockpit-plans > p { margin:4px 0 0; line-height:18px; }
+@media(max-width:600px) {
+ .dashboard-layout .overview-departments > .dashboard-card-header { position:relative; margin-bottom:56px; }
+ .dashboard-layout .overview-departments > .dashboard-card-header .cockpit-modes { position:absolute; top:100%; left:0; right:0; height:56px; padding:6px 12px; justify-content:flex-end; flex-wrap:nowrap; border-bottom:1px solid var(--color-divider); }
+}

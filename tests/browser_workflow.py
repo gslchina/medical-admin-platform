@@ -336,6 +336,7 @@ class WorkflowBrowser(unittest.TestCase):
         parent_person=self.save('people',dict(employee_no='0501',name='合成一级人员',category='医生',department=self.a,position='副主任',status='在职'),self.old)
         sibling_person=self.save('people',dict(employee_no='0502',name='合成兄弟人员',category='医生',department=sibling,status='在职'),self.old)
         self.page.goto(self.url+'/#departments');self.page.reload()
+        expect(self.page.locator(f'[data-workspace-department="{self.a}"]')).to_be_visible()
         self.page.locator(f'[data-directory-toggle="{self.a}"]').click() if not self.page.locator(f'[data-workspace-department="{child}"]').is_visible() else None
         self.page.locator(f'[data-workspace-department="{child}"]').click()
         self.page.locator('#workspace-department [data-edit=departments]').click()
