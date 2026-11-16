@@ -1,0 +1,132 @@
+"""Offline Phase 0 entry point. Never uses an existing application data directory."""
+from __future__ import annotations
+import argparse
+import importlib
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+import urllib.parse
+import urllib.request
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORT = ROOT / 'docs/phase0'
+sys.path[:0] = [str(ROOT), str(ROOT/'tests'), str(ROOT/'tools')]
+
+def install_guard(folder):
+    """CPython audit hook blocks SQLite and private-file access outside sandbox."""
+    allowed = Path(folder).resolve()
+    def audit(event, args):
+        if event not in ('open', 'sqlite3.connect') or not args:
+            return
+        raw = args[0]
+        if isinstance(raw, int) or raw in (':memory:', ''):
+            return
+        if not isinstance(raw, (str, bytes, os.PathLike)):
+            return
+        raw = os.fsdecode(raw)
+        if event == 'sqlite3.connect' and raw.startswith('file:'):
+            raw = urllib.request.url2pathname(urllib.parse.unquote(urllib.parse.urlsplit(raw).path))
+        path = Path(raw).resolve()
+        sensitive = (event == 'sqlite3.connect' or path.name == 'auth.json'
+                     or '.sqlite3' in path.name or path.suffix == '.db' or 'backups' in path.parts
+                     or (path.is_relative_to(ROOT) and 'data' in path.relative_to(ROOT).parts))
+        if sensitive and not path.is_relative_to(allowed):
+            raise RuntimeError('Phase0 safety guard: private path outside temporary sandbox')
+    sys.addaudithook(audit)
+
+def collect(pattern):
+    suite = unittest.TestSuite()
+    loader = unittest.TestLoader()
+    seen = set()
+    for file in sorted((ROOT/'tests').glob(pattern)):
+        if file.name == 'browser_smoke.py':
+            continue  # executable script, run once separately
+        module = importlib.import_module(file.stem)
+        for obj in vars(module).values():
+            if (isinstance(obj, type) and issubclass(obj, unittest.TestCase)
+                    and obj.__module__ == module.__name__):
+                for test in loader.loadTestsFromTestCase(obj):
+                    if test.id() not in seen:
+                        seen.add(test.id()); suite.addTest(test)
+    return suite
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--suite', choices=['existing','golden','all'], default='all')
+    parser.add_argument('--skip-screenshots', action='store_true')
+    parser.add_argument('--smoke-only', action='store_true')
+    parser.add_argument('--part', choices=['all','backend','browser'], default='all')
+    args = parser.parse_args()
+    REPORT.mkdir(parents=True, exist_ok=True)
+    os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+    os.environ['TZ'] = 'Asia/Shanghai'
+    os.environ.setdefault('CHROMIUM_PATH', r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+    results = {}
+    with tempfile.TemporaryDirectory(prefix='medical-phase0-') as sandbox:
+        os.environ['TMP'] = os.environ['TEMP'] = sandbox
+        tempfile.tempdir = sandbox
+        install_guard(sandbox)
+        from playwright.sync_api import Browser, Page, Locator
+        original_context = Browser.new_context
+        def context(browser, *a, **kw):
+            kw['timezone_id'] = 'Asia/Shanghai'
+            return original_context(browser, *a, **kw)
+        def screenshot_wrapper(original):
+            def screenshot(obj, *a, **kw):
+                if kw.get('path'):
+                    kw['path'] = str(Path(sandbox)/Path(kw['path']).name)
+                return original(obj, *a, **kw)
+            return screenshot
+        with patch.object(Browser, 'new_context', context), \
+             patch.object(Page, 'screenshot', screenshot_wrapper(Page.screenshot)), \
+             patch.object(Locator, 'screenshot', screenshot_wrapper(Locator.screenshot)):
+            if args.smoke_only:
+                runpy.run_path(str(ROOT/'tests/browser_smoke.py'), run_name='__main__')
+                return 0
+            patterns = []
+            if args.suite in ('existing','all'):
+                patterns += ['test_*.py','browser*.py']
+            else:
+                patterns += ['test_phase0*.py','browser_phase0*.py']
+            if args.part != 'all':
+                patterns = [p for p in patterns if p.startswith('test_') == (args.part == 'backend')]
+            for pattern in patterns:
+                suite = collect(pattern)
+                if args.suite == 'existing':
+                    suite = unittest.TestSuite(t for t in suite if 'phase0' not in t.__class__.__module__)
+                with (REPORT/(pattern.replace('*','all')+'.log')).open('w', encoding='utf-8') as log:
+                    result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
+                results[pattern] = dict(tests=result.testsRun, failures=[(t.id(),s) for t,s in result.failures],
+                    errors=[(t.id(),s) for t,s in result.errors],
+                    expectedFailures=[t.id() for t,s in result.expectedFailures],
+                    unexpectedSuccesses=[t.id() for t in result.unexpectedSuccesses],
+                    skipped=[(t.id(),s) for t,s in result.skipped])
+                print(pattern, result.testsRun, 'failures', len(result.failures), 'errors', len(result.errors), flush=True)
+            if args.suite in ('existing','all') and args.part == 'all':
+                for name, command in [('node',['node','--test','tests/search.test.js']),
+                                      ('smoke',[sys.executable,'-B',__file__,'--smoke-only'])]:
+                    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+                    (REPORT/(name+'.log')).write_text(proc.stdout+proc.stderr, encoding='utf-8')
+                    results[name] = dict(exitCode=proc.returncode)
+                    print(name, proc.returncode, flush=True)
+        if args.suite == 'all' and not args.skip_screenshots:
+            if not (ROOT/'tools/capture_phase0.py').exists():
+                results['screenshots'] = dict(blocked='T5 not implemented yet')
+            else:
+                from capture_phase0 import capture
+                results['screenshots'] = capture(Path(sandbox)/'visual')
+    results['timezone'] = '+08:00'
+    results['clockPolicy'] = 'legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00'
+    suffix = '' if args.part == 'all' else '-'+args.part
+    (REPORT/('RESULTS-'+args.suite+suffix+'.json')).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
+    return int(any(v.get('failures') or v.get('errors') or v.get('unexpectedSuccesses') or v.get('exitCode',0)
+                   for v in results.values() if isinstance(v,dict)))
+
+if __name__ == '__main__':
+    raise SystemExit(main())
