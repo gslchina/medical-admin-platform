@@ -4,9 +4,32 @@ from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from unittest.mock import patch
 import threading
+import sys
 
 NOW = datetime(2026,11,16,12,tzinfo=timezone(timedelta(hours=8)))
 ZONE = 'Asia/Shanghai'
+
+@contextmanager
+def offset_clock():
+    """Advancing local +08 wall clock for legacy tests, independent of host TZ."""
+    class OffsetDate(date):
+        @classmethod
+        def today(cls):
+            value=datetime.now(timezone(timedelta(hours=8)))
+            return cls(value.year,value.month,value.day)
+    class OffsetDatetime(datetime):
+        @classmethod
+        def now(cls,tz=None):
+            value=datetime.now(tz or timezone(timedelta(hours=8)))
+            return cls.fromisoformat((value if tz else value.replace(tzinfo=None)).isoformat())
+        @classmethod
+        def today(cls):return cls.now()
+    with ExitStack() as stack:
+        for name,module in list(sys.modules.items()):
+            if not (name.startswith('medical_admin.') or name.startswith(('test_','browser_'))):continue
+            for attr,original,replacement in [('date',date,OffsetDate),('datetime',datetime,OffsetDatetime)]:
+                if getattr(module,attr,None) is original:stack.enter_context(patch.object(module,attr,replacement))
+        yield
 
 @contextmanager
 def fixed_clock(value=NOW):

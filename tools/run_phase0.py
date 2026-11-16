@@ -62,6 +62,7 @@ def main():
     parser.add_argument('--skip-screenshots', action='store_true')
     parser.add_argument('--smoke-only', action='store_true')
     parser.add_argument('--part', choices=['all','backend','browser'], default='all')
+    parser.add_argument('--match', help='Optional test ID substring for focused verification')
     args = parser.parse_args()
     REPORT.mkdir(parents=True, exist_ok=True)
     os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
@@ -87,7 +88,10 @@ def main():
              patch.object(Page, 'screenshot', screenshot_wrapper(Page.screenshot)), \
              patch.object(Locator, 'screenshot', screenshot_wrapper(Locator.screenshot)):
             if args.smoke_only:
-                runpy.run_path(str(ROOT/'tests/browser_smoke.py'), run_name='__main__')
+                import medical_admin.server
+                from phase0_support import offset_clock
+                with offset_clock():
+                    runpy.run_path(str(ROOT/'tests/browser_smoke.py'), run_name='__main__')
                 return 0
             patterns = []
             if args.suite in ('existing','all'):
@@ -100,8 +104,12 @@ def main():
                 suite = collect(pattern)
                 if args.suite == 'existing':
                     suite = unittest.TestSuite(t for t in suite if 'phase0' not in t.__class__.__module__)
+                if args.match:
+                    suite = unittest.TestSuite(t for t in suite if args.match in t.id())
                 with (REPORT/(pattern.replace('*','all')+'.log')).open('w', encoding='utf-8') as log:
-                    result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
+                    from phase0_support import offset_clock
+                    with offset_clock():
+                        result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
                 results[pattern] = dict(tests=result.testsRun, failures=[(t.id(),s) for t,s in result.failures],
                     errors=[(t.id(),s) for t,s in result.errors],
                     expectedFailures=[t.id() for t,s in result.expectedFailures],
@@ -123,7 +131,14 @@ def main():
                 results['screenshots'] = capture(Path(sandbox)/'visual')
     results['timezone'] = '+08:00'
     results['clockPolicy'] = 'legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00'
+    registry=ROOT/'tests/phase0_known_differences.json'
+    known=json.loads(registry.read_text(encoding='utf-8'))['knownFailures'] if registry.exists() else {}
+    observed={t for v in results.values() if isinstance(v,dict) for key in ('failures','errors') for t,_ in v.get(key,[])}
+    results['classification']=dict(knownFailures={t:known[t] for t in sorted(observed) if t in known},
+                                    unregisteredFailures=sorted(observed-set(known)),
+                                    previouslyFailingNowPassed=sorted(set(known)-observed) if args.suite=='all' and args.part=='all' else [])
     suffix = '' if args.part == 'all' else '-'+args.part
+    if args.match:suffix+='-matched'
     (REPORT/('RESULTS-'+args.suite+suffix+'.json')).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
     return int(any(v.get('failures') or v.get('errors') or v.get('unexpectedSuccesses') or v.get('exitCode',0)
                    for v in results.values() if isinstance(v,dict)))

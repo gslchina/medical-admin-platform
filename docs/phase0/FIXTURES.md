@@ -48,3 +48,5 @@
 | 零分母 | 独立empty样本所有资源指标0，前端比例不得NaN／Infinity |
 
 34条公式的测试覆盖及条件项见 FORMULA_COVERAGE.md；缺失业务入口登记为差异，不在工厂中实现新业务 selector。
+
+T4时区补充：Windows宿主默认偏移不是+08:00，设置TZ不可靠。offset_clock只在测试进程中将已导入业务及测试模块的date/datetime替换为真实推进的+08本地时钟；金样本的fixed_clock在内部进一步固定。未修改系统时区或业务源码。
