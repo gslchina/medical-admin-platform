@@ -142,21 +142,26 @@ def main():
             results['protection'] = check()
     results['timezone'] = '+08:00'
     results['clockPolicy'] = 'legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00'
-    registry=ROOT/'tests/phase0_known_differences.json'
-    known=json.loads(registry.read_text(encoding='utf-8'))['knownFailures'] if registry.exists() else {}
+    registry=json.loads((ROOT/'tests/phase0_known_differences.json').read_text(encoding='utf-8'))
+    known=registry['knownFailures']
+    expected=registry['expectedFailures']
     observed={t for v in results.values() if isinstance(v,dict) for key in ('failures','errors') for t,_ in v.get(key,[])}
-    results['classification']=dict(knownFailures={t:known[t] for t in sorted(observed) if t in known},
-                                    unregisteredFailures=sorted(observed-set(known)),
-                                    previouslyFailingNowPassed=sorted(set(known)-observed) if args.suite=='all' and args.part=='all' else [])
-    print('SUMMARY registered failures:',len(observed&set(known)),
-          'unregistered failures:',len(observed-set(known)),
-          'expected failures:',sum(len(v.get('expectedFailures',[])) for v in results.values() if isinstance(v,dict)),flush=True)
+    observed_expected={t for v in results.values() if isinstance(v,dict) for t in v.get('expectedFailures',[])}
+    unexpected={t for v in results.values() if isinstance(v,dict) for t in v.get('unexpectedSuccesses',[])}
+    executed=set()
+    for pattern in patterns:
+        suite=collect(pattern)
+        executed.update(t.id() for t in suite if (args.suite!='existing' or 'phase0' not in t.__class__.__module__) and (not args.match or args.match in t.id()))
+    unexpected.update((set(known)|set(expected)) & executed - observed - observed_expected)
+    unregistered=(observed-set(known)) | (observed_expected-set(expected))
+    results['classification']=dict(knownFailures={t:known[t] for t in sorted(observed & set(known))},
+        expectedFailures=sorted(observed_expected & set(expected)),unregisteredFailures=sorted(unregistered),unexpectedSuccesses=sorted(unexpected))
+    print('SUMMARY failures:',len(unregistered),'known differences:',len(observed & set(known))+len(observed_expected & set(expected)), 'unexpected successes:',len(unexpected),flush=True)
     suffix = '' if args.part == 'all' else '-'+args.part
     if args.match:suffix+='-matched'
     (REPORT/('RESULTS-'+args.suite+suffix+'.json')).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
-    return int(any(v.get('failures') or v.get('errors') or v.get('unexpectedSuccesses') or v.get('exitCode',0)
-                   or v.get('pageErrors') or v.get('blocked')
-                   for v in results.values() if isinstance(v,dict)))
+    return int(bool(unregistered or unexpected) or any(v.get('exitCode',0) or v.get('pageErrors') or v.get('blocked') for v in results.values() if isinstance(v,dict)))
+
 
 if __name__ == '__main__':
     raise SystemExit(main())

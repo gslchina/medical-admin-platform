@@ -172,3 +172,7 @@ Call log:
 - **V01**：contacts-1024.png 中右侧操作列首屏部分被表格容器裁切；style.css:206使用表内横向滚动。全页无横向溢出不等于所有列首屏可见。保留截图供后续评审。
 - **E01**：金样本浏览器快速导航／关闭时偶发合成服务 ConnectionAbortedError（WinError10053）；本次unittest没有因此失败，pageerror为空。保留诊断，不改server异常处理。
 - 复核补齐独立空库前端比例、D1床位占比分母与清单总和，避免一个expectedFailure使后续断言永远不执行。截图pageErrors与缺工具blocked会使统一入口返回非零。
+
+## DIFF-D7 — B03 首页底部三卡留白
+
+活动已知差异：browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter。保留原断言，Phase 2 解决。B01/B02/B04/B05 已按批准口径修正，移出活动集合。既有预期失败按完整测试 ID 登记，不放行未登记失败或意外通过。
