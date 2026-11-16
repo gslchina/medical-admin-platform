@@ -1,0 +1,739 @@
+{
+  "baseline": "457b298",
+  "fixtureVersion": 1,
+  "clock": "2026-11-16T12:00:00+08:00",
+  "timezone": "+08:00",
+  "timezoneId": "Asia/Shanghai",
+  "browser": "Chrome 157.0.8103.52",
+  "locale": "zh-CN",
+  "deviceScaleFactor": 1,
+  "reducedMotion": true,
+  "fixture": "tools/make_fixture_db.py; fresh temporary database; synthetic legacy disabled ward included",
+  "capturedCount": 40,
+  "totalGeneratedBytes": 5094446,
+  "retainedBytes": 5094446,
+  "sourceBusinessDiff": "",
+  "pageErrors": [],
+  "files": [
+    {
+      "file": "login-1920.png",
+      "page": "login",
+      "route": "/",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 365902,
+      "sha256": "6174915f51edaa8fd548701f81c0fc8f11c4b5044921ca6faf523d45a4854ff4",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "overview-1920.png",
+      "page": "overview",
+      "route": "/#dashboard",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 244379,
+      "sha256": "23fcb4bcf40d30a45644fbf16afc8ff94a97afd0b8855c54b2bc9f1d861c9688",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-home-1920.png",
+      "page": "office-home",
+      "route": "/#office/home",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 128060,
+      "sha256": "bcbddbf5584850a5b4513c41aebccc692a077bf2ff90c2fd8cdbc910ce5336b7",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-collections-1920.png",
+      "page": "office-collections",
+      "route": "/#office/collections",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 93857,
+      "sha256": "32e63e653098e01221533c7bdc3aae7d0dfa60a0fce4cb8e2dcd88cbdf3fec95",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-calendar-1920.png",
+      "page": "office-calendar",
+      "route": "/#office/calendar",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 76643,
+      "sha256": "2de136530403a03f17d3fabf20acc21e4108dea795cbdd044b5e7f9946e6f362",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "departments-1920.png",
+      "page": "departments",
+      "route": "/#departments",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 119164,
+      "sha256": "c5792324ea57f82a28e104c1565d2d48d47c0c80045021b09862208e1e57acbb",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "beds-1920.png",
+      "page": "beds",
+      "route": "/#beds",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 70315,
+      "sha256": "ff7b9ebbc1ffccdeb7a0e5784a7d51b7c0e8de9b59e17fec96ffdf7690691607",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "rotations-1920.png",
+      "page": "rotations",
+      "route": "/#rotations",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 68759,
+      "sha256": "139ee7fc574e1297bbf568fb63cde40bc78fb259ef60b13e6930cebf445c4cc9",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "contacts-1920.png",
+      "page": "contacts",
+      "route": "/#contacts",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 129069,
+      "sha256": "dc9b74dcc76bad780417be83364643c9076415f747d0c48da4df36cfc68e568a",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "data-1920.png",
+      "page": "data",
+      "route": "/#data/exchange",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 88014,
+      "sha256": "1eba9e9ba7fb4cd5e6de591f91ef1c9b54ad197d345cca8acc5945a7f8436fa8",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "login-1440.png",
+      "page": "login",
+      "route": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 358217,
+      "sha256": "4c8a4f2ee0828fb96eab325c4b1f988dfd43477790f0e606e0c5eb65d232af89",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "overview-1440.png",
+      "page": "overview",
+      "route": "/#dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 196960,
+      "sha256": "4911852aea3f0dc175f67bdb30204cddca717a40f62bc553d4fc1b1b5a00548e",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-home-1440.png",
+      "page": "office-home",
+      "route": "/#office/home",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 124508,
+      "sha256": "030eee57c70138a12b945064effb8d615e6b88d9abca184a70a0dbe44fd71c42",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-collections-1440.png",
+      "page": "office-collections",
+      "route": "/#office/collections",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 90908,
+      "sha256": "4510f9f07219d28eeb0e4147b9403bc1b3a2a98f8f681b9d3ed3993e654f5a13",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-calendar-1440.png",
+      "page": "office-calendar",
+      "route": "/#office/calendar",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 73575,
+      "sha256": "3dbda4d0052d06dd6597083dff8013a21534d3cb9c3c6b8ef48aced25d17b2f8",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "departments-1440.png",
+      "page": "departments",
+      "route": "/#departments",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 115170,
+      "sha256": "626cde30b3f13d0185efc879e3ebf0358489f8d8b339521fcf4100710bc5d230",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "beds-1440.png",
+      "page": "beds",
+      "route": "/#beds",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 68374,
+      "sha256": "12c6148448babdc8f263eb18c6fd9482e7cf753b4b7c4fe658bcc1594232eca4",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "rotations-1440.png",
+      "page": "rotations",
+      "route": "/#rotations",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 67629,
+      "sha256": "a2411fa8ee54c5e899f3ecc605c7f7476b3b7b8b9999d7e42eb3fe8d6c1ff805",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "contacts-1440.png",
+      "page": "contacts",
+      "route": "/#contacts",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 123268,
+      "sha256": "0919943d156e381ca7de4586d461ce2230c722652b96024e82bd49b15dfacd15",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "data-1440.png",
+      "page": "data",
+      "route": "/#data/exchange",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 84998,
+      "sha256": "ff385fc6a5780d63116d55f7b5dbeb08bd049dc56c1bbdd0dd0d624f8ebf43ee",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "login-1280.png",
+      "page": "login",
+      "route": "/",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 347296,
+      "sha256": "ea19fe8f63ef1090940f2afd459c2ef61f630fc0bb405c09df9af0753da5fc79",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "overview-1280.png",
+      "page": "overview",
+      "route": "/#dashboard",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 176536,
+      "sha256": "96b1cb9f84e6d18da0c5179f860af5a3ba660098e4bf9b8d3bbb84ef1a9c39eb",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-home-1280.png",
+      "page": "office-home",
+      "route": "/#office/home",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 121934,
+      "sha256": "229651de06deb71ac13e9d554e5040938e643a75ad1f633e8eff725dfbf60d27",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-collections-1280.png",
+      "page": "office-collections",
+      "route": "/#office/collections",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 89055,
+      "sha256": "4b398b26adf44056efc66259bd4c7f41c447b81daf00dbb17c0675c5c210a65d",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-calendar-1280.png",
+      "page": "office-calendar",
+      "route": "/#office/calendar",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 72018,
+      "sha256": "7d8b6dde242de6a4977efd486be821d13e60fd5a5cdfcd27e8b5230ceef8fd27",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "departments-1280.png",
+      "page": "departments",
+      "route": "/#departments",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 112881,
+      "sha256": "c7a9691154547949e6d650f9845f5384c4074519548a2bd9190d37add718be3b",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "beds-1280.png",
+      "page": "beds",
+      "route": "/#beds",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 66260,
+      "sha256": "e35490bf92169887449fa4fb46cbbbe4cb2f2c3bf33016d714ded23469f54a0e",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "rotations-1280.png",
+      "page": "rotations",
+      "route": "/#rotations",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 66404,
+      "sha256": "ce836afe2b0716329435f9aecfb4e14ee7775b674b8027561a98b0500f6c808f",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "contacts-1280.png",
+      "page": "contacts",
+      "route": "/#contacts",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 120805,
+      "sha256": "8795b7faba07381a99dc011dedd07ecc7ff9e1563df38a827956548421b50281",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "data-1280.png",
+      "page": "data",
+      "route": "/#data/exchange",
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 84647,
+      "sha256": "de5c27c22a17ab7e181875d2b074f21259ef8e8f32c6120f297906b3781b9c99",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "login-1024.png",
+      "page": "login",
+      "route": "/",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 256342,
+      "sha256": "21adfb15ebd857e83add1f3ad7a1f9c07cbdeef4cdec342d5a9fe9bf76ed6bf5",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "overview-1024.png",
+      "page": "overview",
+      "route": "/#dashboard",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 155729,
+      "sha256": "69d7b5a9669c689ad823e49e32811e99d0c628a47053d9bbf489172884dd33a3",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-home-1024.png",
+      "page": "office-home",
+      "route": "/#office/home",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 129723,
+      "sha256": "1b9ad2699f5f5c6e17132705451e6ada4dd14b913ae52678f8e3d04d4956623d",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-collections-1024.png",
+      "page": "office-collections",
+      "route": "/#office/collections",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 93035,
+      "sha256": "dbfde27087d9035d4451276e76284f802ef91b0f6f712b199b3b47053db41e5a",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "office-calendar-1024.png",
+      "page": "office-calendar",
+      "route": "/#office/calendar",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 73688,
+      "sha256": "9c715374aa0b5e246d5bda4ac199970cbcd2406dd1564af3af769b06463257f1",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "departments-1024.png",
+      "page": "departments",
+      "route": "/#departments",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 111224,
+      "sha256": "f24bc98a381d2c711c41fcb944c7aa9d3c36eba585eb639237bf97f25540f0cc",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "beds-1024.png",
+      "page": "beds",
+      "route": "/#beds",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 64950,
+      "sha256": "a8baaf72a9e270b2f7bd16c0bde87827fa81b8b4841899eeb99ba812b210e58a",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "rotations-1024.png",
+      "page": "rotations",
+      "route": "/#rotations",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 63575,
+      "sha256": "643d9eaabd534596bf48eb1c861f108a9138252371c4ba84a8204f762ce8f33f",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "contacts-1024.png",
+      "page": "contacts",
+      "route": "/#contacts",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 115388,
+      "sha256": "1b1d2691d7f2641dca9141148d41c3711b36a5388c00e0f139c00a5dcab47f4f",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    },
+    {
+      "file": "data-1024.png",
+      "page": "data",
+      "route": "/#data/exchange",
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "fullPage": true,
+      "bytes": 85187,
+      "sha256": "e8b9d9cba84031c9058aed74d5afd49aaefa8fb297717cf3e1eb6eb770f513e9",
+      "timezone": "+08:00",
+      "timezoneId": "Asia/Shanghai",
+      "clock": "2026-11-16T12:00:00+08:00",
+      "dateOffsetMinutes": -480,
+      "horizontalOverflow": false,
+      "retained": true
+    }
+  ]
+}

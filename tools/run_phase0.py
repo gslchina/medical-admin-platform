@@ -90,7 +90,12 @@ def main():
             if args.smoke_only:
                 import medical_admin.server
                 from phase0_support import offset_clock
-                with offset_clock():
+                original_popen=subprocess.Popen
+                def spawn(command,*a,**kw):
+                    if isinstance(command,list) and command[1:3]==['-m','medical_admin.server']:
+                        command=[command[0],'-B',str(ROOT/'tools/phase0_server.py')]+command[3:]
+                    return original_popen(command,*a,**kw)
+                with offset_clock(),patch.object(subprocess,'Popen',spawn):
                     runpy.run_path(str(ROOT/'tests/browser_smoke.py'), run_name='__main__')
                 return 0
             patterns = []
