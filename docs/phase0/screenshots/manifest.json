@@ -10,8 +10,8 @@
   "reducedMotion": true,
   "fixture": "tools/make_fixture_db.py; fresh temporary database; synthetic legacy disabled ward included",
   "capturedCount": 40,
-  "totalGeneratedBytes": 5094446,
-  "retainedBytes": 5094446,
+  "totalGeneratedBytes": 5094490,
+  "retainedBytes": 5094490,
   "sourceBusinessDiff": "",
   "pageErrors": [],
   "files": [
@@ -546,8 +546,8 @@
         "height": 1080
       },
       "fullPage": true,
-      "bytes": 84647,
-      "sha256": "de5c27c22a17ab7e181875d2b074f21259ef8e8f32c6120f297906b3781b9c99",
+      "bytes": 84669,
+      "sha256": "1ef2c940f411b2c88cee4b88eb5516c294de446f0eb94471d63279fee10d0a59",
       "timezone": "+08:00",
       "timezoneId": "Asia/Shanghai",
       "clock": "2026-11-16T12:00:00+08:00",
@@ -726,8 +726,8 @@
         "height": 1080
       },
       "fullPage": true,
-      "bytes": 85187,
-      "sha256": "e8b9d9cba84031c9058aed74d5afd49aaefa8fb297717cf3e1eb6eb770f513e9",
+      "bytes": 85209,
+      "sha256": "ef54106f99949db09e706323ffb4d581c8853339ad15d560e5aef68696abb32b",
       "timezone": "+08:00",
       "timezoneId": "Asia/Shanghai",
       "clock": "2026-11-16T12:00:00+08:00",
