@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>医务工作台</title><link rel="stylesheet" href="/style.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>医务工作台</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/office.css"></head>
 <body>
 <a class="skip-link" href="#main-content">跳到主要内容</a>
 <header class="app-header"><a class="brand" href="#dashboard" aria-label="返回全院总览"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>医务工作台<small>本机资料 · 生效可溯</small></span></a><nav id="nav" aria-label="主要功能"></nav><details class="account-menu"><summary><span class="account-avatar" aria-hidden="true">医务</span>管理员</summary><div class="account-popover"><p>管理员已登录<br>资料保存在这台电脑</p><button id="change-password">修改密码</button><button id="logout">退出登录</button><button id="shutdown">退出程序</button></div></details></header>
@@ -8,5 +8,5 @@
 <dialog id="editor" aria-labelledby="edit-title"><form id="edit-form"><div class="dialog-head"><div><div class="eyebrow">维护资料</div><h2 id="edit-title"></h2></div><button type="button" class="close" data-close="editor" aria-label="关闭">×</button></div><div id="form-fields" class="form-grid"></div><div id="form-error" class="form-error" role="alert"></div><div class="dialog-foot"><button type="button" data-close="editor">取消</button><button type="submit" class="primary">保存资料</button></div></form></dialog>
 <dialog id="detail" aria-labelledby="detail-title"><div class="dialog-head"><div><button id="detail-back" class="quiet detail-back" type="button" data-detail-back hidden>返回上一级</button><div class="eyebrow">关联档案</div><h2 id="detail-title"></h2></div><button class="close" data-close="detail" aria-label="关闭">×</button></div><div id="detail-content"></div></dialog>
 <dialog id="utility" aria-labelledby="utility-title"><div class="dialog-head"><h2 id="utility-title"></h2><button class="close" data-close="utility" aria-label="关闭">×</button></div><div id="utility-content"></div></dialog>
-<div id="toast" role="status" class="toast hidden"></div><script src="/pinyin-pro.js"></script><script src="/search.js"></script><script src="/app.js"></script>
+<div id="toast" role="status" class="toast hidden"></div><script src="/pinyin-pro.js"></script><script src="/search.js"></script><script src="/office.js"></script><script src="/app.js"></script>
 </body></html>

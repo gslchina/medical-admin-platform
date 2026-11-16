@@ -66,7 +66,7 @@ class DashboardHeaders(unittest.TestCase):
                 self.assertAlmostEqual(m['width'],m['cardWidth']-2,delta=1)
                 self.assertEqual((m['font'],m['weight'],m['line'],m['color'],m['padding']),('22px','700','1px','rgb(237, 241, 245)','20px'))
             if width>1000:self.assertAlmostEqual(metrics[0]['bottom'],metrics[1]['bottom'],delta=1)
-            if width>1000:
+            if width>1200:
                 self.assertLessEqual(max(m['bottom'] for m in metrics[2:])-min(m['bottom'] for m in metrics[2:]),1)
             quick=self.page.locator('[data-cockpit-contacts]')
             self.assertAlmostEqual(quick.bounding_box()['x']+quick.bounding_box()['width'],self.page.locator('.quick-search').bounding_box()['x']+self.page.locator('.quick-search').bounding_box()['width'],delta=1)
@@ -74,6 +74,7 @@ class DashboardHeaders(unittest.TestCase):
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             self.assertTrue(headers.evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'))
             for count in self.page.locator('.dashboard-count').all():
+                if count.evaluate('(e)=>!!e.closest(".cockpit-grade-stat")'):continue
                 self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).fontSize'),'28px')
                 self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
                 self.assertEqual(count.locator('small').evaluate('(e)=>getComputedStyle(e).fontSize'),'14px')

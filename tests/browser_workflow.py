@@ -1099,7 +1099,8 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertEqual(self.record(at=self.old)['phone'],'旧号码')
         self.edit();self.field('completed_date').fill(self.recent)
         self.page.locator('#editor button[type=submit]').click()
-        expect(self.page.locator('#form-error')).to_contain_text('生效日期')
+        expect(self.page.locator('#edit-confirm')).to_be_visible()
+        expect(self.field('_effective')).to_have_value(self.now)
 
     def test_top_navigation_and_account_menu_work_on_desktop_and_mobile(self):
         for width,height in [(1366,768),(390,844)]:
@@ -1196,6 +1197,75 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('#editor button[type=submit]').click()
         expect(self.page.locator('#form-error')).to_contain_text('数据已变化')
         self.assertEqual(self.record()['phone'],'其他窗口更新')
+
+    def test_historical_settlement_date_keeps_current_effective_and_saves(self):
+        self.edit()
+        self.field('completed_date').fill(self.recent)
+        expect(self.field('_effective')).to_have_value(self.now)
+        expect(self.page.locator('#editor button[type=submit]')).to_be_enabled()
+        self.submit()
+        self.assertEqual(self.record(at=self.now)['completed_date'],self.recent)
+
+    def test_settlement_before_creation_has_explicit_backfill(self):
+        person=self.save('people',dict(employee_no='EARLY01',name='合成补录人员',category='医生',department=self.a,status='在职'),self.recent)
+        self.page.reload();self.edit(person)
+        self.field('completed_date').fill(self.old)
+        self.page.locator('#editor [name=_effective]').fill(self.old)
+        expect(self.page.locator('#editor-backfill')).to_be_visible()
+        self.page.locator('#editor-backfill').click()
+        expect(self.page.locator('#editor button[type=submit]')).to_be_enabled()
+        expect(self.field('department')).to_have_value(self.a)
+        expect(self.field('completed_date')).to_have_value(self.old)
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#edit-preview')).to_contain_text('早期版本')
+        self.page.locator('#edit-confirm-save').click()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        self.assertEqual(self.record(person,self.old)['completed_date'],self.old)
+        self.assertEqual(self.record(person,self.recent)['completed_date'],'')
+
+    def test_backfill_missing_department_preserves_selection_and_explains(self):
+        self.edit()
+        early=(date.fromisoformat(self.old)-timedelta(days=1)).isoformat()
+        self.field('completed_date').fill(early)
+        self.page.locator('#editor [name=_effective]').fill(early)
+        self.page.locator('#editor-backfill').click()
+        expect(self.page.locator('#editor button[type=submit]')).to_be_enabled()
+        expect(self.field('department')).to_have_value(self.b)
+        expect(self.page.locator('#form-error')).to_contain_text('尚未建档')
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#form-error')).to_contain_text('请先补齐')
+        expect(self.page.locator('#edit-confirm')).not_to_be_visible()
+        self.assertEqual(len(self.store.history('people',self.person)),2)
+
+    def test_department_change_can_record_past_settlement_today(self):
+        self.open_person_change('department')
+        self.field('department').select_option(self.a)
+        self.field('completed_date').fill(self.recent)
+        expect(self.field('_effective')).to_have_value(self.now)
+        expect(self.page.locator('#editor button[type=submit]')).to_be_enabled()
+        expect(self.field('department')).to_have_value(self.a)
+        self.submit()
+        self.assertEqual(self.record(at=self.now)['completed_date'],self.recent)
+        self.assertEqual(self.record(at=self.now)['department'],self.a)
+
+    def test_past_settlement_submit_keeps_today_without_change_event(self):
+        self.edit()
+        self.page.locator('#editor [name=completed_date]').evaluate('(e,v)=>e.value=v',self.recent)
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.field('_effective')).to_have_value(self.now)
+        expect(self.page.locator('#edit-confirm')).to_be_visible()
+        self.page.locator('#edit-confirm-save').click()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        self.assertEqual(self.record(at=self.now)['completed_date'],self.recent)
+
+    def test_settlement_date_visible_next_to_department(self):
+        self.edit()
+        field=self.page.locator('#editor [name=completed_date]')
+        expect(field).to_be_visible()
+        self.assertEqual(field.locator('xpath=ancestor::details').count(),0)
+        expect(field.locator('..')).to_contain_text('正式定科日期')
+        expect(field.locator('..')).to_contain_text('可早于本次生效日期')
+        self.assertEqual(field.input_value(),self.old)
 
     def test_explicit_history_correction_shows_full_diff(self):
         self.page.evaluate("location.hash='data/people'")

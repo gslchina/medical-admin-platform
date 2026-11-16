@@ -1,19 +1,22 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 · 医务工作台</title><link rel="stylesheet" href="/login.css"><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>登录 · 医务工作台</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/login.css"></head>
 <body class="login-page">
 <main class="login-shell">
-  <section class="login-intro"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><p class="eyebrow">本机资料 · 生效可溯</p><h1>医务工作台</h1><p>科室、人员与床位，<br>在一个安心的工作空间里。</p><span class="login-local">本机使用 · 资料留在这台电脑</span></section>
-  <section class="login-card" aria-labelledby="login-title">
-    <p class="eyebrow">你的工作空间</p><h2 id="login-title">正在连接…</h2><p id="login-description">正在检查登录状态。</p>
-    <form id="login-form" method="post" action="/auth/login" hidden>
-      <input id="login-token" type="hidden" name="_token">
-      <label class="field"><span>管理员密码</span><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" autofocus></label>
-      <label class="field" id="confirm-field" hidden><span>确认密码</span><input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" maxlength="256"></label>
-      <p id="login-error" class="form-error" role="alert"></p>
-      <button id="login-submit" type="submit" class="primary">登录工作台</button>
-    </form>
-    <p class="login-note">离开电脑前请退出登录。空闲 30 分钟后自动锁定。</p>
-  </section>
+ <section class="login-intro" aria-hidden="true"><img class="login-hero" src="/images/login-hero.png" alt="" width="765" height="1024" fetchpriority="high" decoding="async"></section>
+ <section class="login-form-side" aria-labelledby="login-brand-title">
+  <div class="login-card">
+   <div class="login-brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 26 7v8.4c0 6-4 10.8-10 13.1C10 26.2 6 21.4 6 15.4V7l10-3.5Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 10v11m-5.5-5.5h11" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+   <h1 id="login-brand-title">医务工作台</h1><p class="login-brand-subtitle">医务管理与办公空间</p>
+   <h2 id="login-title" class="sr-only">正在连接…</h2><p id="login-description" class="login-description">正在检查登录状态。</p>
+   <form id="login-form" method="post" action="/auth/login" hidden>
+    <input id="login-token" type="hidden" name="_token">
+    <label class="sr-only" for="password">管理员密码</label><div class="login-password-wrap" id="password-wrap"><input id="password" data-1p-ignore="true" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="请输入管理员密码" aria-describedby="login-error"><button type="button" class="login-eye" data-password-toggle="password" aria-label="显示密码" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></div>
+    <div id="confirm-field" hidden><label class="login-field" for="confirm-password">确认密码</label><div class="login-password-wrap"><input id="confirm-password" data-1p-ignore="true" name="confirm_password" type="password" autocomplete="new-password" maxlength="256" placeholder="再次输入管理员密码" aria-describedby="login-error"><button type="button" class="login-eye" data-password-toggle="confirm-password" aria-label="显示确认密码" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></div></div>
+    <p id="login-error" class="form-error" role="alert"></p><button id="login-submit" type="submit" class="primary">进入工作台 →</button>
+   </form>
+   <p class="login-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4.5" y="8.5" width="11" height="8" rx="2"/><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5m-3 3.5v2"/></svg><span>本地离线存储 · 30 分钟无操作自动锁定</span></p>
+  </div>
+ </section>
 </main><script src="/login.js"></script>
 </body></html>

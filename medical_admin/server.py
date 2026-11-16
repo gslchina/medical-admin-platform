@@ -15,6 +15,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
 from .db import Store, ValidationError, Conflict, ClosingConnection
+from .attachments import Attachments
+from .office import Office
 from .schema import is_employed, SCHEMAS
 from .excel import workbook, preview, report
 from .auth import Auth, LoginRequired, RateLimited, COOKIE
@@ -116,6 +118,12 @@ class Handler(BaseHTTPRequestHandler):
                 if path.startswith('/api/'):
                     self.require_login()
                 if path=='/api/bootstrap':return self.send(200,dict(schemas=SCHEMAS,token=self.server.token))
+                if path=='/api/office/file':
+                    file=Attachments(store).get(q.get('id',''));mime=file['mime']
+                    if q.get('view')=='1' and mime in ('application/pdf','image/png','image/jpeg','image/webp','image/gif','text/plain; charset=utf-8'):
+                        return self.send(200,file['content'],mime)
+                    return self.send(200,file['content'],mime,file['name'])
+                if path=='/api/office':return self.send(200,Office(store).read())
                 if path=='/api/state':return self.send(200,store.view(at))
                 if path=='/api/history':return self.send(200,store.history(q.get('entity'),q.get('id')))
                 if path=='/api/backups':return self.send(200,[dict(name=p.name,size=p.stat().st_size) for p in sorted(self.server.backups.glob('*.sqlite3'),reverse=True)])
@@ -136,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
                     name=q['name']
                     if Path(name).name!=name or not name.endswith('.sqlite3'):raise ValidationError('备份名称无效')
                     return self.send(200,(self.server.backups/name).read_bytes(),'application/octet-stream',name)
-                files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/app.js':'app.js','/search.js':'search.js','/pinyin-pro.js':'pinyin-pro.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css','/personnel-portraits.png':'personnel-portraits.png'}
+                files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/office.js':'office.js','/office.css':'office.css','/app.js':'app.js','/search.js':'search.js','/pinyin-pro.js':'pinyin-pro.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css','/images/login-hero.png':'images/login-hero.png','/personnel-portraits.png':'personnel-portraits.png'}
                 if path in files:
                     name=files[path];mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8','png':'image/png'}[name.rsplit('.',1)[1]]
                     return self.send(200,(STATIC/name).read_bytes(),mime)
@@ -144,6 +152,47 @@ class Handler(BaseHTTPRequestHandler):
         except LoginRequired as e:self.send(401,dict(error=str(e)))
         except (ValidationError,KeyError,FileNotFoundError) as e:self.send(400,dict(error=str(e)))
         except Exception:self.send(500,dict(error='读取失败，请重试并检查本地文件权限'))
+    def restore_database(self,temp):
+        store=self.server.store
+        with sqlite3.connect(temp.resolve().as_uri()+'?mode=ro',uri=True,factory=ClosingConnection) as check:
+            if check.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValidationError('备份文件损坏')
+            if check.execute("SELECT value FROM meta WHERE key='schema'").fetchone() not in (('1',),('2',),('3',),('4',)):raise ValidationError('备份版本不支持')
+            expected={'meta','versions','audit'}
+            tables={r[0] for r in check.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if not expected.issubset(tables):raise ValidationError('备份不完整')
+            # Do not restore executable SQLite triggers or views.
+            if check.execute("SELECT 1 FROM sqlite_master WHERE type IN ('trigger','view')").fetchone():raise ValidationError('备份包含不支持的对象')
+        candidate=Store(temp)
+        with candidate.connect() as c:
+            for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
+                candidate.validate_state(candidate.snapshot(c,boundary[0]),boundary[0])
+        saved=store.backup(self.server.backups)
+        # Copy only known data into our own schema, never arbitrary SQLite schema.
+        with candidate.connect() as source,store.connect() as dest:
+            dest.execute('BEGIN IMMEDIATE')
+            dest.execute('DELETE FROM versions');dest.execute('DELETE FROM audit')
+            for row in source.execute('SELECT seq,entity,id,effective,payload,created,reason,batch FROM versions'):
+                dest.execute('INSERT INTO versions VALUES(?,?,?,?,?,?,?,?)',tuple(row))
+            for row in source.execute('SELECT seq,created,action,detail FROM audit'):
+                dest.execute('INSERT INTO audit VALUES(?,?,?,?)',tuple(row))
+            Office(store).restore_into(source,dest)
+            dest.commit()
+        self.server.token=secrets.token_urlsafe(32)
+        return {'before_restore':saved.name,'reload':True}
+    def restore_file_upload(self,size):
+        temp=self.server.store.path.parent/('restore-'+secrets.token_hex(8)+'.sqlite3')
+        try:
+            with temp.open('xb') as target:
+                remaining=size
+                while remaining:
+                    chunk=self.rfile.read(min(1024*1024,remaining))
+                    if not chunk:raise ValidationError('备份上传未完成，请重新选择文件')
+                    target.write(chunk);remaining-=len(chunk)
+            with self.server.lock:
+                self.require_login()
+                result=self.restore_database(temp)
+            self.send(200,result)
+        finally:temp.unlink(missing_ok=True)
     def do_POST(self):
         if not self.allowed():return
         if self.route()[0] in ('/auth/login','/auth/setup'):
@@ -157,7 +206,10 @@ class Handler(BaseHTTPRequestHandler):
                 if self.headers.get('X-App-Token')!=expected:
                     return self.send(403,dict(error='请刷新页面后重试'))
             size=int(self.headers.get('Content-Length','0'))
-            if size<=0 or size>MAX_BODY:raise ValidationError('请求过大或内容为空')
+            if path=='/api/restore' and self.headers.get_content_type()=='application/octet-stream':
+                if size<=0:raise ValidationError('请选择有效备份文件')
+                return self.restore_file_upload(size)
+            if size<=0 or size>(256*1024*1024 if path=='/api/restore' else MAX_BODY):raise ValidationError('请求过大或内容为空')
             body=json.loads(self.rfile.read(size))
             with self.server.lock:
                 # Recheck after reading the body: another request may have logged out.
@@ -176,7 +228,9 @@ class Handler(BaseHTTPRequestHandler):
                     session=auth.change_password(body.get('old_password'),body.get('password'))
                     return self.send(200,dict(ok=True),cookie=session)
                 store.daily_backup(self.server.backups)
-                if path=='/api/save':
+                if path=='/api/office':
+                    result=Office(store).change(body)
+                elif path=='/api/save':
                     result=store.apply(body['changes'],body.get('revision'),body.get('reason','手动维护'),body.get('preview',False))
                 elif path=='/api/undo':result=store.undo_batch(body['batch'],body['revision'])
                 elif path=='/api/import/preview':
@@ -188,30 +242,7 @@ class Handler(BaseHTTPRequestHandler):
                     temp=store.path.parent/('restore-'+secrets.token_hex(8)+'.sqlite3')
                     try:
                         temp.write_bytes(raw)
-                        with sqlite3.connect(temp.resolve().as_uri()+'?mode=ro',uri=True,factory=ClosingConnection) as check:
-                            if check.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValidationError('备份文件损坏')
-                            if check.execute("SELECT value FROM meta WHERE key='schema'").fetchone() not in (('1',),('2',),('3',),('4',)):raise ValidationError('备份版本不支持')
-                            expected={'meta','versions','audit'}
-                            tables={r[0] for r in check.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-                            if not expected.issubset(tables):raise ValidationError('备份不完整')
-                            # Do not restore executable SQLite triggers or views.
-                            if check.execute("SELECT 1 FROM sqlite_master WHERE type IN ('trigger','view')").fetchone():raise ValidationError('备份包含不支持的对象')
-                        candidate=Store(temp)
-                        with candidate.connect() as c:
-                            for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
-                                candidate.validate_state(candidate.snapshot(c,boundary[0]),boundary[0])
-                        saved=store.backup(self.server.backups)
-                        # Copy only known data into our own schema, never arbitrary SQLite schema.
-                        with candidate.connect() as source,store.connect() as dest:
-                            dest.execute('BEGIN IMMEDIATE')
-                            dest.execute('DELETE FROM versions');dest.execute('DELETE FROM audit')
-                            for row in source.execute('SELECT seq,entity,id,effective,payload,created,reason,batch FROM versions'):
-                                dest.execute('INSERT INTO versions VALUES(?,?,?,?,?,?,?,?)',tuple(row))
-                            for row in source.execute('SELECT seq,created,action,detail FROM audit'):
-                                dest.execute('INSERT INTO audit VALUES(?,?,?,?)',tuple(row))
-                            dest.commit()
-                        self.server.token=secrets.token_urlsafe(32)
-                        result={'before_restore':saved.name,'reload':True}
+                        result=self.restore_database(temp)
                     finally:temp.unlink(missing_ok=True)
                 elif path=='/api/shutdown':
                     result={'ok':True};threading.Thread(target=self.server.shutdown,daemon=True).start()
