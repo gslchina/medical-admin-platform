@@ -57,6 +57,8 @@
 
 ### B01
 
+**Step 1.0 状态：已更新断言：卡头汇总深色；其他数字原色断言保留。** 原Phase0失败记录保留如下。
+
 `browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots`
 
 ```text
@@ -69,6 +71,8 @@ AssertionError: 'rgb(15, 23, 42)' != 'rgb(37, 99, 235)'
 ```
 
 ### B02
+
+**Step 1.0 状态：已更新断言：复用B01共享方法；browser_summary_cards.py未修改。** 原Phase0失败记录保留如下。
 
 `browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment`
 
@@ -85,6 +89,8 @@ AssertionError: 'rgb(15, 23, 42)' != 'rgb(37, 99, 235)'
 
 ### B03
 
+**Step 1.0 状态：未更新断言：40px放行条件不满足；保留原≤320px、等高及主图滚动断言。** 原Phase0失败记录保留如下。
+
 `browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter`
 
 ```text
@@ -95,6 +101,8 @@ AssertionError: 493 not less than or equal to 320
 ```
 
 ### B04
+
+**Step 1.0 状态：已更新断言：导航7项，增加DOM实测名称与严格顺序断言。** 原Phase0失败记录保留如下。
 
 `browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation`
 
@@ -123,6 +131,8 @@ Call log:
 ```
 
 ### B05
+
+**Step 1.0 状态：已更新断言：循环内及重登录后导航均7项，并严格断言名称顺序；账户操作不改。** 原Phase0失败记录保留如下。
 
 `browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile`
 

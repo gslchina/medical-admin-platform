@@ -76,7 +76,7 @@ class DashboardHeaders(unittest.TestCase):
             for count in self.page.locator('.dashboard-count').all():
                 if count.evaluate('(e)=>!!e.closest(".cockpit-grade-stat")'):continue
                 self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).fontSize'),'28px')
-                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)' if count.evaluate('(e)=>!!e.closest(".dashboard-card-header")') else 'rgb(37, 99, 235)')
                 self.assertEqual(count.locator('small').evaluate('(e)=>getComputedStyle(e).fontSize'),'14px')
             self.assertTrue(self.page.locator('.cockpit-plans').evaluate('(e)=>e.scrollHeight<=e.clientHeight+1'))
             expect(self.page.locator('.composition-header .dashboard-count')).to_have_text('319人')

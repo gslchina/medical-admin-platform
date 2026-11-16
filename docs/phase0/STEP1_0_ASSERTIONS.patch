@@ -1,0 +1,23 @@
+diff --git a/tests/browser_dashboard_headers.py b/tests/browser_dashboard_headers.py
+index 586dfb2..62afaa4 100644
+--- a/tests/browser_dashboard_headers.py
++++ b/tests/browser_dashboard_headers.py
+@@ -79 +79 @@ class DashboardHeaders(unittest.TestCase):
+-                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
++                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)' if count.evaluate('(e)=>!!e.closest(".dashboard-card-header")') else 'rgb(37, 99, 235)')
+diff --git a/tests/browser_workflow.py b/tests/browser_workflow.py
+index 803cd8d..e5c4dcb 100644
+--- a/tests/browser_workflow.py
++++ b/tests/browser_workflow.py
+@@ -63 +63,2 @@ class WorkflowBrowser(unittest.TestCase):
+-        expect(self.page.locator('#nav a')).to_have_count(6)
++        expect(self.page.locator('#nav a')).to_have_count(7)
++        expect(self.page.locator('#nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
+@@ -1108 +1109,2 @@ class WorkflowBrowser(unittest.TestCase):
+-            expect(self.page.locator('.app-header #nav a')).to_have_count(6)
++            expect(self.page.locator('.app-header #nav a')).to_have_count(7)
++            expect(self.page.locator('.app-header #nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
+@@ -1133 +1135,2 @@ class WorkflowBrowser(unittest.TestCase):
+-        expect(self.page.locator('.app-header #nav a')).to_have_count(6)
++        expect(self.page.locator('.app-header #nav a')).to_have_count(7)
++        expect(self.page.locator('.app-header #nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])

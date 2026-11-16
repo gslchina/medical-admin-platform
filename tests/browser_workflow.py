@@ -60,7 +60,8 @@ class WorkflowBrowser(unittest.TestCase):
             self.assertTrue(metrics.evaluate_all('(es)=>es.every(e=>e.scrollHeight<=e.clientHeight+1)'))
             self.page.screenshot(path=str(output/f'overview-{width}.png'),full_page=True)
         self.page.locator('[data-cockpit-menu]').click()
-        expect(self.page.locator('#nav a')).to_have_count(6)
+        expect(self.page.locator('#nav a')).to_have_count(7)
+        expect(self.page.locator('#nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
         self.page.locator('#nav a').first.focus()
         self.page.keyboard.press('Escape')
         expect(self.page.locator('.app-header')).not_to_be_visible()
@@ -1105,7 +1106,8 @@ class WorkflowBrowser(unittest.TestCase):
     def test_top_navigation_and_account_menu_work_on_desktop_and_mobile(self):
         for width,height in [(1366,768),(390,844)]:
             self.page.set_viewport_size(dict(width=width,height=height))
-            expect(self.page.locator('.app-header #nav a')).to_have_count(6)
+            expect(self.page.locator('.app-header #nav a')).to_have_count(7)
+            expect(self.page.locator('.app-header #nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             for route in ['departments','beds','rotations','contacts','data','dashboard']:
                 if not self.page.locator(f'#nav a[href="#{route}"]').is_visible():
@@ -1130,7 +1132,8 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         self.page.locator('#password').fill('workflow-test-password')
         self.page.locator('#login-submit').click()
-        expect(self.page.locator('.app-header #nav a')).to_have_count(6)
+        expect(self.page.locator('.app-header #nav a')).to_have_count(7)
+        expect(self.page.locator('.app-header #nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
 
     def test_historical_edit_baseline(self):
         self.asof(self.old);self.edit()
