@@ -1,0 +1,151 @@
+# Phase 0 差异登记
+
+基准：MASTER_SPEC_v2 附录 A4.6；源码基线 457b298。只登记，不修复。下表逐行保留规范公式；行号相对基线。通过表示静态比较符合，动态证据见本次测试报告；不代表所有入口都同源。
+
+| 编号 | 指标 | 规范 | 实现／判断 | 文件与行号 |
+|---|---|---|---|---|
+| A01 | 在职人员 | `\|P(D)\|`，包含返聘；不是 status 仅等于在职 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:328 |
+| A02 | 退休返聘 | `count(P(D), status=退休返聘)`，是总数子集 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:328 |
+| A03 | 医生／医技 | 分别按 category 过滤 P(D)；两者之和等于在职总数 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:328 |
+| A04 | 人员构成占比 | 对应类别人数 ÷ `\|P(D)\|`，显示一位小数 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/static/app.js:164-165 |
+| A05 | 人员安排当前状态 | 取消优先；已到实际返回日＝已返回；未到开始日＝待开始；D 大于预计结束日＝到期未确认；其余进行中 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:330-334 |
+| A06 | 当前脱岗 O | P(D) 中存在至少一条“脱岗且当前状态为进行中／到期未确认”的安排 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:291-295,323 |
+| A07 | 目前在岗 | `\|P(D)\| − \|O\|`；不减轮转人数 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:328; static/app.js:50 |
+| A08 | 轮转总人数 | P(D) 中当前标签为“轮转”的人数 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:274-278,328 |
+| A09 | 首页在岗卡辅助轮转 | 当前标签为轮转且不脱岗的人数；区别于轮转总人数 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/static/app.js:451-466 |
+| A10 | 轮转／待安排派生 | 未定科生效前，存在有效阶段且 start≤D≤end 时覆盖当前科室并标轮转；未定科且无当前阶段时按既有计划标待安排／到期待处理；已正式定科则不再覆盖 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:270-286 |
+| A11 | 启用科室 KPI | 启用、无 parent、属于业务科室（临床／医技且无职能祖先）的科室数；二级另计 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:328; schema.py:14-24 |
+| A12 | 科室在职／在岗／脱岗 | 当前所在科室属于 S(d) 的 P(D)；在岗＝该集合人数－其中脱岗人数；一级与二级不能再次相加 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:307-322 |
+| A13 | 科室进修 | 正式所属科室属于 S(d)、在职、存在当前有效脱岗进修的人数；保留与当前所在科室口径的区别 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:311-312 |
+| A14 | 开放床位 B | 对每个病区，count_mode=数量台账取 allocations.count；否则数 beds 行；再求和。**仅统计状态为“启用”的病区（v2 决策 D1，覆盖 v1 原口径）**；现有 bed_summary 须据此调整并补测试 | 不一致 D1：bed_summary 未筛启用病区，污染总数、科室数和占比分母；清单虽与当前错误总数对齐，仍不符合 v2。 | medical_admin/db.py:335-346 |
+| A15 | 核定床位 A | settings 单例的 approved_beds；独立于 B | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:328 |
+| A16 | 核定／开放差额 | 如展示，明确写 `B−A` 或 `A−B` 的标签；不是空床数 | 条件项：当前未见单独差额指标；不得解释为空床。以 A/B 独立值和测试侧公式保护，不伪造业务入口。 | medical_admin/static/app.js:826 |
+| A17 | 科室床位与占比 | 归属 S(d) 的有效统计床位和 ÷ B；同一清单不同时列父级汇总和其子级重复求和 | 不一致 D1：bed_summary 未筛启用病区，污染总数、科室数和占比分母；清单虽与当前错误总数对齐，仍不符合 v2。 | medical_admin/db.py:317-318; static/app.js:169-183 |
+| A18 | 首页床位全量清单 | 启用业务一级的聚合＋机动＋其他归属补齐＝B；零床科室可省略但不改变分母 | 不一致 D1：bed_summary 未筛启用病区，污染总数、科室数和占比分母；清单虽与当前错误总数对齐，仍不符合 v2。 | medical_admin/static/app.js:169-185 |
+| A19 | 职称五格 | P(D) 按已登记正高／副高／中级／初级／未定级分组；空或不可识别值为待补充 | 正常归一化值一致；历史不可识别 grade 被 gradeCounts 漏计，G 可能被抬高，登记 D4。 | medical_admin/static/app.js:769,190-193 |
+| A20 | 职称卡总数 G | `\|P(D)\|−待补充人数`；五格之和＝G，比例分母 G；“未定级”与“未填”不同 | 正常归一化值一致；历史不可识别 grade 被 gradeCounts 漏计，G 可能被抬高，登记 D4。 | medical_admin/static/app.js:190-193 |
+| A21 | 预计返回 | O 中无到期未确认安排，取脱岗安排预计结束日最大值 E，满足 `D≤E≤D+30` 的人数 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:297-298,324-325 |
+| A22 | 到期未确认返回 | O 中存在当前状态为到期未确认的脱岗安排，按人去重 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/db.py:326,328 |
+| A23 | 轮转阶段将结束 | 有效阶段满足 `start≤D≤end≤D+30`，关联人员在职，按人去重；三个近期安排指标不可相加 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/static/app.js:192,238 |
+| A24 | 待办督办 | 当前 office_items 中 kind=tasks 且 status≠已完成的条数 | 数值公式一致；四 KPI 为 section，无点击名单入口，登记 D3。 | medical_admin/static/office.js:32,39-40 |
+| A25 | 进行中催收 | kind=collections 且 status≠已完成的批数；“进行中”是 KPI 标签，不仅等于进行中状态 | 数值公式一致；四 KPI 为 section，无点击名单入口，登记 D3。 | medical_admin/static/office.js:32,45-47 |
+| A26 | 本周节点 | kind∈{tasks,collections,meetings}、未办结、date 在 T 所在周一至周日的条数 | 数值公式一致；四 KPI 为 section，无点击名单入口，登记 D3。 | medical_admin/static/office.js:27,31-32 |
+| A27 | 本月已办结 | 六类办公项中 status=已完成且 completed_at 的本机年月等于 T 的年月；没有实际时间不计入 | 数值公式一致；四 KPI 为 section，无点击名单入口，登记 D3。 | medical_admin/static/office.js:32; office.py:137 |
+| A28 | 督办逾期 | kind=tasks、未办结且 date<T；当天到期不逾期 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/static/office.js:39-40 |
+| A29 | 催收逾期（v2 新增，决策 D2） | kind=collections、未办结且 date<T；当天不逾期。与督办逾期是不同对象，今日页“逾期事项”可分别显示并合计 | 部分实现／缺失 D2：未交胶囊 date<T 显示 late，但无独立催收逾期指标和点击名单。 | medical_admin/static/office.js:47 (partial only) |
+| A30 | 专项应报 N | `\|unique(targets)\|`；现有约束 N≥1 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/office.py:53-63; static/office.js:47 |
+| A31 | 专项已收 R | targets 中 received 有有效时间戳的 ID 数，不统计名单外残留键 | 归一化写入会剪除名单外键并校验时间；UI 直接 Object.keys(received).length，异常旧载荷未统一清洗，登记 D5。 | medical_admin/office.py:58-65; static/office.js:47 |
+| A32 | 专项未交／进度 | `N−R`；`R/N×100%`；不与上传附件数等同 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/static/office.js:47 |
+| A33 | 近期七天节点 | 同一未办结节点集合，`T≤date≤T+6`；选日期时改为 date=所选日 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/static/office.js:27,50-53 |
+| A34 | 附件数／大小 | 按有效 file ID 计数／sum(size)；同名文件是不同版本，不去重为一个 | 一致：使用所述条件；数字与点击名单另列测试覆盖。 | medical_admin/attachments.py:14,22; static/office.js:83 |
+
+## 已知差异条目
+
+- **D1（已确认口径）**：仅启用病区计开放与科室床位。金样本 assert B=12、A科床位=6；现有读路径为19、13。样本为显式合成旧状态，因为写入校验会拒绝有分配的病区停用。涉及占比、首页全量清单均受影响。
+- **D2（已确认新增）**：催收逾期独立指标与名单缺失；胶囊已有局部逾期外观，不能说完全没有日期判断。
+- **D3（接口／交互缺口）**：四办公 KPI 无点击名单，数字和业务列表分别计算；待办清单能核对，但不能声称四个 KPI 都具备点击闭环。
+- **D4（旧数据边界）**：static/app.js:769 只识别五档与空值，不可识别旧 grade 不落待补充；正常 schema 会拒绝此值，仍须用合成旧数据验证。
+- **D5（旧数据边界）**：office.js:47 对 received 直接数键，不与 targets 取交集；正常 normalize 可保护，直接读取异常旧载荷可能违反 R 公式。
+
+## 其他核验矩阵缺口
+
+真实键鼠无操作锁定、统一抽屉、周期事项、批量催收等属于后续阶段，Phase 0 不实现。无接口的能力以明确契约差异记录，不用测试辅助 selector 冒充实现。
+
+## 本次既有测试失败
+
+本次后端99项、Node15项、smoke通过；浏览器123项有以下5个既有失败。不修复，不修改断言。
+
+### B01
+
+`browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots`
+
+```text
+Traceback (most recent call last):
+  File "D:\create\medical-admin-platform\tests\browser_dashboard_headers.py", line 79, in test_responsive_header_geometry_and_synthetic_screenshots
+    self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+AssertionError: 'rgb(15, 23, 42)' != 'rgb(37, 99, 235)'
+- rgb(15, 23, 42)
++ rgb(37, 99, 235)
+```
+
+### B02
+
+`browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment`
+
+```text
+Traceback (most recent call last):
+  File "D:\create\medical-admin-platform\tests\browser_summary_cards.py", line 87, in test_five_width_screenshots_and_footer_alignment
+    DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots(self)
+  File "D:\create\medical-admin-platform\tests\browser_dashboard_headers.py", line 79, in test_responsive_header_geometry_and_synthetic_screenshots
+    self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+AssertionError: 'rgb(15, 23, 42)' != 'rgb(37, 99, 235)'
+- rgb(15, 23, 42)
++ rgb(37, 99, 235)
+```
+
+### B03
+
+`browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter`
+
+```text
+Traceback (most recent call last):
+  File "D:\create\medical-admin-platform\tests\browser_workflow.py", line 193, in test_cockpit_fixed_cards_with_25_departments_and_filter
+    self.assertLessEqual(max(heights),320)
+AssertionError: 493 not less than or equal to 320
+```
+
+### B04
+
+`browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation`
+
+```text
+Traceback (most recent call last):
+  File "D:\create\medical-admin-platform\tests\browser_workflow.py", line 63, in test_cockpit_visual_match_layout_and_navigation
+    expect(self.page.locator('#nav a')).to_have_count(6)
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\sync_api\_generated.py", line 15216, in to_have_count
+    self._sync(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_assertions.py", line 465, in to_have_count
+    await self._expect_impl(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have count '6'
+Actual value: 7
+Call log:
+  - Expect "to_have_count" locator("#nav a") with timeout 5000ms
+  - waiting for locator("#nav a")
+    14 × locator resolved to 7 elements
+       - unexpected value "7"
+```
+
+### B05
+
+`browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile`
+
+```text
+Traceback (most recent call last):
+  File "D:\create\medical-admin-platform\tests\browser_workflow.py", line 1108, in test_top_navigation_and_account_menu_work_on_desktop_and_mobile
+    expect(self.page.locator('.app-header #nav a')).to_have_count(6)
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\sync_api\_generated.py", line 15216, in to_have_count
+    self._sync(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_assertions.py", line 465, in to_have_count
+    await self._expect_impl(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to have count '6'
+Actual value: 7
+Call log:
+  - Expect "to_have_count" locator(".app-header #nav a") with timeout 5000ms
+  - waiting for locator(".app-header #nav a")
+    14 × locator resolved to 7 elements
+       - unexpected value "7"
+```

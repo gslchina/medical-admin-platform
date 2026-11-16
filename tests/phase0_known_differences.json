@@ -1,0 +1,16 @@
+{
+  "knownFailures": {
+    "browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots": "B01",
+    "browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment": "B02",
+    "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter": "B03",
+    "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation": "B04",
+    "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile": "B05"
+  },
+  "specDifferences": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5"
+  ]
+}
