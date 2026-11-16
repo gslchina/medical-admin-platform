@@ -17,6 +17,8 @@
 - 不把密码、附件原文或业务数据写入 `localStorage`、`sessionStorage`。
 - 不在样式提交中夹带新增导航、删除功能、改字段或改主流程；这些属于产品变更，须先登记并经用户确认。
 - 不安装新依赖、不执行破坏性命令（删库、`git reset --hard`、强制推送）而不先询问。
+- 不修改 `tools/check_phase0.py`、`docs/phase0/APPROVED_TEST_CHANGES.json` 及任何受哈希锁定的测试文件，除非用户在本次任务中明确授权，并逐处列出 diff 与依据。
+- 不把 `tools/run_phase0.py` 等命令的运行产物写回已提交的基线目录 `docs/phase0/`；需要更新基线时必须显式使用更新基线的开关并经用户确认。
 
 ## 3. 工作方式
 
