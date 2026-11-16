@@ -230,3 +230,21 @@ auth.json
 
 # Local skill engine cache
 .skill-cache/
+
+# Phase 0: private data at any location, SQLite sidecars and local configuration
+*.sqlite3-*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+backups/
+attachments/
+.env.*
+!.env.example
+local-config.json
+*.local.json
+
+# Reproducible reports are committed explicitly; exploratory run artifacts stay local.
+/docs/phase0/RESULTS-existing*.json
+/docs/phase0/RESULTS-*-backend.json
+/docs/phase0/RESULTS-*-matched.json

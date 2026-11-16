@@ -1,0 +1,63 @@
+{
+  "ignoreChecks": {
+    "data/medical.sqlite3": {
+      "ignored": true,
+      "rule": ".gitignore:223:/data/\tdata/medical.sqlite3"
+    },
+    "medical.sqlite3": {
+      "ignored": true,
+      "rule": ".gitignore:224:*.sqlite3\tmedical.sqlite3"
+    },
+    "medical.sqlite3-wal": {
+      "ignored": true,
+      "rule": ".gitignore:235:*.sqlite3-*\tmedical.sqlite3-wal"
+    },
+    "medical.sqlite3-shm": {
+      "ignored": true,
+      "rule": ".gitignore:235:*.sqlite3-*\tmedical.sqlite3-shm"
+    },
+    "backups/placeholder.txt": {
+      "ignored": true,
+      "rule": ".gitignore:240:backups/\tbackups/placeholder.txt"
+    },
+    "nested/backups/placeholder.txt": {
+      "ignored": true,
+      "rule": ".gitignore:240:backups/\tnested/backups/placeholder.txt"
+    },
+    "auth.json": {
+      "ignored": true,
+      "rule": ".gitignore:228:auth.json\tauth.json"
+    },
+    ".env.local": {
+      "ignored": true,
+      "rule": ".gitignore:242:.env.*\t.env.local"
+    },
+    "sample.log": {
+      "ignored": true,
+      "rule": ".gitignore:60:*.log\tsample.log"
+    },
+    "docs/phase0/screenshots/overview-1920.png": {
+      "ignored": false,
+      "rule": ""
+    },
+    "docs/phase0/screenshots/manifest.json": {
+      "ignored": false,
+      "rule": ""
+    },
+    "tools/run_phase0.py": {
+      "ignored": false,
+      "rule": ""
+    },
+    "tools/make_fixture_db.py": {
+      "ignored": false,
+      "rule": ""
+    }
+  },
+  "trackedPrivatePaths": [],
+  "existingTestDiff": "",
+  "businessDiff": "",
+  "screenshots": 40,
+  "screenshotBytes": 5094446,
+  "timezone": "+08:00",
+  "gitFailureFailsClosed": true
+}

@@ -1,0 +1,76 @@
+{
+  "test_*.py": {
+    "tests": 113,
+    "failures": [],
+    "errors": [],
+    "expectedFailures": [
+      "test_phase0_formulas.GoldenMedical.test_A14_D1_exclude_disabled_wards",
+      "test_phase0_formulas.GoldenMedical.test_A17_D1_department_beds_exclude_disabled"
+    ],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "browser*.py": {
+    "tests": 147,
+    "failures": [
+      [
+        "browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_dashboard_headers.py\", line 79, in test_responsive_header_geometry_and_synthetic_screenshots\n    self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')\nAssertionError: 'rgb(15, 23, 42)' != 'rgb(37, 99, 235)'\n- rgb(15, 23, 42)\n+ rgb(37, 99, 235)\n\n"
+      ],
+      [
+        "browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_summary_cards.py\", line 87, in test_five_width_screenshots_and_footer_alignment\n    DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots(self)\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_dashboard_headers.py\", line 79, in test_responsive_header_geometry_and_synthetic_screenshots\n    self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')\nAssertionError: 'rgb(15, 23, 42)' != 'rgb(37, 99, 235)'\n- rgb(15, 23, 42)\n+ rgb(37, 99, 235)\n\n"
+      ],
+      [
+        "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 193, in test_cockpit_fixed_cards_with_25_departments_and_filter\n    self.assertLessEqual(max(heights),320)\nAssertionError: 493 not less than or equal to 320\n"
+      ],
+      [
+        "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 63, in test_cockpit_visual_match_layout_and_navigation\n    expect(self.page.locator('#nav a')).to_have_count(6)\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\sync_api\\_generated.py\", line 15216, in to_have_count\n    self._sync(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_sync_base.py\", line 111, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 465, in to_have_count\n    await self._expect_impl(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 128, in _expect_impl\n    _record_soft_or_raise(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 60, in _record_soft_or_raise\n    raise error\nAssertionError: Locator expected to have count '6'\nActual value: 7 \nCall log:\n  - Expect \"to_have_count\" locator(\"#nav a\") with timeout 5000ms\n  - waiting for locator(\"#nav a\")\n    14 × locator resolved to 7 elements\n       - unexpected value \"7\"\n\n"
+      ],
+      [
+        "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 1108, in test_top_navigation_and_account_menu_work_on_desktop_and_mobile\n    expect(self.page.locator('.app-header #nav a')).to_have_count(6)\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\sync_api\\_generated.py\", line 15216, in to_have_count\n    self._sync(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_sync_base.py\", line 111, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 465, in to_have_count\n    await self._expect_impl(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 128, in _expect_impl\n    _record_soft_or_raise(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 60, in _record_soft_or_raise\n    raise error\nAssertionError: Locator expected to have count '6'\nActual value: 7 \nCall log:\n  - Expect \"to_have_count\" locator(\".app-header #nav a\") with timeout 5000ms\n  - waiting for locator(\".app-header #nav a\")\n    14 × locator resolved to 7 elements\n       - unexpected value \"7\"\n\n"
+      ]
+    ],
+    "errors": [],
+    "expectedFailures": [
+      "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist",
+      "browser_phase0_formulas.GoldenBrowser.test_A13_D6_study_count_click_entry_exists",
+      "browser_phase0_formulas.GoldenBrowser.test_A18_D1_bed_full_list_and_denominator",
+      "browser_phase0_formulas.GoldenBrowser.test_A19_A20_D4_unknown_legacy_grade_is_missing",
+      "browser_phase0_formulas.GoldenBrowser.test_A29_D2_collection_overdue_metric_and_click_list",
+      "browser_phase0_formulas.GoldenBrowser.test_A31_D5_old_received_ignores_non_target",
+      "browser_phase0_formulas.GoldenBrowser.test_D3_office_kpi_click_lists_exist"
+    ],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "node": {
+    "exitCode": 0
+  },
+  "smoke": {
+    "exitCode": 0
+  },
+  "screenshots": {
+    "captured": 40,
+    "retained": 40,
+    "totalBytes": 5094446,
+    "retainedBytes": 5094446,
+    "pageErrors": []
+  },
+  "timezone": "+08:00",
+  "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+  "classification": {
+    "knownFailures": {
+      "browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots": "B01",
+      "browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment": "B02",
+      "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter": "B03",
+      "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation": "B04",
+      "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile": "B05"
+    },
+    "unregisteredFailures": [],
+    "previouslyFailingNowPassed": []
+  }
+}

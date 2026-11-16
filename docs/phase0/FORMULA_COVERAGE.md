@@ -46,3 +46,5 @@ Medical = tests/test_phase0_formulas.py；Browser = tests/browser_phase0_formula
 §8中周期事项、统一抽屉、真正空闲锁定、未来安全加固尚未实现，登记为后续阶段验收项，不能把测试保护层视为这些功能已通过。现有附件／HTTP／认证回归随统一入口运行。
 
 既有测试diff：零。T4只新增金样本，并改新建的测试入口／时钟辅助器。既有旧截图输出只在运行时重定向，不改旧文件。
+
+复核补充：A17由test_A17_D1_bed_share_denominator独立验证50.0%；A18清单和由test_A18_D1_full_list_sum独立验证12，不藏在标题预期失败之后。test_empty_frontend_zero_percentages实际渲染空库，检查两个构成0.0%、五格0.0%、G=0及NaN/Infinity不存在。

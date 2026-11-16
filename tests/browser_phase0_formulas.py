@@ -96,8 +96,25 @@ class GoldenBrowser(unittest.TestCase):
     def test_A18_D1_bed_full_list_and_denominator(self):
         """DISCREPANCIES D1: assert spec, never bless current disabled total."""
         expect(self.page.locator('.cockpit-bed-card .dashboard-card-header .dashboard-count')).to_have_text('12张',timeout=1000)
+    @unittest.expectedFailure
+    def test_A18_D1_full_list_sum(self):
+        """DISCREPANCIES D1: independently check list, not hidden behind total."""
         counts=self.page.locator('.bed-resource-count').all_text_contents()
         self.assertEqual(sum(int(n) for n in counts),12)
+    @unittest.expectedFailure
+    def test_A17_D1_bed_share_denominator(self):
+        """DISCREPANCIES D1: A has 6/12=50.0%, independently of total check."""
+        row=self.page.locator('.bed-resource-table tbody tr').filter(has=self.page.locator(f'.bed-resource-name[data-department="{self.ids["a"]}"]'))
+        expect(row.locator('td').nth(2)).to_have_text('50.0%',timeout=1000)
+    def test_empty_frontend_zero_percentages(self):
+        empty,_=build(Path(self.temp.name)/'empty',empty=True)
+        self.server.store=empty
+        self.page.reload()
+        expect(self.page.locator('.composition-bar')).to_have_attribute('aria-label','医生 0 人，占 0.0%；医技 0 人，占 0.0%')
+        expect(self.page.locator('.cockpit-grade-card .dashboard-card-header .dashboard-count')).to_have_text('0人')
+        self.assertEqual(self.page.locator('.grade-percentage').all_text_contents(),['0.0%']*5)
+        text=self.page.locator('#content').inner_text()
+        self.assertNotIn('NaN',text);self.assertNotIn('Infinity',text)
     def test_A23_rotation_ending_count_click_list(self):
         expect(self.page.locator('[data-cockpit-ending] .dashboard-count')).to_have_text('2人')
         self.page.locator('[data-cockpit-ending]').click()

@@ -120,7 +120,10 @@ def main():
                     expectedFailures=[t.id() for t,s in result.expectedFailures],
                     unexpectedSuccesses=[t.id() for t in result.unexpectedSuccesses],
                     skipped=[(t.id(),s) for t,s in result.skipped])
-                print(pattern, result.testsRun, 'failures', len(result.failures), 'errors', len(result.errors), flush=True)
+                passed=result.testsRun-len(result.failures)-len(result.errors)-len(result.expectedFailures)-len(result.unexpectedSuccesses)-len(result.skipped)
+                print(pattern, 'tests', result.testsRun, 'passed', passed, 'failures', len(result.failures),
+                      'errors', len(result.errors), 'knownExpected', len(result.expectedFailures),
+                      'unexpectedSuccesses',len(result.unexpectedSuccesses), flush=True)
             if args.suite in ('existing','all') and args.part == 'all':
                 for name, command in [('node',['node','--test','tests/search.test.js']),
                                       ('smoke',[sys.executable,'-B',__file__,'--smoke-only'])]:
@@ -134,6 +137,9 @@ def main():
             else:
                 from capture_phase0 import capture
                 results['screenshots'] = capture(Path(sandbox)/'visual')
+        if args.suite == 'all' and args.part == 'all':
+            from check_phase0 import check
+            results['protection'] = check()
     results['timezone'] = '+08:00'
     results['clockPolicy'] = 'legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00'
     registry=ROOT/'tests/phase0_known_differences.json'
@@ -142,10 +148,14 @@ def main():
     results['classification']=dict(knownFailures={t:known[t] for t in sorted(observed) if t in known},
                                     unregisteredFailures=sorted(observed-set(known)),
                                     previouslyFailingNowPassed=sorted(set(known)-observed) if args.suite=='all' and args.part=='all' else [])
+    print('SUMMARY registered failures:',len(observed&set(known)),
+          'unregistered failures:',len(observed-set(known)),
+          'expected failures:',sum(len(v.get('expectedFailures',[])) for v in results.values() if isinstance(v,dict)),flush=True)
     suffix = '' if args.part == 'all' else '-'+args.part
     if args.match:suffix+='-matched'
     (REPORT/('RESULTS-'+args.suite+suffix+'.json')).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
     return int(any(v.get('failures') or v.get('errors') or v.get('unexpectedSuccesses') or v.get('exitCode',0)
+                   or v.get('pageErrors') or v.get('blocked')
                    for v in results.values() if isinstance(v,dict)))
 
 if __name__ == '__main__':
