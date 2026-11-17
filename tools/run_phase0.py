@@ -104,7 +104,7 @@ def phase1_protection():
     for scope in scopes:
         changed.update(git('diff', *scope, '--name-only', '--', 'medical_admin/').stdout.splitlines())
     if changed - allowed:
-        raise AssertionError('Outside phase1A commits 1/2/3 scope: '+str(sorted(changed-allowed)))
+        raise AssertionError('Outside phase1A commits 1/2/3/4 scope: '+str(sorted(changed-allowed)))
     frozen = ['tools/check_phase0.py', 'docs/phase0/APPROVED_TEST_CHANGES.json']
     if (git('diff','6aef540','--name-only','--',*frozen).stdout.strip()
             or git('diff','--cached','--name-only','HEAD','--',*frozen).stdout.strip()):
@@ -238,7 +238,7 @@ def main():
         if args.suite == 'all' and args.part == 'all':
             from check_phase0 import check
             results['protection'] = phase1_protection()
-        csp_audit.write(REPORT)
+        results['csp'] = csp_audit.write(REPORT)
     results['timezone'] = '+08:00'
     results['clockPolicy'] = 'legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00'
     registry=json.loads((ROOT/'tests/phase0_known_differences.json').read_text(encoding='utf-8'))

@@ -10,6 +10,8 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'tests'),str(ROOT/'tools')]
 from make_fixture_db import build
+from csp_audit import CSPAudit
+from unittest.mock import patch
 from phase0_support import fixed_clock, synthetic_server, prepare_page, login, ready, NOW
 
 WIDTHS=(1920,1440,1280,1024)
@@ -28,13 +30,16 @@ def capture(folder, output=None):
     output=Path(output) if output is not None else ROOT/'tools/.cache/phase0/screenshots'
     output.mkdir(parents=True,exist_ok=True)
     store,ids=build(folder)
-    entries=[];browser_errors=[]
+    entries=[];browser_errors=[];audit=CSPAudit()
+    audit.scenario="capture_phase0 screenshots"
     with fixed_clock(),synthetic_server(store) as (_,url),sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH',r'C:\Program Files\Google\Chrome\Application\chrome.exe'))
         version=browser.version
         try:
             for width in WIDTHS:
-                context,page=prepare_page(browser,url,width=width)
+                original_context=browser.new_context
+                with patch.object(browser,"new_context",lambda *a,**kw:audit.attach(original_context(*a,**kw))):
+                    context,page=prepare_page(browser,url,width=width)
                 page.on('pageerror',lambda error:browser_errors.append(str(error)))
                 def shot(name,route):
                     ready(page)
@@ -71,10 +76,11 @@ def capture(folder, output=None):
         browser='Chrome '+version,locale='zh-CN',deviceScaleFactor=1,reducedMotion=True,
         fixture='tools/make_fixture_db.py; fresh temporary database; synthetic legacy disabled ward included',
         capturedCount=len(entries),totalGeneratedBytes=total,retainedBytes=sum(x['bytes'] for x in entries if x['retained']),
-        sourceBusinessDiff=subprocess.run(['git','diff','--stat','baseline-before-overhaul..HEAD','--','medical_admin/'],cwd=ROOT,capture_output=True,text=True).stdout,
+        sourceBusinessDiff=subprocess.run(['git','diff','--stat','baseline-before-overhaul..HEAD','--','medical_admin/'],cwd=ROOT,capture_output=True,text=True,encoding='utf-8').stdout,
         pageErrors=browser_errors,files=entries)
     (output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-    return dict(captured=len(entries),retained=sum(x['retained'] for x in entries),totalBytes=total,
+    csp=audit.write(output)
+    return dict(exitCode=csp['exitCode'],csp=csp,captured=len(entries),retained=sum(x['retained'] for x in entries),totalBytes=total,
                 retainedBytes=manifest['retainedBytes'],pageErrors=browser_errors)
 
 if __name__=='__main__':
@@ -82,4 +88,6 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory(prefix='medical-phase0-capture-') as folder:
         tempfile.tempdir=folder
         install_guard(folder)
-        print(json.dumps(capture(Path(folder)/'visual'),indent=2))
+        result=capture(Path(folder)/'visual')
+        print(json.dumps(result,indent=2))
+        raise SystemExit(result['exitCode'])

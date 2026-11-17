@@ -20,7 +20,7 @@ class OutputSecurity(unittest.TestCase):
     request=WebSecurity.request
 
     def setUp(self):
-        self.csp_mode='enforce';WebSecurity.setUp(self)
+        WebSecurity.setUp(self)
         self.context=self.browser.new_context(viewport={'width':1440,'height':1080})
         self.context.add_cookies([{'name':COOKIE,'value':self.session,'url':self.base}])
         self.addCleanup(self.context.close)
@@ -33,7 +33,7 @@ class OutputSecurity(unittest.TestCase):
         return self.store.apply([dict(entity=entity,effective='2025-01-01',data=data)])['ids'][0]
 
     def clean_dom(self):
-        self.assertEqual(self.page.locator('[onerror],[onload],[data-xss-probe],script:not([src])').count(),0)
+        self.assertEqual(self.page.locator('[onerror],[onload],[data-xss-probe],tag,script:not([src])').count(),0)
         self.assertIsNone(self.page.evaluate('() => window.__xss'))
         self.assertEqual(self.errors,[])
         self.assertEqual(self.violations,[])
@@ -59,12 +59,23 @@ class OutputSecurity(unittest.TestCase):
                     self.page.evaluate('args => detail(...args)',[entity,identity])
                     expect(self.page.locator('#record-history .history-item')).not_to_have_count(0)
                     expect(self.page.locator('#detail-content')).to_contain_text(payload)
+                    fields={'people':{'name':label,'employee_no':label,'position':payload,'notes':payload},
+                        'departments':{'name':label,'aliases':payload},'buildings':{'name':label},
+                        'wards':{'name':label},'contacts':{'name':label,'notes':payload}}[entity]
+                    for key,value in fields.items():
+                        shown=self.page.evaluate("""args=>{const [entity,key]=args,label=schemas[entity].fields.find(f=>f.key===key).label;
+                            const row=[...document.querySelectorAll('#detail-content .details>div')].find(e=>e.querySelector('dt')?.textContent===label);
+                            return row?.querySelector('dd')?.textContent;}""",[entity,key])
+                        self.assertEqual(shown,value,(entity,key))
+                        field_label=self.page.evaluate('args=>schemas[args[0]].fields.find(f=>f.key===args[1]).label',[entity,key])
+                        expect(self.page.locator('#record-history .history-item').first).to_contain_text(field_label+'：'+value)
                     self.clean_dom()
                     self.page.evaluate("() => document.querySelector('#detail').close()")
                     self.page.evaluate('args => openEditor(...args)',[entity,identity])
                     expect(self.page.locator('#editor')).to_be_visible()
                     values=self.page.locator('#edit-form input,#edit-form textarea,#edit-form select').evaluate_all('es=>es.map(e=>e.value)')
                     self.assertTrue(any(payload in v for v in values))
+                    for key,value in fields.items():self.assertEqual(self.page.locator('#edit-form [name="'+key+'"]').input_value(),value)
                     self.clean_dom()
                     self.page.evaluate("() => {editorDirty=false;document.querySelector('#editor').close();}")
                 result=office.change(dict(action='save',revision=office.read()['revision'],item=dict(kind='tasks',title=label,
@@ -76,11 +87,18 @@ class OutputSecurity(unittest.TestCase):
                 self.page.goto(self.base+'/#office/home')
                 expect(self.page.locator('#office-list')).to_contain_text(label)
                 self.page.locator('.office-task summary').filter(has_text=label).click()
+                task=self.page.locator('.office-task').filter(has_text=label)
+                expect(task.locator('.office-task-title')).to_contain_text(label)
+                expect(task.locator('.office-task-title small')).to_have_text(payload)
+                expect(task.locator('.office-content')).to_have_text(payload)
+                expect(task.locator('.office-timeline li p')).to_have_text(payload)
                 self.page.locator('#office-list [data-office-edit="'+item['id']+'"]').click()
                 expect(self.page.locator('#office-form [name=content]')).to_have_value(payload)
+                for key,value in [('title',label),('dept',payload),('content',payload)]:self.assertEqual(self.page.locator('#office-form [name="'+key+'"]').input_value(),value)
                 self.clean_dom()
                 self.page.locator('#office-form [data-office-files]').click()
-                expect(self.page.locator('#office-file-list')).to_contain_text(payload)
+                expect(self.page.locator('#office-file-list .office-file-row p')).to_have_text(payload)
+                expect(self.page.locator('#office-file-list .office-file-row strong')).to_have_text('quoted"'+str(index)+'.txt')
                 self.clean_dom()
                 self.page.evaluate("() => document.querySelector('#utility').close()")
         before=self.store.view('2026-11-17')['revision']
