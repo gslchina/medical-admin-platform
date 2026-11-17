@@ -98,13 +98,13 @@ def phase1_protection():
     """Phase 1 scope gate. Frozen Phase 0 check remains unchanged and runnable."""
     import hashlib
     from check_phase0 import git, approved_test_changes
-    allowed = {'medical_admin/server.py', 'medical_admin/attachments.py'}
+    allowed = {'medical_admin/server.py', 'medical_admin/attachments.py', 'medical_admin/static/app.js', 'medical_admin/static/office.js'}
     scopes = [('baseline-before-overhaul..HEAD',), (), ('--cached',)]
     changed = set()
     for scope in scopes:
         changed.update(git('diff', *scope, '--name-only', '--', 'medical_admin/').stdout.splitlines())
     if changed - allowed:
-        raise AssertionError('Outside phase1A commits 1/2 scope: '+str(sorted(changed-allowed)))
+        raise AssertionError('Outside phase1A commits 1/2/3 scope: '+str(sorted(changed-allowed)))
     frozen = ['tools/check_phase0.py', 'docs/phase0/APPROVED_TEST_CHANGES.json']
     if (git('diff','6aef540','--name-only','--',*frozen).stdout.strip()
             or git('diff','--cached','--name-only','HEAD','--',*frozen).stdout.strip()):
