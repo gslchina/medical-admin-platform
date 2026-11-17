@@ -7,11 +7,11 @@
   "files": [
     {
       "path": "tests/browser_dashboard_headers.py",
-      "sha256": "8af1fcfc86499730d816e12b5f9cf9439b06fd770620b227c2898cfea8059b5d"
+      "sha256": "a00783ddac975eefdd416a623f48652fe8ab53117318d2388678c91e5d9029e6"
     },
     {
       "path": "tests/browser_workflow.py",
-      "sha256": "cbf5c1dd0a344491f45dded687aef1e9400d8814139dc9fcf9fb920a5e70d0de"
+      "sha256": "0136dbee49435ab99154b1529185ddb73367df6bc4c332267eb0e36c01dc0b9a"
     }
   ]
 }

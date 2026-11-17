@@ -468,7 +468,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.keyboard.press('ArrowRight')
         self.assertEqual(active.evaluate('(e)=>getComputedStyle(e).outlineStyle'),'solid')
         zero=self.page.locator('[data-overview-people="beds"]').first
-        self.assertEqual(zero.evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+        self.assertEqual(zero.evaluate('(e)=>getComputedStyle(e).color'),'rgb(29, 78, 216)')
         self.assertEqual(self.page.locator('button.stat strong').first.evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)')
         self.quick_contacts()
         self.page.set_viewport_size(dict(width=390,height=844))
@@ -480,7 +480,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.edit()
         self.assertEqual(self.page.locator('#editor').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
         self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)')
-        self.assertEqual(self.page.locator('#editor button[type=submit]').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(37, 99, 235)')
+        self.assertEqual(self.page.locator('#editor button[type=submit]').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(29, 78, 216)')
         self.field('name').evaluate('(e)=>e.disabled=true')
         self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(241, 245, 249)')
         self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).color'),'rgb(148, 163, 184)')
