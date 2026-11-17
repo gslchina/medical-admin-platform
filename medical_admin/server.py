@@ -2,6 +2,10 @@ import argparse
 import base64
 import io
 import json
+import logging
+import fnmatch
+import stat
+import time
 import os
 import secrets
 import sqlite3
@@ -32,10 +36,43 @@ def download_disposition(filename):
     fallback=''.join(c if 32<=ord(c)<127 else '_' for c in name)
     return 'attachment; filename="'+fallback+'"; filename*=UTF-8\'\''+urllib.parse.quote(name,safe='')
 
+LOGGER=logging.getLogger(__name__)
+
+
+def cleanup_stream_restore(path):
+    # Handles are already closed. At most four 0.2s waits; never log data/paths.
+    for attempt in range(5):
+        try:
+            path.unlink(missing_ok=True)
+            return
+        except OSError:
+            if attempt<4:time.sleep(0.2)
+    LOGGER.warning('Streaming restore cleanup pending: %s',path.name)
+
+
+def sweep_stale_restores(store):
+    # Direct children only; never traverse backups or follow symbolic links.
+    cutoff=time.time()-60
+    removed=failed=0
+    for path in store.path.parent.iterdir():
+        if path==store.path or not fnmatch.fnmatchcase(path.name,'restore-*.sqlite3'):continue
+        try:
+            info=path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or info.st_mtime>=cutoff
+                or getattr(info,'st_file_attributes',0)&getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0)):
+                continue
+            path.unlink();removed+=1
+        except FileNotFoundError:pass
+        except OSError:failed+=1
+    LOGGER.log(logging.WARNING if failed else logging.INFO,
+        'Restore temporary sweep: removed=%d failed=%d',removed,failed)
+
+
 class Server(ThreadingHTTPServer):
     daemon_threads=True
     def __init__(self,address,store):
         self.store=store
+        sweep_stale_restores(store)
         self.token=secrets.token_urlsafe(32)
         self.lock=threading.RLock()
         self.auth=Auth(store.path.parent)
@@ -208,8 +245,8 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 self.require_login()
                 result=self.restore_database(temp)
-            self.send(200,result)
-        finally:temp.unlink(missing_ok=True)
+        finally:cleanup_stream_restore(temp)
+        self.send(200,result)
     def do_POST(self):
         if not self.allowed():return
         if self.route()[0] in ('/auth/login','/auth/setup'):
