@@ -23,6 +23,8 @@ from .auth import Auth, LoginRequired, RateLimited, COOKIE
 
 STATIC=Path(__file__).parent/'static'
 MAX_BODY=16*1024*1024
+CURRENT_CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"
+TARGET_CSP="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'"
 
 class Server(ThreadingHTTPServer):
     daemon_threads=True
@@ -37,6 +39,20 @@ class Server(ThreadingHTTPServer):
         super().__init__(address,Handler)
 
 class Handler(BaseHTTPRequestHandler):
+    def send_error(self, code, message=None, explain=None):
+        # Early parser errors otherwise retain the headerless HTTP/0.9 default.
+        if self.request_version == 'HTTP/0.9':
+            self.request_version = 'HTTP/1.0'
+        super().send_error(code, message, explain)
+    def end_headers(self):
+        # Also covers native 303 and BaseHTTPRequestHandler.send_error branches.
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        # Chrome native form POST sends Origin:null with no-referrer.
+        self.send_header('Referrer-Policy','same-origin')
+        self.send_header('Content-Security-Policy',CURRENT_CSP)
+        self.send_header('Content-Security-Policy-Report-Only',TARGET_CSP)
+        super().end_headers()
     def log_message(self,fmt,*args):
         # Never log uploaded contents or contact data.
         pass
@@ -45,10 +61,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type',ctype)
         self.send_header('Content-Length',str(len(data)))
-        self.send_header('Cache-Control','no-store')
-        self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Referrer-Policy','same-origin')
-        self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
         if filename:self.send_header('Content-Disposition',"attachment; filename*=UTF-8''"+urllib.parse.quote(filename))
         if cookie is not None:
             value=f'{COOKIE}={cookie}; HttpOnly; SameSite=Strict; Path=/'
@@ -63,8 +75,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(303)
         self.send_header('Location','/?login_error='+error if error else '/')
         self.send_header('Content-Length','0')
-        self.send_header('Cache-Control','no-store')
-        self.send_header('Referrer-Policy','same-origin')
         if cookie is not None:
             self.send_header('Set-Cookie',f'{COOKIE}={cookie}; HttpOnly; SameSite=Strict; Path=/')
         self.end_headers()

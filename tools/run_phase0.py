@@ -94,6 +94,55 @@ def classify(results, registry, full_run):
     return classification, exit_code
 
 
+def phase1_protection():
+    """Phase 1 scope gate. Frozen Phase 0 check remains unchanged and runnable."""
+    import hashlib
+    from check_phase0 import git, approved_test_changes
+    allowed = {'medical_admin/server.py', 'medical_admin/attachments.py'}
+    scopes = [('baseline-before-overhaul..HEAD',), (), ('--cached',)]
+    changed = set()
+    for scope in scopes:
+        changed.update(git('diff', *scope, '--name-only', '--', 'medical_admin/').stdout.splitlines())
+    if changed - allowed:
+        raise AssertionError('Outside phase1A commits 1/2 scope: '+str(sorted(changed-allowed)))
+    frozen = ['tools/check_phase0.py', 'docs/phase0/APPROVED_TEST_CHANGES.json']
+    if (git('diff','6aef540','--name-only','--',*frozen).stdout.strip()
+            or git('diff','--cached','--name-only','HEAD','--',*frozen).stdout.strip()):
+        raise AssertionError('Frozen protection tool/approval registry changed')
+    private = ['data/medical.sqlite3','medical.sqlite3','medical.sqlite3-wal','medical.sqlite3-shm',
+        'backups/placeholder.txt','nested/backups/placeholder.txt','auth.json','.env.local','sample.log']
+    public = ['docs/phase0/screenshots/overview-1920.png','docs/phase0/screenshots/manifest.json',
+        'tools/run_phase0.py','tools/make_fixture_db.py']
+    checks = {}
+    for path in private+public:
+        result=git('check-ignore','-v','--no-index','--',path)
+        if (result.returncode == 0) != (path in private):
+            raise AssertionError('Unexpected ignore rule: '+path)
+        checks[path] = result.stdout.strip()
+    for name in git('ls-files','-z').stdout.split('\0'):
+        if not name: continue
+        path=Path(name)
+        if (path.name=='auth.json' or '.sqlite3' in path.name or path.suffix in ('.db','.sqlite')
+            or 'backups' in path.parts or path.parts[0]=='data'):
+            raise AssertionError('Private data tracked: '+name)
+    oldtests=git('ls-tree','-r','--name-only','baseline-before-overhaul','tests/').stdout.splitlines()
+    approved, tests_changed = approved_test_changes(oldtests)
+    output=ROOT/'docs/phase0/screenshots'
+    manifest=json.loads((output/'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['timezone']=='+08:00' and len(manifest['files'])==40
+    for width in (1920,1440,1280,1024):
+        assert sum(x['viewport']['width']==width for x in manifest['files'])==10
+    for item in manifest['files']:
+        assert item['timezone']=='+08:00' and item['dateOffsetMinutes']==-480
+        if item['retained']:
+            raw=(output/item['file']).read_bytes()
+            assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
+    return dict(mode='phase1A-approved-source-scope',allowedSourceFiles=sorted(allowed),
+        changedSourceFiles=sorted(changed), businessDiff=git('diff','--stat','baseline-before-overhaul..HEAD','--','medical_admin/').stdout,
+        approvedTestChanges=approved,changedExistingTests=tests_changed,ignoreChecks=checks,
+        trackedPrivatePaths=[],screenshots=40,timezone='+08:00')
+
+
 def main():
     global REPORT
     parser = argparse.ArgumentParser()
@@ -111,6 +160,8 @@ def main():
     os.environ.setdefault('CHROMIUM_PATH', r'C:\Program Files\Google\Chrome\Application\chrome.exe')
     from phase0_diagnostics import Diagnostics
     registry=json.loads((ROOT/'tests/phase0_known_differences.json').read_text(encoding='utf-8'))
+    from csp_audit import CSPAudit
+    csp_audit = CSPAudit()
     diagnostics = Diagnostics(registry)
     TrackingResult.diagnostics = diagnostics
     results = {}
@@ -122,7 +173,7 @@ def main():
         original_context = Browser.new_context
         def context(browser, *a, **kw):
             kw['timezone_id'] = 'Asia/Shanghai'
-            return original_context(browser, *a, **kw)
+            return csp_audit.attach(original_context(browser, *a, **kw))
         def screenshot_wrapper(original):
             def screenshot(obj, *a, **kw):
                 if kw.get('path'):
@@ -186,7 +237,8 @@ def main():
                 results['screenshots'] = capture(Path(sandbox)/'visual', output=REPORT/'screenshots')
         if args.suite == 'all' and args.part == 'all':
             from check_phase0 import check
-            results['protection'] = check()
+            results['protection'] = phase1_protection()
+        csp_audit.write(REPORT)
     results['timezone'] = '+08:00'
     results['clockPolicy'] = 'legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00'
     registry=json.loads((ROOT/'tests/phase0_known_differences.json').read_text(encoding='utf-8'))
