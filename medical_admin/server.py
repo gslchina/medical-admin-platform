@@ -23,7 +23,6 @@ from .auth import Auth, LoginRequired, RateLimited, COOKIE
 
 STATIC=Path(__file__).parent/'static'
 MAX_BODY=16*1024*1024
-CURRENT_CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"
 TARGET_CSP="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'"
 
 def download_disposition(filename):
@@ -35,10 +34,7 @@ def download_disposition(filename):
 
 class Server(ThreadingHTTPServer):
     daemon_threads=True
-    def __init__(self,address,store,*,csp_mode="observe"):
-        # Commit 4 switches the default; remove this test-only option if no longer needed.
-        if csp_mode not in ("observe","enforce"):raise ValueError("Invalid CSP mode")
-        self.csp_mode=csp_mode
+    def __init__(self,address,store):
         self.store=store
         self.token=secrets.token_urlsafe(32)
         self.lock=threading.RLock()
@@ -60,8 +56,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options','nosniff')
         # Chrome native form POST sends Origin:null with no-referrer.
         self.send_header('Referrer-Policy','same-origin')
-        self.send_header('Content-Security-Policy',TARGET_CSP if self.server.csp_mode=='enforce' else CURRENT_CSP)
-        self.send_header('Content-Security-Policy-Report-Only',TARGET_CSP)
+        self.send_header('Content-Security-Policy',TARGET_CSP)
         super().end_headers()
     def log_message(self,fmt,*args):
         # Never log uploaded contents or contact data.

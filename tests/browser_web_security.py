@@ -12,13 +12,12 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from security_headers import security_headers
 from test_web_security import WebSecurity, minimal_pdf, minimal_jpeg, minimal_webp
 from medical_admin.auth import COOKIE
-from medical_admin.server import Handler, TARGET_CSP, CURRENT_CSP
+from medical_admin.server import Handler, TARGET_CSP
 from playwright.sync_api import sync_playwright, expect
 
 
 class WebSecurityBrowser(unittest.TestCase):
     def setUp(self):
-        self.csp_mode="enforce" if "pdf_preview" in self._testMethodName else "observe"
         WebSecurity.setUp(self)
     stop = WebSecurity.stop
     new_item = WebSecurity.new_item
@@ -80,18 +79,18 @@ class WebSecurityBrowser(unittest.TestCase):
     def test_native_pdf_preview_download_and_auth_under_target_csp(self):
         self.new_item();content=minimal_pdf(b' \r\n');file=self.upload('preview.pdf',content)
         evidence=[]
-        for mode in ['enforce','observe']:
-            self.server.csp_mode=mode
+        for mode in ['enforce']:
             context=self.browser.new_context(viewport={'width':1100,'height':900})
             try:
                 context.add_cookies([{'name':COOKIE,'value':self.session,'url':self.base}])
                 page=context.new_page()
                 html=page.goto(self.base)
-                self.assertEqual(security_headers(html)['content-security-policy'],TARGET_CSP if mode=='enforce' else CURRENT_CSP)
+                self.assertEqual(security_headers(html)['content-security-policy'],TARGET_CSP)
                 url=self.base+'/api/office/file?id='+file['id']+'&view=1'
                 response=page.goto(url)
                 self.assertEqual(response.status,200)
-                self.assertEqual(security_headers(response)['content-security-policy'],TARGET_CSP if mode=='enforce' else CURRENT_CSP)
+                self.assertEqual(security_headers(response)['content-security-policy'],TARGET_CSP)
+                self.assertNotIn('content-security-policy-report-only',security_headers(response))
                 deadline=time.monotonic()+15
                 viewer=None;state={}
                 while time.monotonic()<deadline:
@@ -133,18 +132,16 @@ class WebSecurityBrowser(unittest.TestCase):
                 self.assertEqual(destination.read_bytes(),content)
                 self.assertEqual(hashlib.sha256(destination.read_bytes()).hexdigest(),hashlib.sha256(content).hexdigest())
             finally:context.close()
-        self.assertEqual(evidence[0]['bodyDarkPixels'],evidence[1]['bodyDarkPixels'])
         (proof.parent/'pdf-evidence.json').write_text(json.dumps(evidence,indent=2),encoding='utf-8')
         auth_evidence=[]
-        for mode in ['enforce','observe']:
-            self.server.csp_mode=mode
+        for mode in ['enforce']:
             unauth=self.browser.new_context()
             try:
                 page=unauth.new_page();response=page.goto(url)
                 self.assertEqual(response.status,401)
                 headers=security_headers(response)
                 self.assertIn('application/json',headers['content-type'])
-                self.assertEqual(headers['content-security-policy'],TARGET_CSP if mode=='enforce' else CURRENT_CSP)
+                self.assertEqual(headers['content-security-policy'],TARGET_CSP)
                 self.assertFalse(any(f.url.startswith('chrome-extension:') for f in page.frames))
                 auth_evidence.append(dict(mode=mode,status=response.status,csp=headers['content-security-policy']))
             finally:unauth.close()

@@ -16,7 +16,7 @@ from medical_admin.auth import COOKIE
 from medical_admin.db import Store
 from medical_admin.db import ValidationError
 from medical_admin.office import Office
-from medical_admin.server import Server, download_disposition
+from medical_admin.server import Server, download_disposition, TARGET_CSP
 
 
 def minimal_pdf(prefix=b''):
@@ -89,7 +89,7 @@ class WebSecurity(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.store = Store(Path(self.temp.name)/'synthetic.sqlite3')
-        self.server = Server(('127.0.0.1', 0), self.store, csp_mode=getattr(self,'csp_mode','observe'))
+        self.server = Server(('127.0.0.1', 0), self.store)
         self.session = self.server.auth.setup('synthetic-security-password')
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -132,7 +132,8 @@ class WebSecurity(unittest.TestCase):
                 self.assertEqual(headers['X-Content-Type-Options'],'nosniff')
                 self.assertEqual(headers['Referrer-Policy'],'same-origin')
                 self.assertIn("script-src 'self'",headers['Content-Security-Policy'])
-                self.assertIn("object-src 'none'",headers['Content-Security-Policy-Report-Only'])
+                self.assertEqual(headers['Content-Security-Policy'],TARGET_CSP)
+                self.assertNotIn('Content-Security-Policy-Report-Only',headers)
                 self.assertEqual(headers['Cache-Control'],'no-store')
 
     def test_denied_headers_are_also_protected(self):
@@ -142,7 +143,8 @@ class WebSecurity(unittest.TestCase):
             code, headers, _ = self.request(path,headers=extra,authenticated=auth)
             self.assertEqual(code,status)
             self.assertEqual(headers['X-Content-Type-Options'],'nosniff')
-            self.assertIn('Content-Security-Policy-Report-Only',headers)
+            self.assertNotIn('Content-Security-Policy-Report-Only',headers)
+            self.assertIn("object-src 'none'",headers['Content-Security-Policy'])
 
     def test_early_parser_and_server_errors_have_headers(self):
         for request, status in [(b'GET / HTTP/2.0\r\n\r\n',505),
