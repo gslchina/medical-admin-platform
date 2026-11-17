@@ -15,7 +15,7 @@ import urllib.request
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / 'docs/phase0'
+REPORT = ROOT / 'tools/.cache/phase0'
 sys.path[:0] = [str(ROOT), str(ROOT/'tests'), str(ROOT/'tools')]
 
 def install_guard(folder):
@@ -57,13 +57,16 @@ def collect(pattern):
     return suite
 
 def main():
+    global REPORT
     parser = argparse.ArgumentParser()
     parser.add_argument('--suite', choices=['existing','golden','all'], default='all')
     parser.add_argument('--skip-screenshots', action='store_true')
     parser.add_argument('--smoke-only', action='store_true')
     parser.add_argument('--part', choices=['all','backend','browser'], default='all')
     parser.add_argument('--match', help='Optional test ID substring for focused verification')
+    parser.add_argument('--update-baseline', action='store_true', help='Explicitly replace committed phase0 outputs')
     args = parser.parse_args()
+    REPORT = ROOT / ('docs/phase0' if args.update_baseline else 'tools/.cache/phase0')
     REPORT.mkdir(parents=True, exist_ok=True)
     os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
     os.environ['TZ'] = 'Asia/Shanghai'
@@ -136,7 +139,7 @@ def main():
                 results['screenshots'] = dict(blocked='T5 not implemented yet')
             else:
                 from capture_phase0 import capture
-                results['screenshots'] = capture(Path(sandbox)/'visual')
+                results['screenshots'] = capture(Path(sandbox)/'visual', output=REPORT/'screenshots')
         if args.suite == 'all' and args.part == 'all':
             from check_phase0 import check
             results['protection'] = check()

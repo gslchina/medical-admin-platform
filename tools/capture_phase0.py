@@ -23,9 +23,10 @@ ROUTES=[('overview','dashboard','.workspace-stats'),
         ('contacts','contacts','#list-table'),
         ('data','data/exchange','.settings-grid')]
 
-def capture(folder):
+def capture(folder, output=None):
     from playwright.sync_api import sync_playwright
-    output=ROOT/'docs/phase0/screenshots';output.mkdir(parents=True,exist_ok=True)
+    output=Path(output) if output is not None else ROOT/'tools/.cache/phase0/screenshots'
+    output.mkdir(parents=True,exist_ok=True)
     store,ids=build(folder)
     entries=[];browser_errors=[]
     with fixed_clock(),synthetic_server(store) as (_,url),sync_playwright() as pw:
@@ -53,7 +54,7 @@ def capture(folder):
                     page.wait_for_selector(selector)
                     if route.startswith('office/'):
                         page.wait_for_selector('.office-kpi')
-                        page.wait_for_function('!document.querySelector("#content").textContent.includes("正在读取办公事项")')
+                        page.wait_for_function('!document.querySelector("#content").textContent.includes("姝ｅ湪璇诲彇鍔炲叕浜嬮」")')
                     shot(name,'/#'+route)
                 context.close()
         finally:browser.close()
