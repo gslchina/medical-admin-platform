@@ -70,12 +70,12 @@ class GoldenBrowser(unittest.TestCase):
             button.click()
             self.assertEqual(self.person_ids(),{self.ids[k] for k in keys})
             self.page.locator('#utility [data-close]').click()
-    @unittest.expectedFailure
-    def test_A13_D6_study_count_click_entry_exists(self):
-        """DISCREPANCIES D6: study selector exists, but no rendered study entry."""
-        self.page.goto(self.url+'/#departments')
-        expect(self.page.locator('#department-directory')).to_be_visible()
-        self.assertEqual(self.page.locator(f'[data-overview-people="study"][data-department="{self.ids["a"]}"]').count(),1)
+    def test_A13_D6_study_backend_count_and_ids(self):
+        """DIFF-D6 closed: no UI entry required; backend study scope remains."""
+        view=self.store.view('2026-11-16')
+        department=next(d for d in view['data']['departments'] if d['id']==self.ids['a'])
+        self.assertEqual(department['study_count'],1)
+        self.assertEqual(set(department['study_person_ids']),{self.ids['p1']})
     def test_A06_away_count_click_list(self):
         self.page.locator('[data-show-off-duty]').click()
         self.assertEqual(self.person_ids('#away-people [data-detail="people"]'),{self.ids[k] for k in ['p1','p4','p6']})

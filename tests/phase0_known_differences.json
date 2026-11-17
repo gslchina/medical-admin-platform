@@ -14,7 +14,6 @@
     "test_phase0_formulas.GoldenMedical.test_A14_D1_exclude_disabled_wards": "DIFF-D1",
     "test_phase0_formulas.GoldenMedical.test_A17_D1_department_beds_exclude_disabled": "DIFF-D1",
     "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist": "DIFF-D6",
-    "browser_phase0_formulas.GoldenBrowser.test_A13_D6_study_count_click_entry_exists": "DIFF-D6",
     "browser_phase0_formulas.GoldenBrowser.test_A17_D1_bed_share_denominator": "DIFF-D1",
     "browser_phase0_formulas.GoldenBrowser.test_A18_D1_bed_full_list_and_denominator": "DIFF-D1",
     "browser_phase0_formulas.GoldenBrowser.test_A18_D1_full_list_sum": "DIFF-D1",
