@@ -31,7 +31,7 @@
 目标头：
 
 - X-Content-Type-Options: nosniff：阻止类型嗅探。
-- Referrer-Policy：先真实 Chrome 验证 no-referrer 下原生登录 POST 和 JSON POST 的 Origin。若任一出现 Origin: null，保留 same-origin 和现有来源拒绝逻辑，报告证据并由用户更新 Spec；否则改为 no-referrer。
+- Referrer-Policy: same-origin。Chrome 对 no-referrer 下的同源原生表单 POST 发送 Origin: null，会被来源检查拒绝（实测 403），故保留 same-origin；本应用无外链与外部资源，泄露面与 no-referrer 等价。
 - Cache-Control: no-store：保留接口和附件当前行为；静态先保持现状，不引入缓存策略变更。
 - Content-Security-Policy-Report-Only：`default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'`。明确收集报告，不能将未收到网络 report 当作无违规；本地不新增对外报告端点。
 - 最终强制 CSP 使用同一目标策略；不加入 script-src unsafe-inline、unsafe-eval 或整站样式 unsafe-inline。
@@ -87,3 +87,5 @@ PDF 预览专项、图片/TXT、新窗口、原生登录表单、JS 错误、未
 修订先作为 `docs: amend phase1A plan` 单独提交。随后提交 1、提交 2；每笔提交（含修订提交）后完整运行 run_phase0。预期失败 0、已知差异 11、意外通过 0、退出码 0；任何新错误立即停止，即便诊断重跑通过也不继续。
 
 提交 2 后汇报 diff 摘要、逐文件业务源码说明、完整基线、Referrer-Policy 实测、PDF 预览实测、附件格式矩阵、git status、git log -8，然后停止等待用户确认。提交 3、4 尚未授权开工。上述用户修订优先于原计划文字；不得自行更新 Spec。
+
+已确认：提交 3 清理 app.js:193 被现有强制 CSP 拦截的 style 属性后，按职称按钮数字宽度核对视觉；不要求与旧基线逐像素一致，记录实际差异。

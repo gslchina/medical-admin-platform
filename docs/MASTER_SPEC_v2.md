@@ -265,10 +265,12 @@
 
 ### 6.3 Web 安全
 
-- 响应头：CSP（`default-src 'self'`；`script-src 'self'`，无内联脚本；`object-src 'none'`；`base-uri 'none'`；`frame-ancestors 'none'`；`form-action 'self'`；样式尽量不内联，必须保留的列入例外清单；PDF 预览方式须在 CSP 下可用并在计划中说明）、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`、接口 `Cache-Control: no-store`。
+- 响应头：CSP（`default-src 'self'`；`script-src 'self'`，无内联脚本；`object-src 'none'`；`base-uri 'none'`；`frame-ancestors 'none'`；`form-action 'self'`；样式尽量不内联，必须保留的列入例外清单；PDF 预览方式须在 CSP 下可用并在计划中说明）、`X-Content-Type-Options: nosniff`、`Referrer-Policy: same-origin`、接口 `Cache-Control: no-store`。
 - 校验 `Host` 头只接受本机主机名与端口；保留来源检查与写入 token。
 - 附件：`Content-Type` 取自白名单，**不允许 SVG**；下载文件名净化；预览只限 PDF、位图图片、TXT。
 - 输出转义：统一使用 DOM 文本 API 或集中转义函数；对所有用户可见字段做 XSS 载荷测试。
+
+决策理由：Chrome 对 no-referrer 下的同源原生表单 POST 发送 Origin: null，会被来源检查拒绝（实测 403），故保留 same-origin；本应用无外链与外部资源，泄露面与 no-referrer 等价。
 
 ### 6.4 数据与迁移
 
