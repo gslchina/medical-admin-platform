@@ -89,3 +89,18 @@ PDF 预览专项、图片/TXT、新窗口、原生登录表单、JS 错误、未
 提交 2 后汇报 diff 摘要、逐文件业务源码说明、完整基线、Referrer-Policy 实测、PDF 预览实测、附件格式矩阵、git status、git log -8，然后停止等待用户确认。提交 3、4 尚未授权开工。上述用户修订优先于原计划文字；不得自行更新 Spec。
 
 已确认：提交 3 清理 app.js:193 被现有强制 CSP 拦截的 style 属性后，按职称按钮数字宽度核对视觉；不要求与旧基线逐像素一致，记录实际差异。
+
+## 提交 2 最新执行修订（2026-11-17）
+
+- 拆为 2a `security(phase1A): enforce host boundary and safe download names` 与 2b `security(phase1A): validate attachment content and degrade legacy files`。共享 server.py、test_web_security.py 按职责暂存：2a 仅 Host/Origin 与下载名；2b 为附件读取、CSP 测试构造参数及附件测试。只 add 明确路径，不 add -A。
+- Server 增加仅构造参数 csp_mode（observe/enforce）；默认旧策略强制、目标 Report-Only，无环境变量或 CLI 开关。提交 4 切换默认后，若测试不再需要即删除该参数。
+- 新增 tests/security_headers.py 集中调用 Playwright all_headers；HTML、PDF 和鉴权头读取复用。Python 头矩阵继续 http.client。H3 已确认，不启用窄 CSP；只有真实目标策略渲染失败才按预批退路处理。
+- PDF 使用 Python 限时轮询、函数形式 evaluate 读取状态；不在查看器执行字符串求值。验证扩展帧、可见工具栏、页码、正文截图像素；同一服务/PDF 对照 observe。截图与 SHA-256 证据保存 tools/.cache/phase0，不更新基线。
+- CSP 原始记录和归并表每次写 UTC 时间戳新文件，保留文档 URL 和来源帧。chrome-extension 查看器内部事件单独归类、不计应用闸门；同源 PDF 文档仍计入。当前仍是观测阶段，不宣称应用零违规。
+- 按最新授权每笔提交前跑相关新增测试，2b 后跑完整 run_phase0。仅新增测试/工具的技术错误可修复继续并留记录；既有测试、真实行为/安全缺陷仍立即停止。提交 2b 完成后停止，3/4 尚未授权。
+
+## 本轮批准的分类规则与提交 3 节奏
+
+上传、恢复和读取共用 classify_attachment。图片按签名；PDF 标记在前 1024 字节且前缀无 `<`；Office/压缩格式去 BOM/空白后不得以 `<` 开头。TXT/CSV 拒绝开头 ASCII 标签形态，前 256KiB 中间活动标签只降级下载；预览仍要求严格 UTF-8。检测副本处理 UTF-16 BOM 和 NUL 间隔，不修改原始字节。名称禁止路径分隔符、全部 C0/DEL，允许双引号；存量违规名称只降级读取，恢复不受新增安全规则拒绝。
+
+2a 包含 Host/下载名/CSP 构造参数、完整响应头辅助函数与计划；2b 包含统一附件分类、读取接线、附件/PDF测试和 CSP 分类工具。共享文件使用暂存职责片段，完整未提交版本先保存在 tools/.cache/phase0，再恢复工作副本；不使用 add -A。2a 前运行对应测试；2b 后完整闸门成功且无格式误拒，再执行原计划提交 3。提交 3 保留 1920/1440/1280/1024 职称按钮前后截图并按数字宽度检查，完成即停止；提交 4 仍需确认。

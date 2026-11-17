@@ -26,9 +26,19 @@ MAX_BODY=16*1024*1024
 CURRENT_CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"
 TARGET_CSP="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'"
 
+def download_disposition(filename):
+    name=str(filename).replace('\\','/').rsplit('/',1)[-1]
+    name=''.join(c for c in name if ord(c)>=32 and ord(c)!=127).replace('"','_').strip()
+    if name in ('','.','..'):name='attachment'
+    fallback=''.join(c if 32<=ord(c)<127 else '_' for c in name)
+    return 'attachment; filename="'+fallback+'"; filename*=UTF-8\'\''+urllib.parse.quote(name,safe='')
+
 class Server(ThreadingHTTPServer):
     daemon_threads=True
-    def __init__(self,address,store):
+    def __init__(self,address,store,*,csp_mode="observe"):
+        # Commit 4 switches the default; remove this test-only option if no longer needed.
+        if csp_mode not in ("observe","enforce"):raise ValueError("Invalid CSP mode")
+        self.csp_mode=csp_mode
         self.store=store
         self.token=secrets.token_urlsafe(32)
         self.lock=threading.RLock()
@@ -50,7 +60,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options','nosniff')
         # Chrome native form POST sends Origin:null with no-referrer.
         self.send_header('Referrer-Policy','same-origin')
-        self.send_header('Content-Security-Policy',CURRENT_CSP)
+        self.send_header('Content-Security-Policy',TARGET_CSP if self.server.csp_mode=='enforce' else CURRENT_CSP)
         self.send_header('Content-Security-Policy-Report-Only',TARGET_CSP)
         super().end_headers()
     def log_message(self,fmt,*args):
@@ -61,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type',ctype)
         self.send_header('Content-Length',str(len(data)))
-        if filename:self.send_header('Content-Disposition',"attachment; filename*=UTF-8''"+urllib.parse.quote(filename))
+        if filename is not None:self.send_header('Content-Disposition',download_disposition(filename))
         if cookie is not None:
             value=f'{COOKIE}={cookie}; HttpOnly; SameSite=Strict; Path=/'
             if not cookie:value+='; Max-Age=0'
@@ -111,10 +121,11 @@ class Handler(BaseHTTPRequestHandler):
             raise LoginRequired('请先登录，或登录已过期')
     def allowed(self):
         port=self.server.server_port
-        if self.headers.get('Host') not in (f'127.0.0.1:{port}',f'localhost:{port}'):
+        hosts=self.headers.get_all('Host',[])
+        if len(hosts)!=1 or hosts[0] not in (f'127.0.0.1:{port}',f'localhost:{port}'):
             self.send(403,{'error':'只允许本机访问'});return False
-        origin=self.headers.get('Origin')
-        if origin and origin not in (f'http://127.0.0.1:{port}',f'http://localhost:{port}'):
+        origins=self.headers.get_all('Origin',[])
+        if len(origins)>1 or (origins and origins[0] not in (f'http://127.0.0.1:{port}',f'http://localhost:{port}')):
             self.send(403,{'error':'请求来源不匹配'});return False
         return True
     def do_GET(self):
