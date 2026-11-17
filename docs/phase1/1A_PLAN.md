@@ -1,6 +1,6 @@
-# Phase 1A 实施计划（待确认，未实施）
+# Phase 1A 实施计划（已批准修订；本轮限提交 1、2）
 
-日期：2026-11-17。依据 MASTER_SPEC_v2.md §6.3、§7 的 1A、§8，以及同目录 1A_AUDIT.md。用户确认前停止在本文；本计划不授权开始实施。
+日期：2026-11-17。依据 MASTER_SPEC_v2.md §6.3、§7 的 1A、§8，以及同目录 1A_AUDIT.md。用户已批准实施，本轮仅授权修订提交、提交 1 与提交 2；提交 2 验证后停止，提交 3、4 需再次确认。
 
 ## 目标、范围与不变项
 
@@ -26,12 +26,12 @@
 
 ## 提交 1：响应头一致性与 CSP Report-Only 观测
 
-统一 send、login_redirect 与适用协议错误的响应头。保留当前强制 CSP，不把当前防护降为只有 Report-Only；额外增加目标策略的 Content-Security-Policy-Report-Only，并在测试中区分 disposition=enforce/report。
+统一 send、303 login_redirect 与所有标准库错误分支的 nosniff/CSP；无法覆盖的分支须逐项说明。保留当前强制 CSP，不把当前防护降为只有 Report-Only；额外增加目标策略的 Content-Security-Policy-Report-Only，并在测试中区分 disposition=enforce/report。
 
 目标头：
 
 - X-Content-Type-Options: nosniff：阻止类型嗅探。
-- Referrer-Policy: no-referrer：符合 §6.3，避免从本地页泄露 URL。
+- Referrer-Policy：先真实 Chrome 验证 no-referrer 下原生登录 POST 和 JSON POST 的 Origin。若任一出现 Origin: null，保留 same-origin 和现有来源拒绝逻辑，报告证据并由用户更新 Spec；否则改为 no-referrer。
 - Cache-Control: no-store：保留接口和附件当前行为；静态先保持现状，不引入缓存策略变更。
 - Content-Security-Policy-Report-Only：`default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'`。明确收集报告，不能将未收到网络 report 当作无违规；本地不新增对外报告端点。
 - 最终强制 CSP 使用同一目标策略；不加入 script-src unsafe-inline、unsafe-eval 或整站样式 unsafe-inline。
@@ -45,13 +45,15 @@
 
 Host 沿用现有两个明确主机名加实际 server.server_port 的白名单；拒绝缺失/重复 Host、逗号/空格/控制字符、userinfo、错误端口、外域和 IPv6 等未授权形式，统一 403。端口 0 测试必须读取绑定后的 server_port，不能将 `localhost:0` 放行。有效 Host 配非本机 Origin 继续 403；保留合法无 Origin 客户端和现有写入 token/原生 _token 流程。测试 POST 原生表单和 JSON、GET 及附件分支。
 
-附件保留 PDF、位图、TXT/CSV、Office、压缩包既有上传白名单，不引入任意扩展；SVG 按扩展名和内容双重拒绝，内容扫描在 base64 解码后进行，覆盖 BOM、空白、XML 声明、大小写、注释及 .png/.txt 等伪装扩展。使用标准库进行受限检查，不解析外部实体、不解压任意归档；位图/PDF/ZIP 等做相应签名一致性验证。TXT 使用严格 UTF-8 解码并拒绝 SVG/HTML 活动文档伪装。明确签名校验只是类型边界，不宣称为杀毒或 Office 宏扫描。对老式 Office/压缩包支持矩阵逐项列测试，不因检查不足而静默剔除原有合法格式。
+附件保留既有扩展白名单；SVG 扩展名及明显 SVG/HTML/脚本文本内容双重拒绝，覆盖 BOM、空白、XML 声明、大小写、注释变体。TXT/CSV 不强制 UTF-8：GBK 等编码可上传下载；只有严格 UTF-8 解码成功的合法 TXT 才内联预览，CSV 保持下载。
 
-区分“新写入验证”与“既有文件安全读取”：上传/恢复不得绕过验证，历史不合规文件不删除、不改库、不升级 schema；下载时重新分类，不合规/未知内容强制 `application/octet-stream` + `Content-Disposition: attachment`，即使 view=1 也不能预览。合法预览仅限 PDF、PNG/JPEG/WEBP/GIF、UTF-8 TXT，所有响应 nosniff。恢复含不合规文件时必须明确拒绝并保持原库不变，或经确认采用兼容降级读取；不得静默丢弃附件。
+仅预览类型要求正向签名：PDF 的 %PDF- 出现在前 1024 字节内；PNG/JPEG/WEBP/GIF 签名一致。Office/ZIP/7Z/RAR 不要求正向签名，仅拒绝明显活动文本伪装。测试使用真实形态最小 docx/xlsx、旧 doc/xls/ppt（OLE 头）、空 ZIP、GBK TXT/CSV、少量前置字节的有效 PDF；发现合法格式误拒立即停止报告。
+
+恢复采用兼容降级读取：新上传执行新校验；恢复不因新增内容、签名或文件名规则拒绝历史附件。保留原有完整性/关联校验，不改库、不升级 schema、不清洗历史名称或内容；含历史不合规附件的备份必须可恢复，原始字节和 SHA-256 一致。每次读取重新分类，不合规/未知文件强制 application/octet-stream + attachment，即使 view=1 也不可预览。补充真实 HTTP 恢复及字节一致性测试。
 
 下载名集中净化：处理 /、反斜线、引号、CR/LF、NUL、全部 C0/DEL 控制符，去除路径语义，空名给稳定回退；生成受限 ASCII `filename="..."` 与 RFC 5987 `filename*=UTF-8''...`，百分号编码显式 safe=''。保留中文显示，不能由净化改写数据库原始名称。覆盖附件、报表、备份下载所有入口，并验证头注入载荷。
 
-PDF 策略：沿用 office.js:84 的同源新窗口顶层原生预览，不新增 object/embed，也不先改成 iframe。专门使用结构有效的合成 PDF，在目标 object-src none 下验证实际 Chrome 原生阅读、下载和鉴权；不能用 `%PDF` 字符串或只检查 HTTP 200 代替预览验收。若浏览器原生 PDF 受目标策略限制，先报告证据与替代方案让用户确认；不得放开 object-src、引入在线 viewer 或静默取消预览功能。
+PDF 策略：沿用 office.js:84 的同源新窗口顶层原生预览，不新增 object/embed，也不先改成 iframe。专门使用结构有效的合成 PDF，在目标 object-src none 下验证实际 Chrome 原生阅读、下载和鉴权；不能用 `%PDF` 字符串或只检查 HTTP 200 代替预览验收。用户预批退路：如真实 Chrome 原生 PDF 在目标 object-src none 下不可用，仅 view=1 的合法 PDF 响应允许专用窄 CSP，去掉 object-src none 而保留其他指令；页面响应保持目标策略。不引入在线 viewer，不取消预览。必须用结构有效的合成 PDF 验证真实预览、下载和未登录鉴权并附证据。
 
 ## 提交 3：输出上下文与内联样式清理
 
@@ -80,6 +82,8 @@ PDF 预览专项、图片/TXT、新窗口、原生登录表单、JS 错误、未
 
 每笔独立提交，保留前一版本与 diff；本任务 git 授权未包含 revert，若需回退，先申请后用新的反向提交恢复对应源码，不 reset/rebase/amend、不删标签、不动业务数据。所有恢复/导入实验只用临时库；不在正式库试验。
 
-## 审批点
+## 已批准节奏与停止点
 
-请用户确认本计划及 PDF 不兼容时的停点、附件内容验证/恢复兼容策略，再开始任何 medical_admin 或测试改动。本次仅交付审计与计划，停止于此。
+修订先作为 `docs: amend phase1A plan` 单独提交。随后提交 1、提交 2；每笔提交（含修订提交）后完整运行 run_phase0。预期失败 0、已知差异 11、意外通过 0、退出码 0；任何新错误立即停止，即便诊断重跑通过也不继续。
+
+提交 2 后汇报 diff 摘要、逐文件业务源码说明、完整基线、Referrer-Policy 实测、PDF 预览实测、附件格式矩阵、git status、git log -8，然后停止等待用户确认。提交 3、4 尚未授权开工。上述用户修订优先于原计划文字；不得自行更新 Spec。
