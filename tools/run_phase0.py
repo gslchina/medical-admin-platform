@@ -56,6 +56,37 @@ def collect(pattern):
                         seen.add(test.id()); suite.addTest(test)
     return suite
 
+class TrackingResult(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.executed = set()
+    def startTest(self, test):
+        self.executed.add(test.id())
+        super().startTest(test)
+
+def classify(results, registry, full_run):
+    known = registry['knownFailures']
+    expected = registry['expectedFailures']
+    registered = set(known) | set(expected)
+    rows = [v for v in results.values() if isinstance(v, dict)]
+    failures = {t for v in rows for t, _ in v.get('failures', [])}
+    errors = {t for v in rows for t, _ in v.get('errors', [])}
+    expected_failed = {t for v in rows for t in v.get('expectedFailures', [])}
+    unexpected = {t for v in rows for t in v.get('unexpectedSuccesses', [])}
+    executed = {t for v in rows for t in v.get('executed', [])}
+    skipped = {t for v in rows for t, _ in v.get('skipped', [])}
+    missing = (registered - executed) | (registered & skipped) if full_run else set()
+    unexpected.update((registered & executed) - failures - errors - expected_failed - skipped)
+    unregistered = (failures - set(known)) | errors | (expected_failed - set(expected))
+    classification = dict(knownFailures={t: known[t] for t in sorted(failures & set(known))},
+        expectedFailures=sorted(expected_failed & set(expected)),
+        unregisteredFailures=sorted(unregistered), unexpectedSuccesses=sorted(unexpected),
+        missingRegisteredTests=sorted(missing))
+    exit_code = int(bool(unregistered or unexpected or missing) or any(
+        v.get('exitCode', 0) or v.get('pageErrors') or v.get('blocked') for v in rows))
+    return classification, exit_code
+
+
 def main():
     global REPORT
     parser = argparse.ArgumentParser()
@@ -117,8 +148,8 @@ def main():
                 with (REPORT/(pattern.replace('*','all')+'.log')).open('w', encoding='utf-8') as log:
                     from phase0_support import offset_clock
                     with offset_clock():
-                        result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
-                results[pattern] = dict(tests=result.testsRun, failures=[(t.id(),s) for t,s in result.failures],
+                        result = unittest.TextTestRunner(stream=log, verbosity=2, resultclass=TrackingResult).run(suite)
+                results[pattern] = dict(tests=result.testsRun, executed=sorted(result.executed), failures=[(t.id(),s) for t,s in result.failures],
                     errors=[(t.id(),s) for t,s in result.errors],
                     expectedFailures=[t.id() for t,s in result.expectedFailures],
                     unexpectedSuccesses=[t.id() for t in result.unexpectedSuccesses],
@@ -146,24 +177,21 @@ def main():
     results['timezone'] = '+08:00'
     results['clockPolicy'] = 'legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00'
     registry=json.loads((ROOT/'tests/phase0_known_differences.json').read_text(encoding='utf-8'))
-    known=registry['knownFailures']
-    expected=registry['expectedFailures']
-    observed={t for v in results.values() if isinstance(v,dict) for key in ('failures','errors') for t,_ in v.get(key,[])}
-    observed_expected={t for v in results.values() if isinstance(v,dict) for t in v.get('expectedFailures',[])}
-    unexpected={t for v in results.values() if isinstance(v,dict) for t in v.get('unexpectedSuccesses',[])}
-    executed=set()
-    for pattern in patterns:
-        suite=collect(pattern)
-        executed.update(t.id() for t in suite if (args.suite!='existing' or 'phase0' not in t.__class__.__module__) and (not args.match or args.match in t.id()))
-    unexpected.update((set(known)|set(expected)) & executed - observed - observed_expected)
-    unregistered=(observed-set(known)) | (observed_expected-set(expected))
-    results['classification']=dict(knownFailures={t:known[t] for t in sorted(observed & set(known))},
-        expectedFailures=sorted(observed_expected & set(expected)),unregisteredFailures=sorted(unregistered),unexpectedSuccesses=sorted(unexpected))
-    print('SUMMARY failures:',len(unregistered),'known differences:',len(observed & set(known))+len(observed_expected & set(expected)), 'unexpected successes:',len(unexpected),flush=True)
+    classification, exit_code = classify(results, registry,
+        args.suite == 'all' and args.part == 'all' and not args.match)
+    results['classification'] = classification
+    print('SUMMARY failures:',len(classification['unregisteredFailures']),
+          'known differences:',len(classification['knownFailures'])+len(classification['expectedFailures']),
+          'unexpected successes:',len(classification['unexpectedSuccesses']),
+          'missing registered tests:',len(classification['missingRegisteredTests']),flush=True)
+    if classification['unexpectedSuccesses']:
+        print('意外通过，需复核:', ', '.join(classification['unexpectedSuccesses']),flush=True)
+    if classification['missingRegisteredTests']:
+        print('核验缺失:', ', '.join(classification['missingRegisteredTests']),flush=True)
     suffix = '' if args.part == 'all' else '-'+args.part
     if args.match:suffix+='-matched'
     (REPORT/('RESULTS-'+args.suite+suffix+'.json')).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
-    return int(bool(unregistered or unexpected) or any(v.get('exitCode',0) or v.get('pageErrors') or v.get('blocked') for v in results.values() if isinstance(v,dict)))
+    return exit_code
 
 
 if __name__ == '__main__':
