@@ -20,6 +20,8 @@
 - 不修改 `tools/check_phase0.py`、`docs/phase0/APPROVED_TEST_CHANGES.json` 及任何受哈希锁定的测试文件，除非用户在本次任务中明确授权，并逐处列出 diff 与依据。
 - 不把 `tools/run_phase0.py` 等命令的运行产物写回已提交的基线目录 `docs/phase0/`；需要更新基线时必须显式使用更新基线的开关并经用户确认。
 
+- 本仓库文本统一为 UTF-8；读写文本必须显式指定 `encoding="utf-8"`（PowerShell 读取指定 `-Encoding utf8`），禁止依赖系统默认编码或使用 Set-Content／Out-File 默认编码写文件。不得改变受哈希锁定测试文件的任何字节，包括换行。
+
 ## 3. 工作方式
 
 1. **先计划后实施。** 每个任务第一步只输出计划：要改什么、不改什么、涉及文件、风险、验证方式。**等用户确认后才改代码。**
