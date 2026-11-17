@@ -57,12 +57,19 @@ def collect(pattern):
     return suite
 
 class TrackingResult(unittest.TextTestResult):
+    diagnostics = None
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.executed = set()
     def startTest(self, test):
         self.executed.add(test.id())
         super().startTest(test)
+    def addError(self, test, err):
+        super().addError(test, err)
+        if self.diagnostics: self.diagnostics.capture(test, err, 'error')
+    def addFailure(self, test, err):
+        super().addFailure(test, err)
+        if self.diagnostics: self.diagnostics.capture(test, err, 'failure')
 
 def classify(results, registry, full_run):
     known = registry['knownFailures']
@@ -102,6 +109,10 @@ def main():
     os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
     os.environ['TZ'] = 'Asia/Shanghai'
     os.environ.setdefault('CHROMIUM_PATH', r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+    from phase0_diagnostics import Diagnostics
+    registry=json.loads((ROOT/'tests/phase0_known_differences.json').read_text(encoding='utf-8'))
+    diagnostics = Diagnostics(registry)
+    TrackingResult.diagnostics = diagnostics
     results = {}
     with tempfile.TemporaryDirectory(prefix='medical-phase0-') as sandbox:
         os.environ['TMP'] = os.environ['TEMP'] = sandbox
@@ -118,7 +129,7 @@ def main():
                     kw['path'] = str(Path(sandbox)/Path(kw['path']).name)
                 return original(obj, *a, **kw)
             return screenshot
-        with patch.object(Browser, 'new_context', context), \
+        with diagnostics.timing(), patch.object(Browser, 'new_context', context), \
              patch.object(Page, 'screenshot', screenshot_wrapper(Page.screenshot)), \
              patch.object(Locator, 'screenshot', screenshot_wrapper(Locator.screenshot)):
             if args.smoke_only:
@@ -158,6 +169,8 @@ def main():
                 print(pattern, 'tests', result.testsRun, 'passed', passed, 'failures', len(result.failures),
                       'errors', len(result.errors), 'knownExpected', len(result.expectedFailures),
                       'unexpectedSuccesses',len(result.unexpectedSuccesses), flush=True)
+            with offset_clock():
+                diagnostics.finish(REPORT)
             if args.suite in ('existing','all') and args.part == 'all':
                 for name, command in [('node',['node','--test','tests/search.test.js']),
                                       ('smoke',[sys.executable,'-B',__file__,'--smoke-only'])]:
