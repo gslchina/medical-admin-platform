@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import re
 import uuid
 from datetime import date,datetime
 from pathlib import PurePosixPath
@@ -10,6 +11,44 @@ from .db import ValidationError,Conflict,iso
 LIMIT=10*1024*1024
 TYPES={'.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.txt':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8','.doc':'application/msword','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.xls':'application/vnd.ms-excel','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.ppt':'application/vnd.ms-powerpoint','.pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','.zip':'application/zip','.7z':'application/x-7z-compressed','.rar':'application/vnd.rar'}
 FIELDS='id,item,department,name,note,reported,uploaded,mime,size,sha256'
+
+def classify_attachment(name,mime,content):
+ """One upload/read/restore classification; legacy rejection becomes download only."""
+ download=(False,'application/octet-stream',False)
+ if not isinstance(name,str) or not 1<=len(name)<=180:return download
+ if any(c in '/\\' or ord(c)<32 or ord(c)==127 for c in name):return download
+ ext=PurePosixPath(name).suffix.lower()
+ if ext not in TYPES or mime!=TYPES[ext]:return download
+ if not isinstance(content,bytes):return download
+ if ext in ('.png','.jpg','.jpeg','.gif','.webp'):
+  signatures={'.png':content.startswith(b'\x89PNG\r\n\x1a\n'),
+   '.jpg':content.startswith(b'\xff\xd8\xff'),'.jpeg':content.startswith(b'\xff\xd8\xff'),
+   '.gif':content.startswith((b'GIF87a',b'GIF89a')),
+   '.webp':content.startswith(b'RIFF') and content[8:12]==b'WEBP'}
+  return (True,mime,True) if signatures[ext] else download
+ if ext=='.pdf':
+  marker=content[:1024].find(b'%PDF-')
+  return (True,mime,True) if marker>=0 and b'<' not in content[:marker] else download
+ # Normalize only the inspection copy; never alter stored/downloaded bytes.
+ prefix=content[:256*1024]
+ encoding='utf-8-sig'
+ if prefix.startswith((b'\xff\xfe\x00\x00',b'\x00\x00\xfe\xff')):encoding='utf-32'
+ elif prefix.startswith((b'\xff\xfe',b'\xfe\xff')):encoding='utf-16'
+ text=prefix.decode(encoding,errors='replace').replace('\x00','').lstrip('\ufeff').lstrip()
+ if ext not in ('.txt','.csv'):
+  return download if text.startswith('<') else (True,mime,False)
+ if re.match(r'<[a-z!?/]',text,re.I):return download
+ if re.search(r'<(?:script|svg|iframe|object|embed|html)',text,re.I):
+  return True,'application/octet-stream',False
+ try:content.decode('utf-8')
+ except UnicodeDecodeError:return True,'application/octet-stream',False
+ return True,mime,ext=='.txt'
+
+
+def response_type(file,view=False):
+ _,mime,preview=classify_attachment(file['name'],file['mime'],file['content'])
+ return mime,bool(view and preview)
+
 class Attachments:
  def __init__(self,store):self.store=store
  @staticmethod
@@ -22,11 +61,11 @@ class Attachments:
    row=c.execute('SELECT * FROM office_files WHERE id=?',(file_id,)).fetchone() if self.exists(c) else None
    if not row:raise ValidationError('附件不存在或已删除')
    return dict(row)
- def validate(self,meta,content,items):
-  if not isinstance(meta['name'],str) or not 1<=len(meta['name'])<=180 or any(x in meta['name'] for x in ['/', '\\', '\r','\n','\x00']):raise ValidationError('文件名无效或过长')
-  ext=PurePosixPath(meta['name']).suffix.lower()
-  if ext not in TYPES or meta['mime']!=TYPES[ext]:raise ValidationError('不支持该文件类型，请使用PDF、Office文档、图片、文本或压缩包')
+ def validate(self,meta,content,items,restoring=False):
+  if not isinstance(meta['name'],str) or not 1<=len(meta['name'])<=180 or not isinstance(meta['mime'],str):raise ValidationError('文件名无效或过长')
   if not isinstance(content,bytes) or not 0<len(content)<=LIMIT or meta['size']!=len(content) or meta['sha256']!=hashlib.sha256(content).hexdigest():raise ValidationError('附件为空、超过10MB或校验失败')
+  accepted,_,_=classify_attachment(meta['name'],meta['mime'],content)
+  if not restoring and not accepted:raise ValidationError('附件名称、内容或类型不符合安全规则')
   if not isinstance(meta['note'],str) or len(meta['note'])>1000:raise ValidationError('附件备注最多1000字')
   iso(meta['reported'])
   try:datetime.fromisoformat(meta['uploaded'])
@@ -64,5 +103,5 @@ class Attachments:
   self.create(dest);dest.execute('DELETE FROM office_files')
   if self.exists(source):
    for row in source.execute('SELECT '+FIELDS+',content FROM office_files'):
-    meta=dict(row);content=meta.pop('content');self.validate(meta,content,items)
+    meta=dict(row);content=meta.pop('content');self.validate(meta,content,items,restoring=True)
     dest.execute('INSERT INTO office_files VALUES(?,?,?,?,?,?,?,?,?,?,?)',tuple(meta[k] for k in FIELDS.split(','))+(content,))

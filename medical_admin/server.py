@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
 from .db import Store, ValidationError, Conflict, ClosingConnection
-from .attachments import Attachments
+from .attachments import Attachments, response_type
 from .office import Office
 from .schema import is_employed, SCHEMAS
 from .excel import workbook, preview, report
@@ -140,8 +140,9 @@ class Handler(BaseHTTPRequestHandler):
                     self.require_login()
                 if path=='/api/bootstrap':return self.send(200,dict(schemas=SCHEMAS,token=self.server.token))
                 if path=='/api/office/file':
-                    file=Attachments(store).get(q.get('id',''));mime=file['mime']
-                    if q.get('view')=='1' and mime in ('application/pdf','image/png','image/jpeg','image/webp','image/gif','text/plain; charset=utf-8'):
+                    file=Attachments(store).get(q.get('id',''))
+                    mime,inline=response_type(file,q.get('view')=='1')
+                    if inline:
                         return self.send(200,file['content'],mime)
                     return self.send(200,file['content'],mime,file['name'])
                 if path=='/api/office':return self.send(200,Office(store).read())

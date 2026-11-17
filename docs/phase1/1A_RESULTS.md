@@ -15,3 +15,17 @@ Chrome 157.0.8103.52、临时合成服务真实请求实测：响应使用 no-re
 定向响应头测试先复现缺失 Report-Only、303/标准库错误缺失 nosniff，再实现并通过；这属于新增覆盖的实施前红灯，不是全量运行出现的新回归。
 
 提交 1 定向验证：3 项 HTTP 安全测试通过，1 项真实 Chrome Origin 对照通过；Phase 1 保护核验通过，模拟 medical_admin/db.py 越界被拒。CSP 观测为已有 style-src-attr 事件，尚未执行提交 3 的清理或提交 4 的强制升级。
+
+## 提交 2a / 2b 本轮证据（2026-11-17）
+
+2a：0839910；Host/下载名/CSP 参数专项 5 项通过。共享 server.py 和 test_web_security.py 将完整内容保存在忽略缓存后，暂存仅对应职责内容，提交后恢复完整工作副本；未使用 add -A。
+
+2b 提交前：11 项 HTTP/附件安全测试通过，3 项 Chrome 测试通过。84 个绕过组合（12 家族 × png/txt/csv/doc/docx/zip/pdf）全部拒绝。格式矩阵 16 个样本、15 种扩展名：docx/xlsx/doc/xls/ppt/zip/7z/rar/txt/csv/jpg/webp/pdf/png/gif；PDF 两个样本。JPEG 为标准库构造基线灰度编码，WEBP 为标准库拼装 RIFF/VP8；真实 Chrome 各解码为 1×1。OLE 与 7z/rar 是头部形态样本，不声称是完整办公文档/档案编辑器兼容测试。
+
+合法普通 `<草稿>` 文本、GBK CSV/TXT 和带双引号名称接受；文本中段活动标签只下载；C0/DEL/路径名拒绝；PDF 前缀含 `<` 拒绝。历史 SVG 以及合法 PDF 配非法路径/C0/DEL 名称可经 HTTP 备份恢复，数据库原名、内容和 SHA-256 不变，读取均 octet-stream+attachment。
+
+PDF 强制与观察模式分别检查 HTML/PDF 完整 all_headers、扩展帧、工具栏、1 / 1 页码、合成正文（两者深色像素 1191）、下载字节与 SHA-256；未登录两种模式分别 401，并核对对应完整 CSP。未启用窄 CSP。证据为缓存 pdf-enforce.png、pdf-observe.png、pdf-evidence.json、pdf-auth-evidence.json、attachment-matrix.json、bypass-matrix.json、legacy-restore.json。
+
+CSP 归档 20261117T055540.601220Z.json：app.js:292 的 style-src-attr，应用主帧 enforce 15、report 15；模板位于 app.js:193。无 script-src 或查看器内部事件。旧的两条空来源:4 script-src 来自测试字符串求值；已改为函数 evaluate + Python 轮询。每次运行 UTC 时间戳保留原始文档 URL、来源帧和归并文件，扩展内部不计应用统计，同源 PDF 仍计入。提交 4 前仍只观测。
+
+测试技术修复记录：不用 wait_for_function 字符串求值；轮询使用 Playwright 等待以处理帧事件；明确 viewer-toolbar 避免重复 ID；Shadow DOM 页码用函数读取；下载使用同源下载端点而非隐藏 SVG 图标；截图返回字节直接写缓存，避免基线运行器临时路径回收。PDF 无真实渲染失败；不放宽 CSP。
