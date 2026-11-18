@@ -99,3 +99,31 @@ class ContactsV2(unittest.TestCase):
                     self.assertEqual(response.status,400)
                     self.assertEqual(self.store.current(self.now),before)
                     self.assertEqual(self.store.history('contacts',identity),history)
+
+    def test_future_contact_editor_has_terminal_state_and_deadline(self):
+        from datetime import timedelta
+        future=(bw.date.today()+timedelta(days=10)).isoformat()
+        identity=self.save('contacts',dict(name='合成未来联系人',kind='公用',status='启用',phone='00123'),future)
+        self.page.goto(self.url+'/#contacts');self.page.reload()
+        self.assertEqual(self.page.locator(f'[data-contact-row="{identity}"]').count(),0)
+        bw.WorkflowBrowser.asof(self,future)
+        self.page.locator(f'[data-contact-row="{identity}"] .contact-name').click()
+        self.page.locator('#detail [data-edit=contacts]').click()
+        expect(self.page.locator('#editor')).to_be_visible()
+        expect(self.page.locator('#form-error')).to_have_text('该日期尚无此记录，请核对生效日期。')
+        self.assertNotIn('读取',self.page.locator('#edit-title').inner_text())
+        self.assertNotEqual(self.page.locator('#editor').get_attribute('aria-busy'),'true')
+        self.assertEqual(self.store.history('contacts',identity)[0]['effective'],future)
+        self.page.keyboard.press('Escape')
+        # A hung baseline request must end visibly within five seconds.
+        pending=[]
+        self.page.route('**/api/state?*',lambda route:pending.append(route))
+        self.page.locator('[data-new=contacts]').first.click()
+        expect(self.page.locator('#form-error')).to_contain_text('超时',timeout=5000)
+        retry=self.page.locator('#form-fields button')
+        expect(retry).to_have_text('重试')
+        self.assertNotEqual(self.page.locator('#editor').get_attribute('aria-busy'),'true')
+        for route in pending: route.abort()
+        self.page.unroute('**/api/state?*')
+        retry.click()
+        expect(self.page.locator('#editor [name=name]')).to_be_visible()

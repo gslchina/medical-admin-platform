@@ -736,12 +736,13 @@ async function openEditor(k,id=null,preset={},options={}){
  const sequence=++editorSequence,effective=preset._effective||today();
  if(k==='contacts'){editorDirty=false;editorContext=null;}
  contactsUI.beginEditor(k);
- let loaded;try{loaded=await loadEditorBaseline(k,id,effective);}catch(error){
+ let loaded;try{loaded=await (k==='contacts'?contactsUI.withDeadline(loadEditorBaseline(k,id,effective)):loadEditorBaseline(k,id,effective));
+  if(id&&!loaded.row&&!options.correction)throw Error('该日期尚无此记录，请核对生效日期。');
+ }catch(error){
   if(k==='contacts'&&sequence===editorSequence){contactsUI.editorError(error,()=>openEditor(k,id,preset,options));return;}
   throw error;
  }if(sequence!==editorSequence)return;
  contactsUI.editorReady();
- if(id&&!loaded.row&&!options.correction)throw Error('该日期尚无此记录，请核对生效日期。');
  editEntity=k;editId=id;editorDirty=false;
  const defaults={count_mode:'床位明细',status:k==='people'?'在职':['rotations','activities'].includes(k)?'有效':'启用',kind:k==='activities'?'请假':'个人',off_duty:'脱岗',category:k==='people'?'医生':'临床'};
  editorContext={entity:k,id,effective,view:loaded.view,row:loaded.row,baseline:loaded.row||{},revision:loaded.view.revision,correction:options.correction||null,advanced:preset._advanced,compact:k==='people'&&!!id&&!options.correction&&!options.full,personChange:k==='people'&&id&&!options.correction&&!options.full&&personChangeModes[options.personChange]?options.personChange:'',defaults,loading:false,fingerprint:''};

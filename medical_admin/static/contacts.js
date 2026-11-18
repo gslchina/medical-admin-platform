@@ -12,8 +12,9 @@ export function createContactsUI(ctx) {
   remember();$('#detail').close();$('#edit-title').textContent='读取通讯录资料…';$('#form-fields').replaceChildren();$('#form-error').textContent='';
   editor.querySelector('[type=submit]').disabled=true;editor.setAttribute('aria-busy','true');ctx.showDialog(editor);
  }
+ async function withDeadline(request){let timer;try{return await Promise.race([request,new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('读取超时，请重试。')),4500);})]);}finally{clearTimeout(timer);}}
  function editorReady(){$('#editor').removeAttribute('aria-busy');}
- function editorError(error,retry){editorReady();$('#form-error').textContent=error.message;const b=document.createElement('button');b.type='button';b.textContent='重试';b.addEventListener('click',retry);$('#form-fields').replaceChildren(b);}
+ function editorError(error,retry){editorReady();$('#edit-title').textContent='无法打开通讯录编辑';$('#form-error').textContent=error.message;const b=document.createElement('button');b.type='button';b.textContent='重试';b.addEventListener('click',retry);$('#form-fields').replaceChildren(b);}
  function beginDetail(entity){const d=$('#detail');remember();drawer(d,entity==='contacts');d.querySelector(':scope > .dialog-foot')?.remove();}
  function detailReady(entity){if(entity!=='contacts')return;const foot=$('#detail-content > .dialog-foot');if(foot)$('#detail').append(foot);}
  function enhanceSearch(target,rows){
@@ -40,5 +41,5 @@ export function createContactsUI(ctx) {
   if(focusedSort)target.querySelector('[data-sort="'+CSS.escape(focusedSort)+'"]')?.focus({preventScroll:true});
   for(const row of target.querySelectorAll('[data-contact-row]')){const open=()=>{row.focus();ctx.detail(row.dataset.contactEntity,row.dataset.contactRow);};row.addEventListener('click',e=>{if(!e.target.closest('button,a,input,select'))open();});row.addEventListener('keydown',e=>{if(e.target===row&&['Enter',' '].includes(e.key)){e.preventDefault();open();}});}
  }
- return {enhanceSearch,mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
+ return {withDeadline,enhanceSearch,mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
 }
