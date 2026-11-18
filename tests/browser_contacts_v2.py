@@ -11,6 +11,34 @@ class ContactsV2(unittest.TestCase):
     save = bw.WorkflowBrowser.save
     submit = bw.WorkflowBrowser.submit
 
+
+    def test_visual_polish_edges_headers_copy_hint_and_radius(self):
+        identity=self.save('contacts',dict(name='合成对齐联系人',kind='公用',department=self.a,phone='0012345678',status='启用'),self.old)
+        self.page.goto(self.url+'/#contacts');self.page.reload()
+        row=self.page.locator(f'[data-contact-row="{identity}"]')
+        expect(row).to_be_visible()
+        for width in (1920,1024):
+            with self.subTest(width=width):
+                self.page.set_viewport_size(dict(width=width,height=1080))
+                edges=self.page.evaluate("""()=>{const x=s=>document.querySelector(s).getBoundingClientRect().x;
+                    const inset=s=>{const e=document.querySelector(s);return e.getBoundingClientRect().x+parseFloat(getComputedStyle(e).paddingLeft)};
+                    return {title:x('#page-title'),crumb:x('#breadcrumb'),footer:inset('footer')};}""")
+                self.assertAlmostEqual(edges['title'],edges['crumb'],delta=1)
+                self.assertAlmostEqual(edges['title'],edges['footer'],delta=1)
+        with self.subTest(part='headers'):
+            expect(self.page.locator('#list-table th').nth(0)).to_have_text('名称／联系人／类型')
+            expect(self.page.locator('#list-table th').nth(2)).to_have_text('主号／分机')
+        phone=row.locator('.phone').first
+        expect(phone).to_have_attribute('aria-label','复制主号 0012345678')
+        for action in ('hover','focus'):
+            with self.subTest(part='copy-hint',action=action):
+                getattr(phone,action)()
+                self.assertEqual(phone.evaluate("e=>getComputedStyle(e,'::after').content"),'"点击复制"')
+                self.assertEqual(phone.evaluate("e=>getComputedStyle(e,'::after').visibility"),'visible')
+        row.locator('.contact-name').click()
+        expect(self.page.locator('#detail')).to_be_visible()
+        self.assertEqual(self.page.locator('#detail').evaluate('e=>getComputedStyle(e).borderTopLeftRadius'),'16px')
+
     def test_ledger_drawer_geometry_focus_and_dirty_cancel(self):
         identity=self.save('contacts',dict(name='合成药房',kind='公用',department=self.a,phone='0012345678',short_phone='0012',extra='夜间 0099',status='启用',notes='合成资料'),self.old)
         self.page.goto(self.url+'/#contacts');self.page.reload()
