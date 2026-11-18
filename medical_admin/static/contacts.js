@@ -2,10 +2,17 @@
 export function createContactsUI(ctx) {
  const $=s=>document.querySelector(s), esc=ctx.esc;
  let kind='',returnFocus=null,matchView=null,matchQuery='',matchIds=new Set();
- function remember(){if(!document.activeElement?.closest('dialog'))returnFocus=document.activeElement;}
+ function remember(){const active=document.activeElement;if(active?.closest('dialog'))return;const row=active?.closest('[data-contact-row]');returnFocus={id:row?.dataset.contactRow,creating:active?.matches('[data-new=contacts]'),element:row?null:active};}
+ function restoreFocus(){
+  if(document.querySelector('dialog[open]')||!returnFocus)return;
+  const row=returnFocus.id?$('#list-table [data-contact-row="'+CSS.escape(returnFocus.id)+'"]'):null;
+  const fallback=returnFocus.creating?$('#actions [data-new=contacts]'):$('#search')||$('#actions [data-new=contacts]');
+  (row||(!returnFocus.id&&returnFocus.element?.isConnected?returnFocus.element:fallback))?.focus({preventScroll:true});
+ }
+ function saved(id,creating){returnFocus={id,creating};restoreFocus();}
  function drawer(dialog,enabled){
   dialog.classList.toggle('entity-drawer',enabled);
-  if(!dialog.dataset.drawerBound){dialog.dataset.drawerBound='true';dialog.addEventListener('close',()=>queueMicrotask(()=>{if(dialog.classList.contains('entity-drawer')&&!document.querySelector('dialog[open]')&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}));}
+  if(!dialog.dataset.drawerBound){dialog.dataset.drawerBound='true';dialog.addEventListener('close',()=>queueMicrotask(()=>{if(dialog.classList.contains('entity-drawer'))restoreFocus();}));}
  }
  function beginEditor(entity){
   const editor=$('#editor');drawer(editor,entity==='contacts');if(entity!=='contacts')return;
@@ -52,5 +59,5 @@ export function createContactsUI(ctx) {
   if(focusedSort)target.querySelector('[data-sort="'+CSS.escape(focusedSort)+'"]')?.focus({preventScroll:true});
   for(const row of target.querySelectorAll('[data-contact-row]')){const open=()=>{row.focus();ctx.detail(row.dataset.contactEntity,row.dataset.contactRow);};row.addEventListener('click',e=>{if(!e.target.closest('button,a,input,select'))open();});row.addEventListener('keydown',e=>{if(e.target===row&&['Enter',' '].includes(e.key)){e.preventDefault();open();}});}
  }
- return {loadHistory,withDeadline,enhanceSearch,mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
+ return {saved,loadHistory,withDeadline,enhanceSearch,mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
 }

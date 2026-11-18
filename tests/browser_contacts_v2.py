@@ -165,3 +165,63 @@ class ContactsV2(unittest.TestCase):
                     for route in pending: route.abort()
                     self.page.unroute('**/api/history?*',intercept)
                     if self.page.locator('#detail').is_visible(): self.page.keyboard.press('Escape')
+
+    def test_contact_focus_after_save_refresh_and_filtered_creation(self):
+        for creating,excluded in ((False,False),(False,True),(True,False),(True,True)):
+            with self.subTest(creating=creating,excluded=excluded):
+                marker='FOCUS'+str(creating)+str(excluded)
+                identity=None
+                if not creating:
+                    identity=self.save('contacts',dict(name=marker,kind='公用',status='启用',phone='00123'),self.old)
+                self.page.goto(self.url+'/#contacts');self.page.reload()
+                self.page.locator('#search').fill(marker)
+                if creating:
+                    self.page.locator('#actions [data-new=contacts]').click()
+                else:
+                    row=self.page.locator(f'[data-contact-row="{identity}"]')
+                    row.focus();self.page.keyboard.press('Enter')
+                    self.page.locator('#detail [data-edit=contacts]').click()
+                name=('排除'+marker[::-1]) if excluded else marker
+                self.page.locator('#editor [name=name]').fill(name)
+                self.page.locator('#editor [name=phone]').fill('00789')
+                self.submit()
+                expect(self.page.locator('#toast')).to_contain_text('已保存')
+                if creating:
+                    identity=next(i for i,r in self.store.current(self.now)['contacts'].items() if r['name']==name)
+                if excluded:
+                    expect(self.page.locator('#actions [data-new=contacts]' if creating else '#search')).to_be_focused()
+                else:
+                    expect(self.page.locator(f'[data-contact-row="{identity}"]')).to_be_focused()
+
+    def test_contact_focus_cancel_and_failed_save(self):
+        identity=self.save('contacts',dict(name='合成焦点失败',kind='公用',status='启用',phone='00123'),self.old)
+        self.page.goto(self.url+'/#contacts');self.page.reload()
+        row=self.page.locator(f'[data-contact-row="{identity}"]')
+        row.focus();self.page.keyboard.press('Enter')
+        self.page.keyboard.press('Escape');expect(row).to_be_focused()
+        row.focus();self.page.keyboard.press('Enter')
+        self.page.locator('#detail [data-edit=contacts]').click()
+        self.page.keyboard.press('Escape');expect(row).to_be_focused()
+        row.focus();self.page.keyboard.press('Enter')
+        self.page.locator('#detail [data-edit=contacts]').click()
+        self.page.locator('#editor [name=phone]').fill('00999')
+        history=self.store.history('contacts',identity)
+        def reject(route):
+            if route.request.post_data_json.get('preview'):route.continue_()
+            else:route.fulfill(status=500,content_type='application/json',body='{"error":"合成保存失败"}')
+        self.page.route('**/api/save',reject)
+        try:
+            self.page.locator('#editor button[type=submit]').click()
+            expect(self.page.locator('#edit-confirm')).to_be_visible()
+            self.page.locator('#edit-confirm-save').click()
+            expect(self.page.locator('#form-error')).to_have_text('合成保存失败')
+            expect(self.page.locator('#editor')).to_be_visible()
+            self.assertEqual(self.store.history('contacts',identity),history)
+            seen=[]
+            def discard(d):seen.append(d.type);d.accept()
+            self.page.on('dialog',discard)
+            try:self.page.keyboard.press('Escape')
+            finally:self.page.remove_listener('dialog',discard)
+            self.assertEqual(seen,['confirm'])
+            expect(row).to_be_focused()
+        finally:self.page.unroute('**/api/save',reject)

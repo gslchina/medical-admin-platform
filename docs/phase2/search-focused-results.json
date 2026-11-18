@@ -1,0 +1,34 @@
+{
+  "browser*.py": {
+    "tests": 6,
+    "executed": [
+      "browser_search.SearchBrowser.test_search_examples_group_ties_and_merged_numbers",
+      "browser_search.SearchBrowser.test_search_ime_date_reset_and_responsive",
+      "browser_search.SearchBrowser.test_search_overlay_never_moves_dashboard_cards",
+      "browser_search.SearchBrowser.test_search_overlay_stays_visible_in_short_viewport",
+      "browser_workflow.WorkflowBrowser.test_search_functional_department_and_phone_purpose",
+      "browser_workflow.WorkflowBrowser.test_search_linked_phone_uses_view_date"
+    ],
+    "failures": [],
+    "errors": [],
+    "expectedFailures": [],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "csp": {
+    "archive": "D:\\create\\medical-admin-platform\\tools\\.cache\\phase0\\csp\\20261118T012138.771391Z.json",
+    "applicationCount": 0,
+    "viewerInternalCount": 0,
+    "browserGeneratedStyleCount": 0,
+    "exitCode": 0
+  },
+  "timezone": "+08:00",
+  "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+  "classification": {
+    "knownFailures": {},
+    "expectedFailures": [],
+    "unregisteredFailures": [],
+    "unexpectedSuccesses": [],
+    "missingRegisteredTests": []
+  }
+}

@@ -775,7 +775,7 @@ $('#edit-form').addEventListener('submit',async e=>{
    $('#edit-preview').hidden=false;c.fingerprint=fingerprint;$('#form-error').textContent='';showAppDialog($('#edit-confirm'));$('#edit-confirm-back').focus();return;
   }
   for(const button of $$('#edit-confirm button'))button.disabled=true;
-  await api('/api/save',payload);editorDirty=false;$('#edit-confirm').close();$('#editor').close();++editorSequence;await refresh();toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective);
+  const saved=await api('/api/save',payload);editorDirty=false;$('#edit-confirm').close();$('#editor').close();++editorSequence;await refresh();if(c.entity==='contacts')contactsUI.saved(saved.ids[0],!c.id);toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective);
  }catch(error){if(editorContext===c){clearEditorPreview();$('#form-error').textContent=error.message;}}finally{c.busy=false;if(editorContext===c){for(const button of $$('#edit-confirm button'))button.disabled=false;btn.disabled=c.loading;if(btn.textContent==='正在保存…'||btn.textContent==='正在核对…')btn.textContent=buttonLabel;}$('#edit-form').removeAttribute('aria-busy');}
 });
 let departmentScope='all',departmentTab='people',bedContext=null,pendingBedContext=null,detailSequence=0,detailTrail=[];
