@@ -94,6 +94,74 @@ def classify(results, registry, full_run):
     return classification, exit_code
 
 
+B03_FIRST = '39f11061bc1dd710327463529add9732b160422c'
+B03_HANDOFF = '7dad6b777445de0aa615119b26198986f310495b'
+B03_BASE = '955102a8b74ee487dea902f98980b5e09b899d70'
+B03_BLOCK_SHA256 = '28bb2d63489312eae7e6a7ebc0c4db92335ec7fc026c7612d1c07569b53c4a94'
+B03_HISTORY_BLOBS = {
+    'tests/browser_contacts_v2.py': 'd1f5b2bdfafc08f09da207f70dad1c5a8172fbae',
+    'tests/test_css_colors.py': '46d21e222586b2cbc2d47e639d8c02708661ce2a',
+    'tests/test_phase2_package.py': '9b1d183b832ffbe2c4abb8237f0315a790f43a3b',
+    'tests/test_phase2_scope.py': 'd4ab9dfc82e2c2f86945b2f18c7548702f02538e',
+}
+
+
+def verify_b03_protection(oldtests):
+    import hashlib
+    registry = 'docs/phase0/APPROVED_TEST_CHANGES.json'
+    workflow = 'tests/browser_workflow.py'
+
+    def git_bytes(*args):
+        return subprocess.check_output(['git', *args], cwd=ROOT, stderr=subprocess.PIPE)
+
+    def blob(ref, path):
+        return git_bytes('cat-file', 'blob', ref + ':' + path)
+
+    for older, newer in ((B03_FIRST, B03_HANDOFF), (B03_HANDOFF, B03_BASE), (B03_BASE, 'HEAD')):
+        try:
+            git_bytes('merge-base', '--is-ancestor', older, newer)
+        except subprocess.CalledProcessError as error:
+            raise AssertionError(f'Missing base or invalid ancestor chain: {older} -> {newer}') from error
+
+    changes = git_bytes('diff', '--no-renames', '--name-status', B03_FIRST, B03_HANDOFF, '--', 'tests/').decode('utf-8').splitlines()
+    if sorted(changes) != sorted('A\t' + path for path in B03_HISTORY_BLOBS):
+        raise AssertionError('Expected exactly four additions in historical tests: ' + repr(changes))
+    for path, expected in B03_HISTORY_BLOBS.items():
+        if git_bytes('rev-parse', B03_HANDOFF + ':' + path).decode('ascii').strip() != expected:
+            raise AssertionError('Unexpected historical blob: ' + path)
+
+    for path in (workflow, registry):
+        for ref in (B03_FIRST, B03_HANDOFF, B03_BASE):
+            if not git_bytes('ls-tree', ref, '--', path).startswith(b'100644 blob '):
+                raise AssertionError('Invalid B03 file mode: ' + path)
+    if git_bytes('diff', '--name-status', B03_HANDOFF, B03_BASE, '--', 'tests/').decode('utf-8').splitlines() != ['M\t' + workflow]:
+        raise AssertionError('Changed test paths outside B03')
+    before = blob(B03_HANDOFF, workflow).splitlines(keepends=True)
+    after = blob(B03_BASE, workflow)
+    prefix, suffix = b''.join(before[:191]), b''.join(before[194:])
+    if not suffix or not after.startswith(prefix) or not after.endswith(b'\n' + suffix):
+        raise AssertionError('Changed test bytes outside B03')
+    if hashlib.sha256(after[len(prefix):-len(suffix)]).hexdigest() != B03_BLOCK_SHA256:
+        raise AssertionError('Unreviewed B03 assertion bytes')
+
+    original, updated = blob(B03_FIRST, registry), blob(B03_BASE, registry)
+    entries = json.loads(original.decode('utf-8'))['files']
+    old_hash, = [entry['sha256'].encode('ascii') for entry in entries if entry['path'] == workflow]
+    new_hash = hashlib.sha256(after.replace(b'\n', b'\r\n')).hexdigest().encode('ascii')
+    if old_hash == new_hash or original.count(old_hash) != 1 or original.replace(old_hash, new_hash) != updated:
+        raise AssertionError('Expected only the B03 raw-byte SHA-256 in the approval registry to change')
+
+    frozen = sorted({registry, workflow, *oldtests, *B03_HISTORY_BLOBS})
+    if (git_bytes('log', '--full-history', '--format=%H', B03_BASE + '..HEAD', '--', *frozen)
+            or git_bytes('diff', '--name-only', B03_BASE, '--', *frozen)
+            or git_bytes('diff', '--cached', '--name-only', B03_BASE, '--', *frozen)):
+        raise AssertionError('Frozen registry or locked test changed after B03')
+    for path in (registry, workflow, *B03_HISTORY_BLOBS):
+        target = ROOT / path
+        if target.is_symlink() or not target.is_file() or target.read_bytes() != blob(B03_BASE, path).replace(b'\n', b'\r\n'):
+            raise AssertionError('Frozen raw working-tree bytes changed: ' + path)
+
+
 def phase1_protection():
     """Explicit Phase 1A/2 source scope; original Phase 0 check stays frozen."""
     import hashlib
@@ -109,10 +177,8 @@ def phase1_protection():
         changed.update(git('diff', *scope, '--name-only', '--', 'medical_admin/').stdout.splitlines())
     if changed - allowed:
         raise AssertionError('Outside approved phase1A/phase2 source scope: '+str(sorted(changed-allowed)))
-    # User-approved color assertions and raw-byte hashes were isolated in 39f1106.
-    # Freeze that exact registry again; do not permit arbitrary later registry edits.
     for base, path in [('6aef540', 'tools/check_phase0.py'),
-                       ('39f1106', 'docs/phase0/APPROVED_TEST_CHANGES.json')]:
+                       (B03_BASE, 'docs/phase0/APPROVED_TEST_CHANGES.json')]:
         if (git('diff',base,'--name-only','--',path).stdout.strip()
                 or git('diff','--cached','--name-only','HEAD','--',path).stdout.strip()):
             raise AssertionError('Frozen protection tool/approval registry changed: '+path)
@@ -133,6 +199,7 @@ def phase1_protection():
             or 'backups' in path.parts or path.parts[0]=='data'):
             raise AssertionError('Private data tracked: '+name)
     oldtests=git('ls-tree','-r','--name-only','baseline-before-overhaul','tests/').stdout.splitlines()
+    verify_b03_protection(oldtests)
     approved, tests_changed = approved_test_changes(oldtests)
     output=ROOT/'docs/phase0/screenshots'
     manifest=json.loads((output/'manifest.json').read_text(encoding='utf-8'))
