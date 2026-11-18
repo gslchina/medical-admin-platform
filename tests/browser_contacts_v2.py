@@ -48,6 +48,7 @@ class ContactsV2(unittest.TestCase):
 
     def test_primary_token_and_styleguide(self):
         self.assertEqual(self.page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim().toLowerCase()"),'#1d4ed8')
+        expect(self.page.locator('#nav a[href*=styleguide]')).to_have_count(0)
         response=self.page.goto(self.url+'/styleguide.html')
         self.assertEqual(response.status,200)
         expect(self.page.locator('h1')).to_have_text('组件样张')
