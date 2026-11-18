@@ -189,9 +189,26 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('[data-cockpit-mode=grades]').click()
         expect(self.page.locator('.cockpit-legend')).not_to_contain_text('待补充')
         expect(self.page.locator('[data-cockpit-grade="待补充"]')).to_have_count(0)
-        heights=self.page.locator('.cockpit-secondary > section').evaluate_all('(es)=>es.map(e=>e.getBoundingClientRect().height)')
-        self.assertLess(max(heights)-min(heights),1)
-        self.assertLessEqual(max(heights),320)
+        measurements = {}
+        for width in (1920, 1440, 1280, 1024):
+            self.page.set_viewport_size(dict(width=width, height=1050))
+            measurements[width] = self.page.locator('.cockpit-secondary > section').evaluate_all('''cards => cards.map(card => {
+                const body = card.querySelector(':scope > .panel-body');
+                const cardBottom = card.getBoundingClientRect().bottom;
+                const contentBottom = body.lastElementChild.getBoundingClientRect().bottom;
+                // Count all visible clearance, including bottom padding; subtract no padding.
+                return {name: card.querySelector('h3').textContent, clearance: cardBottom - contentBottom,
+                    contentBottom, cardBottom, cardScroll: card.scrollHeight, cardClient: card.clientHeight,
+                    bodyScroll: body.scrollHeight, bodyClient: body.clientHeight};
+            })''')
+        for width, cards in measurements.items():
+            self.assertEqual(len(cards), 3, (width, cards))
+            for card in cards:
+                with self.subTest(width=width, card=card['name']):
+                    self.assertLessEqual(card['clearance'], 40, measurements)
+                    self.assertLessEqual(card['cardScroll'], card['cardClient'], card)
+                    self.assertLessEqual(card['bodyScroll'], card['bodyClient'], card)
+                    self.assertLessEqual(card['contentBottom'], card['cardBottom'], card)
         self.page.set_viewport_size(dict(width=390,height=844))
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
 
