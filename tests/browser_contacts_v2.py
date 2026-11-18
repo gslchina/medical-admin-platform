@@ -127,3 +127,41 @@ class ContactsV2(unittest.TestCase):
         self.page.unroute('**/api/state?*')
         retry.click()
         expect(self.page.locator('#editor [name=name]')).to_be_visible()
+
+    def test_contact_history_error_retry_and_empty_states(self):
+        import json
+        identity=self.save('contacts',dict(name='合成历史联系人',kind='公用',status='启用',phone='0099',notes='其他内容保留'),self.old)
+        history=self.store.history('contacts',identity)
+        for failure in ('http500','network','empty'):
+            with self.subTest(failure=failure):
+                self.page.goto(self.url+'/#contacts');self.page.reload()
+                requests=[];pending=[]
+                def intercept(route):
+                    requests.append(route.request.url)
+                    if len(requests)>1:
+                        pending.append(route);return
+                    if failure=='network': route.abort('failed')
+                    else: route.fulfill(status=500 if failure=='http500' else 200,content_type='application/json',body=json.dumps({'error':'合成历史错误'} if failure=='http500' else []))
+                self.page.route('**/api/history?*',intercept)
+                try:
+                    self.page.locator(f'[data-contact-row="{identity}"] .contact-name').click()
+                    region=self.page.locator('#record-history')
+                    if failure=='empty':
+                        expect(region).to_have_text('暂无历史记录')
+                    else:
+                        expect(region).to_contain_text('读取历史失败')
+                        retry=region.get_by_role('button',name='重试')
+                        expect(retry).to_be_visible()
+                        retry.click()
+                        expect(retry).to_be_disabled()
+                        retry.evaluate('(b)=>{b.click();b.click()}')
+                        self.assertEqual(len(requests),2)
+                        self.assertEqual(len(pending),1)
+                        pending.pop().fulfill(status=200,content_type='application/json',body=json.dumps(history))
+                        expect(region.locator('.history-item')).to_have_count(len(history))
+                    expect(self.page.locator('#detail')).to_be_visible()
+                    expect(self.page.locator('#detail-content .details')).to_contain_text('其他内容保留')
+                finally:
+                    for route in pending: route.abort()
+                    self.page.unroute('**/api/history?*',intercept)
+                    if self.page.locator('#detail').is_visible(): self.page.keyboard.press('Escape')

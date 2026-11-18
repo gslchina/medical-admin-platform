@@ -17,6 +17,17 @@ export function createContactsUI(ctx) {
  function editorError(error,retry){editorReady();$('#edit-title').textContent='无法打开通讯录编辑';$('#form-error').textContent=error.message;const b=document.createElement('button');b.type='button';b.textContent='重试';b.addEventListener('click',retry);$('#form-fields').replaceChildren(b);}
  function beginDetail(entity){const d=$('#detail');remember();drawer(d,entity==='contacts');d.querySelector(':scope > .dialog-foot')?.remove();}
  function detailReady(entity){if(entity!=='contacts')return;const foot=$('#detail-content > .dialog-foot');if(foot)$('#detail').append(foot);}
+ async function loadHistory(target,read,render,current){
+  let busy=false;const message=document.createElement('p'),retry=document.createElement('button');
+  retry.type='button';retry.textContent='重试';retry.hidden=true;target.replaceChildren(message,retry);
+  async function load(){
+   if(busy||!current())return;busy=true;retry.disabled=true;message.textContent='读取中…';target.setAttribute('aria-busy','true');
+   try{const rows=await withDeadline(read());if(!current())return;if(rows.length)render(rows);else target.textContent='暂无历史记录';}
+   catch(error){if(current()){message.textContent='读取历史失败：'+error.message;message.setAttribute('role','alert');retry.hidden=false;}}
+   finally{busy=false;if(current()){retry.disabled=false;target.removeAttribute('aria-busy');}}
+  }
+  retry.addEventListener('click',load);await load();
+ }
  function enhanceSearch(target,rows){
   for(const r of rows.filter(r=>r.entity==='contacts')){
    const body=target.querySelector('[data-detail="contacts"][data-id="'+CSS.escape(r.id)+'"]')?.closest('.search-result-body');
@@ -41,5 +52,5 @@ export function createContactsUI(ctx) {
   if(focusedSort)target.querySelector('[data-sort="'+CSS.escape(focusedSort)+'"]')?.focus({preventScroll:true});
   for(const row of target.querySelectorAll('[data-contact-row]')){const open=()=>{row.focus();ctx.detail(row.dataset.contactEntity,row.dataset.contactRow);};row.addEventListener('click',e=>{if(!e.target.closest('button,a,input,select'))open();});row.addEventListener('keydown',e=>{if(e.target===row&&['Enter',' '].includes(e.key)){e.preventDefault();open();}});}
  }
- return {withDeadline,enhanceSearch,mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
+ return {loadHistory,withDeadline,enhanceSearch,mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
 }
