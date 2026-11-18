@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:48:48.513872+00:00", "local": "2026-11-18T08:48:48.513872+08:00"}
+test_detail_back_late_parent_history_preserves_new_interaction (browser_workflow.WorkflowBrowser.test_detail_back_late_parent_history_preserves_new_interaction) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.723s
+
+OK

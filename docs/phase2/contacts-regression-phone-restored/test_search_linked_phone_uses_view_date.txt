@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:49:37.081588+00:00", "local": "2026-11-18T08:49:37.081588+08:00"}
+test_search_linked_phone_uses_view_date (browser_workflow.WorkflowBrowser.test_search_linked_phone_uses_view_date) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.334s
+
+OK

@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:43:10.873633+00:00", "local": "2026-11-18T08:43:10.873633+08:00"}
+test_medical_blue_theme_and_mobile_controls (browser_workflow.WorkflowBrowser.test_medical_blue_theme_and_mobile_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.293s
+
+OK

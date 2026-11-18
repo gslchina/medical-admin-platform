@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:48:57.267483+00:00", "local": "2026-11-18T08:48:57.267483+08:00"}
+test_query_change_history_export_journey (browser_workflow.WorkflowBrowser.test_query_change_history_export_journey) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 8.009s
+
+OK

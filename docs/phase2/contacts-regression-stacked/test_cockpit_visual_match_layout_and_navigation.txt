@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:42:17.502574+00:00", "local": "2026-11-18T08:42:17.502574+08:00"}
+test_cockpit_visual_match_layout_and_navigation (browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 6.362s
+
+OK

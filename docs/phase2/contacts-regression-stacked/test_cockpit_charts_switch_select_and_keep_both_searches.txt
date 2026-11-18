@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:42:44.014423+00:00", "local": "2026-11-18T08:42:44.014423+08:00"}
+test_cockpit_charts_switch_select_and_keep_both_searches (browser_workflow.WorkflowBrowser.test_cockpit_charts_switch_select_and_keep_both_searches) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.535s
+
+OK
