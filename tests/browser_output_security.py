@@ -109,6 +109,7 @@ class OutputSecurity(unittest.TestCase):
         from medical_admin.excel import workbook
         payload='<img src=x onerror="window.__xss=1">'
         self.page.goto(self.base);expect(self.page.locator('#nav')).to_be_visible()
+        self.page.wait_for_function("() => typeof state !== 'undefined' && Boolean(state.date)")
         self.page.evaluate('() => importDialog("departments")')
         raw=workbook('departments',[dict(name=payload,category='临床',status='启用',notes=payload)],{},'2026-11-17')
         self.page.locator('#import-file').set_input_files(dict(name='synthetic.xlsx',mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer=raw))
