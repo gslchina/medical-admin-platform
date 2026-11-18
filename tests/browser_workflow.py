@@ -139,7 +139,11 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertAlmostEqual(boxes['left']['right'],boxes['cards'][2]['right'],delta=1)
         self.assertAlmostEqual(boxes['right']['x'],boxes['cards'][3]['x'],delta=1)
         self.assertAlmostEqual(boxes['right']['x']-boxes['left']['right'],16,delta=1)
-        self.assertAlmostEqual(boxes['lower'][1]['x']-boxes['lower'][0]['right'],16,delta=1)
+        self.assertAlmostEqual(boxes['lower'][2]['x'] - boxes['lower'][0]['right'], 16, delta=1)
+        grade, beds, plans = self.page.locator('.cockpit-secondary > section').evaluate_all(
+            'cards => cards.map(card => card.getBoundingClientRect().toJSON())'
+        )
+        self.assertAlmostEqual(beds['top'] - max(grade['bottom'], plans['bottom']), 16, delta=1)
         self.assertLess(max(c['h'] for c in boxes['cards'])-min(c['h'] for c in boxes['cards']),1)
         self.assertTrue(all(c['bg']=='rgb(255, 255, 255)' and c['radius']!='0px' for c in boxes['cards']))
         self.assertGreaterEqual(boxes['ring']['w'],200)
