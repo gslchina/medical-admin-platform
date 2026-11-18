@@ -1,0 +1,36 @@
+// Native ES module: presentation only; persistence stays in app.js.
+export function createContactsUI(ctx) {
+ const $=s=>document.querySelector(s), esc=ctx.esc;
+ let kind='',returnFocus=null,matchView=null,matchQuery='',matchIds=new Set();
+ function remember(){if(!document.activeElement?.closest('dialog'))returnFocus=document.activeElement;}
+ function drawer(dialog,enabled){
+  dialog.classList.toggle('entity-drawer',enabled);
+  if(!dialog.dataset.drawerBound){dialog.dataset.drawerBound='true';dialog.addEventListener('close',()=>queueMicrotask(()=>{if(dialog.classList.contains('entity-drawer')&&!document.querySelector('dialog[open]')&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}));}
+ }
+ function beginEditor(entity){
+  const editor=$('#editor');drawer(editor,entity==='contacts');if(entity!=='contacts')return;
+  remember();$('#detail').close();$('#edit-title').textContent='读取通讯录资料…';$('#form-fields').replaceChildren();$('#form-error').textContent='';
+  editor.querySelector('[type=submit]').disabled=true;editor.setAttribute('aria-busy','true');ctx.showDialog(editor);
+ }
+ function editorReady(){$('#editor').removeAttribute('aria-busy');}
+ function editorError(error,retry){editorReady();$('#form-error').textContent=error.message;const b=document.createElement('button');b.type='button';b.textContent='重试';b.addEventListener('click',retry);$('#form-fields').replaceChildren(b);}
+ function beginDetail(entity){const d=$('#detail');remember();drawer(d,entity==='contacts');d.querySelector(':scope > .dialog-foot')?.remove();}
+ function detailReady(entity){if(entity!=='contacts')return;const foot=$('#detail-content > .dialog-foot');if(foot)$('#detail').append(foot);}
+ function matches(row,query){const view=ctx.view();if(view!==matchView||query!==matchQuery){matchView=view;matchQuery=query;matchIds=new Set(ctx.search(query).map(r=>r.entity+':'+r.id));}return ctx.searchText(row).includes(query)||matchIds.has('contacts:'+row.id)||(row.person&&matchIds.has('people:'+row.person));}
+ function filterRows(rows){return rows.filter(r=>!kind||(kind==='other'?!r.department:r.kind===kind));}
+ function mount(){
+  const toolbar=$('#content .toolbar');toolbar.classList.add('contacts-toolbar');const chips=document.createElement('div');chips.className='contact-chips';chips.setAttribute('aria-label','通讯录分类');
+  for(const [key,label] of [['','全部'],['个人','个人'],['公用','公用'],['other','其他部门']]){const b=document.createElement('button');b.type='button';b.dataset.contactKind=key;b.textContent=label;b.setAttribute('aria-pressed',String(kind===key));b.addEventListener('click',()=>{kind=key;for(const el of chips.children)el.setAttribute('aria-pressed',String(el===b));ctx.draw();});chips.append(b);}
+  toolbar.prepend(chips);$('#search').placeholder='搜索姓名、科室、拼音或号码';
+ }
+ function draw(rows){
+  const focusedSort=document.activeElement?.dataset.sort;const target=$('#list-table');if(!rows.length){target.innerHTML=ctx.empty('暂无匹配的联系人','调整搜索或分类，或新增通讯录资料。',ctx.newButton());return;}
+  const sort=(key,label)=>'<button class="quiet small" data-sort="'+key+'">'+label+(ctx.sort().key===key?(ctx.sort().asc?' ↑':' ↓'):'')+'</button>';
+  const number=(label,value)=>value?`<div class="contact-number"><small>${label}</small><button class="link phone" data-quick-copy="${esc(value)}" aria-label="复制${esc(label)} ${esc(value)}">${esc(value)}</button></div>`:'';
+  target.innerHTML=`<div class="table-wrap contacts-table"><table><thead><tr><th>${sort('name','名称')}${sort('contact_name','联系人')}${sort('kind','类型')}</th><th>${sort('department','所属科室／分组')}</th><th>${sort('phone','主号')}${sort('short_phone','分机')}</th><th>备注</th><th>${sort('status','状态')}</th><th>操作</th></tr></thead><tbody>${rows.map(r=>`<tr tabindex="0" data-contact-row="${esc(r.id)}" data-contact-entity="${r._person?'people':'contacts'}"><td data-label="名称"><button class="link contact-name" data-detail="${r._person?'people':'contacts'}" data-id="${esc(r.id)}">${esc(r.name)}</button>${r.contact_name?`<small class="subtext">${esc(r.contact_name)}</small>`:''}<small class="subtext">${esc(r.kind)}</small></td><td data-label="所属科室／分组">${r.department?ctx.departmentLink(r.department):esc(r.group||'其他部门')}</td><td data-label="联系电话">${number('主号',r.phone)}${number('分机',r.short_phone)}${r.extra?`<div class="contact-extra"><small>其他</small> ${esc(r.extra)}</div>`:''}${!r.phone&&!r.short_phone&&!r.extra?'<small>未登记号码</small>':''}</td><td class="contact-notes" data-label="备注">${esc(r.notes||'—')}</td><td data-label="状态">${ctx.badge(r)}</td><td data-label="操作"><div class="row-actions"><button class="link" data-detail="${r._person?'people':'contacts'}" data-id="${esc(r.id)}">详情</button><button class="quiet small" data-edit="${r._person?'people':'contacts'}" data-id="${esc(r.id)}">编辑</button></div></td></tr>`).join('')}</tbody></table></div>`;
+  if(ctx.sort().key)target.querySelector('[data-sort="'+CSS.escape(ctx.sort().key)+'"]')?.closest('th').setAttribute('aria-sort',ctx.sort().asc?'ascending':'descending');
+  if(focusedSort)target.querySelector('[data-sort="'+CSS.escape(focusedSort)+'"]')?.focus({preventScroll:true});
+  for(const row of target.querySelectorAll('[data-contact-row]')){const open=()=>{row.focus();ctx.detail(row.dataset.contactEntity,row.dataset.contactRow);};row.addEventListener('click',e=>{if(!e.target.closest('button,a,input,select'))open();});row.addEventListener('keydown',e=>{if(e.target===row&&['Enter',' '].includes(e.key)){e.preventDefault();open();}});}
+ }
+ return {mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
+}

@@ -365,6 +365,7 @@ $('.skip-link').addEventListener('click',event=>{event.preventDefault();$('#main
 // Text and quoted HTML attributes only; URLs and CSS selectors use their own encoders.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+let contactsUI;
 let schemas={},token='',state={data:{}},page='dashboard',query='',filter='',editorDirty=false,editEntity='',editId='',visibleRows=[],selected=new Set();
 const pages={office:['日常办公','▣','医务科本地工作站 · 督办事项、科室材料催收与日程联动。'],dashboard:['全院总览','◫','把科室、人员与床位信息连接在一起。'],departments:['科室管理','▦','查看临床、医技科室的人员、轮转、床位与联系方式。'],beds:['病区与床位','▤','按床号管理开放床位，让分配调整有据可查。'],rotations:['新员工轮转','⇄','从分段安排到正式定科，清晰掌握每个人的去向。'],contacts:['院内通讯录','☏','全院联系方式，一处维护，随时查找。'],data:['数据管理','⚙','先维护科室，再建立人员档案；集中管理资料和备份。']};
 function navigationIcon(key){const paths={office:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 11 1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/>',dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',departments:'<path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M8 7h1m6 0h1M8 11h1m6 0h1"/>',beds:'<path d="M3 21V5m18 16V11H3m0 6h18M7 11V7h4v4m2 0V7h5v4"/>',rotations:'<path d="M3 8h15l-4-4m7 12H6l4 4M3 8v6m18 2v-6"/>',contacts:'<path d="m7 3 3 5-3 3c1.5 3 3 4.5 6 6l3-3 5 3-1 4C10 23 1 14 3 4l4-1Z"/>',data:'<path d="m9 3-1 3-3 1-2 4 2 2v3l4 3h3l2 2 4-2 1-3 3-1v-5l-3-1-1-3-4-2-2 1H9Z"/><circle cx="12" cy="12" r="3"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[key]||paths.dashboard}</svg>`;}
@@ -423,6 +424,7 @@ function render(){
  page=route[0]==='people'?'data':pages[route[0]]?route[0]:'dashboard';
  rotationCurrent=page==='rotations'&&route[1]==='current';
  document.body.classList.toggle('maintenance-layout',page==='data');
+ document.body.classList.toggle('contacts-layout',page==='contacts');
  document.body.classList.toggle('dashboard-layout',page==='dashboard');
  document.body.classList.remove('cockpit-menu-open');
  if(page!=='dashboard'&&$('#quick-contacts-dialog')?.open)$('#quick-contacts-dialog').close();
@@ -578,7 +580,7 @@ function renderData(){
  $('#data-section-picker').onchange=event=>go('data/'+event.target.value);
  if(dataTab==='departments')$('#content .data-tabs').insertAdjacentHTML('afterend','<div class="notice">保留临床、医技和职能科室的完整资料。临床、医技综合情况在“科室管理”查看；职能科室用于组织资料和通讯查询。</div>');
 }
-function listRows(k){let rows=k==='contacts'?resolvedContacts():items(k);const q=query.toLowerCase();return rows.filter(r=>{let vals=k==='contacts'?contactSearchText(r):Object.values(r).join(' ');for(const f of schemas[k].fields)if(f.kind==='ref')vals+=' '+name(f.options,r[f.key]);if(k==='people')vals+=' '+name('departments',r.current_department);if(k==='activities')return activityMatches(r,q);return (!(k==='departments'&&page==='departments')||(isBusinessDepartment(r)&&(!(location.hash==='#departments/active')||!r.parent)))&&(!(page==='data'&&location.hash==='#data/people/on-duty')||(isEmployed(r)&&!r.off_duty))&&(!rotationCurrent||(isEmployed(r)&&r.rotation_label==='轮转'))&&(!bedContext||page!=='beds'||(r.department===bedContext.department&&r.ward===bedContext.ward))&&(!statusFilter||(k==='people'&&statusFilter==='在职'?isEmployed(r):r.status===statusFilter))&&(!gradeFilter||r.grade===gradeFilter)&&(!q||vals.toLowerCase().includes(q))&&(!filter||(k==='departments'?r.category===filter:k==='wards'?r.building===filter:k==='contacts'?(r.department?departmentContains(filter,r.department):(r.group||'其他')===filter):k==='beds'?r.ward===filter:((r.current_department||r.department||UNASSIGNED)===filter||departmentContains(filter,r.current_department||r.department))));});}
+function listRows(k){let rows=k==='contacts'?resolvedContacts():items(k);const q=query.toLowerCase();return rows.filter(r=>{let vals=k==='contacts'?contactSearchText(r):Object.values(r).join(' ');for(const f of schemas[k].fields)if(f.kind==='ref')vals+=' '+name(f.options,r[f.key]);if(k==='people')vals+=' '+name('departments',r.current_department);if(k==='activities')return activityMatches(r,q);return (!(k==='departments'&&page==='departments')||(isBusinessDepartment(r)&&(!(location.hash==='#departments/active')||!r.parent)))&&(!(page==='data'&&location.hash==='#data/people/on-duty')||(isEmployed(r)&&!r.off_duty))&&(!rotationCurrent||(isEmployed(r)&&r.rotation_label==='轮转'))&&(!bedContext||page!=='beds'||(r.department===bedContext.department&&r.ward===bedContext.ward))&&(!statusFilter||(k==='people'&&statusFilter==='在职'?isEmployed(r):r.status===statusFilter))&&(!gradeFilter||r.grade===gradeFilter)&&(!q||(k==='contacts'?contactsUI.matches(r,q):vals.toLowerCase().includes(q)))&&(!filter||(k==='departments'?r.category===filter:k==='wards'?r.building===filter:k==='contacts'?(r.department?departmentContains(filter,r.department):(r.group||'其他')===filter):k==='beds'?r.ward===filter:((r.current_department||r.department||UNASSIGNED)===filter||departmentContains(filter,r.current_department||r.department))));});}
 function bedTabs(){return `<div class="tabs"><button data-tab="wards" class="${bedTab==='wards'?'active':''}">病区管理</button><button data-tab="beds" class="${bedTab==='beds'?'active':''}">床位明细</button><button data-tab="allocations" class="${bedTab==='allocations'?'active':''}">初始数量台账</button><button data-action="bed-summary" class="${bedTab==='summary'?'active':''}">分配汇总</button>${bedTab==='beds'?'<button data-action="generate-beds">批量建立床位</button>':''}</div>`;}
 function renderList(){
  if(page==='beds'&&bedTab==='summary'){
@@ -597,9 +599,11 @@ function renderList(){
  if(page==='beds'&&bedContext)$('#list-table').insertAdjacentHTML('beforebegin',`<div class="notice">${esc(name('departments',bedContext.department))} · ${esc(name('wards',bedContext.ward))} <button class="quiet small" data-action="clear-bed-context">查看全部</button>${bedContext.returnDepartment?`<button class="quiet small" data-return-department="${esc(bedContext.returnDepartment)}">返回 ${esc(name('departments',bedContext.returnDepartment))}</button>`:''}</div>`);drawTable();if($('#status-filter'))$('#status-filter').onchange=e=>{statusFilter=e.target.value;drawTable();};if($('#grade-filter'))$('#grade-filter').onchange=e=>{gradeFilter=e.target.value;drawTable();};$('#search').addEventListener('input',e=>{query=e.target.value;drawTable();});$('#filter').addEventListener('change',e=>{filter=e.target.value;selected.clear();drawTable();});
  if(k==='people')$('#filter').insertAdjacentHTML('beforeend',`<option value="${UNASSIGNED}" ${filter===UNASSIGNED?'selected':''}>未定科／待补充</option>`);
  if(k==='activities')installActivityFilters();
+ if(k==='contacts')contactsUI.mount();
 }
-function drawTable(){const focusedSort=document.activeElement?.dataset.sort;const k=entity();visibleRows=listRows(k);if(sortKey)visibleRows.sort((a,b)=>String(a[sortKey]??'').localeCompare(String(b[sortKey]??''),'zh-CN',{numeric:true})*(sortAsc?1:-1));$('#row-count').textContent=`${visibleRows.length} ${rotationCurrent?'人':'条记录'}`;
+function drawTable(){const focusedSort=document.activeElement?.dataset.sort;const k=entity();visibleRows=listRows(k);if(k==='contacts')visibleRows=contactsUI.filterRows(visibleRows);if(sortKey)visibleRows.sort((a,b)=>String(a[sortKey]??'').localeCompare(String(b[sortKey]??''),'zh-CN',{numeric:true})*(sortAsc?1:-1));$('#row-count').textContent=`${visibleRows.length} ${rotationCurrent?'人':'条记录'}`;
  const exportButton=$('[data-action="export"]');if(exportButton)exportButton.disabled=visibleRows.length===0;
+ if(k==='contacts'){contactsUI.draw(visibleRows);return;}
  const displayColumns=k==='departments'&&page==='data'?[['科室名称','name'],['上级科室','parent'],['类别','category'],['状态','status']]:columns[k];
  if(!visibleRows.length&&rotationCurrent){$('#list-table').innerHTML=empty('暂无匹配的当前轮转人员','可以调整筛选或查看其他日期；完整安排请进入全部轮转计划。');return;}
  if(!visibleRows.length){$('#list-table').innerHTML=empty(query||filter?'没有匹配的记录':'还没有'+schemas[k].label+'资料','可以手动新增，或下载模板填写后导入。',buttonNew(k));return;}
@@ -729,7 +733,13 @@ async function reloadEditorDate(effective,keepChoice){
 }
 async function openEditor(k,id=null,preset={},options={}){
  const sequence=++editorSequence,effective=preset._effective||today();
- const loaded=await loadEditorBaseline(k,id,effective);if(sequence!==editorSequence)return;
+ if(k==='contacts'){editorDirty=false;editorContext=null;}
+ contactsUI.beginEditor(k);
+ let loaded;try{loaded=await loadEditorBaseline(k,id,effective);}catch(error){
+  if(k==='contacts'&&sequence===editorSequence){contactsUI.editorError(error,()=>openEditor(k,id,preset,options));return;}
+  throw error;
+ }if(sequence!==editorSequence)return;
+ contactsUI.editorReady();
  if(id&&!loaded.row&&!options.correction)throw Error('该日期尚无此记录，请核对生效日期。');
  editEntity=k;editId=id;editorDirty=false;
  const defaults={count_mode:'床位明细',status:k==='people'?'在职':['rotations','activities'].includes(k)?'有效':'启用',kind:k==='activities'?'请假':'个人',off_duty:'脱岗',category:k==='people'?'医生':'临床'};
@@ -793,7 +803,7 @@ function functionalDepartmentOverview(department){
  return `<p>查看日期：${esc(state.date)} · 职能科室</p><dl class="details">${schemas.departments.fields.filter(f=>keys.includes(f.key)).map(f=>`<div><dt>${esc(f.label)}</dt><dd>${f.kind==='ref'?ref(f.options,department[f.key]):esc(department[f.key]||'—')}</dd></div>`).join('')}</dl><h3 class="section-title">联系方式</h3><div class="panel-body">${contacts.map(c=>`<div class="activity"><div>${ref(c.person?'people':'contacts',c.person||c.id)}${contactPersonHTML(c)}<small>${esc(departmentPath(c.department))}</small><p class="phone">${esc(c.phone||'')}${c.short_phone?' · 短号 '+esc(c.short_phone):''}</p>${c.extra?`<p>${esc(c.extra)}</p>`:''}</div></div>`).join('')||'<p>尚未登记启用的联系方式，请在院内通讯录中关联本科室。</p>'}</div><div class="dialog-foot"><button data-edit="departments" data-id="${esc(department.id)}">维护科室资料</button><button data-action="functional-contacts">院内通讯录</button></div>`;
 }
 async function detail(k,id,options={}){
- const r=find(k,id);if(!r)return;const sequence=++detailSequence,d=$('#detail');
+ const r=find(k,id);if(!r)return;contactsUI.beginDetail(k);const sequence=++detailSequence,d=$('#detail');
  const businessDepartment=k==='departments'&&isBusinessDepartment(r);
  const changed=d.dataset.entity!==k||d.dataset.id!==id;
  if(!d.open||d.dataset.date!==state.date)detailTrail=[];else if(changed&&!options.restore)detailTrail.push(detailContext());
@@ -808,6 +818,7 @@ async function detail(k,id,options={}){
  if(k==='people')html+=rotationWarnings(r)+`<div class="section-title">轮转计划</div><div class="panel-body">${items('rotations').filter(x=>x.person===id).sort((a,b)=>a.start.localeCompare(b.start)).map(x=>`<div class="stage">${ref('departments',x.department)} ${badge(x.status)}<small>${x.start} 至 ${x.end}</small><button class="quiet" data-edit="rotations" data-id="${esc(x.id)}">调整阶段</button></div>`).join('')||'<p>暂无轮转安排</p>'}</div>`;
  if(k==='people')html+=`<div class="section-title">人员安排 · 当前安排与完整记录</div><div class="panel-body">${personActivityBadges(r)}${activityRows(id).map(activityCard).join('')||'<p>尚无记录</p>'}</div>`;
  html+=businessDepartment?'<details class="detail-section"><summary>生效历史与修改记录</summary><div id="record-history">读取中…</div></details></section>':'<div class="section-title">生效历史与修改记录</div><div id="record-history">读取中…</div>';$('#detail-content').innerHTML=html;if(businessDepartment)selectDepartmentTab(departmentTab,false);if(options.restore)restoreDetailContext(options.restore);else if(changed)d.scrollTop=0;if(!$('#detail').open)showAppDialog($('#detail'));
+ contactsUI.detailReady(k);
  const restored=options.restore?JSON.stringify(detailContext()):null;
  try{const history=await api(`/api/history?entity=${encodeURIComponent(k)}&id=${encodeURIComponent(id)}`);if(sequence!==detailSequence)return;const restoreUnchanged=restored!==null&&JSON.stringify(detailContext())===restored;$('#record-history').innerHTML=history.map(h=>`<details class="history-item"><summary>${h.effective} 生效 · ${esc(h.reason)} <span class="subtext">保存于 ${esc(h.created)}</span></summary>${schemas[k].fields.map(f=>`<p>${f.label}：${f.kind==='ref'?esc(name(f.options,h.payload[f.key])):esc(h.payload[f.key]||'—')}</p>`).join('')}<button class="quiet" data-revert="${k}" data-id="${esc(id)}" data-seq="${esc(h.seq)}">以此版本填写纠错</button> <button class="quiet danger" data-undo="${esc(h.batch)}">撤销此批次</button></details>`).join('');if(restoreUnchanged)restoreDetailContext(options.restore);}catch(e){toast(e.message);}
 }
@@ -901,7 +912,7 @@ async function checkSession(){
 setInterval(checkSession,30000);
 window.addEventListener('pageshow',event=>{if(event.persisted)checkSession();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession();});
-(async()=>{try{const b=await api('/api/bootstrap');schemas=b.schemas;schemas.people.fields.find(f=>f.key==='completed_date').label='正式定科日期';token=b.token;await refresh();}catch(e){$('#content').innerHTML=empty('连接本地服务失败',e.message);}})();
+(async()=>{try{const {createContactsUI}=await import('/contacts.js');contactsUI=createContactsUI({esc,view:()=>state,search:q=>getSearchSession().search(q,{includeInactive:true}),draw:drawTable,detail,showDialog:showAppDialog,departmentLink:id=>ref('departments',id),searchText:contactSearchText,sort:()=>({key:sortKey,asc:sortAsc}),badge:statusBadge,empty,newButton:()=>buttonNew('contacts')});const b=await api('/api/bootstrap');schemas=b.schemas;schemas.people.fields.find(f=>f.key==='completed_date').label='正式定科日期';token=b.token;await refresh();}catch(e){$('#content').innerHTML=empty('连接本地服务失败',e.message);}})();
 
 // Native account disclosure: dismiss after choosing an action or moving outside it.
 document.addEventListener('click',event=>{const menu=$('.account-menu');if(menu&&(event.target.closest('.account-menu button')||!event.target.closest('.account-menu')))menu.open=false;});

@@ -13,7 +13,7 @@ class ContactsV2(unittest.TestCase):
 
     def test_ledger_drawer_geometry_focus_and_dirty_cancel(self):
         identity=self.save('contacts',dict(name='合成药房',kind='公用',department=self.a,phone='0012345678',short_phone='0012',extra='夜间 0099',status='启用',notes='合成资料'),self.old)
-        self.page.goto(self.url+'/#contacts')
+        self.page.goto(self.url+'/#contacts');self.page.reload()
         for width in (1920,1440,1280,1024):
             with self.subTest(width=width):
                 self.page.set_viewport_size(dict(width=width,height=900))

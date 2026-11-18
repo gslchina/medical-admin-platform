@@ -1,0 +1,46 @@
+.contacts-layout main { max-width: 1680px; padding: var(--page-padding); }
+.contacts-toolbar { flex-wrap: wrap; gap: var(--space-3); padding: var(--space-5); }
+.contact-chips { display: flex; gap: var(--space-1); width: 100%; }
+.contact-chips button { min-height: 44px; border-color: transparent; color: var(--color-text-secondary); }
+.contact-chips button[aria-pressed=true] { color: var(--color-primary); background: var(--color-primary-soft); border-color: var(--color-primary-border); }
+.contacts-toolbar .search { flex: 1; min-width: 180px; }
+.contacts-table table { width: 100%; min-width: 0; table-layout: fixed; }
+.contacts-table th:nth-child(1) { width: 19%; }
+.contacts-table th:nth-child(2) { width: 16%; }
+.contacts-table th:nth-child(3) { width: 23%; }
+.contacts-table th:nth-child(4) { width: 20%; }
+.contacts-table th:nth-child(5) { width: 9%; }
+.contacts-table th:nth-child(6) { width: 13%; }
+.contacts-table td { vertical-align: top; overflow-wrap: anywhere; word-break: normal; white-space: pre-wrap; unicode-bidi: plaintext; padding: var(--space-4) var(--space-3); }
+.contacts-table .contact-name { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+.contacts-table .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.contacts-table tr[data-contact-row] { cursor: pointer; }
+.contacts-table tr[data-contact-row]:hover { background: var(--color-bg-subtle); }
+.contacts-table tr[data-contact-row]:focus-visible { outline: var(--focus-width) solid var(--color-primary); outline-offset: calc(-1 * var(--focus-width)); }
+.contact-number { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.contact-number .phone { overflow-wrap: anywhere; font-variant-numeric: var(--numeric-variant); }
+.contact-number small,.contact-extra small { color: var(--color-text-secondary); font-size: var(--font-size-caption); }
+.entity-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(480px,100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; padding: 0; overflow: hidden; }
+.entity-drawer[open] { display: grid; grid-template-rows: 64px minmax(0,1fr) auto; }
+.entity-drawer > form { display: grid; grid-template-rows: 64px minmax(0,1fr) auto auto; min-height: 0; overflow: hidden; grid-row: 1 / -1; }
+.entity-drawer .dialog-head { height: 64px; min-height: 64px; padding: 0 var(--space-5); gap: var(--space-3); }
+.entity-drawer .dialog-head > div { min-width: 0; }
+.entity-drawer .dialog-head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-h2); }
+.entity-drawer .dialog-head .close { flex-shrink: 0; }
+.entity-drawer #detail-content,.entity-drawer .form-grid { min-height: 0; overflow: auto; padding: var(--space-5); }
+.entity-drawer .form-grid { display: grid; grid-template-columns: minmax(0,1fr); align-content: start; }
+.entity-drawer .details { padding: 0; display: grid; grid-template-columns: minmax(0,1fr); }
+.entity-drawer .details dd,.entity-drawer .history-item p { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.entity-drawer .dialog-foot { position: static; padding: var(--space-4) var(--space-5); flex-shrink: 0; }
+.entity-drawer .form-error { margin: 0; padding-inline: var(--space-5); overflow-wrap: anywhere; }
+.entity-drawer .field { min-width: 0; }
+.entity-drawer .section-title { margin-top: var(--space-5); }
+@media(max-width:760px) {
+ .contacts-table table,.contacts-table thead,.contacts-table tbody,.contacts-table tr,.contacts-table td { display: block; width: 100%; }
+ .contacts-table thead tr { display: flex; flex-wrap: wrap; padding: var(--space-2); }
+ .contacts-table thead th:nth-child(n) { width: auto; padding: var(--space-1); }
+ .contacts-table tbody tr { border-bottom: 1px solid var(--color-border); }
+ .contacts-table td { border: 0; padding: var(--space-2) var(--space-4); }
+ .contacts-table td::before { content: attr(data-label); display: block; color: var(--color-text-secondary); font-size: var(--font-size-caption); }
+ .contact-chips { flex-wrap: wrap; }
+}
