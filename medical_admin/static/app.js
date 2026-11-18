@@ -130,6 +130,7 @@ const departmentWorkspace=(()=>{
    const count=searchCounts[g.key]||5;
    return `<section class="search-result-group" data-search-group="${g.key}" aria-labelledby="search-group-${g.key}"><h4 id="search-group-${g.key}" tabindex="-1">${labels[g.key]} <span>${g.rows.length} 项</span></h4>${g.rows.slice(0,count).map(searchResultHTML).join('')}${g.rows.length>count?`<button class="quiet small" data-search-more="${g.key}">显示更多${labels[g.key]}（已显示 ${count}/${g.rows.length}）</button>`:''}</section>`;
   }).join('')||'<p class="workspace-empty">没有匹配结果，请检查关键词，或勾选包含停用、退休及离职记录。</p>';
+  contactsUI?.enhanceSearch(target,rows);
   setSearchResultsOpen(searchResultsOpen);
  }
  function cockpitRows(){

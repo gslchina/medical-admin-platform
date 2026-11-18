@@ -56,3 +56,46 @@ class ContactsV2(unittest.TestCase):
         expect(self.page.locator('dialog[open]')).to_be_visible()
         self.page.keyboard.press('Escape')
         expect(self.page.locator('dialog[open]')).to_have_count(0)
+
+    def test_maximum_text_positions_and_over_limit_unchanged(self):
+        variants={'unbroken':'A','newlines':'行\n','html':'<img src=x onerror="window.__xss=1">&\'','rtl_combining':'אבe\u0301'}
+        for variant,unit in variants.items():
+            for field in ('name','notes'):
+                with self.subTest(variant=variant,field=field):
+                    marker='LONG'+variant+field
+                    value=marker+(unit*10000)[:10000-len(marker)-1]+'Z'
+                    self.assertEqual(len(value),10000)
+                    data=dict(name=marker,kind='公用',department=self.a,phone='00123',status='启用',notes='')
+                    data[field]=value
+                    identity=self.save('contacts',data,self.old)
+                    self.page.goto(self.url+'/#contacts');self.page.reload()
+                    self.page.locator('#search').fill(marker)
+                    row=self.page.locator(f'tr[data-contact-row="{identity}"]')
+                    node=row.locator('.contact-name' if field=='name' else '.contact-notes')
+                    self.assertEqual(node.text_content(),value)
+                    self.assertTrue(node.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
+                    row.locator('.row-actions [data-detail]').click()
+                    detail=self.page.locator('#detail-content .details dd').filter(has_text=value)
+                    self.assertEqual(detail.count(),1)
+                    self.assertEqual(detail.text_content(),value)
+                    self.assertTrue(detail.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
+                    self.page.keyboard.press('Escape')
+                    self.page.goto(self.url+'/#overview')
+                    self.page.locator('#global-search').fill(marker)
+                    result=self.page.locator('.search-result').filter(has=self.page.locator(f'[data-detail="contacts"][data-id="{identity}"]'))
+                    if field=='notes':
+                        self.assertEqual(result.locator('summary').count(),1,'full notes disclosure not implemented')
+                        result.locator('summary').click()
+                        shown=result.locator('.contact-search-notes')
+                    else: shown=result.locator('[data-detail="contacts"]')
+                    self.assertEqual(shown.text_content(),value)
+                    self.assertTrue(shown.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
+                    self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+                    self.assertIsNone(self.page.evaluate('window.__xss'))
+                    before=self.store.current(self.now)
+                    history=self.store.history('contacts',identity)
+                    oversized=dict(data);oversized[field]=value+'X'
+                    response=self.page.request.post(self.url+'/api/save',data={'changes':[dict(entity='contacts',id=identity,data=oversized,effective=self.now)]},headers={'Origin':self.url,'X-App-Token':self.page.request.get(self.url+'/api/bootstrap').json()['token']})
+                    self.assertEqual(response.status,400)
+                    self.assertEqual(self.store.current(self.now),before)
+                    self.assertEqual(self.store.history('contacts',identity),history)

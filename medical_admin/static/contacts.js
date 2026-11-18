@@ -16,6 +16,14 @@ export function createContactsUI(ctx) {
  function editorError(error,retry){editorReady();$('#form-error').textContent=error.message;const b=document.createElement('button');b.type='button';b.textContent='重试';b.addEventListener('click',retry);$('#form-fields').replaceChildren(b);}
  function beginDetail(entity){const d=$('#detail');remember();drawer(d,entity==='contacts');d.querySelector(':scope > .dialog-foot')?.remove();}
  function detailReady(entity){if(entity!=='contacts')return;const foot=$('#detail-content > .dialog-foot');if(foot)$('#detail').append(foot);}
+ function enhanceSearch(target,rows){
+  for(const r of rows.filter(r=>r.entity==='contacts')){
+   const body=target.querySelector('[data-detail="contacts"][data-id="'+CSS.escape(r.id)+'"]')?.closest('.search-result-body');
+   const notes=r.fields.find(f=>f.label==='备注')?.value;if(!body||!notes)continue;
+   const disclosure=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('p');
+   summary.textContent='完整备注';text.className='contact-search-notes';text.textContent=notes;disclosure.append(summary,text);body.append(disclosure);
+  }
+ }
  function matches(row,query){const view=ctx.view();if(view!==matchView||query!==matchQuery){matchView=view;matchQuery=query;matchIds=new Set(ctx.search(query).map(r=>r.entity+':'+r.id));}return ctx.searchText(row).includes(query)||matchIds.has('contacts:'+row.id)||(row.person&&matchIds.has('people:'+row.person));}
  function filterRows(rows){return rows.filter(r=>!kind||(kind==='other'?!r.department:r.kind===kind));}
  function mount(){
@@ -32,5 +40,5 @@ export function createContactsUI(ctx) {
   if(focusedSort)target.querySelector('[data-sort="'+CSS.escape(focusedSort)+'"]')?.focus({preventScroll:true});
   for(const row of target.querySelectorAll('[data-contact-row]')){const open=()=>{row.focus();ctx.detail(row.dataset.contactEntity,row.dataset.contactRow);};row.addEventListener('click',e=>{if(!e.target.closest('button,a,input,select'))open();});row.addEventListener('keydown',e=>{if(e.target===row&&['Enter',' '].includes(e.key)){e.preventDefault();open();}});}
  }
- return {mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
+ return {enhanceSearch,mount,draw,filterRows,matches,beginEditor,editorReady,editorError,beginDetail,detailReady};
 }
