@@ -106,22 +106,45 @@ B03_HISTORY_BLOBS = {
 }
 
 
-def verify_b03_protection(oldtests):
+APPROVED_TEST_REGISTRY = 'docs/phase0/APPROVED_TEST_CHANGES.json'
+LAYOUT_HANDOFF = 'ddc3b77c39f5158c6668a3f463c35eb79da5b18a'
+LAYOUT_BASE = '77bcc280c7bead389d38acb2cd7a2d203e05773a'
+LAYOUT_HISTORY_BLOBS = {
+    ('M', 'tests/phase0_known_differences.json'): '7c8d551d7aa68ec1a6a9ba578ef06616299cb18b',
+    ('A', 'tests/test_b03_protection.py'): 'f63f2dd7b7e4d98b8c7da6a45eebd9cb2057ba4b',
+}
+LAYOUT_BLOCKS = {
+    'tests/browser_dashboard_headers.py': (70, '043cc72b4802309d1a07fbcefe8ac42f8f1e2cbdc77a89fca2884f90d831d643'),
+    'tests/browser_workflow.py': (142, '3bb87fe84d63aad8c4b9ff539be6315f314213a976bf1060043fe9f0ebfb1644'),
+}
+
+
+def git_bytes(*args):
+    return subprocess.check_output(['git', *args], cwd=ROOT, stderr=subprocess.PIPE)
+
+
+def blob(ref, path):
+    return git_bytes('cat-file', 'blob', ref + ':' + path)
+
+
+def require_ancestor(older, newer):
+    try:
+        git_bytes('merge-base', '--is-ancestor', older, newer)
+    except subprocess.CalledProcessError as error:
+        raise AssertionError(f'Missing base or invalid ancestor chain: {older} -> {newer}') from error
+
+
+def changed_tests(older, newer):
+    return git_bytes('diff', '--no-renames', '--name-status', older, newer, '--', 'tests/').decode('utf-8').splitlines()
+
+
+def verify_b03_history():
     import hashlib
-    registry = 'docs/phase0/APPROVED_TEST_CHANGES.json'
+    registry = APPROVED_TEST_REGISTRY
     workflow = 'tests/browser_workflow.py'
 
-    def git_bytes(*args):
-        return subprocess.check_output(['git', *args], cwd=ROOT, stderr=subprocess.PIPE)
-
-    def blob(ref, path):
-        return git_bytes('cat-file', 'blob', ref + ':' + path)
-
     for older, newer in ((B03_FIRST, B03_HANDOFF), (B03_HANDOFF, B03_BASE), (B03_BASE, 'HEAD')):
-        try:
-            git_bytes('merge-base', '--is-ancestor', older, newer)
-        except subprocess.CalledProcessError as error:
-            raise AssertionError(f'Missing base or invalid ancestor chain: {older} -> {newer}') from error
+        require_ancestor(older, newer)
 
     changes = git_bytes('diff', '--no-renames', '--name-status', B03_FIRST, B03_HANDOFF, '--', 'tests/').decode('utf-8').splitlines()
     if sorted(changes) != sorted('A\t' + path for path in B03_HISTORY_BLOBS):
@@ -151,15 +174,66 @@ def verify_b03_protection(oldtests):
     if old_hash == new_hash or original.count(old_hash) != 1 or original.replace(old_hash, new_hash) != updated:
         raise AssertionError('Expected only the B03 raw-byte SHA-256 in the approval registry to change')
 
-    frozen = sorted({registry, workflow, *oldtests, *B03_HISTORY_BLOBS})
-    if (git_bytes('log', '--full-history', '--format=%H', B03_BASE + '..HEAD', '--', *frozen)
-            or git_bytes('diff', '--name-only', B03_BASE, '--', *frozen)
-            or git_bytes('diff', '--cached', '--name-only', B03_BASE, '--', *frozen)):
-        raise AssertionError('Frozen registry or locked test changed after B03')
-    for path in (registry, workflow, *B03_HISTORY_BLOBS):
+
+def freeze_approved_tests(base, oldtests, byte_locked):
+    frozen = sorted({APPROVED_TEST_REGISTRY, *oldtests, *byte_locked})
+    if (git_bytes('log', '--full-history', '--format=%H', base + '..HEAD', '--', *frozen)
+            or git_bytes('diff', '--name-only', base, '--', *frozen)
+            or git_bytes('diff', '--cached', '--name-only', base, '--', *frozen)):
+        raise AssertionError('Frozen registry or locked test changed after ' + base)
+    for path in (APPROVED_TEST_REGISTRY, *byte_locked):
         target = ROOT / path
-        if target.is_symlink() or not target.is_file() or target.read_bytes() != blob(B03_BASE, path).replace(b'\n', b'\r\n'):
+        expected = blob(base, path).replace(b'\n', b'\r\n')
+        if target.is_symlink() or not target.is_file() or target.read_bytes() != expected:
             raise AssertionError('Frozen raw working-tree bytes changed: ' + path)
+
+
+def verify_b03_protection(oldtests):
+    verify_b03_history()
+    freeze_approved_tests(B03_BASE, oldtests, ('tests/browser_workflow.py', *B03_HISTORY_BLOBS))
+
+
+def verify_layout_protection(oldtests):
+    import hashlib
+    for older, newer in ((B03_BASE, LAYOUT_HANDOFF), (LAYOUT_HANDOFF, LAYOUT_BASE), (LAYOUT_BASE, 'HEAD')):
+        require_ancestor(older, newer)
+
+    history = changed_tests(B03_BASE, LAYOUT_HANDOFF)
+    if sorted(history) != sorted(f'{status}\t{path}' for status, path in LAYOUT_HISTORY_BLOBS):
+        raise AssertionError('Unexpected tests in the approved layout history: ' + repr(history))
+    for (_, path), digest in LAYOUT_HISTORY_BLOBS.items():
+        expected = f'100644 blob {digest}\t{path}'
+        if git_bytes('ls-tree', LAYOUT_HANDOFF, '--', path).decode('utf-8').strip() != expected:
+            raise AssertionError('Unexpected layout historical blob or mode: ' + path)
+
+    registry = APPROVED_TEST_REGISTRY
+    original = blob(B03_BASE, registry)
+    if blob(LAYOUT_HANDOFF, registry) != original:
+        raise AssertionError('Changed approval registry before the approved layout assertion commit')
+    if sorted(changed_tests(LAYOUT_HANDOFF, LAYOUT_BASE)) != sorted('M\t' + path for path in LAYOUT_BLOCKS):
+        raise AssertionError('Changed tests outside the approved layout paths')
+    entries = {entry['path']: entry['sha256'] for entry in json.loads(original.decode('utf-8'))['files']}
+    updated = original
+    for path, (line, digest) in LAYOUT_BLOCKS.items():
+        for ref in (LAYOUT_HANDOFF, LAYOUT_BASE):
+            if not git_bytes('ls-tree', ref, '--', path).startswith(b'100644 blob '):
+                raise AssertionError('Invalid layout test file mode: ' + path)
+        before = blob(LAYOUT_HANDOFF, path).splitlines(keepends=True)
+        after = blob(LAYOUT_BASE, path)
+        prefix, suffix = b''.join(before[:line-1]), b''.join(before[line:])
+        if not suffix or not after.startswith(prefix) or not after.endswith(b'\n' + suffix):
+            raise AssertionError('Changed bytes outside the approved layout assertion: ' + path)
+        if hashlib.sha256(after[len(prefix):-len(suffix)]).hexdigest() != digest:
+            raise AssertionError('Unreviewed layout assertion bytes: ' + path)
+        old_hash = entries[path].encode('ascii')
+        new_hash = hashlib.sha256(after.replace(b'\n', b'\r\n')).hexdigest().encode('ascii')
+        if old_hash == new_hash or updated.count(old_hash) != 1:
+            raise AssertionError('Invalid layout approval registry hash change: ' + path)
+        updated = updated.replace(old_hash, new_hash)
+    if (blob(LAYOUT_BASE, registry) != updated
+            or not git_bytes('ls-tree', LAYOUT_BASE, '--', registry).startswith(b'100644 blob ')):
+        raise AssertionError('Expected only the reviewed SHA-256 fields in the approval registry to change')
+    freeze_approved_tests(LAYOUT_BASE, oldtests, (*LAYOUT_BLOCKS, *B03_HISTORY_BLOBS))
 
 
 def phase1_protection():
@@ -178,7 +252,7 @@ def phase1_protection():
     if changed - allowed:
         raise AssertionError('Outside approved phase1A/phase2 source scope: '+str(sorted(changed-allowed)))
     for base, path in [('6aef540', 'tools/check_phase0.py'),
-                       (B03_BASE, 'docs/phase0/APPROVED_TEST_CHANGES.json')]:
+                       (LAYOUT_BASE, APPROVED_TEST_REGISTRY)]:
         if (git('diff',base,'--name-only','--',path).stdout.strip()
                 or git('diff','--cached','--name-only','HEAD','--',path).stdout.strip()):
             raise AssertionError('Frozen protection tool/approval registry changed: '+path)
@@ -199,7 +273,8 @@ def phase1_protection():
             or 'backups' in path.parts or path.parts[0]=='data'):
             raise AssertionError('Private data tracked: '+name)
     oldtests=git('ls-tree','-r','--name-only','baseline-before-overhaul','tests/').stdout.splitlines()
-    verify_b03_protection(oldtests)
+    verify_b03_history()
+    verify_layout_protection(oldtests)
     approved, tests_changed = approved_test_changes(oldtests)
     output=ROOT/'docs/phase0/screenshots'
     manifest=json.loads((output/'manifest.json').read_text(encoding='utf-8'))
