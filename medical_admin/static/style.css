@@ -1141,7 +1141,7 @@ progress { appearance: none; border: 0; }
 #cockpit-chart { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
 .cockpit-chart-toolbar { flex: 0 0 auto; padding-block: 5px; }
 .cockpit-bars { display: block; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; overscroll-behavior: contain; }
-.cockpit-bars::-webkit-scrollbar,.cockpit-secondary .panel-body::-webkit-scrollbar,#cockpit-selection::-webkit-scrollbar { width: 10px; height: 10px; }.cockpit-bars::-webkit-scrollbar-thumb,.cockpit-secondary .panel-body::-webkit-scrollbar-thumb,#cockpit-selection::-webkit-scrollbar-thumb { background: var(--color-border-control); border-radius: 6px; border: 2px solid var(--color-bg-card); }.cockpit-bars::-webkit-scrollbar-track,.cockpit-secondary .panel-body::-webkit-scrollbar-track,#cockpit-selection::-webkit-scrollbar-track { background: var(--color-bg-card); }
+.cockpit-bars::-webkit-scrollbar,#cockpit-selection::-webkit-scrollbar { width: 10px; height: 10px; }.cockpit-bars::-webkit-scrollbar-thumb,#cockpit-selection::-webkit-scrollbar-thumb { background: var(--color-border-control); border-radius: 6px; border: 2px solid var(--color-bg-card); }.cockpit-bars::-webkit-scrollbar-track,#cockpit-selection::-webkit-scrollbar-track { background: var(--color-bg-card); }
 .cockpit-chart-line { padding-right: 44px; }.cockpit-chart-line.is-child { margin-left: 0; padding-left: 12px; }
 .cockpit-chart-row { min-height: 32px; padding-block: 6px; grid-template-columns: minmax(88px,120px) minmax(0,1fr) 48px; }
 .cockpit-chart-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.cockpit-chart-name small { display: none; }
@@ -1151,8 +1151,9 @@ progress { appearance: none; border: 0; }
 .dashboard-layout #cockpit-chart > .table-wrap { flex: 1; min-height: 0; overflow: auto; max-height: none; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .dashboard-layout #cockpit-chart th { position: sticky; top: 0; z-index: 1; background: var(--color-bg-subtle); }
 #cockpit-selection { overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.dashboard-layout .cockpit-secondary > .panel { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.cockpit-secondary .panel-head { flex: 0 0 auto; padding: 12px 16px; }.cockpit-secondary .panel-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 10px 16px; }
+.dashboard-layout .cockpit-secondary > .panel { display: flex; flex-direction: column; overflow: visible; }
+.cockpit-secondary .panel-head { flex: 0 0 auto; padding: 12px 16px; }
+.cockpit-secondary .panel-body { display: flex; flex: 1; flex-direction: column; padding: 10px 16px; }
 .cockpit-secondary .cockpit-mini-row { min-height: 32px; padding-block: 6px; }.cockpit-secondary .cockpit-plans > button { padding-block: 8px; }
 @media (pointer:coarse) { .cockpit-chart-row,.cockpit-expand,.cockpit-secondary .cockpit-mini-row { min-height: 44px; } }
 @media(max-width:760px) { .cockpit-filter { flex-wrap: wrap; padding-inline: 12px; }.cockpit-filter select { font-size: 16px; min-height: 44px; }.cockpit-filter small { font-size: 12px; }.dashboard-layout .cockpit-principal > .panel { height: 500px; }.dashboard-layout #cockpit-selection { height: 420px; }.cockpit-chart-row,.cockpit-axis { grid-template-columns: 85px minmax(0,1fr) 42px; gap: 6px; }.cockpit-chart-row { min-height: 44px; }.cockpit-expand { min-height: 44px; } }
@@ -1396,10 +1397,9 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
 }
 /* Numeric title mix and bed resource tables. */
 
-.dashboard-layout .cockpit-summary-card > .panel-body { overflow:visible; scrollbar-gutter:auto; }
-.dashboard-layout .cockpit-grade-body { display:flex; flex-direction:column; justify-content:center; gap:8px; }
-.cockpit-grade-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:stretch; }
-.cockpit-grade-stat { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:12px; min-width:0; min-height:124px; padding:8px 2px; border:0; border-radius:0; background:transparent; box-shadow:none; container-type:inline-size; }
+.dashboard-layout .cockpit-grade-body { gap:var(--space-2); }
+.cockpit-grade-grid { flex:1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.cockpit-grade-stat { display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:var(--space-3); min-width:0; padding:var(--space-2) var(--space-1) var(--space-2) var(--space-2); border:0; border-radius:0; background:transparent; box-shadow:none; container-type:inline-size; }
 .cockpit-grade-stat + .cockpit-grade-stat { border-left:1px solid var(--color-divider); }
 .cockpit-grade-stat:hover { background:var(--color-bg-subtle); }
 .grade-name { font-size:16px; line-height:24px; font-weight:700; white-space:nowrap; color:var(--color-text-primary); }
@@ -1423,23 +1423,23 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
  .cockpit-grade-grid { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:8px; }
  .cockpit-grade-stat:nth-child(3n+1) { border-left:0; }
  .bed-resource-table button { min-height:44px; }
- .dashboard-layout .cockpit-secondary .cockpit-plans { overflow:visible; }
 }
 @media(pointer:coarse) { .bed-resource-table button { min-height:44px; } }
 
 /* Match the approved mockup rhythm while retaining common dashboard headers. */
 .dashboard-layout .cockpit-summary-card > .panel-body { padding:12px 20px; }
 .dashboard-layout .cockpit-grade-stat .dashboard-count > small { font-size:14px; }
-.dashboard-layout .cockpit-plans > button { min-height:58px; padding:6px 0; gap:16px; }
+.dashboard-layout .cockpit-plans > button { flex:1; min-height:58px; padding:6px 0; gap:16px; }
 .dashboard-layout .cockpit-plans > button > span:not(.dashboard-count) { font-size:15px; line-height:23px; }
 .dashboard-layout .cockpit-plans > button > span:not(.dashboard-count) > small { font-size:13px; line-height:20px; }
 .dashboard-layout .cockpit-plans > p { margin-top:8px; }
 
 /* Data-first summary: all bed departments, balanced reading columns, no footer. */
-.dashboard-layout .cockpit-secondary { grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(280px,2fr); align-items:start; }
+.dashboard-layout .cockpit-secondary { grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(280px,2fr); align-items:stretch; }
 
-.bed-resource-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:48px; align-items:start; }
+.bed-resource-columns { flex:1; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18ch),1fr)); gap:var(--space-12); align-items:stretch; }
 .bed-resource-columns > .bed-resource-table:only-child { grid-column:1/-1; }
+.bed-resource-columns td { height:auto; vertical-align:bottom; }
 .bed-resource-columns .bed-resource-dept { width:55%; }
 .bed-resource-columns .bed-resource-number { width:21%; }
 .bed-resource-columns .bed-resource-share { width:24%; }
@@ -1449,6 +1449,7 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
  .dashboard-layout .cockpit-secondary { grid-template-columns:minmax(0,1fr); }
 
  .dashboard-layout .cockpit-grade-body { padding-block:24px; }
+ .cockpit-grade-stat { align-items:flex-start; }
 }
 @media(max-width:600px) { .bed-resource-columns { grid-template-columns:minmax(0,1fr); gap:0; } }
 
