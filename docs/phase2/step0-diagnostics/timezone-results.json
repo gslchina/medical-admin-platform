@@ -1,0 +1,107 @@
+[
+  {
+    "group": "Asia/Shanghai",
+    "number": 1,
+    "exitCode": 0,
+    "seconds": 6.562,
+    "log": "tz-Asia_Shanghai-01.txt"
+  },
+  {
+    "group": "Asia/Shanghai",
+    "number": 2,
+    "exitCode": 0,
+    "seconds": 6.86,
+    "log": "tz-Asia_Shanghai-02.txt"
+  },
+  {
+    "group": "Asia/Shanghai",
+    "number": 3,
+    "exitCode": 0,
+    "seconds": 6.734,
+    "log": "tz-Asia_Shanghai-03.txt"
+  },
+  {
+    "group": "Asia/Shanghai",
+    "number": 4,
+    "exitCode": 0,
+    "seconds": 6.86,
+    "log": "tz-Asia_Shanghai-04.txt"
+  },
+  {
+    "group": "Asia/Shanghai",
+    "number": 5,
+    "exitCode": 0,
+    "seconds": 6.984,
+    "log": "tz-Asia_Shanghai-05.txt"
+  },
+  {
+    "group": "unset",
+    "number": 1,
+    "exitCode": 0,
+    "seconds": 6.516,
+    "log": "tz-unset-01.txt"
+  },
+  {
+    "group": "unset",
+    "number": 2,
+    "exitCode": 0,
+    "seconds": 6.859,
+    "log": "tz-unset-02.txt"
+  },
+  {
+    "group": "unset",
+    "number": 3,
+    "exitCode": 0,
+    "seconds": 6.641,
+    "log": "tz-unset-03.txt"
+  },
+  {
+    "group": "unset",
+    "number": 4,
+    "exitCode": 0,
+    "seconds": 6.812,
+    "log": "tz-unset-04.txt"
+  },
+  {
+    "group": "unset",
+    "number": 5,
+    "exitCode": 0,
+    "seconds": 6.859,
+    "log": "tz-unset-05.txt"
+  },
+  {
+    "group": "CST-8",
+    "number": 1,
+    "exitCode": 0,
+    "seconds": 7.016,
+    "log": "tz-CST-8-01.txt"
+  },
+  {
+    "group": "CST-8",
+    "number": 2,
+    "exitCode": 0,
+    "seconds": 6.719,
+    "log": "tz-CST-8-02.txt"
+  },
+  {
+    "group": "CST-8",
+    "number": 3,
+    "exitCode": 0,
+    "seconds": 6.734,
+    "log": "tz-CST-8-03.txt"
+  },
+  {
+    "group": "CST-8",
+    "number": 4,
+    "exitCode": 0,
+    "seconds": 7.047,
+    "log": "tz-CST-8-04.txt"
+  },
+  {
+    "group": "CST-8",
+    "number": 5,
+    "exitCode": 0,
+    "seconds": 6.641,
+    "log": "tz-CST-8-05.txt"
+  }
+]
