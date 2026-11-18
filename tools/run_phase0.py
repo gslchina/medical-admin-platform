@@ -95,20 +95,27 @@ def classify(results, registry, full_run):
 
 
 def phase1_protection():
-    """Phase 1 scope gate. Frozen Phase 0 check remains unchanged and runnable."""
+    """Explicit Phase 1A/2 source scope; original Phase 0 check stays frozen."""
     import hashlib
     from check_phase0 import git, approved_test_changes
-    allowed = {'medical_admin/server.py', 'medical_admin/attachments.py', 'medical_admin/static/app.js', 'medical_admin/static/office.js'}
+    allowed = {'medical_admin/server.py', 'medical_admin/attachments.py', 'medical_admin/static/app.js', 'medical_admin/static/office.js',
+        'medical_admin/static/style.css', 'medical_admin/static/index.html',
+        'medical_admin/static/contacts.js', 'medical_admin/static/contacts.css',
+        'medical_admin/static/styleguide.html', 'medical_admin/static/styleguide.js',
+        'medical_admin/static/styleguide.css'}
     scopes = [('baseline-before-overhaul..HEAD',), (), ('--cached',)]
     changed = set()
     for scope in scopes:
         changed.update(git('diff', *scope, '--name-only', '--', 'medical_admin/').stdout.splitlines())
     if changed - allowed:
-        raise AssertionError('Outside phase1A commits 1/2/3/4 scope: '+str(sorted(changed-allowed)))
-    frozen = ['tools/check_phase0.py', 'docs/phase0/APPROVED_TEST_CHANGES.json']
-    if (git('diff','6aef540','--name-only','--',*frozen).stdout.strip()
-            or git('diff','--cached','--name-only','HEAD','--',*frozen).stdout.strip()):
-        raise AssertionError('Frozen protection tool/approval registry changed')
+        raise AssertionError('Outside approved phase1A/phase2 source scope: '+str(sorted(changed-allowed)))
+    # User-approved color assertions and raw-byte hashes were isolated in 39f1106.
+    # Freeze that exact registry again; do not permit arbitrary later registry edits.
+    for base, path in [('6aef540', 'tools/check_phase0.py'),
+                       ('39f1106', 'docs/phase0/APPROVED_TEST_CHANGES.json')]:
+        if (git('diff',base,'--name-only','--',path).stdout.strip()
+                or git('diff','--cached','--name-only','HEAD','--',path).stdout.strip()):
+            raise AssertionError('Frozen protection tool/approval registry changed: '+path)
     private = ['data/medical.sqlite3','medical.sqlite3','medical.sqlite3-wal','medical.sqlite3-shm',
         'backups/placeholder.txt','nested/backups/placeholder.txt','auth.json','.env.local','sample.log']
     public = ['docs/phase0/screenshots/overview-1920.png','docs/phase0/screenshots/manifest.json',
@@ -137,7 +144,7 @@ def phase1_protection():
         if item['retained']:
             raw=(output/item['file']).read_bytes()
             assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
-    return dict(mode='phase1A-approved-source-scope',allowedSourceFiles=sorted(allowed),
+    return dict(mode='phase1A-phase2-approved-source-scope',allowedSourceFiles=sorted(allowed),
         changedSourceFiles=sorted(changed), businessDiff=git('diff','--stat','baseline-before-overhaul..HEAD','--','medical_admin/').stdout,
         approvedTestChanges=approved,changedExistingTests=tests_changed,ignoreChecks=checks,
         trackedPrivatePaths=[],screenshots=40,timezone='+08:00')
