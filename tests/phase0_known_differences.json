@@ -1,7 +1,5 @@
 {
-  "knownFailures": {
-    "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter": "DIFF-D7 (B03)"
-  },
+  "knownFailures": {},
   "specDifferences": [
     "D1",
     "D2",
