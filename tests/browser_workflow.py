@@ -60,7 +60,8 @@ class WorkflowBrowser(unittest.TestCase):
             self.assertTrue(metrics.evaluate_all('(es)=>es.every(e=>e.scrollHeight<=e.clientHeight+1)'))
             self.page.screenshot(path=str(output/f'overview-{width}.png'),full_page=True)
         self.page.locator('[data-cockpit-menu]').click()
-        expect(self.page.locator('#nav a')).to_have_count(6)
+        expect(self.page.locator('#nav a')).to_have_count(7)
+        expect(self.page.locator('#nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
         self.page.locator('#nav a').first.focus()
         self.page.keyboard.press('Escape')
         expect(self.page.locator('.app-header')).not_to_be_visible()
@@ -138,7 +139,11 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertAlmostEqual(boxes['left']['right'],boxes['cards'][2]['right'],delta=1)
         self.assertAlmostEqual(boxes['right']['x'],boxes['cards'][3]['x'],delta=1)
         self.assertAlmostEqual(boxes['right']['x']-boxes['left']['right'],16,delta=1)
-        self.assertAlmostEqual(boxes['lower'][1]['x']-boxes['lower'][0]['right'],16,delta=1)
+        self.assertAlmostEqual(boxes['lower'][2]['x'] - boxes['lower'][0]['right'], 16, delta=1)
+        grade, beds, plans = self.page.locator('.cockpit-secondary > section').evaluate_all(
+            'cards => cards.map(card => card.getBoundingClientRect().toJSON())'
+        )
+        self.assertAlmostEqual(beds['top'] - max(grade['bottom'], plans['bottom']), 16, delta=1)
         self.assertLess(max(c['h'] for c in boxes['cards'])-min(c['h'] for c in boxes['cards']),1)
         self.assertTrue(all(c['bg']=='rgb(255, 255, 255)' and c['radius']!='0px' for c in boxes['cards']))
         self.assertGreaterEqual(boxes['ring']['w'],200)
@@ -188,9 +193,26 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('[data-cockpit-mode=grades]').click()
         expect(self.page.locator('.cockpit-legend')).not_to_contain_text('待补充')
         expect(self.page.locator('[data-cockpit-grade="待补充"]')).to_have_count(0)
-        heights=self.page.locator('.cockpit-secondary > section').evaluate_all('(es)=>es.map(e=>e.getBoundingClientRect().height)')
-        self.assertLess(max(heights)-min(heights),1)
-        self.assertLessEqual(max(heights),320)
+        measurements = {}
+        for width in (1920, 1440, 1280, 1024):
+            self.page.set_viewport_size(dict(width=width, height=1050))
+            measurements[width] = self.page.locator('.cockpit-secondary > section').evaluate_all('''cards => cards.map(card => {
+                const body = card.querySelector(':scope > .panel-body');
+                const cardBottom = card.getBoundingClientRect().bottom;
+                const contentBottom = body.lastElementChild.getBoundingClientRect().bottom;
+                // Count all visible clearance, including bottom padding; subtract no padding.
+                return {name: card.querySelector('h3').textContent, clearance: cardBottom - contentBottom,
+                    contentBottom, cardBottom, cardScroll: card.scrollHeight, cardClient: card.clientHeight,
+                    bodyScroll: body.scrollHeight, bodyClient: body.clientHeight};
+            })''')
+        for width, cards in measurements.items():
+            self.assertEqual(len(cards), 3, (width, cards))
+            for card in cards:
+                with self.subTest(width=width, card=card['name']):
+                    self.assertLessEqual(card['clearance'], 40, measurements)
+                    self.assertLessEqual(card['cardScroll'], card['cardClient'], card)
+                    self.assertLessEqual(card['bodyScroll'], card['bodyClient'], card)
+                    self.assertLessEqual(card['contentBottom'], card['cardBottom'], card)
         self.page.set_viewport_size(dict(width=390,height=844))
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
 
@@ -467,7 +489,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.keyboard.press('ArrowRight')
         self.assertEqual(active.evaluate('(e)=>getComputedStyle(e).outlineStyle'),'solid')
         zero=self.page.locator('[data-overview-people="beds"]').first
-        self.assertEqual(zero.evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+        self.assertEqual(zero.evaluate('(e)=>getComputedStyle(e).color'),'rgb(29, 78, 216)')
         self.assertEqual(self.page.locator('button.stat strong').first.evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)')
         self.quick_contacts()
         self.page.set_viewport_size(dict(width=390,height=844))
@@ -479,7 +501,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.edit()
         self.assertEqual(self.page.locator('#editor').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(255, 255, 255)')
         self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)')
-        self.assertEqual(self.page.locator('#editor button[type=submit]').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(37, 99, 235)')
+        self.assertEqual(self.page.locator('#editor button[type=submit]').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(29, 78, 216)')
         self.field('name').evaluate('(e)=>e.disabled=true')
         self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).backgroundColor'),'rgb(241, 245, 249)')
         self.assertEqual(self.field('name').evaluate('(e)=>getComputedStyle(e).color'),'rgb(148, 163, 184)')
@@ -1099,12 +1121,14 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertEqual(self.record(at=self.old)['phone'],'旧号码')
         self.edit();self.field('completed_date').fill(self.recent)
         self.page.locator('#editor button[type=submit]').click()
-        expect(self.page.locator('#form-error')).to_contain_text('生效日期')
+        expect(self.page.locator('#edit-confirm')).to_be_visible()
+        expect(self.field('_effective')).to_have_value(self.now)
 
     def test_top_navigation_and_account_menu_work_on_desktop_and_mobile(self):
         for width,height in [(1366,768),(390,844)]:
             self.page.set_viewport_size(dict(width=width,height=height))
-            expect(self.page.locator('.app-header #nav a')).to_have_count(6)
+            expect(self.page.locator('.app-header #nav a')).to_have_count(7)
+            expect(self.page.locator('.app-header #nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             for route in ['departments','beds','rotations','contacts','data','dashboard']:
                 if not self.page.locator(f'#nav a[href="#{route}"]').is_visible():
@@ -1129,7 +1153,8 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         self.page.locator('#password').fill('workflow-test-password')
         self.page.locator('#login-submit').click()
-        expect(self.page.locator('.app-header #nav a')).to_have_count(6)
+        expect(self.page.locator('.app-header #nav a')).to_have_count(7)
+        expect(self.page.locator('.app-header #nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
 
     def test_historical_edit_baseline(self):
         self.asof(self.old);self.edit()
@@ -1196,6 +1221,75 @@ class WorkflowBrowser(unittest.TestCase):
         self.page.locator('#editor button[type=submit]').click()
         expect(self.page.locator('#form-error')).to_contain_text('数据已变化')
         self.assertEqual(self.record()['phone'],'其他窗口更新')
+
+    def test_historical_settlement_date_keeps_current_effective_and_saves(self):
+        self.edit()
+        self.field('completed_date').fill(self.recent)
+        expect(self.field('_effective')).to_have_value(self.now)
+        expect(self.page.locator('#editor button[type=submit]')).to_be_enabled()
+        self.submit()
+        self.assertEqual(self.record(at=self.now)['completed_date'],self.recent)
+
+    def test_settlement_before_creation_has_explicit_backfill(self):
+        person=self.save('people',dict(employee_no='EARLY01',name='合成补录人员',category='医生',department=self.a,status='在职'),self.recent)
+        self.page.reload();self.edit(person)
+        self.field('completed_date').fill(self.old)
+        self.page.locator('#editor [name=_effective]').fill(self.old)
+        expect(self.page.locator('#editor-backfill')).to_be_visible()
+        self.page.locator('#editor-backfill').click()
+        expect(self.page.locator('#editor button[type=submit]')).to_be_enabled()
+        expect(self.field('department')).to_have_value(self.a)
+        expect(self.field('completed_date')).to_have_value(self.old)
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#edit-preview')).to_contain_text('早期版本')
+        self.page.locator('#edit-confirm-save').click()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        self.assertEqual(self.record(person,self.old)['completed_date'],self.old)
+        self.assertEqual(self.record(person,self.recent)['completed_date'],'')
+
+    def test_backfill_missing_department_preserves_selection_and_explains(self):
+        self.edit()
+        early=(date.fromisoformat(self.old)-timedelta(days=1)).isoformat()
+        self.field('completed_date').fill(early)
+        self.page.locator('#editor [name=_effective]').fill(early)
+        self.page.locator('#editor-backfill').click()
+        expect(self.page.locator('#editor button[type=submit]')).to_be_enabled()
+        expect(self.field('department')).to_have_value(self.b)
+        expect(self.page.locator('#form-error')).to_contain_text('尚未建档')
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.page.locator('#form-error')).to_contain_text('请先补齐')
+        expect(self.page.locator('#edit-confirm')).not_to_be_visible()
+        self.assertEqual(len(self.store.history('people',self.person)),2)
+
+    def test_department_change_can_record_past_settlement_today(self):
+        self.open_person_change('department')
+        self.field('department').select_option(self.a)
+        self.field('completed_date').fill(self.recent)
+        expect(self.field('_effective')).to_have_value(self.now)
+        expect(self.page.locator('#editor button[type=submit]')).to_be_enabled()
+        expect(self.field('department')).to_have_value(self.a)
+        self.submit()
+        self.assertEqual(self.record(at=self.now)['completed_date'],self.recent)
+        self.assertEqual(self.record(at=self.now)['department'],self.a)
+
+    def test_past_settlement_submit_keeps_today_without_change_event(self):
+        self.edit()
+        self.page.locator('#editor [name=completed_date]').evaluate('(e,v)=>e.value=v',self.recent)
+        self.page.locator('#editor button[type=submit]').click()
+        expect(self.field('_effective')).to_have_value(self.now)
+        expect(self.page.locator('#edit-confirm')).to_be_visible()
+        self.page.locator('#edit-confirm-save').click()
+        expect(self.page.locator('#editor')).not_to_be_visible()
+        self.assertEqual(self.record(at=self.now)['completed_date'],self.recent)
+
+    def test_settlement_date_visible_next_to_department(self):
+        self.edit()
+        field=self.page.locator('#editor [name=completed_date]')
+        expect(field).to_be_visible()
+        self.assertEqual(field.locator('xpath=ancestor::details').count(),0)
+        expect(field.locator('..')).to_contain_text('正式定科日期')
+        expect(field.locator('..')).to_contain_text('可早于本次生效日期')
+        self.assertEqual(field.input_value(),self.old)
 
     def test_explicit_history_correction_shows_full_diff(self):
         self.page.evaluate("location.hash='data/people'")

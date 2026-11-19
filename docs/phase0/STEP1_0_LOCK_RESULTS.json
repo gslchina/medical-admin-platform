@@ -1,0 +1,117 @@
+{
+  "positive": {
+    "ignoreChecks": {
+      "data/medical.sqlite3": {
+        "ignored": true,
+        "rule": ".gitignore:223:/data/\tdata/medical.sqlite3"
+      },
+      "medical.sqlite3": {
+        "ignored": true,
+        "rule": ".gitignore:224:*.sqlite3\tmedical.sqlite3"
+      },
+      "medical.sqlite3-wal": {
+        "ignored": true,
+        "rule": ".gitignore:235:*.sqlite3-*\tmedical.sqlite3-wal"
+      },
+      "medical.sqlite3-shm": {
+        "ignored": true,
+        "rule": ".gitignore:235:*.sqlite3-*\tmedical.sqlite3-shm"
+      },
+      "backups/placeholder.txt": {
+        "ignored": true,
+        "rule": ".gitignore:240:backups/\tbackups/placeholder.txt"
+      },
+      "nested/backups/placeholder.txt": {
+        "ignored": true,
+        "rule": ".gitignore:240:backups/\tnested/backups/placeholder.txt"
+      },
+      "auth.json": {
+        "ignored": true,
+        "rule": ".gitignore:228:auth.json\tauth.json"
+      },
+      ".env.local": {
+        "ignored": true,
+        "rule": ".gitignore:242:.env.*\t.env.local"
+      },
+      "sample.log": {
+        "ignored": true,
+        "rule": ".gitignore:60:*.log\tsample.log"
+      },
+      "docs/phase0/screenshots/overview-1920.png": {
+        "ignored": false,
+        "rule": ""
+      },
+      "docs/phase0/screenshots/manifest.json": {
+        "ignored": false,
+        "rule": ""
+      },
+      "tools/run_phase0.py": {
+        "ignored": false,
+        "rule": ""
+      },
+      "tools/make_fixture_db.py": {
+        "ignored": false,
+        "rule": ""
+      }
+    },
+    "trackedPrivatePaths": [],
+    "existingTestDiff": "approved SHA-256-locked changes",
+    "approvedTestChanges": {
+      "tests/browser_dashboard_headers.py": "8af1fcfc86499730d816e12b5f9cf9439b06fd770620b227c2898cfea8059b5d",
+      "tests/browser_workflow.py": "cbf5c1dd0a344491f45dded687aef1e9400d8814139dc9fcf9fb920a5e70d0de"
+    },
+    "changedExistingTests": [
+      "tests/browser_dashboard_headers.py",
+      "tests/browser_workflow.py"
+    ],
+    "businessDiff": "",
+    "screenshots": 40,
+    "screenshotBytes": 5094490,
+    "timezone": "+08:00"
+  },
+  "negativeChecks": {
+    "byte_change_browser_dashboard_headers.py": {
+      "rejected": true,
+      "message": "Approved test content SHA-256 mismatch: tests/browser_dashboard_headers.py"
+    },
+    "byte_change_browser_workflow.py": {
+      "rejected": true,
+      "message": "Approved test content SHA-256 mismatch: tests/browser_workflow.py"
+    },
+    "uncommitted_registry_change": {
+      "rejected": true,
+      "message": "Approval registry differs from its committed reviewed version"
+    },
+    "missing_registry": {
+      "rejected": true,
+      "message": "Missing or unsafe approved test change registry"
+    },
+    "other_existing_test_changed": {
+      "rejected": true,
+      "message": "Unapproved existing test source changed: tests/test_auth.py"
+    },
+    "index_only_tampering": {
+      "rejected": true,
+      "message": "Staged existing-test or approval-registry changes need a new reviewed commit"
+    },
+    "byte_mismatch_even_if_git_reports_no_changes": {
+      "rejected": true,
+      "message": "Approved test content SHA-256 mismatch: tests/browser_dashboard_headers.py"
+    },
+    "git_error_fails_closed": {
+      "rejected": true,
+      "message": "Git verification failed: show HEAD:docs/phase0/APPROVED_TEST_CHANGES.json: synthetic Git failure"
+    },
+    "committed_registry_cannot_expand_file_scope": {
+      "rejected": true,
+      "message": "Approval registry must name exactly the two reviewed files"
+    }
+  },
+  "filesUnchanged": true,
+  "fileHashes": {
+    "tests\\browser_dashboard_headers.py": "8af1fcfc86499730d816e12b5f9cf9439b06fd770620b227c2898cfea8059b5d",
+    "tests\\browser_workflow.py": "cbf5c1dd0a344491f45dded687aef1e9400d8814139dc9fcf9fb920a5e70d0de",
+    "docs\\phase0\\APPROVED_TEST_CHANGES.json": "6776c8546558811eda1c5122466f9d1869ed52373e9992a8bf7f7b60f0e0db3c"
+  },
+  "negativeCount": 9
+}

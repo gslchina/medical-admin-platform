@@ -237,8 +237,8 @@ class Store:
                     if any(x['ward']==record_id and x['quantity']!=x['detail'] for x in allocations):
                         raise ValidationError('该病区数量台账与床位明细不一致，请在分配汇总核对差额后再切换')
                 if entity=='people' and payload['completed_date'] and (not previous or previous['completed_date']!=payload['completed_date']):
-                    if payload['department'] in ('',UNASSIGNED) or effective!=payload['completed_date']:
-                        raise ValidationError('正式定科必须选择科室，生效日期应与实际完成日期一致')
+                    if payload['department'] in ('',UNASSIGNED) or payload['completed_date']>effective:
+                        raise ValidationError('正式定科必须选择科室，正式定科日期不能晚于本次生效日期')
                 if entity=='activities' and payload['returned'] and (not previous or previous['returned']!=payload['returned']):
                     if effective!=payload['returned']:
                         raise ValidationError('登记返回的生效日期应与实际返回日期一致')

@@ -1,0 +1,345 @@
+{
+  "clock": "2026-11-16T12:00:00+08:00",
+  "timezone": "+08:00",
+  "thresholdPx": 40,
+  "measurements": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      },
+      "cards": [
+        {
+          "title": "职称结构",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 1218.5,
+          "clientBottom": 1368,
+          "bottomGap": 149.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": false
+        },
+        {
+          "title": "床位资源",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 1338.5,
+          "clientBottom": 1368,
+          "bottomGap": 29.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": true
+        },
+        {
+          "title": "近期人员安排",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "auto"
+          },
+          "contentBottom": 1150,
+          "clientBottom": 1368,
+          "bottomGap": 218,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": false
+        }
+      ],
+      "screenshot": "step1.0-b03-1440x1050.png",
+      "sha256": "4d505967a6918aabc9cedc3f9fdff6d71aac99bc68e76725b48f17c26de0764e",
+      "bytes": 74295
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "cards": [
+        {
+          "title": "职称结构",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 889.5,
+          "clientBottom": 1049,
+          "bottomGap": 159.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": false
+        },
+        {
+          "title": "床位资源",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 1019.5,
+          "clientBottom": 1049,
+          "bottomGap": 29.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": true
+        },
+        {
+          "title": "近期人员安排",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "auto"
+          },
+          "contentBottom": 831,
+          "clientBottom": 1049,
+          "bottomGap": 218,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": false
+        }
+      ],
+      "screenshot": "step1.0-b03-1920x1080.png",
+      "sha256": "da88c7a87397e5af16eda7f860ebfe551a856de6b89be80de2cdf99decc28306",
+      "bytes": 65981
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "cards": [
+        {
+          "title": "职称结构",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 899.5,
+          "clientBottom": 1049,
+          "bottomGap": 149.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": false
+        },
+        {
+          "title": "床位资源",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 1019.5,
+          "clientBottom": 1049,
+          "bottomGap": 29.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": true
+        },
+        {
+          "title": "近期人员安排",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "auto"
+          },
+          "contentBottom": 831,
+          "clientBottom": 1049,
+          "bottomGap": 218,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": false
+        }
+      ],
+      "screenshot": "step1.0-b03-1440x1080.png",
+      "sha256": "4d505967a6918aabc9cedc3f9fdff6d71aac99bc68e76725b48f17c26de0764e",
+      "bytes": 74295
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 1080
+      },
+      "cards": [
+        {
+          "title": "职称结构",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 899.5,
+          "clientBottom": 1049,
+          "bottomGap": 149.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": false
+        },
+        {
+          "title": "床位资源",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 1019.5,
+          "clientBottom": 1049,
+          "bottomGap": 29.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": true
+        },
+        {
+          "title": "近期人员安排",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "auto"
+          },
+          "contentBottom": 831,
+          "clientBottom": 1049,
+          "bottomGap": 218,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": false
+        }
+      ],
+      "screenshot": "step1.0-b03-1280x1080.png",
+      "sha256": "105f63c5a232f5c2f7212d0c9638f6f3164e2c5bff11abe054abb38761d79258",
+      "bytes": 72626
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 1080
+      },
+      "cards": [
+        {
+          "title": "职称结构",
+          "rectHeight": 216,
+          "clientHeight": 214,
+          "scrollHeight": 214,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 150,
+            "scrollHeight": 150,
+            "overflowY": "visible"
+          },
+          "contentBottom": 895,
+          "clientBottom": 916,
+          "bottomGap": 21,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": true
+        },
+        {
+          "title": "床位资源",
+          "rectHeight": 493,
+          "clientHeight": 491,
+          "scrollHeight": 491,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 427,
+            "scrollHeight": 427,
+            "overflowY": "visible"
+          },
+          "contentBottom": 1395.5,
+          "clientBottom": 1425,
+          "bottomGap": 29.5,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": true
+        },
+        {
+          "title": "近期人员安排",
+          "rectHeight": 286,
+          "clientHeight": 284,
+          "scrollHeight": 284,
+          "overflowY": "hidden",
+          "body": {
+            "clientHeight": 220,
+            "scrollHeight": 220,
+            "overflowY": "auto"
+          },
+          "contentBottom": 1716,
+          "clientBottom": 1727,
+          "bottomGap": 11,
+          "scrollContainers": [],
+          "clippedContent": [],
+          "passes": true
+        }
+      ],
+      "screenshot": "step1.0-b03-1024x1080.png",
+      "sha256": "425194bbd6564741996ceb27dccbe2244662154202bcabbf8e1531626dccddd2",
+      "bytes": 69280
+    }
+  ],
+  "navigation": [
+    "全院总览",
+    "日常办公",
+    "科室管理",
+    "病区与床位",
+    "新员工轮转",
+    "院内通讯录",
+    "数据管理"
+  ],
+  "navigationMatches": true,
+  "originalAssertion": "493 not less than or equal to 320",
+  "allPass": false,
+  "screenshotBytes": 356477
+}

@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:48:20.725207+00:00", "local": "2026-11-18T08:48:20.725207+08:00"}
+test_top_navigation_and_account_menu_work_on_desktop_and_mobile (browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 7.568s
+
+OK

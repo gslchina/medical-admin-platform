@@ -66,16 +66,23 @@ class DashboardHeaders(unittest.TestCase):
                 self.assertAlmostEqual(m['width'],m['cardWidth']-2,delta=1)
                 self.assertEqual((m['font'],m['weight'],m['line'],m['color'],m['padding']),('22px','700','1px','rgb(237, 241, 245)','20px'))
             if width>1000:self.assertAlmostEqual(metrics[0]['bottom'],metrics[1]['bottom'],delta=1)
-            if width>1000:
-                self.assertLessEqual(max(m['bottom'] for m in metrics[2:])-min(m['bottom'] for m in metrics[2:]),1)
+            if width>1200:
+                self.assertAlmostEqual(metrics[2]['bottom'], metrics[4]['bottom'], delta=1)
+                grade, beds, plans = self.page.locator('.cockpit-secondary > section').evaluate_all(
+                    'cards => cards.map(card => card.getBoundingClientRect().toJSON())'
+                )
+                self.assertGreaterEqual(beds['top'], max(grade['bottom'], plans['bottom']), (grade, beds, plans))
+                self.assertAlmostEqual(beds['left'], min(grade['left'], plans['left']), delta=1)
+                self.assertAlmostEqual(beds['right'], max(grade['right'], plans['right']), delta=1)
             quick=self.page.locator('[data-cockpit-contacts]')
             self.assertAlmostEqual(quick.bounding_box()['x']+quick.bounding_box()['width'],self.page.locator('.quick-search').bounding_box()['x']+self.page.locator('.quick-search').bounding_box()['width'],delta=1)
             self.assertEqual(quick.evaluate('(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).fontWeight]'),['16px','600'])
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             self.assertTrue(headers.evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'))
             for count in self.page.locator('.dashboard-count').all():
+                if count.evaluate('(e)=>!!e.closest(".cockpit-grade-stat")'):continue
                 self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).fontSize'),'28px')
-                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')
+                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)' if count.evaluate('(e)=>!!e.closest(".dashboard-card-header")') else 'rgb(29, 78, 216)')
                 self.assertEqual(count.locator('small').evaluate('(e)=>getComputedStyle(e).fontSize'),'14px')
             self.assertTrue(self.page.locator('.cockpit-plans').evaluate('(e)=>e.scrollHeight<=e.clientHeight+1'))
             expect(self.page.locator('.composition-header .dashboard-count')).to_have_text('319人')

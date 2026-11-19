@@ -10,7 +10,9 @@ $BuildPython = Join-Path $PWD '.build-env/Scripts/python.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
 & $BuildPython -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'Business tests failed.' }
-& $BuildPython -m PyInstaller --noconfirm --clean --windowed --name MedicalAdmin --add-data 'medical_admin/static;medical_admin/static' launcher.py
+$StaticAssets = & $BuildPython tools/package_static.py
+if ($LASTEXITCODE -ne 0) { throw 'Static asset staging failed.' }
+& $BuildPython -m PyInstaller --noconfirm --clean --windowed --name MedicalAdmin --add-data "$StaticAssets;medical_admin/static" launcher.py
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed.' }
 Copy-Item 'docs/使用说明.md' 'dist/MedicalAdmin/使用说明.md'
 Compress-Archive -Path 'dist/MedicalAdmin' -DestinationPath 'dist/MedicalAdmin-Windows-x64.zip' -Force

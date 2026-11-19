@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:47:53.766964+00:00", "local": "2026-11-18T08:47:53.766964+08:00"}
+test_home_workspace_empty_history_and_directory_no_match (browser_workflow.WorkflowBrowser.test_home_workspace_empty_history_and_directory_no_match) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.845s
+
+OK

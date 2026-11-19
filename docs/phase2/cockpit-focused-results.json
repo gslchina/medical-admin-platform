@@ -1,0 +1,46 @@
+{
+  "browser*.py": {
+    "tests": 11,
+    "executed": [
+      "browser_workflow.WorkflowBrowser.test_cockpit_axis_and_composition_labels_use_available_width",
+      "browser_workflow.WorkflowBrowser.test_cockpit_charts_switch_select_and_keep_both_searches",
+      "browser_workflow.WorkflowBrowser.test_cockpit_composition_ratio_and_rehired_list",
+      "browser_workflow.WorkflowBrowser.test_cockpit_equal_gaps_independent_stats_and_three_two_alignment",
+      "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter",
+      "browser_workflow.WorkflowBrowser.test_cockpit_illustration_fills_right_column_and_keeps_contact_dialog",
+      "browser_workflow.WorkflowBrowser.test_cockpit_keyboard_sort_and_copy_feedback_inside_dialog",
+      "browser_workflow.WorkflowBrowser.test_cockpit_missing_grades_are_not_chart_categories",
+      "browser_workflow.WorkflowBrowser.test_cockpit_parent_scope_history_and_zero_mobile",
+      "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+      "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_long_names_extreme_and_empty"
+    ],
+    "failures": [
+      [
+        "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 194, in test_cockpit_fixed_cards_with_25_departments_and_filter\n    self.assertLessEqual(max(heights),320)\nAssertionError: 493 not less than or equal to 320\n"
+      ]
+    ],
+    "errors": [],
+    "expectedFailures": [],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "csp": {
+    "archive": "D:\\create\\medical-admin-platform\\tools\\.cache\\phase0\\csp\\20261118T012219.244968Z.json",
+    "applicationCount": 0,
+    "viewerInternalCount": 0,
+    "browserGeneratedStyleCount": 0,
+    "exitCode": 0
+  },
+  "timezone": "+08:00",
+  "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+  "classification": {
+    "knownFailures": {
+      "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter": "DIFF-D7 (B03)"
+    },
+    "expectedFailures": [],
+    "unregisteredFailures": [],
+    "unexpectedSuccesses": [],
+    "missingRegisteredTests": []
+  }
+}

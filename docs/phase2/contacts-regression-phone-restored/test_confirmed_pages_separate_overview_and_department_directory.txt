@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:48:12.221438+00:00", "local": "2026-11-18T08:48:12.221438+08:00"}
+test_confirmed_pages_separate_overview_and_department_directory (browser_workflow.WorkflowBrowser.test_confirmed_pages_separate_overview_and_department_directory) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.346s
+
+OK

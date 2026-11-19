@@ -1,0 +1,32 @@
+[
+  {
+    "run": 1,
+    "exitCode": 1,
+    "seconds": 6.469
+  },
+  {
+    "run": 2,
+    "exitCode": 1,
+    "seconds": 6.688
+  },
+  {
+    "run": 3,
+    "exitCode": 1,
+    "seconds": 6.859
+  },
+  {
+    "run": 4,
+    "exitCode": 1,
+    "seconds": 6.719
+  },
+  {
+    "run": 5,
+    "exitCode": 1,
+    "seconds": 6.875
+  },
+  {
+    "run": 6,
+    "exitCode": 1,
+    "seconds": 6.719
+  }
+]

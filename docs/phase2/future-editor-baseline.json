@@ -1,0 +1,32 @@
+{
+  "effective": "2026-11-28",
+  "viewDate": "2026-11-28",
+  "today": "2026-11-18",
+  "toast": "该日期尚无此记录，请核对生效日期。",
+  "editorOpen": false,
+  "detailOpen": true,
+  "history": [
+    {
+      "seq": 5,
+      "entity": "contacts",
+      "id": "1b40bea3-693a-412a-8cb0-cf24ac065a47",
+      "effective": "2026-11-28",
+      "payload": {
+        "name": "合成未来联系人",
+        "kind": "公用",
+        "contact_name": "",
+        "person": "",
+        "department": "",
+        "group": "",
+        "phone": "00123",
+        "short_phone": "",
+        "extra": "",
+        "status": "启用",
+        "notes": ""
+      },
+      "created": "2026-11-18T09:08:41",
+      "reason": "手动维护",
+      "batch": "fe271a90-ca46-46d0-bec5-af32f0ac0989"
+    }
+  ]
+}

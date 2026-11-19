@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "baselineCommit": "457b298e3b13db1854323f3db9729b2563cb829b",
+  "hashAlgorithm": "sha256",
+  "content": "raw-bytes",
+  "scope": "Step 1.0 B01/B02 header totals; B04/B05 seven-item navigation. B03 retained.",
+  "files": [
+    {
+      "path": "tests/browser_dashboard_headers.py",
+      "sha256": "ac5deb77545679c82b496d1a8e95e888f814410716426e201cdcea7b743f2a55"
+    },
+    {
+      "path": "tests/browser_workflow.py",
+      "sha256": "5de8737d89989d2d8ce92b4d86dfd299e18dc8a3a29ea212604d6b4a11786421"
+    }
+  ]
+}

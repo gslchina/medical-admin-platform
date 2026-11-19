@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:47:44.466577+00:00", "local": "2026-11-18T08:47:44.466577+08:00"}
+test_quick_contacts_use_real_enabled_records_and_follow_manual_phone_changes (browser_workflow.WorkflowBrowser.test_quick_contacts_use_real_enabled_records_and_follow_manual_phone_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.970s
+
+OK

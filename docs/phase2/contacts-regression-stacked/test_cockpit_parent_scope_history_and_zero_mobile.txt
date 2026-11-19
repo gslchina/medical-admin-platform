@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:42:52.758379+00:00", "local": "2026-11-18T08:42:52.758379+08:00"}
+test_cockpit_parent_scope_history_and_zero_mobile (browser_workflow.WorkflowBrowser.test_cockpit_parent_scope_history_and_zero_mobile) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.457s
+
+OK

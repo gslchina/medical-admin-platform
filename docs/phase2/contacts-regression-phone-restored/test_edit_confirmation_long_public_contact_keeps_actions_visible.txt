@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:47:10.139629+00:00", "local": "2026-11-18T08:47:10.139629+08:00"}
+test_edit_confirmation_long_public_contact_keeps_actions_visible (browser_workflow.WorkflowBrowser.test_edit_confirmation_long_public_contact_keeps_actions_visible) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.816s
+
+OK
