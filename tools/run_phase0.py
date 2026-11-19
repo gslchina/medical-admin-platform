@@ -162,21 +162,65 @@ def verify_b03_protection(oldtests):
             raise AssertionError('Frozen raw working-tree bytes changed: ' + path)
 
 
-def phase1_protection():
-    """Explicit Phase 1A/2 source scope; original Phase 0 check stays frozen."""
-    import hashlib
-    from check_phase0 import git, approved_test_changes
-    allowed = {'medical_admin/server.py', 'medical_admin/attachments.py', 'medical_admin/static/app.js', 'medical_admin/static/office.js',
+PHASE2_END = 'd51f709f04fcc8cef93e04bddd088e9c731ad978'
+PHASE1C_BASE = 'a4682e577219b5193600f5563e71f2c6841bc774'
+PHASE2_SOURCE = {'medical_admin/server.py', 'medical_admin/attachments.py', 'medical_admin/static/app.js', 'medical_admin/static/office.js',
         'medical_admin/static/style.css', 'medical_admin/static/index.html',
         'medical_admin/static/contacts.js', 'medical_admin/static/contacts.css',
         'medical_admin/static/styleguide.html', 'medical_admin/static/styleguide.js',
         'medical_admin/static/styleguide.css'}
-    scopes = [('baseline-before-overhaul..HEAD',), (), ('--cached',)]
+PHASE1C_SOURCE = PHASE2_SOURCE | {
+    'medical_admin/db.py', 'medical_admin/schema.py', 'medical_admin/office.py',
+    'medical_admin/excel.py', 'medical_admin/metrics.py', 'medical_admin/migrations.py',
+}
+
+
+def verify_source_scope(git):
+    for older, newer in ((PHASE2_END, PHASE1C_BASE), (PHASE1C_BASE, 'HEAD')):
+        if git('merge-base', older, newer).stdout.strip() != older:
+            raise AssertionError(f'Invalid source-scope ancestor chain: {older} -> {newer}')
+
+    def check(paths, allowed, where):
+        outside = set(paths) - allowed
+        if outside:
+            raise AssertionError(f'Outside approved source scope at {where}: {sorted(outside)}')
+
+    # A side branch forked before the boundary does not acquire 1C permissions
+    # merely by being merged later. Inspect each commit, including merge diffs.
+    later = set(git('rev-list', '--ancestry-path', PHASE1C_BASE+'..HEAD').stdout.splitlines())
+    history = git('log', '--full-history', '--diff-merges=separate', '--no-renames',
+                  '--name-only', '--format=@%H', 'baseline-before-overhaul..HEAD',
+                  '--', 'medical_admin/').stdout
     changed = set()
-    for scope in scopes:
-        changed.update(git('diff', *scope, '--name-only', '--', 'medical_admin/').stdout.splitlines())
-    if changed - allowed:
-        raise AssertionError('Outside approved phase1A/phase2 source scope: '+str(sorted(changed-allowed)))
+    commit = None
+    for line in history.splitlines():
+        if line.startswith('@'):
+            commit = line[1:]
+        elif line:
+            check([line], PHASE1C_SOURCE if commit in later else PHASE2_SOURCE, commit)
+            changed.add(line)
+
+    # Paths with the same blob at the boundary and HEAD retain the old
+    # cumulative diff exactly. The commit walk above also sees reverted edits.
+    post = git('diff', '--no-renames', '--name-only', PHASE1C_BASE, 'HEAD',
+               '--', 'medical_admin/').stdout.splitlines()
+    exclusions = [':(exclude,literal)' + path for path in post]
+    historical = git('diff', 'baseline-before-overhaul..HEAD', '--no-renames', '--name-only',
+                     '--', 'medical_admin/', *exclusions).stdout.splitlines()
+    check(historical, PHASE2_SOURCE, PHASE1C_BASE)
+
+    for scope in ((), ('--cached',)):
+        paths = git('diff', *scope, '--no-renames', '--name-only', '--', 'medical_admin/').stdout.splitlines()
+        check(paths, PHASE1C_SOURCE, 'working tree or index')
+        changed.update(paths)
+    return changed
+
+
+def phase1_protection():
+    """Check source scope, frozen test history and private-data isolation."""
+    import hashlib
+    from check_phase0 import git, approved_test_changes
+    changed = verify_source_scope(git)
     for base, path in [('6aef540', 'tools/check_phase0.py'),
                        (B03_BASE, 'docs/phase0/APPROVED_TEST_CHANGES.json')]:
         if (git('diff',base,'--name-only','--',path).stdout.strip()
@@ -211,7 +255,7 @@ def phase1_protection():
         if item['retained']:
             raw=(output/item['file']).read_bytes()
             assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
-    return dict(mode='phase1A-phase2-approved-source-scope',allowedSourceFiles=sorted(allowed),
+    return dict(mode='phase1A-phase2-phase1C-source-scope',allowedSourceFiles=sorted(PHASE1C_SOURCE),
         changedSourceFiles=sorted(changed), businessDiff=git('diff','--stat','baseline-before-overhaul..HEAD','--','medical_admin/').stdout,
         approvedTestChanges=approved,changedExistingTests=tests_changed,ignoreChecks=checks,
         trackedPrivatePaths=[],screenshots=40,timezone='+08:00')
