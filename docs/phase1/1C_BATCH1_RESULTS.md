@@ -2,6 +2,8 @@
 
 第一批全量闸门未通过：2 项未登记错误，诊断中；第一批未结案
 
+上句保留首次提交时的验收状态。最新诊断及两次闸门并列结果见本文末尾。
+
 | 步骤 | 本地提交 | 实测结果 |
 |---|---|---|
 | A 源码门禁分段 | `4bc0b6c` | 提交前后各 15/15。原 Phase 2 自检 3 项、B03 自检 7 项、新自检 5 项。 |
@@ -141,3 +143,249 @@ Call log:
 ```
 
 第二批审批前需决定是否先用临时服务定位共同的导航就绪超时，以及下一批的职称统计是否保留当前快照分类契约。第二、三批均未实施。
+
+## 首次闸门的登录导航超时诊断
+
+首次全量的分类与退出码取自 `3499b30`。本轮诊断在纯文档提交 `79ef3f1` 之后开始，两者的应用、测试与运行器相同。首次全量的 stdout/stderr、FLAKES 和 RESULTS 快照保持原样，另存了当次逐项执行日志；三个首跑文件的 SHA-256 见[校验记录](../../tools/.cache/phase0/1c-batch1/nav-diagnostic-20261119T061915Z/first-hashes.json)。
+
+### 首次失败的时间与执行顺序
+
+| 失败用例与 UTC 时间（本地 +08） | 全量 Python 序号／浏览器序号（从 1 起） | 紧邻的上一条 → 下一条 |
+|---|---|---|
+| `DashboardHeaders.test_dashboard_headings_counts_and_scope`，06:02:56.687（14:02:56.687） | 176/333，12/169 | `CSPTour.test_whole_application` → `DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots` |
+| `WorkflowBrowser.test_editor_concurrent_update_is_not_overwritten`，06:09:35.870（14:09:35.870） | 276/333，112/169 | `WorkflowBrowser.test_edit_confirmation_saving_blocks_duplicate_and_escape` → `WorkflowBrowser.test_editor_header_stays_visible_when_scrolled` |
+
+顺序取自当次 unittest 日志。浏览器组之前有 164 个 `test_*.py` 用例。两次公共 setUp 均在登录点击返回后等待导航。首跑日志在第一个错误前有 CSP 巡检输出，之后是浏览器组汇总；没有和两次超时对应的服务端 traceback、断链日志或警告。应用 `server.py:144–146` 屏蔽常规请求日志，首跑也未采集逐请求网络时序，因此无法据此还原具体请求是否到达或何时返回。[逐项顺序](../../tools/.cache/phase0/1c-batch1/nav-diagnostic-20261119T061915Z/first-browserall.py.log)
+
+| 首次快照 | goto / fill / click / wait_for_selector / setUp 总计（秒） | Chrome / Node / Python / Pythonw 进程数 | 可读取的最高累计 CPU |
+|---|---|---|---|
+| 标题用例 | 0.236 / 0.062 / 1.055 / 4.014 / 6.524 | 37 / 4 / 2 / 2 | chrome PID 12416，2794.266 秒 |
+| 并发编辑用例 | 0.302 / 0.050 / 0.812 / 4.016 / 6.426 | 35 / 4 / 2 / 2 | chrome PID 12416，2815.766 秒 |
+| 11 月 18 日 09:28:02 +08 导入预览首败 | 仅记录 setUp 总计 1.471 秒，失败发生在测试正文 | 34 / 4 / 2 / 2 | chrome PID 12416，382.859 秒 |
+
+快照只包含采样时仍存在的进程和可读的累计 CPU 秒，无法推算故障瞬间的 CPU 使用率。三项分别出自[本批首败](../../tools/.cache/phase0/1c-batch1/full-first-flakes.md)和[导入首败](../phase2/2.2_FULL_GATE_FAILURE.md)。
+
+### E01 请求路径复核
+
+以下 `server.py` 行号对应 `9beb2f4`，与本次 HEAD 一致。
+
+- **分类**。`92–99` 先捕获套接字流操作的 `OSError`，仅将 `BrokenPipeError`、`ConnectionAbortedError`、`ConnectionResetError`（含其子类），或带 `winerror` 10053／10054 的 `OSError` 转为 `ClientDisconnected`。其他 `OSError` 原样抛出。普通 `TimeoutError`（含 `socket.timeout`）、`ConnectionRefusedError` 及其他 `ConnectionError` 不因类型自动匹配。`104–109` 另将指定大小的正文短读（含提前 EOF）视为断链；`readline` 读到空请求行由标准库关闭。
+- **关闭**。`120–128` 每个请求暂时包装 rfile/wfile，捕获 `ClientDisconnected` 后设置 `close_connection = True`，finally 恢复原流，函数结束。GET/JSON POST 的 `254,355` 显式上抛。Python 3.11 的 `http/server.py:432–438` 只在标志为假时读下一请求。`socketserver.py:749–757,811–820` 在 finally 收尾并关闭流，`684–695,507–519` 再 shutdown/close 套接字。E01 没有吞掉断链后继续等待下一请求的分支。尚未返回的阻塞读与捕获后的关闭是两个不同阶段。
+- **未知异常和日志**。普通 GET/JSON POST 的兜底 `255,356` 尝试返回 500，`144–146` 使常规 HTTP 日志静默。未被处理器捕获的异常由 `socketserver.py:690–695,371–382` 打印 traceback 并关闭，此路径不能保证再返回错误响应。原生表单的 `187–190` 对列明异常返回对应 303；其他异常可上抛。标准库 `http/server.py:426–430` 对逃出业务处理的普通读写超时设置关闭标志，log_error 仍走本应用的静默日志。因此不能保证每个未知异常都既有日志又有错误响应。
+- **setUp 的请求**。`tests/browser_workflow.py:563–566` 点击原生表单（`static/login.html:12`）后等导航。POST `/auth/login` 经 `296–299,169–190` 读表单、验证并发 303；JSON `/api/auth/login` 是另一入口（`313,321–323`）。随后 GET 页面及静态文件经过 `246–250`，GET `/api/state` 经 `217–219,227`，发送经 `147–157`。上述请求都经过 `120–128` 的套接字包装。首跑证据尚不能将导航超时归因于其中任何一步。
+
+### 对照方法
+
+A、B 使用 `79ef3f1` 工作树；C、D 使用从 `d51f709` 用 git archive 导出的完整树。每个目标样本使用新的项目 venv Python 进程、新 Chromium、新临时目录和该树自带的测试、数据隔离、时钟、CSP 及 setUp 计时逻辑。每次在独立的浏览器上下文核对 Python 与 Chromium 日期，之后才执行目标。A、C 串行运行且不加实验负载；B、D 额外运行三个独立 Playwright 进程，各用临时合成库连续执行既有的人员构成、轮转名单、启用科室名单测试。进程先通过一次测试，三个均就绪后才开始目标取样。正常桌面程序照常运行。
+
+单项每组每例固定 30 次。顺序实验复用原运行器的 collect、TrackingResult 与 unittest 执行方式，按原全量中两个模块的相对顺序整组执行，截图转入临时目录。实验只记每个计划样本的首次结果，原测试、4,000 ms 超时、预期失败登记均沿用所在树原文。[逐次记录与日期预检](../../tools/.cache/phase0/1c-batch1/nav-diagnostic-20261119T061915Z/)
+
+### 四组独立样本
+
+11 月 19 日共 240 个目标样本，逐次启动 Python 和 Chromium；240 个临时目录均不同。各次 Python 与 Chromium 日期均为 2026-11-19。每个用例每组 30 次，表内最短、最长值为原运行器计量的 setUp 总耗时。
+
+| 组 | 用例 | 失败／样本 | 起止 UTC | 起止 +08 | setUp 范围（秒） |
+|---|---|---:|---|---|---:|
+| A | 标题 | 0/30 | 06:20:26–06:28:38 | 14:20:26–14:28:38 | 2.240–3.239 |
+| A | 并发编辑 | 0/30 | 06:20:34–06:28:46 | 14:20:34–14:28:46 | 2.233–3.084 |
+| B | 标题 | 0/30 | 06:28:56–06:37:03 | 14:28:56–14:37:03 | 2.242–2.816 |
+| B | 并发编辑 | 0/30 | 06:29:04–06:37:12 | 14:29:04–14:37:12 | 2.260–2.734 |
+| C | 标题 | 0/30 | 06:37:17–06:45:27 | 14:37:17–14:45:27 | 2.296–2.947 |
+| C | 并发编辑 | 0/30 | 06:37:25–06:45:35 | 14:37:25–14:45:35 | 2.232–3.105 |
+| D | 标题 | 0/30 | 06:45:44–06:53:51 | 14:45:44–14:53:51 | 2.242–2.686 |
+| D | 并发编辑 | 0/30 | 06:45:52–06:54:00 | 14:45:52–14:54:00 | 2.220–2.742 |
+
+B 组三进程各完成 93、93、93 项；D 组三进程各完成 93、93、93 项，负载用例全部通过。四组均无失败样本，故没有新的失败 setUp 耗时或回溯。首次全量的两条回溯继续保留。
+
+### 首次回溯
+
+两项登录超时见首次全量；基线顺序第一轮另有一项正文中的点击超时。该用例 setUp 用时 2.447 秒，其中导航等待 0.288 秒，随后在第 826 行刷新并切换表格时，第 701 行等待 `[data-cockpit-mode=table]` 超过 4,000 ms。发生时间为 07:10:35 UTC／15:10:35 +08。此次与登录导航超时分别统计。
+
+<details><summary>browser_dashboard_headers.DashboardHeaders.test_dashboard_headings_counts_and_scope · 2026-11-19T06:02:56.686845+00:00</summary>
+
+```text
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 57, in testPartExecutor
+    yield
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 619, in run
+    self._callSetUp()
+  File "D:\create\medical-admin-platform\tools\phase0_diagnostics.py", line 46, in setup
+    try: return original(test)
+                ^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 576, in _callSetUp
+    self.setUp()
+  File "D:\create\medical-admin-platform\tests\browser_workflow.py", line 566, in setUp
+    self.page.wait_for_selector('#nav a')
+  File "D:\create\medical-admin-platform\tools\phase0_diagnostics.py", line 53, in call
+    try: return original(obj, *args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\sync_api\_generated.py", line 21370, in wait_for_selector
+    self._sync(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_page.py", line 431, in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_frame.py", line 395, in wait_for_selector
+    await self._channel.send(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator("#nav a") to be visible
+```
+
+</details>
+
+<details><summary>browser_workflow.WorkflowBrowser.test_editor_concurrent_update_is_not_overwritten · 2026-11-19T06:09:35.869754+00:00</summary>
+
+```text
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 57, in testPartExecutor
+    yield
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 619, in run
+    self._callSetUp()
+  File "D:\create\medical-admin-platform\tools\phase0_diagnostics.py", line 46, in setup
+    try: return original(test)
+                ^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 576, in _callSetUp
+    self.setUp()
+  File "D:\create\medical-admin-platform\tests\browser_workflow.py", line 566, in setUp
+    self.page.wait_for_selector('#nav a')
+  File "D:\create\medical-admin-platform\tools\phase0_diagnostics.py", line 53, in call
+    try: return original(obj, *args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\sync_api\_generated.py", line 21370, in wait_for_selector
+    self._sync(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_page.py", line 431, in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_frame.py", line 395, in wait_for_selector
+    await self._channel.send(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator("#nav a") to be visible
+```
+
+</details>
+
+<details><summary>browser_workflow.WorkflowBrowser.test_overview_uses_card_scroll_for_all_departments · 2026-11-19T15:10:35.095405+08:00</summary>
+
+```text
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 57, in testPartExecutor
+    yield
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 623, in run
+    self._callTestMethod(testMethod)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 579, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "D:\create\medical-admin-platform\tools\.cache\phase0\1c-batch1\nav-diagnostic-20261119T061915Z\d51f709\tests\browser_workflow.py", line 826, in test_overview_uses_card_scroll_for_all_departments
+    self.page.reload();self.overview_table()
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\tools\.cache\phase0\1c-batch1\nav-diagnostic-20261119T061915Z\d51f709\tests\browser_workflow.py", line 701, in overview_table
+    self.page.locator('[data-cockpit-mode=table]').click()
+  File "D:\create\medical-admin-platform\tools\.cache\phase0\1c-batch1\nav-diagnostic-20261119T061915Z\d51f709\tools\phase0_diagnostics.py", line 53, in call
+    try: return original(obj, *args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\sync_api\_generated.py", line 11021, in click
+    self._sync(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_locator.py", line 174, in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_frame.py", line 598, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator("[data-cockpit-mode=table]")
+```
+
+</details>
+
+### 顺序复现与判定
+
+每轮按原全量相对顺序跑标题模块 2 项、工作流模块 99 项。四轮共 404 项，原先的两个目标用例在四轮中均通过。日期预检两端每轮均为 2026-11-19。
+
+| 轮次 | 预检 UTC | 起止 UTC | 起止 +08 | 执行 | 公共导航超时 | 其他错误 |
+|---|---|---|---|---:|---:|---:|
+| HEAD-order-1 | 06:54:07 | 06:54:04–07:00:04 | 14:54:04–15:00:04 | 101 | 0 | 0 |
+| HEAD-order-2 | 07:00:08 | 07:00:05–07:05:58 | 15:00:05–15:05:58 | 101 | 0 | 0 |
+| BASE-order-1 | 07:06:01 | 07:05:59–07:11:58 | 15:05:59–15:11:58 | 101 | 0 | 1 |
+| BASE-order-2 | 07:12:56 | 07:12:53–07:18:50 | 15:12:53–15:18:50 | 101 | 1 | 0 |
+
+基线第二轮的 `browser_workflow.WorkflowBrowser.test_dashboard_beds_open_count_basis_before_number_details` 在 07:14:39 UTC／15:14:39 +08 出现与首次全量相同的 setUp 回溯。goto／fill／click 为 0.311／0.049／0.763 秒，导航等待 4.019 秒，setUp 总计 6.280 秒。
+
+<details><summary>基线第二轮首次回溯</summary>
+
+```text
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 57, in testPartExecutor
+    yield
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 619, in run
+    self._callSetUp()
+  File "D:\create\medical-admin-platform\tools\.cache\phase0\1c-batch1\nav-diagnostic-20261119T061915Z\d51f709\tools\phase0_diagnostics.py", line 46, in setup
+    try: return original(test)
+                ^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\unittest\case.py", line 576, in _callSetUp
+    self.setUp()
+  File "D:\create\medical-admin-platform\tools\.cache\phase0\1c-batch1\nav-diagnostic-20261119T061915Z\d51f709\tests\browser_workflow.py", line 566, in setUp
+    self.page.wait_for_selector('#nav a')
+  File "D:\create\medical-admin-platform\tools\.cache\phase0\1c-batch1\nav-diagnostic-20261119T061915Z\d51f709\tools\phase0_diagnostics.py", line 53, in call
+    try: return original(obj, *args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\sync_api\_generated.py", line 21370, in wait_for_selector
+    self._sync(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_page.py", line 431, in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_frame.py", line 395, in wait_for_selector
+    await self._channel.send(
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\.venv\Lib\site-packages\playwright\_impl\_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator("#nav a") to be visible
+```
+
+</details>
+
+**按约定判定为既有间歇问题。** 当前和基线在两个单项用例的空闲及三进程负载条件下均为 0/30。完整模块顺序中的同形态导航超时分别为 0/202、1/202。基线在 E01、D1、D4 之前已出现同一公共 setUp 错误，当前对照未显示本批新增或更高的复现率。分组实验没有证明并发负载是直接诱因，也没有证明问题已解决。基线第一轮的正文超时另计。诊断未触发提交二分，符合一次全量复跑的前提。
+
+### 唯一一次全量复跑
+
+在完成 240 个目标样本及四轮模块顺序实验后，按既有间歇问题的判定执行一次完整入口。复跑前两端日期均为 2026-11-19，预检 UTC 07:19:36.245，本地 +08 为 15:19:36.245。
+
+| 第一批全量 | 未登记错误 | 已知差异 | 意外通过 | 缺失登记 | CSP 应用违规 | 退出码 |
+|---|---:|---:|---:|---:|---:|---:|
+| 首次（3499b30） | 2 | 4 | 0 | 0 | 0 | 1 |
+| 唯一一次复跑（79ef3f1，应用与测试相同） | 0 | 4 | 0 | 0 | 0 | 0 |
+
+复跑 `test_*.py` 164/164 通过；浏览器 169 项中 165 项通过，4 项按原登记预期失败。原两条超时用例本次均普通通过，复跑没有诊断重试。Node、smoke、源码与冻结保护通过，40 张截图无页面错误，CSP 应用／查看器内部／浏览器生成样式为 0/0/3。首跑三个归档文件的 SHA-256 与诊断前逐一相同。结论为复跑满足本次门槛，首次失败仍保留；根因未定位。
+
+[首次输出](../../tools/.cache/phase0/1c-batch1/full-first.log) · [复跑输出](../../tools/.cache/phase0/1c-batch1/nav-diagnostic-20261119T061915Z/full-rerun.log) · [独立复跑快照](../../tools/.cache/phase0/1c-batch1/nav-diagnostic-20261119T061915Z/rerun-RESULTS-all.json)
