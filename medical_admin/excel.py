@@ -1,9 +1,11 @@
 import io
+from collections import Counter
 from datetime import date, datetime
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from .schema import is_employed, SCHEMAS, UNASSIGNED, MOBILE, is_business_department, department_scope_ids
 from .db import ValidationError
+from .metrics import GRADE_LEVELS, grade_bucket
 
 MAX_ROWS=5000
 
@@ -165,7 +167,8 @@ def report(view, kind, ids=None):
             if not is_business_department(d,data['departments']):continue
             scope=department_scope_ids(data['departments'],d['id'])
             people=[p for p in data['people'] if is_employed(p) and p['current_department'] in scope]
-            ws.append([d['name'],d['category'],names['people'].get(d['director'],''),d['people_count'],d['rotation_count'],d['bed_count']]+[sum((p['grade'] or '待补充')==g for p in people) for g in ['正高','副高','中级','初级','未定级','待补充']]+[d['off_duty_count'],d['on_duty_count'],d['pending_rotation_count'],'二级' if d.get('parent') else '一级',names['departments'].get(d.get('parent'),''),d.get('direct_people_count',len(people)),'含下级汇总' if len(scope)>1 else '本科室',sum(p['status']=='退休返聘' for p in people),'；'.join(f'{kind} {count} 人' for kind,count in d.get('off_duty_kind_counts',{}).items())])
+            grades=Counter(grade_bucket(p.get('grade')) for p in people)
+            ws.append([d['name'],d['category'],names['people'].get(d['director'],''),d['people_count'],d['rotation_count'],d['bed_count']]+[grades[g] for g in (*GRADE_LEVELS,'待补充')]+[d['off_duty_count'],d['on_duty_count'],d['pending_rotation_count'],'二级' if d.get('parent') else '一级',names['departments'].get(d.get('parent'),''),d.get('direct_people_count',len(people)),'含下级汇总' if len(scope)>1 else '本科室',sum(p['status']=='退休返聘' for p in people),'；'.join(f'{kind} {count} 人' for kind,count in d.get('off_duty_kind_counts',{}).items())])
     else:
         ws.append(['病区','楼幢','楼层','科室','开放床位数','已录入明细','统计依据'])
         wards={r['id']:r for r in data['wards']}

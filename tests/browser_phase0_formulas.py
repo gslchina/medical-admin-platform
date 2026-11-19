@@ -124,7 +124,6 @@ class GoldenBrowser(unittest.TestCase):
             button.click();expect(self.page.locator('#list-table')).to_be_visible()
             ids=set(self.page.locator('#list-table tbody [data-detail="people"]').evaluate_all('(es)=>es.map(e=>e.dataset.id)'))
             self.assertEqual(ids,{self.ids[k] for k in keys})
-    @unittest.expectedFailure
     def test_A19_A20_D4_unknown_legacy_grade_is_missing(self):
         """DISCREPANCIES D4: old unrecognized grades belong to missing, not G."""
         with self.store.connect() as c:
