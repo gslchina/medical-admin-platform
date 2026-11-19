@@ -1399,7 +1399,7 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
 
 .dashboard-layout .cockpit-grade-body { gap:var(--space-2); }
 .cockpit-grade-grid { flex:1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
-.cockpit-grade-stat { display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:var(--space-3); min-width:0; padding:var(--space-2) var(--space-1) var(--space-2) var(--space-2); border:0; border-radius:0; background:transparent; box-shadow:none; container-type:inline-size; }
+.cockpit-grade-stat { display:flex; flex-direction:column; justify-content:space-between; align-items:var(--grade-stat-align,center); gap:var(--space-3); min-width:0; padding:var(--space-2) var(--space-1) var(--space-2) var(--space-2); border:0; border-radius:0; background:transparent; box-shadow:none; container-type:inline-size; }
 .cockpit-grade-stat + .cockpit-grade-stat { border-left:1px solid var(--color-divider); }
 .cockpit-grade-stat:hover { background:var(--color-bg-subtle); }
 .grade-name { font-size:16px; line-height:24px; font-weight:700; white-space:nowrap; color:var(--color-text-primary); }
@@ -1409,9 +1409,9 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
 .grade-missing { margin:0; text-align:center; }
 .bed-resource-table { width:100%; min-width:0; table-layout:fixed; border-collapse:collapse; }
 .bed-resource-dept { width:60%; }.bed-resource-number { width:20%; }.bed-resource-share { width:20%; }
-.bed-resource-table th,.bed-resource-table td { padding:3px 0; height:30px; border-bottom:1px solid var(--color-divider); font-size:15px; line-height:22px; background:transparent; }
-.bed-resource-table th { position:static; color:var(--color-text-primary); font-weight:600; }
-.bed-resource-table td { padding-block:0; }
+.bed-resource-table th,.bed-resource-table td { padding:3px 0; border-bottom:1px solid var(--color-divider); font-size:15px; line-height:22px; background:transparent; }
+.bed-resource-table th { height:30px; position:static; color:var(--color-text-primary); font-weight:600; }
+.bed-resource-table td { padding-block:0; vertical-align:bottom; }
 .bed-resource-table th:not(:first-child),.bed-resource-table td:not(:first-child) { text-align:right; }
 .bed-resource-table td:last-child { color:var(--color-text-secondary); }
 .bed-resource-table button { min-height:29px; padding:0; font-size:15px; line-height:22px; }
@@ -1439,7 +1439,6 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
 
 .bed-resource-columns { flex:1; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18ch),1fr)); gap:var(--space-12); align-items:stretch; }
 .bed-resource-columns > .bed-resource-table:only-child { grid-column:1/-1; }
-.bed-resource-columns td { height:auto; vertical-align:bottom; }
 .bed-resource-columns .bed-resource-dept { width:55%; }
 .bed-resource-columns .bed-resource-number { width:21%; }
 .bed-resource-columns .bed-resource-share { width:24%; }
@@ -1448,8 +1447,7 @@ body.dashboard-layout { padding-left:100px; background:var(--color-bg-app); --fo
 @media(max-width:1200px) {
  .dashboard-layout .cockpit-secondary { grid-template-columns:minmax(0,1fr); }
 
- .dashboard-layout .cockpit-grade-body { padding-block:24px; }
- .cockpit-grade-stat { align-items:flex-start; }
+ .dashboard-layout .cockpit-grade-body { --grade-stat-align:flex-start; padding-block:24px; }
 }
 @media(max-width:600px) { .bed-resource-columns { grid-template-columns:minmax(0,1fr); gap:0; } }
 
