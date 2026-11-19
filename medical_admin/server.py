@@ -81,7 +81,53 @@ class Server(ThreadingHTTPServer):
         store.daily_backup(self.backups)
         super().__init__(address,Handler)
 
+class ClientDisconnected(Exception):
+    """The current request can no longer receive a complete body or send a reply."""
+
+
+class ClientStream:
+    """Only translate disconnects originating in request socket operations."""
+    def __init__(self, stream):
+        self.stream = stream
+
+    def call(self, operation, *args):
+        try:
+            return operation(*args)
+        except OSError as error:
+            if (isinstance(error, (BrokenPipeError, ConnectionAbortedError, ConnectionResetError))
+                    or getattr(error, 'winerror', None) in (10053, 10054)):
+                raise ClientDisconnected from error
+            raise
+
+    def readline(self, size=-1):
+        return self.call(self.stream.readline, size)
+
+    def read(self, size):
+        data = self.call(self.stream.read, size)
+        # The handler uses buffered, sized reads against a declared Content-Length.
+        if len(data) != size:
+            raise ClientDisconnected
+        return data
+
+    def write(self, data):
+        return self.call(self.stream.write, data)
+
+    def flush(self):
+        return self.call(self.stream.flush)
+
+
 class Handler(BaseHTTPRequestHandler):
+    def handle_one_request(self):
+        reader, writer = self.rfile, self.wfile
+        self.rfile, self.wfile = ClientStream(reader), ClientStream(writer)
+        try:
+            super().handle_one_request()
+        except ClientDisconnected:
+            self.close_connection = True
+        finally:
+            self.rfile, self.wfile = reader, writer
+
+
     def send_error(self, code, message=None, explain=None):
         # Early parser errors otherwise retain the headerless HTTP/0.9 default.
         if self.request_version == 'HTTP/0.9':
@@ -205,6 +251,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(404,dict(error='未找到'))
         except LoginRequired as e:self.send(401,dict(error=str(e)))
         except (ValidationError,KeyError,FileNotFoundError) as e:self.send(400,dict(error=str(e)))
+        except ClientDisconnected:raise
         except Exception:self.send(500,dict(error='读取失败，请重试并检查本地文件权限'))
     def restore_database(self,temp):
         store=self.server.store
@@ -240,7 +287,6 @@ class Handler(BaseHTTPRequestHandler):
                 remaining=size
                 while remaining:
                     chunk=self.rfile.read(min(1024*1024,remaining))
-                    if not chunk:raise ValidationError('备份上传未完成，请重新选择文件')
                     target.write(chunk);remaining-=len(chunk)
             with self.server.lock:
                 self.require_login()
@@ -306,6 +352,7 @@ class Handler(BaseHTTPRequestHandler):
         except RateLimited as e:self.send(429,dict(error=str(e)))
         except Conflict as e:self.send(409,dict(error=str(e)))
         except (ValidationError,KeyError,ValueError,sqlite3.DatabaseError,TypeError) as e:self.send(400,dict(error=str(e)))
+        except ClientDisconnected:raise
         except Exception:self.send(500,dict(error='保存失败；原有资料未被覆盖，请检查磁盘空间及文件权限'))
 
 def default_data_dir():
