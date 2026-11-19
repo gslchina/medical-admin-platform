@@ -92,16 +92,13 @@ class GoldenBrowser(unittest.TestCase):
             expect(button).to_contain_text(percentage)
         self.page.locator('[data-cockpit-grade="正高"]').click()
         self.assertEqual(self.person_ids(),{self.ids['p1'],self.ids['p9']})
-    @unittest.expectedFailure
     def test_A18_D1_bed_full_list_and_denominator(self):
         """DISCREPANCIES D1: assert spec, never bless current disabled total."""
         expect(self.page.locator('.cockpit-bed-card .dashboard-card-header .dashboard-count')).to_have_text('12张',timeout=1000)
-    @unittest.expectedFailure
     def test_A18_D1_full_list_sum(self):
         """DISCREPANCIES D1: independently check list, not hidden behind total."""
         counts=self.page.locator('.bed-resource-count').all_text_contents()
         self.assertEqual(sum(int(n) for n in counts),12)
-    @unittest.expectedFailure
     def test_A17_D1_bed_share_denominator(self):
         """DISCREPANCIES D1: A has 6/12=50.0%, independently of total check."""
         row=self.page.locator('.bed-resource-table tbody tr').filter(has=self.page.locator(f'.bed-resource-name[data-department="{self.ids["a"]}"]'))

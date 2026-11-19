@@ -50,11 +50,9 @@ class GoldenMedical(unittest.TestCase):
         self.assertEqual((dep['people_count'],dep['on_duty_count'],dep['off_duty_count']),(6,3,3))
         self.assertEqual(set(dep['study_person_ids']),{self.ids['p1']})
         self.assertEqual(dep['study_count'],1)
-    @unittest.expectedFailure
     def test_A14_D1_exclude_disabled_wards(self):
         """DISCREPANCIES D1: expected total is 12, not the current 19."""
         self.assertEqual(self.view['stats']['beds'],12)
-    @unittest.expectedFailure
     def test_A17_D1_department_beds_exclude_disabled(self):
         """DISCREPANCIES D1: expected root A beds is 6, not current 13."""
         dep=next(d for d in self.view['data']['departments'] if d['id']==self.ids['a'])

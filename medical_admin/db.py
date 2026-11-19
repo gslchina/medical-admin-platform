@@ -298,7 +298,7 @@ class Store:
             p['needs_completion'] = not p['department']
         s['people'] = {p['id']:p for p in people}
         live = [p for p in people if is_employed(p)]
-        allocations = self.bed_summary(s)
+        allocations = self.bed_summary(s, enabled_only=True)
         for d in s['departments'].values():
             scope=department_scope_ids(s['departments'],d['id'])
             d['scope_department_ids']=[id for id in s['departments'] if id in scope]
@@ -332,9 +332,11 @@ class Store:
         if activity['returned'] and at>=activity['returned']: return '已返回'
         if at<activity['start']: return '待开始'
         return '到期未确认' if at>activity['end'] else '进行中'
-    def bed_summary(self, state):
+    def bed_summary(self, state, *, enabled_only=False):
         out=[]
         for ward in state['wards'].values():
+            if enabled_only and ward.get('status') != '启用':
+                continue
             mode=ward.get('count_mode','床位明细')
             for dept in [*state['departments'].values(), {'id':MOBILE}]:
                 detail=sum(b['ward']==ward['id'] and b['department']==dept['id'] for b in state['beds'].values())
