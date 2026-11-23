@@ -105,9 +105,29 @@ def mark_office_version(connection, when, summary):
     return True
 
 
+def office_legacy_summary(office, connection, departments):
+    """Check old row identities, references and attachment digests without writing."""
+    from .attachments import Attachments, FIELDS
+
+    normalized = [office.normalize(row, departments) for row in office.rows(connection)]
+    office.validate(normalized)
+    items = {row['id']: row for row in normalized}
+    if table_exists(connection, 'office_items'):
+        if set(items) != {row[0] for row in connection.execute('SELECT id FROM office_items')}:
+            raise ValidationError('办公数据编号与存储记录不一致')
+    files = Attachments(office.store)
+    file_count = 0
+    if files.exists(connection):
+        for entry in connection.execute('SELECT ' + FIELDS + ',content FROM office_files'):
+            metadata = dict(entry)
+            content = metadata.pop('content')
+            files.validate(metadata, content, items, restoring=True)
+            file_count += 1
+    return dict(checked=len(items), files=file_count)
+
+
 def migrate_office(store, revision, *, folder=None, preview=False):
     """Validate old office data and opt in to the independent office version."""
-    from .attachments import Attachments, FIELDS
     from .office import Office
 
     office = Office(store)
@@ -119,21 +139,7 @@ def migrate_office(store, revision, *, folder=None, preview=False):
         if version is not None:
             return None
         departments = store.snapshot(connection, when.date().isoformat())['departments']
-        normalized = [office.normalize(row, departments) for row in office.rows(connection)]
-        office.validate(normalized)
-        items = {row['id']: row for row in normalized}
-        if table_exists(connection, 'office_items'):
-            if set(items) != {row[0] for row in connection.execute('SELECT id FROM office_items')}:
-                raise ValidationError('办公数据编号与存储记录不一致')
-        files = Attachments(store)
-        file_count = 0
-        if files.exists(connection):
-            for entry in connection.execute('SELECT ' + FIELDS + ',content FROM office_files'):
-                metadata = dict(entry)
-                content = metadata.pop('content')
-                files.validate(metadata, content, items, restoring=True)
-                file_count += 1
-        return dict(checked=len(items), files=file_count)
+        return office_legacy_summary(office, connection, departments)
 
     def write(connection, summary, when, backup):
         mark_office_version(connection, when, summary)

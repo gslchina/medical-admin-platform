@@ -103,7 +103,7 @@ const OfficeUI=(()=>{
   form.elements.department.onchange=()=>{if(form.elements.department.value)form.elements.dept.value=officeView.data.departments.find(d=>d.id===form.elements.department.value)?.name||'';};
   form.onsubmit=async e=>{e.preventDefault();await save();};
  }
- async function mutate(body){if(busy)return null;busy=true;const buttons=$$('#utility button,#utility input,#utility textarea,#utility select,#office-workspace button,#office-workspace input,#office-workspace textarea,#office-workspace select');const disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{data=await api('/api/office',{...body,revision:data.revision});state=await api('/api/state?date='+encodeURIComponent(state.date));return data;}finally{busy=false;buttons.forEach((b,i)=>b.disabled=disabled[i]);}}
+ async function mutate(body,path='/api/office'){if(busy)return null;busy=true;const buttons=$$('#utility button,#utility input,#utility textarea,#utility select,#office-workspace button,#office-workspace input,#office-workspace textarea,#office-workspace select');const disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{data=await api(path,{...body,revision:data.revision});state=await api('/api/state?date='+encodeURIComponent(state.date));return data;}finally{busy=false;buttons.forEach((b,i)=>b.disabled=disabled[i]);}}
  async function save(close=true){
   const form=$('#office-form');if(!form.reportValidity())return false;
   try{const item=readForm();if(item.kind!=='collections')item.targets=[];if(!await mutate({action:'save',item}))return false;original=JSON.stringify(readForm());$('#utility').appDirty=false;if(close){$('#utility').close();layout();toast('办公记录已保存');}return true;}catch(e){$('#office-error').textContent=e.message;return false;}
@@ -143,12 +143,42 @@ const OfficeUI=(()=>{
  async function importDialog(){
   try{data=await api('/api/office');officeView=await api('/api/state?date='+today());}catch(e){toast(e.message);return;}
   utility('迁入旧工作台记录','<div class="utility-body"><p>选择旧站“设置 → 导出备份”的 JSON 文件。相同编号、相同内容会跳过；内容冲突会拦截，保留当前记录。JSON只迁办公记录，附件请使用完整SQLite备份恢复。</p><label>JSON 备份文件<input id="office-import-file" type="file" accept=".json,application/json"></label><button id="office-import-preview">预览迁入</button><div id="office-import-result" role="status"></div></div>');
-  let payload=null,revision=null;
-  $('#office-import-file').onchange=()=>{payload=null;$('#office-import-result').textContent='';};
-  $('#office-import-preview').onclick=async()=>{
-   try{const file=$('#office-import-file').files[0];if(!file)throw Error('请先选择JSON备份');if(file.size>12*1024*1024)throw Error('文件超过12MB');payload=JSON.parse(await file.text());const result=await api('/api/office',{action:'preview',backup:payload,revision:data.revision});revision=result.revision;$('#office-import-result').innerHTML=`<p>共 ${result.count} 项，新增 ${result.added} 项；${result.matched} 项已匹配现有科室。未匹配部门保留原名称。</p><ul>${result.items.slice(0,20).map(r=>`<li>${esc(labels[r.kind])} · ${esc(r.title)} · ${esc(r.dept||'未指定')}</li>`).join('')}</ul><button id="office-import-confirm" class="primary">确认迁入</button>`;
-    $('#office-import-confirm').onclick=async()=>{if(busy)return;try{if(revision!==data.revision)throw Error('数据已变化，请重新预览');if(!await mutate({action:'import',backup:payload}))return;$('#utility').close();if(page==='office')layout();toast('迁入完成');}catch(e){$('#office-import-result').textContent=e.message;}};
-   }catch(e){$('#office-import-result').textContent=e.message;}
+  const input=$('#office-import-file'),button=$('#office-import-preview'),output=$('#office-import-result');
+  const summary=r=>`<p>来源：旧办公 JSON（v1）。新增 ${esc(r.added)} 项，跳过 ${esc(r.skipped)} 项，冲突 ${esc(r.conflicts)} 项，待匹配 ${esc(r.pending)} 项。JSON 不含附件。${r.imported_at?'迁入时间：'+esc(r.imported_at)+'。':''}</p>`;
+  const actions={add:'新增',skip:'跳过',invalid:'阻断',conflict:'冲突'};
+  let generation=0;
+  input.onchange=()=>{generation++;output.textContent='';};
+  button.onclick=async()=>{
+   const attempt=++generation;
+   output.textContent='';
+   button.disabled=true;
+   try{
+    const file=input.files[0];
+    if(!file)throw Error('请先选择JSON备份');
+    if(file.size>12*1024*1024)throw Error('文件超过12MB');
+    const candidate={backup:JSON.parse(await file.text()),revision:data.revision};
+    const result=await api('/api/office/import/preview',candidate);
+    if(attempt!==generation||!output.isConnected)return;
+    const items=new Map(result.items.map(row=>[row.id,row])),r=result.report;
+    const rows=r.rows.map(line=>{
+     const item=items.get(line.id);
+     const label=item?' · '+esc(item.title)+' · '+esc(item.dept||'未指定'):'';
+     return `<li>第 ${esc(line.row)} 行 · ${esc(line.id||'缺编号')}${label} · ${esc(actions[line.action])}${line.reason?' · '+esc(line.reason):''}</li>`;
+    }).join('');
+    output.innerHTML=summary(r)+`<ul>${rows}</ul>`+(r.blocked?`<p>迁入已阻断。请修正来源记录或科室映射后重新预览。${esc(r.graph_error||'')}</p>`:'<button id="office-import-confirm" class="primary">确认迁入</button>');
+    if(r.blocked)return;
+    output.querySelector('#office-import-confirm').onclick=async()=>{
+     if(busy)return;
+     try{
+      if(candidate.revision!==data.revision)throw Error('数据已变化，请重新预览');
+      const done=await mutate({...candidate,preview_token:result.preview_token},'/api/office/import/confirm');
+      if(output.isConnected)output.innerHTML=summary(done.report);
+      if(page==='office')layout();
+      toast('迁入完成');
+     }catch(e){output.textContent=e.message;}
+    };
+   }catch(e){if(attempt===generation)output.textContent=e.message;}
+   finally{button.disabled=false;}
   };
  }
  document.addEventListener('click',async e=>{

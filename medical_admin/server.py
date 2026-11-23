@@ -75,6 +75,7 @@ class Server(ThreadingHTTPServer):
         self.store=store
         sweep_stale_restores(store)
         self.token=secrets.token_urlsafe(32)
+        self.office_import_key=secrets.token_bytes(32)
         self.lock=threading.RLock()
         self.auth=Auth(store.path.parent)
         self.login_token=secrets.token_urlsafe(32)
@@ -282,6 +283,7 @@ class Handler(BaseHTTPRequestHandler):
             restore_sequences(source,dest)
             dest.commit()
         self.server.token=secrets.token_urlsafe(32)
+        self.server.office_import_key=secrets.token_bytes(32)
         return {'before_restore':saved.name,'reload':True}
     def restore_file_upload(self,size):
         temp=self.server.store.path.parent/('restore-'+secrets.token_hex(8)+'.sqlite3')
@@ -334,6 +336,13 @@ class Handler(BaseHTTPRequestHandler):
                     result=migrate_office(store,body.get('revision'),folder=self.server.backups,
                                           preview=body.get('preview') is True)
                     return self.send(200,result)
+                if path=='/api/office/import/preview':
+                    return self.send(200,Office(store).preview_import(body,self.server.office_import_key))
+                if path=='/api/office/import/confirm':
+                    result=Office(store).confirm_import(body,self.server.office_import_key,folder=self.server.backups)
+                    return self.send(200,result)
+                if path=='/api/office' and body.get('action') in ('preview','import'):
+                    return self.send(200,Office(store).change(body))
                 store.daily_backup(self.server.backups)
                 if path=='/api/office':
                     result=Office(store).change(body)

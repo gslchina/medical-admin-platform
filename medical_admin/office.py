@@ -1,10 +1,11 @@
 """Personal office ledger sharing the platform database, auth and complete backups."""
+import hmac
 import json
 import uuid
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from .db import ValidationError, Conflict, iso
-from .migrations import office_version
+from .migrations import mark_office_version, office_legacy_summary, office_version, run_migration
 
 KINDS = ('tasks', 'docs', 'meetings', 'records', 'collab', 'collections')
 STATUSES = ('待处理', '进行中', '待反馈', '已完成')
@@ -86,36 +87,201 @@ class Office:
     if parent in seen:raise ValidationError('关联工作不能形成循环')
     if parent not in lookup:raise ValidationError('关联工作不存在，请核对来源编号')
     seen.add(parent);parent=lookup[parent]['parent']
- def imported(self,data,departments):
-  if not isinstance(data,dict) or data.get('version')!=1 or not isinstance(data.get('items'),list) or not 1<=len(data['items'])<=5000:raise ValidationError('请选择旧工作台或本工作台导出的JSON备份（1–5000条）')
-  rows=[];ids=set()
-  for row in data['items']:
-   r=self.normalize(row,departments)
-   if not r['id'] or r['id'] in ids:raise ValidationError('迁入记录编号缺失或重复')
-   ids.add(r['id'])
-   if not r['department']:
-    matched=[d for d in departments.values() if d['name']==r['dept']]
-    if len(matched)==1:r['department']=matched[0]['id']
-   rows.append(r)
-  self.validate(rows);return rows
+ def normalize_import(self, row, departments, mapping):
+  if not isinstance(row,dict):raise ValidationError('办公记录格式无效')
+  row=dict(row)
+  if 'department' in mapping:
+   if not isinstance(mapping['department'],str) or not mapping['department']:
+    raise ValidationError('请选择启用的负责科室')
+   row['department']=mapping['department']
+  if 'targets' in mapping:row['targets']=mapping['targets']
+  if 'target_ids' in mapping:
+   target_ids=mapping['target_ids']
+   received=row.get('received',{})
+   if ('targets' not in mapping or not isinstance(target_ids,dict)
+       or not isinstance(received,dict) or set(target_ids)-set(received)
+       or any(not isinstance(identifier,str) for identifier in target_ids.values())):
+    raise ValidationError('收件科室映射无效')
+   pairs=[(target_ids.get(key,key),stamp) for key,stamp in received.items()]
+   if len({key for key,_ in pairs})!=len(pairs):
+    raise ValidationError('收件科室不能合并到同一个科室')
+   row['received']=dict(pairs)
+  if 'targets' in mapping and isinstance(row['targets'],list) and isinstance(row.get('received'),dict):
+   if any(key not in row['targets'] for key in row['received']):
+    raise ValidationError('已有收件时间，请明确映射其科室')
+  normalized=self.normalize(row,departments)
+  if any(departments[key]['status']!='启用' for key in normalized['targets']):
+   raise ValidationError('应报科室已停用，请明确选择启用科室')
+  if normalized['department']:
+   if departments[normalized['department']]['status']!='启用':
+    raise ValidationError('负责科室已停用，请明确选择启用科室')
+  elif normalized['dept']:
+   matches=[dep for dep in departments.values() if dep['name']==normalized['dept']]
+   if len(matches)>1:raise ValidationError('负责科室有同名记录，请明确选择')
+   if matches:
+    if matches[0]['status']!='启用':
+     raise ValidationError('负责科室已停用，请明确选择启用科室')
+    normalized['department']=matches[0]['id']
+   elif isinstance(row.get('dept'),str):
+    if len(row['dept'])>10000:raise ValidationError('办公记录内容过长')
+    normalized['dept']=row['dept']
+  return normalized
+
+ def import_plan(self,c,body,at):
+  version=office_version(c)
+  revision=self.store.revision(c)
+  if type(body.get('revision')) is not int or body['revision']!=revision:
+   raise Conflict('数据已变化，请刷新后重试')
+  backup=body.get('backup')
+  if (not isinstance(backup,dict) or type(backup.get('version')) is not int or backup['version']!=1
+      or not isinstance(backup.get('items'),list) or not 1<=len(backup['items'])<=5000):
+   raise ValidationError('请选择旧工作台或本工作台导出的JSON备份（1–5000条）')
+  mappings=body.get('mappings',{})
+  if not isinstance(mappings,dict) or any(
+      not isinstance(fields,dict) or fields.keys()-{'department','targets','target_ids'}
+      for fields in mappings.values()):
+   raise ValidationError('办公科室映射格式无效')
+  departments=self.store.snapshot(c,at)['departments']
+  existing=self.rows(c)
+  lookup={row['id']:row for row in existing}
+  if len(lookup)!=len(existing):raise ValidationError('当前办公编号重复')
+  additions,items,lines,seen={},{},[],set()
+  for number,raw in enumerate(backup['items'],1):
+   value=raw.get('id') if isinstance(raw,dict) else None
+   identifier=str(value).strip() if value is not None else ''
+   line=dict(row=number,id=identifier[:160],action='add')
+   lines.append(line)
+   try:
+    if not identifier or identifier in seen:raise ValidationError('迁入记录编号缺失或重复')
+    seen.add(identifier)
+    item=self.normalize_import(raw,departments,mappings.get(identifier,{}))
+    items[identifier]=item
+    if identifier in lookup:
+     try:
+      saved=self.normalize_import(lookup[identifier],departments,{})
+     except ValidationError:
+      saved=self.normalize(lookup[identifier],departments)
+     if self.normalize(saved,departments)!=self.normalize(item,departments):
+      line.update(action='conflict',reason='编号已存在且内容不同，保留当前记录')
+     else:line['action']='skip'
+    else:additions[identifier]=item
+    if not item['department'] and item['dept']:
+     line['pending']=True
+     line.setdefault('reason','负责科室待匹配，保留原名称')
+   except ValidationError as error:
+    line.update(action='invalid',reason=str(error))
+  if mappings.keys()-seen:raise ValidationError('科室映射含有来源中不存在的办公编号')
+  graph=self.parent_errors(lookup|additions)
+  for line in lines:
+   if line['action'] in ('add','skip') and line['id'] in graph:
+    line.update(action='invalid',reason=graph[line['id']])
+  graph_error=next(iter(graph.values()),'')
+  blocked=bool(graph_error) or any(line['action'] in ('invalid','conflict') for line in lines)
+  report=dict(source='legacy-office-json-v1',rows=lines,blocked=blocked,attachments_included=False,
+              added=sum(line['action']=='add' for line in lines),
+              skipped=sum(line['action']=='skip' for line in lines),
+              conflicts=sum(line['action']=='conflict' for line in lines),
+              pending=sum(bool(line.get('pending')) for line in lines))
+  if graph_error:report['graph_error']=graph_error
+  legacy_summary=office_legacy_summary(self,c,departments) if version is None and not blocked else None
+  return dict(revision=revision,report=report,items=list(items.values()),
+              additions=list(additions.values()),legacy_summary=legacy_summary)
+
+ @staticmethod
+ def parent_errors(lookup):
+  """Memoize parent-chain results so a large legacy chain is checked once."""
+  results={}
+  for identifier in lookup:
+   current=identifier
+   chain=set()
+   while current and current not in results:
+    if current not in lookup:
+     results[current]='关联工作不存在，请核对来源编号'
+     break
+    if current in chain:
+     results[current]='关联工作不能形成循环'
+     break
+    chain.add(current)
+    current=lookup[current].get('parent') or ''
+   reason=results.get(current,'')
+   results.update(dict.fromkeys(chain,reason))
+  return {identifier:reason for identifier,reason in results.items() if identifier in lookup and reason}
+
+ @staticmethod
+ def import_token(body, at, key):
+  text=json.dumps([body.get('revision'),at,body.get('backup'),body.get('mappings',{})],
+                  sort_keys=True,separators=(',',':'))
+  return hmac.digest(key,text.encode('utf-8'),'sha256').hex()
+
+ @staticmethod
+ def require_importable(plan):
+  report=plan['report']
+  if report['blocked']:
+   reason=next((line['reason'] for line in report['rows'] if line['action'] in ('invalid','conflict')),
+               report.get('graph_error','办公迁入预览存在阻断项'))
+   raise ValidationError(reason)
+
+ def preview_import(self,body,key=None):
+  with self.store.connect() as c:
+   c.execute('BEGIN')
+   at=(self.store.local_now().date() if key is not None else date.today()).isoformat()
+   plan=self.import_plan(c,body,at)
+   items=plan['items']
+   result=dict(count=len(body['backup']['items']),added=plan['report']['added'],
+               matched=sum(bool(row['department']) for row in items),
+               items=items,revision=plan['revision'])
+   if key is None:
+    self.require_importable(plan)
+   else:
+    result['report']=plan['report']
+    if not plan['report']['blocked']:result['preview_token']=self.import_token(body,at,key)
+   return result
+
+ def confirm_import(self,body,key=None,*,folder=None):
+  def prepare(c,when):
+   at=(when.date() if key is not None else date.today()).isoformat()
+   if key is not None:
+    token=body.get('preview_token')
+    expected=self.import_token(body,at,key)
+    if not isinstance(token,str) or not hmac.compare_digest(token.encode('utf-8'),expected.encode('ascii')):
+     raise Conflict('迁入来源、科室映射、日期或修订号已变化，请重新预览')
+   plan=self.import_plan(c,body,at)
+   self.require_importable(plan)
+   return plan
+
+  def write(c,plan,when,backup):
+   additions=plan['additions']
+   report=plan['report']
+   if additions:
+    c.execute('CREATE TABLE IF NOT EXISTS office_items(id TEXT PRIMARY KEY,payload TEXT NOT NULL)')
+    c.executemany('INSERT INTO office_items VALUES(?,?)',
+                  [(row['id'],json.dumps(row,ensure_ascii=False)) for row in additions])
+   counts={field:report[field] for field in ('added','skipped','conflicts','pending')}
+   if plan['legacy_summary'] is not None:
+    mark_office_version(c,when,plan['legacy_summary'])
+   now=when.isoformat(timespec='seconds')
+   c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
+             (now,'日常办公',json.dumps(dict(action='import',source=report['source'],**counts))))
+   result=self.view(c,self.rows(c))
+   if key is not None:result['report']=dict(report,imported_at=now)
+   return result
+
+  return run_migration(self.store,'office-import',prepare,write,folder=folder)
  def change(self,body):
   from .attachments import Attachments
-  if body.get('action') in ('upload','file-delete'):return Attachments(self.store).change(body)
+  action=body.get('action')
+  if action in ('upload','file-delete'):return Attachments(self.store).change(body)
+  if action=='preview':return self.preview_import(body)
+  if action=='import':return self.confirm_import(body)
   with self.store.connect() as c:
    c.execute('BEGIN IMMEDIATE')
    office_version(c)
    revision=self.store.revision(c)
    if body.get('revision')!=revision:raise Conflict('数据已变化，请刷新后重试')
    departments=self.store.snapshot(c,date.today().isoformat())['departments']
-   rows=self.rows(c);lookup={r['id']:r for r in rows};action=body.get('action')
-   now=self.store.timestamp() if action!='preview' else None
-   if action in ('preview','import'):
-    incoming=self.imported(body.get('backup'),departments)
-    changed=[r for r in incoming if r['id'] in lookup and r!=self.normalize(lookup[r['id']],departments)]
-    if changed:raise ValidationError('编号已存在且内容不同：'+changed[0]['title']+'。为避免覆盖，请在原记录中维护')
-    if action=='preview':return dict(count=len(incoming),added=sum(r['id'] not in lookup for r in incoming),matched=sum(bool(r['department']) for r in incoming),items=incoming,revision=revision)
-    lookup.update({r['id']:r for r in incoming});rows=list(lookup.values())
-   elif action in ('note','receive'):
+   rows=self.rows(c);lookup={r['id']:r for r in rows}
+   now=self.store.timestamp()
+   if action in ('note','receive'):
     previous=lookup.get(body.get('id'))
     if not previous:raise ValidationError('记录不存在，请刷新')
     row=self.normalize(previous,departments)
