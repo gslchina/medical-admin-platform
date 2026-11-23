@@ -387,3 +387,5 @@ Call log:
 复跑 `test_*.py` 164/164 通过；浏览器 169 项中 165 项通过，4 项按原登记预期失败。原两条超时用例本次均普通通过，复跑没有诊断重试。Node、smoke、源码与冻结保护通过，40 张截图无页面错误，CSP 应用／查看器内部／浏览器生成样式为 0/0/3。首跑三个归档文件的 SHA-256 与诊断前逐一相同。结论为复跑满足本次门槛，首次失败仍保留；根因未定位。
 
 [首次输出](../../tools/.cache/phase0/1c-batch1/full-first.log) · [复跑输出](../../tools/.cache/phase0/1c-batch1/nav-diagnostic-20261119T061915Z/full-rerun.log) · [独立复跑快照](../../tools/.cache/phase0/1c-batch1/nav-diagnostic-20261119T061915Z/rerun-RESULTS-all.json)
+
+**D5 上线前核对（2026-11-23）**　用户口头确认，病区管理中不存在停用但仍挂床位的病区。日期依据当日预检，Python 与 Chromium 均为 2026-11-23（10:15:46 +08）。
