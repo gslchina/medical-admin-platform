@@ -13,11 +13,22 @@ class Office:
  def rows(self,c):
   if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='office_items'").fetchone():return []
   return [json.loads(r[0]) for r in c.execute('SELECT payload FROM office_items ORDER BY rowid')]
+ def view(self,c,items):
+  from .attachments import Attachments
+  return dict(items=items,files=Attachments(self.store).rows(c),revision=self.store.revision(c),
+              completed_months={item['id']:self.completed_month(item.get('completed_at')) for item in items})
+ def completed_month(self,value):
+  if not value:return None
+  try:when=datetime.fromisoformat(value)
+  except (ValueError,TypeError):return None
+  if when.utcoffset() is not None:
+   try:when=self.store.local_time(when)
+   except (OverflowError,OSError):return None
+  return f'{when.year:04d}-{when.month:02d}'
  def read(self):
   with self.store.connect() as c:
    c.execute('BEGIN')
-   from .attachments import Attachments
-   return dict(items=self.rows(c),files=Attachments(self.store).rows(c),revision=self.store.revision(c))
+   return self.view(c,self.rows(c))
  def normalize(self,row,departments):
   if not isinstance(row,dict):raise ValidationError('办公记录格式无效')
   out={k:str(row.get(k,'') if row.get(k) is not None else '').strip() for k in ('id','kind','title','date','status','priority','content','department','dept','parent','value','metric','unit')}
@@ -93,7 +104,8 @@ class Office:
    revision=self.store.revision(c)
    if body.get('revision')!=revision:raise Conflict('数据已变化，请刷新后重试')
    departments=self.store.snapshot(c,date.today().isoformat())['departments']
-   rows=self.rows(c);lookup={r['id']:r for r in rows};action=body.get('action');now=datetime.now().isoformat(timespec='seconds')
+   rows=self.rows(c);lookup={r['id']:r for r in rows};action=body.get('action')
+   now=self.store.timestamp() if action!='preview' else None
    if action in ('preview','import'):
     incoming=self.imported(body.get('backup'),departments)
     changed=[r for r in incoming if r['id'] in lookup and r!=self.normalize(lookup[r['id']],departments)]
@@ -136,8 +148,8 @@ class Office:
    c.execute('CREATE TABLE IF NOT EXISTS office_items(id TEXT PRIMARY KEY,payload TEXT NOT NULL)')
    c.execute('DELETE FROM office_items')
    c.executemany('INSERT INTO office_items VALUES(?,?)',[(r['id'],json.dumps(r,ensure_ascii=False)) for r in rows])
-   c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(datetime.now().isoformat(timespec='seconds'),'日常办公',json.dumps(dict(action=action,count=len(rows)),ensure_ascii=False)))
-   return dict(items=rows,files=Attachments(self.store).rows(c),revision=self.store.revision(c))
+   c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(now,'日常办公',json.dumps(dict(action=action,count=len(rows)),ensure_ascii=False)))
+   return self.view(c,rows)
  def restore_into(self,source,dest):
   rows=self.rows(source)
   departments=self.store.snapshot(dest,date.today().isoformat())['departments']

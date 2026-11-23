@@ -78,7 +78,9 @@ class Attachments:
   with self.store.connect() as c:
    c.execute('BEGIN IMMEDIATE')
    if body.get('revision')!=self.store.revision(c):raise Conflict('数据已变化，请刷新附件列表后重试')
-   items={r['id']:r for r in Office(self.store).rows(c)}
+   office=Office(self.store)
+   items={r['id']:r for r in office.rows(c)}
+   now=self.store.timestamp()
    if body.get('action')=='file-delete':
     file_id=body.get('file_id');row=c.execute('SELECT id FROM office_files WHERE id=?',(file_id,)).fetchone() if self.exists(c) else None
     if not row:raise ValidationError('附件不存在或已删除')
@@ -87,7 +89,7 @@ class Attachments:
     try:content=base64.b64decode(body.get('file',''),validate=True)
     except (ValueError,TypeError):raise ValidationError('附件内容无效')
     name=body.get('name','');ext=PurePosixPath(name).suffix.lower() if isinstance(name,str) else ''
-    meta=dict(id=str(uuid.uuid4()),item=body.get('id'),department=body.get('department',''),name=name,note=body.get('note',''),reported=body.get('reported',date.today().isoformat()),uploaded=datetime.now().isoformat(timespec='seconds'),mime=TYPES.get(ext,''),size=len(content),sha256=hashlib.sha256(content).hexdigest())
+    meta=dict(id=str(uuid.uuid4()),item=body.get('id'),department=body.get('department',''),name=name,note=body.get('note',''),reported=body.get('reported',date.today().isoformat()),uploaded=now,mime=TYPES.get(ext,''),size=len(content),sha256=hashlib.sha256(content).hexdigest())
     self.validate(meta,content,items);self.create(c)
     c.execute('INSERT INTO office_files VALUES(?,?,?,?,?,?,?,?,?,?,?)',tuple(meta[k] for k in FIELDS.split(','))+(content,))
     if body.get('received'):
@@ -95,8 +97,8 @@ class Attachments:
      if not meta['department'] or row['status']=='已完成':raise ValidationError('仅未办结催收专项的科室附件可同时标记已收')
      row.setdefault('received',{})[meta['department']]=meta['uploaded']
      c.execute('UPDATE office_items SET payload=? WHERE id=?',(json.dumps(row,ensure_ascii=False),row['id']))
-   c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(datetime.now().isoformat(timespec='seconds'),'办公附件',body['action']))
-  return Office(self.store).read()
+   c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(now,'办公附件',body['action']))
+   return office.view(c,office.rows(c))
  def restore_into(self,source,dest):
   from .office import Office
   items={r['id']:r for r in Office(self.store).rows(dest)}

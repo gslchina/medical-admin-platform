@@ -3,7 +3,7 @@ from .metrics import medical_metrics
 import json
 import sqlite3
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from .schema import is_employed, SCHEMAS, UNASSIGNED, MOBILE, department_leader_scope_ids
 
@@ -34,7 +34,9 @@ def add_months(value, months):
     return date(y, m % 12 + 1, min(d.day, calendar.monthrange(y, m % 12 + 1)[1])).isoformat()
 
 class Store:
-    def __init__(self, path):
+    def __init__(self, path, *, clock=None, offset=None):
+        self._clock = clock
+        self._offset = offset
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
@@ -44,9 +46,10 @@ class Store:
                 raise ValidationError('数据库版本不支持，请勿使用旧程序打开较新的资料')
             if version and version[0] in ('1', '2', '3'):
                 # Preserve the complete old database before changing even its metadata.
+                upgrade_time = self.local_now()
                 folder = self.path.parent/'backups'
                 folder.mkdir(exist_ok=True)
-                target = folder/('before-schema-'+version[0]+'-to-4-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
+                target = folder/('before-schema-'+version[0]+'-to-4-'+upgrade_time.strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
                 with sqlite3.connect(target, factory=ClosingConnection) as dest:
                     c.backup(dest)
             c.executescript('''
@@ -64,7 +67,23 @@ class Store:
             if version and version[0] in ('1', '2', '3'):
                 c.execute("UPDATE meta SET value='4' WHERE key='schema'")
                 c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
-                          (datetime.now().isoformat(timespec='seconds'),'升级数据版本',version[0]+' → 4；保留原始版本，支持楼幢、机动床位、科室层级和通讯录联系人'))
+                          (upgrade_time.isoformat(timespec='seconds'),'升级数据版本',version[0]+' → 4；保留原始版本，支持楼幢、机动床位、科室层级和通讯录联系人'))
+    def local_time(self, instant):
+        """Convert an aware instant using this machine's offset at that instant."""
+        if instant.utcoffset() is None:
+            raise ValueError('The timestamp clock must supply an aware instant')
+        if self._offset is None:
+            return instant.astimezone()
+        utc = instant.astimezone(timezone.utc)
+        return utc.astimezone(timezone(self._offset(utc)))
+
+    def local_now(self):
+        instant = self._clock() if self._clock is not None else datetime.now(timezone.utc)
+        return self.local_time(instant)
+
+    def timestamp(self):
+        return self.local_now().isoformat(timespec='seconds')
+
     def connect(self):
         c = sqlite3.connect(self.path, timeout=10, factory=ClosingConnection)
         c.row_factory = sqlite3.Row
@@ -213,6 +232,7 @@ class Store:
             c.execute('BEGIN IMMEDIATE')
             if revision is not None and self.revision(c) != revision:
                 raise Conflict('数据已变化，请刷新后重试，避免覆盖其他窗口的修改')
+            created = self.timestamp()
             ids = []
             touched = set()
             for change in changes:
@@ -244,13 +264,13 @@ class Store:
                     if effective!=payload['returned']:
                         raise ValidationError('登记返回的生效日期应与实际返回日期一致')
                 c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
-                    (entity,record_id,effective,json.dumps(payload,ensure_ascii=False),datetime.now().isoformat(timespec='seconds'),reason,batch))
+                    (entity,record_id,effective,json.dumps(payload,ensure_ascii=False),created,reason,batch))
                 ids.append(record_id)
             # Validate every boundary, including future records, so retroactive edits cannot corrupt links.
             boundaries = [r[0] for r in c.execute('SELECT DISTINCT effective FROM versions ORDER BY effective')]
             for boundary in boundaries:
                 self.validate_state(self.snapshot(c,boundary),boundary)
-            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)', (datetime.now().isoformat(timespec='seconds'),'保存', json.dumps(dict(batch=batch,count=len(changes),reason=reason),ensure_ascii=False)))
+            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)', (created,'保存', json.dumps(dict(batch=batch,count=len(changes),reason=reason),ensure_ascii=False)))
             revision = self.revision(c)
             if dry_run: c.rollback()
             else: c.commit()
@@ -369,7 +389,7 @@ class Store:
             c.execute('DELETE FROM versions WHERE batch=?',(batch,))
             for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
                 self.validate_state(self.snapshot(c,boundary[0]),boundary[0])
-            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(datetime.now().isoformat(timespec='seconds'),'撤销批次',json.dumps([dict(r) for r in rows],ensure_ascii=False)))
+            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(self.timestamp(),'撤销批次',json.dumps([dict(r) for r in rows],ensure_ascii=False)))
             c.commit()
         except Exception:
             c.rollback();raise
