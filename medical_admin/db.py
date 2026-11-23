@@ -1,10 +1,11 @@
 import calendar
+from .metrics import medical_metrics
 import json
 import sqlite3
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
-from .schema import is_employed, SCHEMAS, UNASSIGNED, MOBILE, is_business_department, department_scope_ids, department_leader_scope_ids
+from .schema import is_employed, SCHEMAS, UNASSIGNED, MOBILE, department_leader_scope_ids
 
 class ClosingConnection(sqlite3.Connection):
     """Keep SQLite transaction semantics and release file handles at scope exit."""
@@ -297,35 +298,46 @@ class Store:
             p['return_expected'] = max((a['end'] for a in detached),default='') if not any(a['current_status']=='到期未确认' for a in detached) else ''
             p['needs_completion'] = not p['department']
         s['people'] = {p['id']:p for p in people}
-        live = [p for p in people if is_employed(p)]
         allocations = self.bed_summary(s, enabled_only=True)
-        for d in s['departments'].values():
-            scope=department_scope_ids(s['departments'],d['id'])
-            d['scope_department_ids']=[id for id in s['departments'] if id in scope]
-            d['leader_scope_department_ids']=list(department_leader_scope_ids(s['departments'],d['id']))
-            d['direct_people_count']=sum(p['current_department']==d['id'] for p in live)
-            d['leader_candidate_ids']=[p['id'] for p in live if p['department']==d['id'] and any(role.strip() in ('科主任','组长','副主任','负责人') for role in p['position'].replace('；',';').split(';'))]
-            d['child_department_count']=sum(child.get('parent')==d['id'] for child in s['departments'].values())
-            members = [p for p in live if p['current_department'] in scope]
-            member_ids={p['id'] for p in members}
-            d['study_person_ids']=[p['id'] for p in live if p['department'] in scope and any(a['person']==p['id'] and a['kind']=='进修' and a['off_duty']=='脱岗' and a['current_status'] in ('进行中','到期未确认') for a in activities)]
-            d['study_count']=len(d['study_person_ids'])
-            d['people_count']=len(members)
-            d['rotation_count']=sum(p['rotation_label']=='轮转' for p in members)
-            d['pending_rotation_count']=sum(p['rotation_label']=='到期待处理' for p in members)
-            wards={w['id']:w for w in s['wards'].values()}
-            d['inpatient_locations']=list(dict.fromkeys(wards[b['ward']]['building']+' / '+wards[b['ward']]['floor'] for b in allocations if b['department'] in scope and b['count']))
-            d['bed_count']=sum(b['count'] for b in allocations if b['department'] in scope)
-            d['off_duty_count']=sum(p['off_duty'] for p in members)
-            d['off_duty_kind_counts']={kind:len({a['person'] for a in activities if a['person'] in member_ids and a['off_duty']=='脱岗' and a['kind']==kind and a['current_status'] in ('进行中','到期未确认')}) for kind in ('请假','进修','培训','外派','其他')}
-            d['off_duty_kind_counts']={kind:count for kind,count in d['off_duty_kind_counts'].items() if count}
-            d['on_duty_count']=len(members)-d['off_duty_count']
-        away_ids = {p['id'] for p in live if p['off_duty']}
-        soon = (date.fromisoformat(at)+timedelta(days=30)).isoformat()
-        returning = {p['id'] for p in live if p['off_duty'] and at<=p['return_expected']<=soon}
-        overdue = {a['person'] for a in activities if a['person'] in away_ids and a['off_duty']=='脱岗' and a['current_status']=='到期未确认'}
-        return dict(data={k:list(v.values()) for k,v in s.items()}, revision=rev, earliest=earliest, date=at,
-            bed_summary=allocations, stats=dict(people=len(live),rehired=sum(p['status']=='退休返聘' for p in live),doctors=sum(p['category']=='医生' for p in live),technicians=sum(p['category']=='医技' for p in live),departments=sum(d['status']=='启用' and is_business_department(d,s['departments']) and not d.get('parent') for d in s['departments'].values()),department_children=sum(d['status']=='启用' and is_business_department(d,s['departments']) and bool(d.get('parent')) for d in s['departments'].values()),beds=sum(b['count'] for b in allocations),approved=sum(x['approved_beds'] for x in s['settings'].values()),rotating=sum(p['rotation_label']=='轮转' for p in live),pending=sum(bool(p['rotation_label']) and p['rotation_label']!='轮转' for p in live),off_duty=len(away_ids),returning=len(returning),overdue=len(overdue)))
+        data = {key: list(rows.values()) for key, rows in s.items()}
+        projection = medical_metrics(data, at, allocations)
+        by_department = projection['departments']['by_id']
+        bed_groups = {(group['ward'], group['department']): group for group in allocations}
+        wards = s['wards']
+        for d in data['departments']:
+            department_id = d['id']
+            counts = by_department[department_id]
+            d['scope_department_ids'] = counts['scope_ids']
+            d['leader_scope_department_ids'] = list(department_leader_scope_ids(s['departments'], department_id))
+            d['direct_people_count'] = counts['direct_members']['count']
+            d['leader_candidate_ids'] = [
+                p['id'] for p in people if is_employed(p) and p['department'] == department_id
+                and any(role.strip() in ('科主任','组长','副主任','负责人') for role in p['position'].replace('；',';').split(';'))
+            ]
+            d['child_department_count'] = sum(child.get('parent') == department_id for child in data['departments'])
+            d['study_person_ids'] = counts['study']['ids']
+            d['study_count'] = counts['study']['count']
+            d['people_count'] = counts['members']['count']
+            d['rotation_count'] = counts['rotating']['count']
+            d['pending_rotation_count'] = counts['pending_rotation']['count']
+            locations = (wards[ward]['building'] + ' / ' + wards[ward]['floor']
+                         for ward, dept in counts['beds']['group_keys'] if bed_groups[ward, dept]['count'])
+            d['inpatient_locations'] = list(dict.fromkeys(locations))
+            d['bed_count'] = counts['beds']['count']
+            d['off_duty_count'] = counts['off_duty']['count']
+            d['off_duty_kind_counts'] = {kind: group['count'] for kind, group in counts['off_duty_by_kind'].items()
+                                         if group['count']}
+            d['on_duty_count'] = counts['on_duty']['count']
+
+        staff, plans, departments, beds = (projection[key] for key in ('people', 'plans', 'departments', 'beds'))
+        stats = dict(people=staff['employed']['count'], rehired=staff['rehired']['count'],
+                     doctors=staff['doctors']['count'], technicians=staff['technicians']['count'],
+                     departments=departments['roots']['count'], department_children=departments['children']['count'],
+                     beds=beds['open']['count'], approved=beds['approved'], rotating=staff['rotating']['count'],
+                     pending=staff['pending']['count'], off_duty=staff['off_duty']['count'],
+                     returning=plans['returning']['count'], overdue=plans['overdue']['count'])
+        return dict(data=data, revision=rev, earliest=earliest, date=at,
+                    bed_summary=allocations, stats=stats, medical_metrics=projection)
     @staticmethod
     def activity_status(activity, at):
         if activity['status']=='取消': return '已取消'

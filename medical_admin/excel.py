@@ -1,11 +1,10 @@
 import io
-from collections import Counter
 from datetime import date, datetime
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
-from .schema import is_employed, SCHEMAS, UNASSIGNED, MOBILE, is_business_department, department_scope_ids
+from .schema import SCHEMAS, UNASSIGNED, MOBILE, is_business_department
 from .db import ValidationError
-from .metrics import GRADE_LEVELS, grade_bucket
+from .metrics import GRADE_LEVELS, medical_metrics
 
 MAX_ROWS=5000
 
@@ -151,28 +150,39 @@ def preview(store, entity, raw, at, sheet=None):
 def report(view, kind, ids=None):
     wb=Workbook();ws=wb.active;ws.title={'departments':'科室汇总','rotating':'当前轮转人员'}.get(kind,'床位分配汇总')
     data=view['data'];names={k:{r['id']:r.get('name',r.get('number','')) for r in rows} for k,rows in data.items()}
+    projection=view.get('medical_metrics')
+    if projection is None:
+        projection=medical_metrics(data,view['date'],view['bed_summary'])
     ws.append(['统计日期',view['date']])
     if kind=='rotating':
         ws.append(['工号','姓名','类别','当前轮转科室','当前阶段开始','当前阶段结束','职称','职务','电话','短号'])
         selected=None if ids is None else set(ids)
-        stages={r['person']:r for r in data['rotations'] if r['status']=='有效' and r['start']<=view['date']<=r['end']}
+        stage_ids=projection['plans']['rotation_stage_by_person']
+        stages={row['id']:row for row in data['rotations']}
         for p in data['people']:
-            if not is_employed(p) or p['rotation_label']!='轮转' or (selected is not None and p['id'] not in selected):continue
-            stage=stages[p['id']]
+            if p['id'] not in stage_ids or (selected is not None and p['id'] not in selected):continue
+            stage=stages[stage_ids[p['id']]]
             ws.append([p['employee_no'],p['name'],p['category'],names['departments'].get(p['current_department'],''),stage['start'],stage['end'],p['title'],p['position'],p['phone'],p['short_phone']])
     elif kind=='departments':
         ws.cell(1,3,'一级科室含下级汇总，父子行不得重复相加')
         ws.append(['科室','类别','负责人','当前科室人数','其中轮转','开放床位','正高','副高','中级','初级','未定级','待补充','其中脱岗','目前在岗','到期待处理','科室层级','上级科室','直属人数','统计范围','其中退休返聘','脱岗分类（按人去重，分类不可相加）'])
         for d in data['departments']:
             if not is_business_department(d,data['departments']):continue
-            scope=department_scope_ids(data['departments'],d['id'])
-            people=[p for p in data['people'] if is_employed(p) and p['current_department'] in scope]
-            grades=Counter(grade_bucket(p.get('grade')) for p in people)
-            ws.append([d['name'],d['category'],names['people'].get(d['director'],''),d['people_count'],d['rotation_count'],d['bed_count']]+[grades[g] for g in (*GRADE_LEVELS,'待补充')]+[d['off_duty_count'],d['on_duty_count'],d['pending_rotation_count'],'二级' if d.get('parent') else '一级',names['departments'].get(d.get('parent'),''),d.get('direct_people_count',len(people)),'含下级汇总' if len(scope)>1 else '本科室',sum(p['status']=='退休返聘' for p in people),'；'.join(f'{kind} {count} 人' for kind,count in d.get('off_duty_kind_counts',{}).items())])
+            group=projection['departments']['by_id'][d['id']]
+            ws.append([
+                d['name'],d['category'],names['people'].get(d['director'],''),
+                group['members']['count'],group['rotating']['count'],group['beds']['count'],
+                *(group['grades'][grade]['count'] for grade in (*GRADE_LEVELS,'待补充')),
+                group['off_duty']['count'],group['on_duty']['count'],group['pending_rotation']['count'],
+                '二级' if d.get('parent') else '一级',names['departments'].get(d.get('parent'),''),
+                group['direct_members']['count'],'含下级汇总' if len(group['scope_ids'])>1 else '本科室',
+                group['rehired']['count'],
+                '；'.join(f"{kind} {stat['count']} 人" for kind,stat in group['off_duty_by_kind'].items() if stat['count']),
+            ])
     else:
         ws.append(['病区','楼幢','楼层','科室','开放床位数','已录入明细','统计依据'])
         wards={r['id']:r for r in data['wards']}
-        for r in view['bed_summary']:
+        for r in projection['beds']['groups']:
             w=wards[r['ward']]
             ws.append([w['name'],w['building'],w['floor'],('机动床位' if r['department']==MOBILE else names['departments'][r['department']]),r['count'],r['detail'],r['mode']])
     for row in ws:
