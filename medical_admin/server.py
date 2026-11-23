@@ -21,6 +21,7 @@ from pathlib import Path
 from .db import Store, ValidationError, Conflict, ClosingConnection
 from .attachments import Attachments, response_type
 from .office import Office
+from .migrations import migrate_office, restore_migration_metadata, restore_sequences
 from .schema import is_employed, SCHEMAS
 from .excel import workbook, preview, report
 from .auth import Auth, LoginRequired, RateLimited, COOKIE
@@ -277,6 +278,8 @@ class Handler(BaseHTTPRequestHandler):
             for row in source.execute('SELECT seq,created,action,detail FROM audit'):
                 dest.execute('INSERT INTO audit VALUES(?,?,?,?)',tuple(row))
             Office(store).restore_into(source,dest)
+            restore_migration_metadata(source,dest)
+            restore_sequences(source,dest)
             dest.commit()
         self.server.token=secrets.token_urlsafe(32)
         return {'before_restore':saved.name,'reload':True}
@@ -327,6 +330,10 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/auth/password':
                     session=auth.change_password(body.get('old_password'),body.get('password'))
                     return self.send(200,dict(ok=True),cookie=session)
+                if path=='/api/office/migrate':
+                    result=migrate_office(store,body.get('revision'),folder=self.server.backups,
+                                          preview=body.get('preview') is True)
+                    return self.send(200,result)
                 store.daily_backup(self.server.backups)
                 if path=='/api/office':
                     result=Office(store).change(body)

@@ -4,6 +4,7 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from .db import ValidationError, Conflict, iso
+from .migrations import office_version
 
 KINDS = ('tasks', 'docs', 'meetings', 'records', 'collab', 'collections')
 STATUSES = ('待处理', '进行中', '待反馈', '已完成')
@@ -28,6 +29,7 @@ class Office:
  def read(self):
   with self.store.connect() as c:
    c.execute('BEGIN')
+   office_version(c)
    return self.view(c,self.rows(c))
  def normalize(self,row,departments):
   if not isinstance(row,dict):raise ValidationError('办公记录格式无效')
@@ -101,6 +103,7 @@ class Office:
   if body.get('action') in ('upload','file-delete'):return Attachments(self.store).change(body)
   with self.store.connect() as c:
    c.execute('BEGIN IMMEDIATE')
+   office_version(c)
    revision=self.store.revision(c)
    if body.get('revision')!=revision:raise Conflict('数据已变化，请刷新后重试')
    departments=self.store.snapshot(c,date.today().isoformat())['departments']
