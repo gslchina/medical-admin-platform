@@ -163,20 +163,28 @@ def migrate_office(store, revision, *, folder=None, preview=False):
 
 def restore_migration_metadata(source, destination):
     """Copy recognized marker and log rows to tables owned by this application."""
-    version = office_version(source)
+    schema, version, _ = database_identity(source)
+    expected = set()
+    if version is not None:
+        expected.add(('office-schema', OFFICE_VERSION))
+    if schema == '5':
+        expected.add(('building-id', 5))
+    records = []
+    if table_exists(source, 'migration_log'):
+        records = source.execute('SELECT seq,kind,version,created,detail FROM migration_log ORDER BY seq').fetchall()
+    if {(row['kind'], row['version']) for row in records} != expected or len(records) != len(expected):
+        raise ValidationError('备份的数据版本与迁移记录不一致')
     destination.execute('DELETE FROM meta WHERE key=?', (OFFICE_KEY,))
     if version is not None:
         destination.execute('INSERT INTO meta VALUES(?,?)', (OFFICE_KEY, str(version)))
-    if not table_exists(source, 'migration_log'):
+    if not records:
         if table_exists(destination, 'migration_log'):
             destination.execute('DROP TABLE migration_log')
         return
 
     destination.execute(LOG_SQL)
     destination.execute('DELETE FROM migration_log')
-    for row in source.execute('SELECT seq,kind,version,created,detail FROM migration_log ORDER BY seq'):
-        if (row['kind'], row['version']) not in {('office-schema', OFFICE_VERSION), ('building-id', 5)}:
-            raise ValidationError('备份包含无法识别的迁移记录')
+    for row in records:
         try:
             created = datetime.fromisoformat(row['created'])
             summary = json.loads(row['detail'])
@@ -193,9 +201,9 @@ def restore_sequences(source, destination):
     for table in ('versions', 'audit'):
         records = source.execute('SELECT seq FROM sqlite_sequence WHERE name=?', (table,)).fetchall()
         maximum = source.execute(f'SELECT COALESCE(MAX(seq),0) FROM {table}').fetchone()[0]
-        if not records and maximum or len(records) > 1 or records and (
-                type(records[0][0]) is not int or records[0][0] < maximum):
+        high_water = records[0][0] if records else 0
+        if len(records) > 1 or type(high_water) is not int or high_water < maximum:
             raise ValidationError('备份的历史序号无效')
         destination.execute('DELETE FROM sqlite_sequence WHERE name=?', (table,))
         if records:
-            destination.execute('INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)', (table, records[0][0]))
+            destination.execute('INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)', (table, high_water))

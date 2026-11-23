@@ -259,7 +259,7 @@ class Handler(BaseHTTPRequestHandler):
         store=self.server.store
         with sqlite3.connect(temp.resolve().as_uri()+'?mode=ro',uri=True,factory=ClosingConnection) as check:
             if check.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValidationError('备份文件损坏')
-            if check.execute("SELECT value FROM meta WHERE key='schema'").fetchone() not in (('1',),('2',),('3',),('4',)):raise ValidationError('备份版本不支持')
+            if check.execute("SELECT value FROM meta WHERE key='schema'").fetchone() not in (('1',),('2',),('3',),('4',),('5',)):raise ValidationError('备份版本不支持')
             expected={'meta','versions','audit'}
             tables={r[0] for r in check.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if not expected.issubset(tables):raise ValidationError('备份不完整')
@@ -267,12 +267,14 @@ class Handler(BaseHTTPRequestHandler):
             if check.execute("SELECT 1 FROM sqlite_master WHERE type IN ('trigger','view')").fetchone():raise ValidationError('备份包含不支持的对象')
         candidate=Store(temp)
         with candidate.connect() as c:
-            for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
-                candidate.validate_state(candidate.snapshot(c,boundary[0]),boundary[0])
+            physical_version=candidate.schema_version(c)
+            for at, in c.execute('SELECT DISTINCT effective FROM versions'):
+                candidate.validate_state(candidate.snapshot(c,at),at,physical_version)
         saved=store.backup(self.server.backups)
         # Copy only known data into our own schema, never arbitrary SQLite schema.
         with candidate.connect() as source,store.connect() as dest:
             dest.execute('BEGIN IMMEDIATE')
+            dest.execute("UPDATE meta SET value=? WHERE key='schema'",(physical_version,))
             dest.execute('DELETE FROM versions');dest.execute('DELETE FROM audit')
             for row in source.execute('SELECT seq,entity,id,effective,payload,created,reason,batch FROM versions'):
                 dest.execute('INSERT INTO versions VALUES(?,?,?,?,?,?,?,?)',tuple(row))

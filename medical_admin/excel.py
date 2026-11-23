@@ -8,6 +8,9 @@ from .metrics import GRADE_LEVELS, medical_metrics
 
 MAX_ROWS=5000
 
+def building_key(ward):
+    return ward.get('building_id', ward['building'])
+
 def workbook(entity, rows, state, at, template=False):
     fields=SCHEMAS[entity]['fields']
     wb=Workbook(); ws=wb.active; ws.title=SCHEMAS[entity]['label']
@@ -109,8 +112,8 @@ def preview(store, entity, raw, at, sheet=None):
                 elif entity=='beds':
                     matches=[r for r in s[entity].values() if r['number']==incoming.get('number')]
                     if incoming.get('ward'):
-                        building=s['wards'][incoming['ward']]['building']
-                        matches=[r for r in matches if s['wards'][r['ward']]['building']==building]
+                        building=building_key(s['wards'][incoming['ward']])
+                        matches=[r for r in matches if building_key(s['wards'][r['ward']])==building]
                     if len(matches)>1:
                         raise ValidationError('床号在多个楼幢存在，请填写病区以明确楼幢')
                 elif entity=='allocations':

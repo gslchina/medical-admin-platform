@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 from medical_admin.db import ClosingConnection, Conflict, Store, ValidationError
@@ -162,3 +163,14 @@ class MigrationRestore(unittest.TestCase):
             content, digest = live.execute('SELECT content,sha256 FROM office_files').fetchone()
         self.assertEqual(content, b'synthetic restore BLOB')
         self.assertEqual(hashlib.sha256(content).hexdigest(), digest)
+
+    def test_restore_rejects_marker_without_migration_log(self):
+        baseline = self.request('/api/office')
+        source = self.store.backup(self.server.backups, 'synthetic-incomplete.sqlite3')
+        with sqlite3.connect(source, factory=ClosingConnection) as candidate:
+            candidate.execute("INSERT INTO meta VALUES ('office_schema_version','1')")
+        with self.assertRaises(urllib.error.HTTPError) as raised:
+            self.request('/api/restore', dict(file=base64.b64encode(source.read_bytes()).decode('ascii')))
+        with raised.exception as response:
+            self.assertEqual(response.code, 400)
+        self.assertEqual(self.request('/api/office'), baseline)

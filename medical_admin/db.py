@@ -42,7 +42,7 @@ class Store:
         with self.connect() as c:
             existing = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone()
             version = c.execute("SELECT value FROM meta WHERE key='schema'").fetchone() if existing else None
-            if existing and (not version or version[0] not in ('1', '2', '3', '4')):
+            if existing and (not version or version[0] not in ('1', '2', '3', '4', '5')):
                 raise ValidationError('数据库版本不支持，请勿使用旧程序打开较新的资料')
             if version and version[0] in ('1', '2', '3'):
                 # Preserve the complete old database before changing even its metadata.
@@ -88,6 +88,9 @@ class Store:
         c = sqlite3.connect(self.path, timeout=10, factory=ClosingConnection)
         c.row_factory = sqlite3.Row
         return c
+    def schema_version(self, c):
+        return c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
+
     def revision(self, c):
         return c.execute("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='audit'),0)").fetchone()[0]
     def snapshot(self, c, at):
@@ -98,9 +101,26 @@ class Store:
             data = json.loads(row['payload'])
             out[row['entity']][row['id']] = dict(data, id=row['id'], effective=row['effective'], seq=row['seq'])
         return out
+    @staticmethod
+    def _display_ward(ward, buildings):
+        building_id = ward['building']
+        building = buildings.get(building_id)
+        if not building:
+            raise ValidationError('楼幢不存在或尚未生效')
+        return dict(ward, building=building['name'], building_id=building_id)
+
+    def _display_snapshot(self, c, at):
+        state = self.snapshot(c, at)
+        if self.schema_version(c) == '5':
+            state['wards'] = {identifier: self._display_ward(ward, state['buildings'])
+                              for identifier, ward in state['wards'].items()}
+        return state
+
     def current(self, at):
         with self.connect() as c:
-            return self.snapshot(c, at)
+            c.execute('BEGIN')
+            return self._display_snapshot(c, at)
+
     def normalize(self, entity, payload, allow_legacy=False):
         if entity not in SCHEMAS or not isinstance(payload, dict):
             raise ValidationError('未知资料类型')
@@ -147,7 +167,15 @@ class Store:
             if out['returned'] and out['returned'] < out['start']:
                 raise ValidationError('实际返回日期不能早于开始日期')
         return out
-    def validate_state(self, state, at):
+    @staticmethod
+    def valid_ward_floor(floor, max_floors):
+        floor = str(floor).removesuffix('层')
+        try:
+            return floor.isdecimal() and 1 <= int(floor) <= max_floors
+        except ValueError:
+            return False
+
+    def validate_state(self, state, at, schema_version='4'):
         for entity, key in [('buildings','name'),('departments','name'),('people','employee_no'),('wards','name'),('beds','number')]:
             seen = set()
             for row in state[entity].values():
@@ -158,15 +186,18 @@ class Store:
                 if val in seen:
                     raise ValidationError(f'{at}：{SCHEMAS[entity]["label"]}的{key}重复：{val}')
                 seen.add(val)
-        buildings = {b['name']: b for b in state['buildings'].values()}
+        buildings = state['buildings']
+        if schema_version != '5':
+            buildings = {row['name']: row for row in buildings.values()}
         for building in buildings.values():
             if not 1 <= building['floors'] <= 200:
                 raise ValidationError('楼层数须为1至200')
         for ward in state['wards'].values():
             building = buildings.get(ward['building'])
+            if not building and schema_version == '5':
+                raise ValidationError(f'{at}：楼幢不存在或尚未生效')
             if building:
-                floor = str(ward['floor']).removesuffix('层')
-                if not floor.isdigit() or not 1 <= int(floor) <= building['floors']:
+                if not self.valid_ward_floor(ward['floor'], building['floors']):
                     raise ValidationError('病区楼层超出所选楼幢范围')
                 if ward['status']=='启用' and building['status']!='启用':
                     raise ValidationError('楼幢仍有关联的启用病区，不能停用')
@@ -223,6 +254,22 @@ class Store:
             if (activity['status'] == '有效' and (not activity['returned'] or activity['returned'] > at)
                     and not is_employed(state['people'][activity['person']])):
                 raise ValidationError('离职或退休前，请先结束或取消未完成的人员安排记录')
+    def _save_ward_building_ids(self, c, choices):
+        buildings_by_date = {}
+        for seq, effective, payload, provided_id, provided_name in choices:
+            if effective not in buildings_by_date:
+                buildings_by_date[effective] = self.snapshot(c, effective)['buildings']
+            buildings = buildings_by_date[effective]
+            if provided_id:
+                building = buildings.get(provided_id)
+            else:
+                building = next((row for row in buildings.values() if row['name'] == provided_name), None)
+            if not building or (provided_name and building['name'] != provided_name):
+                raise ValidationError(f'{effective}：楼幢名称和 ID 未找到对应的已生效楼幢')
+            payload['building'] = building['id']
+            c.execute('UPDATE versions SET payload=? WHERE seq=?',
+                      (json.dumps(payload, ensure_ascii=False), seq))
+
     def apply(self, changes, revision=None, reason='手动维护', dry_run=False, batch=None):
         if not isinstance(changes, list) or not changes or len(changes)>5000:
             raise ValidationError('每批需包含 1–5000 条记录')
@@ -233,8 +280,10 @@ class Store:
             if revision is not None and self.revision(c) != revision:
                 raise Conflict('数据已变化，请刷新后重试，避免覆盖其他窗口的修改')
             created = self.timestamp()
+            schema_version = self.schema_version(c)
             ids = []
             touched = set()
+            ward_choices = []
             for change in changes:
                 entity = change['entity']
                 record_id = change.get('id') or str(uuid.uuid4())
@@ -245,13 +294,28 @@ class Store:
                 if change.get('id') and not existing:
                     raise ValidationError('记录不存在，请刷新')
                 effective = iso(change['effective'])
-                payload = self.normalize(entity, change['data'])
+                data = change['data']
+                use_building_id = schema_version == '5' and entity == 'wards'
+                supplied_building_id = None
+                has_building_name = True
+                if use_building_id and isinstance(data, dict) and 'building_id' in data:
+                    supplied_building_id = data['building_id']
+                    if not isinstance(supplied_building_id, str) or not supplied_building_id.strip():
+                        raise ValidationError('楼幢 ID 无效')
+                    supplied_building_id = supplied_building_id.strip()
+                    has_building_name = bool(str(data.get('building') or '').strip())
+                    if not has_building_name:
+                        data = dict(data, building=supplied_building_id)
+                payload = self.normalize(entity, data)
                 before = self.snapshot(c,effective) if entity in ('departments','wards') else None
                 previous_row = c.execute('SELECT payload FROM versions WHERE entity=? AND id=? AND effective<=? ORDER BY effective DESC,seq DESC LIMIT 1',(entity,record_id,effective)).fetchone()
                 previous = json.loads(previous_row['payload']) if previous_row else None
                 if entity=='buildings' and previous and payload['name']!=previous['name']:
-                    linked=c.execute("SELECT payload FROM versions WHERE entity='wards'").fetchall()
-                    if any(json.loads(r[0]).get('building')==previous['name'] for r in linked):
+                    pending_seqs = {choice[0] for choice in ward_choices}
+                    linked = c.execute("SELECT seq,payload FROM versions WHERE entity='wards'")
+                    reference = record_id if schema_version == '5' else previous['name']
+                    if any(json.loads(row['payload']).get('building') == reference
+                           for row in linked if row['seq'] not in pending_seqs):
                         raise ValidationError('楼幢已有病区历史引用，名称不能直接修改；可维护别称')
                 if entity=='wards' and previous and previous.get('count_mode')=='数量台账' and payload['count_mode']=='床位明细':
                     allocations=self.bed_summary(before)
@@ -263,13 +327,18 @@ class Store:
                 if entity=='activities' and payload['returned'] and (not previous or previous['returned']!=payload['returned']):
                     if effective!=payload['returned']:
                         raise ValidationError('登记返回的生效日期应与实际返回日期一致')
-                c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
+                inserted = c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
                     (entity,record_id,effective,json.dumps(payload,ensure_ascii=False),created,reason,batch))
+                if use_building_id:
+                    supplied_building_name = payload['building'] if has_building_name else None
+                    ward_choices.append((inserted.lastrowid, effective, payload, supplied_building_id, supplied_building_name))
                 ids.append(record_id)
+            # Resolve references after all versions in this batch are visible, irrespective of input order.
+            self._save_ward_building_ids(c, ward_choices)
             # Validate every boundary, including future records, so retroactive edits cannot corrupt links.
             boundaries = [r[0] for r in c.execute('SELECT DISTINCT effective FROM versions ORDER BY effective')]
             for boundary in boundaries:
-                self.validate_state(self.snapshot(c,boundary),boundary)
+                self.validate_state(self.snapshot(c,boundary), boundary, schema_version)
             c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)', (created,'保存', json.dumps(dict(batch=batch,count=len(changes),reason=reason),ensure_ascii=False)))
             revision = self.revision(c)
             if dry_run: c.rollback()
@@ -282,7 +351,8 @@ class Store:
             c.close()
     def view(self, at):
         with self.connect() as c:
-            s = self.snapshot(c, at)
+            c.execute('BEGIN')
+            s = self._display_snapshot(c, at)
             rev = self.revision(c)
             earliest = c.execute('SELECT MIN(effective) FROM versions').fetchone()[0]
         people = []
@@ -387,8 +457,9 @@ class Store:
             if c.execute('SELECT 1 FROM versions WHERE seq>? LIMIT 1',(max(r['seq'] for r in rows),)).fetchone():
                 raise ValidationError('此批次之后已有维护记录，请使用历史版本纠错，避免覆盖后续工作')
             c.execute('DELETE FROM versions WHERE batch=?',(batch,))
+            schema_version = self.schema_version(c)
             for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
-                self.validate_state(self.snapshot(c,boundary[0]),boundary[0])
+                self.validate_state(self.snapshot(c,boundary[0]), boundary[0], schema_version)
             c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(self.timestamp(),'撤销批次',json.dumps([dict(r) for r in rows],ensure_ascii=False)))
             c.commit()
         except Exception:
@@ -397,10 +468,21 @@ class Store:
         return {'ok':True}
     def history(self, entity=None, record_id=None):
         with self.connect() as c:
+            c.execute('BEGIN')
             if entity and record_id:
                 rows=c.execute('SELECT * FROM versions WHERE entity=? AND id=? ORDER BY effective DESC,seq DESC',(entity,record_id))
             else: rows=c.execute('SELECT * FROM versions ORDER BY seq DESC LIMIT 100')
-            return [dict(r,payload=json.loads(r['payload'])) for r in rows]
+            history = [dict(row, payload=json.loads(row['payload'])) for row in rows]
+            if self.schema_version(c) == '5':
+                buildings_by_date = {}
+                for row in history:
+                    if row['entity'] != 'wards':
+                        continue
+                    effective = row['effective']
+                    if effective not in buildings_by_date:
+                        buildings_by_date[effective] = self.snapshot(c, effective)['buildings']
+                    row['payload'] = self._display_ward(row['payload'], buildings_by_date[effective])
+            return history
     def backup(self, folder, name=None):
         folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
         target=folder/(name or ('manual-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3'))
