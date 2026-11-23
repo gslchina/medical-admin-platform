@@ -1,7 +1,10 @@
 """Explicit, backed-up migrations for independent database versions."""
 from datetime import datetime
+from hashlib import sha256
+import hmac
 import json
 from pathlib import Path
+import re
 import sqlite3
 from uuid import uuid4
 
@@ -207,3 +210,207 @@ def restore_sequences(source, destination):
         destination.execute('DELETE FROM sqlite_sequence WHERE name=?', (table,))
         if records:
             destination.execute('INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)', (table, high_water))
+
+
+def _building_map(mappings):
+    if not isinstance(mappings, list):
+        raise ValidationError('楼幢映射须为列表')
+    entries = {}
+    for item in mappings:
+        if not isinstance(item, dict):
+            raise ValidationError('楼幢映射行格式无效')
+        seq = item.get('seq')
+        fields = ('ward_id', 'effective', 'source_name', 'building_id')
+        if (type(seq) is not int or seq <= 0 or seq in entries
+                or any(not isinstance(item.get(key), str) for key in fields)
+                or any(not item[key] for key in ('ward_id', 'effective', 'building_id'))):
+            raise ValidationError('楼幢映射的病区版本、原名或目标编号无效或重复')
+        entries[seq] = dict(seq=seq, **{key: item[key] for key in fields})
+    return entries
+
+
+def _building_confirmation(store, connection, schema, revision, entries):
+    digest = hmac.new(store._building_migration_key, digestmod=sha256)
+
+    def add(value):
+        digest.update(json.dumps(value, ensure_ascii=False, sort_keys=True).encode('utf-8'))
+        digest.update(b'\n')
+
+    add([schema, revision])
+    for entry in sorted(entries.values(), key=lambda row: row['seq']):
+        add(entry)
+    for row in connection.execute('SELECT * FROM versions ORDER BY seq'):
+        add(tuple(row))
+    return digest.hexdigest()
+
+
+def _building_candidates(buildings, source_name):
+    if not source_name:
+        return []
+    candidates = []
+    for building in buildings.values():
+        aliases = building.get('aliases') or ''
+        names = {building['name'], aliases}
+        names.update(value.strip() for value in re.split(r'[、，,；;\r\n]', aliases))
+        if source_name in names:
+            candidates.append(building['id'])
+    return candidates
+
+
+def _remap_ward(store, row, buildings, first_building_dates, entry):
+    payload = json.loads(row['payload'])
+    key = dict(ward_id=row['id'], seq=row['seq'], effective=row['effective'],
+               source_name=payload.get('building', ''))
+    if not isinstance(key['source_name'], str):
+        return key, None, dict(key, code='invalid_source')
+    if entry is None:
+        candidates = _building_candidates(buildings, key['source_name'])
+        if not candidates:
+            code = 'missing_building'
+        elif len(candidates) > 1:
+            code = 'ambiguous_building'
+        elif buildings[candidates[0]]['status'] != '启用':
+            code = 'disabled_building'
+        else:
+            code = 'missing_mapping'
+        return key, None, dict(key, code=code, candidate_ids=candidates)
+    if any(entry[field] != value for field, value in key.items()):
+        return key, None, dict(key, code='stale_mapping')
+    target_id = entry['building_id']
+    target = buildings.get(target_id)
+    details = dict(key, building_id=target_id)
+    if target is None:
+        first_date = first_building_dates.get(target_id)
+        if first_date is not None and first_date > key['effective']:
+            return details, None, dict(details, code='not_effective', building_effective=first_date)
+        return details, None, dict(details, code='missing_building')
+    if target['status'] != '启用':
+        return details, None, dict(details, code='disabled_building')
+    if not store.valid_ward_floor(payload.get('floor', ''), target['floors']):
+        return details, None, dict(details, code='invalid_floor')
+    details['building_name'] = target['name']
+    payload['building'] = target_id
+    return details, payload, None
+
+
+def _building_boundary_issues(store, state, at, resolved):
+    buildings, wards = state['buildings'], state['wards']
+    linked = {}
+    for group in ('beds', 'allocations'):
+        for row in state[group].values():
+            linked.setdefault(row['ward'], []).append(row['id'])
+
+    issues = []
+    for ward in wards.values():
+        fields = dict(ward_id=ward['id'], seq=ward['seq'], effective=at)
+        if ward['status'] == '停用' and ward['id'] in linked:
+            issues.append(dict(fields, code='d5', linked_ids=sorted(linked[ward['id']])))
+        if ward['id'] not in resolved:
+            continue
+        building = buildings.get(ward['building'])
+        fields['building_id'] = ward['building']
+        if not building:
+            issues.append(dict(fields, code='missing_building'))
+        elif ward['status'] == '启用' and building['status'] != '启用':
+            issues.append(dict(fields, code='disabled_building'))
+        elif not store.valid_ward_floor(ward['floor'], building['floors']):
+            issues.append(dict(fields, code='invalid_floor'))
+
+    groups = {}
+    for bed in state['beds'].values():
+        ward = wards.get(bed['ward'])
+        if ward and ward['id'] in resolved:
+            groups.setdefault((ward['building'], bed['number']), []).append(bed)
+    for (building_id, number), beds in groups.items():
+        if len(beds) > 1:
+            issues.append(dict(code='duplicate_bed', effective=at, building_id=building_id,
+                               number=number, bed_ids=sorted(bed['id'] for bed in beds),
+                               ward_ids=sorted({bed['ward'] for bed in beds})))
+    if not issues and len(resolved) == len(wards):
+        try:
+            store.validate_state(state, at, '5')
+        except ValidationError as error:
+            issues.append(dict(code='invalid_state', effective=at, reason=str(error)))
+    return issues
+
+
+def _building_plan(store, connection, entries):
+    schema = store.schema_version(connection)
+    revision = store.revision(connection)
+    report = dict(schema=schema, revision=revision, ready=True, rows=[], issues=[], confirmation=None)
+    if schema == '5':
+        return report, {}
+    if schema != '4':
+        raise ValidationError('请先使用受支持的方式升级到数据库版本 4')
+    report['confirmation'] = _building_confirmation(store, connection, schema, revision, entries)
+    first_building_dates = dict(connection.execute(
+        "SELECT id,MIN(effective) FROM versions WHERE entity='buildings' GROUP BY id"
+    ).fetchall())
+    updates = {}
+    wards_by_date = {}
+    for row in connection.execute("SELECT * FROM versions WHERE entity='wards' ORDER BY effective,seq"):
+        wards_by_date.setdefault(row['effective'], []).append(row)
+    remaining = entries.copy()
+
+    for boundary, in connection.execute('SELECT DISTINCT effective FROM versions ORDER BY effective'):
+        state = store.snapshot(connection, boundary)
+        for row in wards_by_date.get(boundary, []):
+            entry = remaining.pop(row['seq'], None)
+            details, payload, issue = _remap_ward(store, row, state['buildings'], first_building_dates, entry)
+            report['rows'].append(details)
+            if issue is not None:
+                report['issues'].append(issue)
+            else:
+                updates[row['seq']] = payload
+        resolved = set()
+        for identifier, ward in state['wards'].items():
+            patch = updates.get(ward['seq'])
+            if patch is not None:
+                ward['building'] = patch['building']
+                resolved.add(identifier)
+        report['issues'].extend(_building_boundary_issues(store, state, boundary, resolved))
+
+    report['issues'].extend(dict(row, code='stale_mapping') for row in remaining.values())
+    report['ready'] = not report['issues']
+    return report, updates
+
+
+def preview_building_migration(store, mappings):
+    entries = _building_map(mappings)
+    with store.connect() as connection:
+        connection.execute('BEGIN')
+        return _building_plan(store, connection, entries)[0]
+
+
+def migrate_buildings(store, mappings, confirmation, *, folder=None):
+    entries = _building_map(mappings)
+
+    def prepare(connection, _when):
+        report, updates = _building_plan(store, connection, entries)
+        if report['schema'] == '5':
+            return None
+        if (not isinstance(confirmation, str) or not confirmation.isascii()
+                or not hmac.compare_digest(report['confirmation'], confirmation)):
+            raise Conflict('楼幢映射预览已失效，请重新预览')
+        if not report['ready']:
+            raise ValidationError('楼幢映射仍有阻断项，请处理后重新预览')
+        return updates
+
+    def write(connection, updates, when, backup):
+        for seq, payload in updates.items():
+            connection.execute('UPDATE versions SET payload=? WHERE seq=?',
+                               (json.dumps(payload, ensure_ascii=False), seq))
+        connection.execute("UPDATE meta SET value='5' WHERE key='schema'")
+        summary = dict(ward_versions=len(updates))
+        log_migration(connection, 'building-id', 5, when, summary)
+        connection.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
+                           (when.isoformat(timespec='seconds'), '迁移楼幢引用',
+                            json.dumps(summary, ensure_ascii=False)))
+        return dict(changed=True, schema='5', revision=store.revision(connection), backup=backup.name)
+
+    result = run_migration(store, 'building-id', prepare, write, folder=folder)
+    if result is not None:
+        return result
+    with store.connect() as connection:
+        connection.execute('BEGIN')
+        return dict(changed=False, schema=store.schema_version(connection), revision=store.revision(connection))

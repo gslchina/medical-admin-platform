@@ -286,6 +286,7 @@ class Handler(BaseHTTPRequestHandler):
             dest.commit()
         self.server.token=secrets.token_urlsafe(32)
         self.server.office_import_key=secrets.token_bytes(32)
+        store.rotate_building_migration_confirmation()
         return {'before_restore':saved.name,'reload':True}
     def restore_file_upload(self,size):
         temp=self.server.store.path.parent/('restore-'+secrets.token_hex(8)+'.sqlite3')
@@ -297,9 +298,12 @@ class Handler(BaseHTTPRequestHandler):
                     target.write(chunk);remaining-=len(chunk)
             with self.server.lock:
                 self.require_login()
-                result=self.restore_database(temp)
+                if self.headers.get('X-App-Token')!=self.server.token:
+                    status,result=403,dict(error='请刷新页面后重试')
+                else:
+                    status,result=200,self.restore_database(temp)
         finally:cleanup_stream_restore(temp)
-        self.send(200,result)
+        self.send(status,result)
     def do_POST(self):
         if not self.allowed():return
         if self.route()[0] in ('/auth/login','/auth/setup'):
@@ -319,8 +323,11 @@ class Handler(BaseHTTPRequestHandler):
             if size<=0 or size>(256*1024*1024 if path=='/api/restore' else MAX_BODY):raise ValidationError('请求过大或内容为空')
             body=json.loads(self.rfile.read(size))
             with self.server.lock:
-                # Recheck after reading the body: another request may have logged out.
-                if not public_auth:self.require_login()
+                # A restore or logout may have completed while we read the body.
+                if not public_auth:
+                    self.require_login()
+                    if self.headers.get('X-App-Token')!=self.server.token:
+                        return self.send(403,dict(error='请刷新页面后重试'))
                 auth=self.server.auth
                 if path=='/api/auth/setup':
                     session=auth.setup(body.get('password'))
@@ -334,6 +341,12 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/auth/password':
                     session=auth.change_password(body.get('old_password'),body.get('password'))
                     return self.send(200,dict(ok=True),cookie=session)
+                if path=='/api/buildings/migrate/preview':
+                    return self.send(200,store.preview_building_migration(body.get('mappings',[])))
+                if path=='/api/buildings/migrate/confirm':
+                    result=store.migrate_buildings(body.get('mappings',[]),body.get('confirmation'),
+                                                   folder=self.server.backups)
+                    return self.send(200,result)
                 if path=='/api/office/migrate':
                     result=migrate_office(store,body.get('revision'),folder=self.server.backups,
                                           preview=body.get('preview') is True)

@@ -1,6 +1,7 @@
 import calendar
 from .metrics import medical_metrics
 import json
+import secrets
 import sqlite3
 import uuid
 from datetime import date, datetime, timezone
@@ -37,6 +38,7 @@ class Store:
     def __init__(self, path, *, clock=None, offset=None):
         self._clock = clock
         self._offset = offset
+        self.rotate_building_migration_confirmation()
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
@@ -88,6 +90,17 @@ class Store:
         c = sqlite3.connect(self.path, timeout=10, factory=ClosingConnection)
         c.row_factory = sqlite3.Row
         return c
+    def rotate_building_migration_confirmation(self):
+        self._building_migration_key = secrets.token_bytes(32)
+
+    def preview_building_migration(self, mappings):
+        from .migrations import preview_building_migration
+        return preview_building_migration(self, mappings)
+
+    def migrate_buildings(self, mappings, confirmation, *, folder=None):
+        from .migrations import migrate_buildings
+        return migrate_buildings(self, mappings, confirmation, folder=folder)
+
     def schema_version(self, c):
         return c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
 

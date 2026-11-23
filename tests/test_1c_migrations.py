@@ -2,16 +2,20 @@
 import base64
 import errno
 import hashlib
+import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
 import tempfile
+from threading import RLock
+from types import SimpleNamespace
 import unittest
 import urllib.error
 from unittest.mock import patch
 
 from medical_admin.db import ClosingConnection, Conflict, Store, ValidationError
 from medical_admin.office import Office
+from medical_admin.server import Handler
 import test_http
 
 
@@ -129,6 +133,27 @@ class MigrationTransactions(unittest.TestCase):
         self.assertFalse(self.folder.exists())
 
 
+    def test_legacy_request_with_pre_restore_write_token_cannot_write_at_same_revision(self):
+        baseline = self.office.read()
+        body = json.dumps(dict(action='import', revision=baseline['revision'], backup=dict(
+            version=1, items=[dict(id='SYN-003', kind='tasks', title='合成过期请求',
+                                  date='2026-11-16', status='待处理', priority='中')]))).encode('utf-8')
+        responses = []
+        server = SimpleNamespace(token='before-restore', store=self.store, lock=RLock(),
+                                 auth=None, backups=self.folder)
+        def read_body(size):
+            server.token = 'after-restore'
+            return body
+        request = SimpleNamespace(
+            allowed=lambda: True, route=lambda: ('/api/office', {}), require_login=lambda: True,
+            server=server, rfile=SimpleNamespace(read=read_body),
+            headers={'X-App-Token': 'before-restore', 'Content-Length': str(len(body))},
+            send=lambda code, result: responses.append(code),
+        )
+        Handler.do_POST(request)
+        self.assertEqual(responses, [403])
+        self.assertEqual(self.office.read(), baseline)
+
 class MigrationRestore(unittest.TestCase):
     setUp = test_http.HttpWorkflow.setUp
     tearDown = test_http.HttpWorkflow.tearDown
@@ -174,3 +199,40 @@ class MigrationRestore(unittest.TestCase):
         with raised.exception as response:
             self.assertEqual(response.code, 400)
         self.assertEqual(self.request('/api/office'), baseline)
+
+    def test_building_http_preview_and_same_revision_restore(self):
+        building, = self.store.apply([dict(
+            entity='buildings', effective='2026-11-16',
+            data=dict(name='合成楼幢甲', floors=6, status='启用'))])['ids']
+        ward, = self.store.apply([dict(
+            entity='wards', effective='2026-11-16',
+            data=dict(name='合成病区甲', building='合成楼幢甲', floor='2层', status='启用'))])['ids']
+        version, = self.store.history('wards', ward)
+        mappings = [dict(ward_id=ward, seq=version['seq'], effective=version['effective'],
+                         source_name='合成楼幢甲', building_id=building)]
+        payload = dict(mappings=mappings)
+        path = '/api/buildings/migrate/preview'
+        confirm_path = '/api/buildings/migrate/confirm'
+        with self.assertRaises(urllib.error.HTTPError) as denied:
+            self.request(path, payload, token=False)
+        with denied.exception as response:
+            self.assertEqual(response.code, 403)
+        baseline = self.request('/api/state?date=2026-11-16')
+        with patch.object(self.store, 'daily_backup', side_effect=AssertionError('preview invoked daily backup')):
+            preview = self.request(path, payload)
+        self.assertTrue(preview['ready'])
+        self.assertEqual(self.request('/api/state?date=2026-11-16'), baseline)
+        saved = self.store.backup(self.server.backups, 'synthetic-revision-v4.sqlite3')
+        self.request('/api/restore', dict(file=base64.b64encode(saved.read_bytes()).decode('ascii')))
+        self.assertEqual(self.request('/api/state?date=2026-11-16'), baseline)
+        with self.assertRaises(urllib.error.HTTPError) as stale:
+            self.request(confirm_path, dict(payload, confirmation=preview['confirmation']))
+        with stale.exception as response:
+            self.assertEqual(response.code, 409)
+        preview = self.request(path, payload)
+        changed = self.request(confirm_path, dict(payload, confirmation=preview['confirmation']))
+        self.assertTrue(changed['changed'])
+        self.assertEqual(changed['schema'], '5')
+        self.assertEqual(changed['revision'], baseline['revision'] + 1)
+        active, = self.request('/api/state?date=2026-11-16')['data']['wards']
+        self.assertEqual((active['building'], active['building_id']), ('合成楼幢甲', building))
