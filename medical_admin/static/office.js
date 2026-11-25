@@ -106,7 +106,7 @@ const OfficeUI=(()=>{
  async function mutate(body,path='/api/office'){if(busy)return null;busy=true;const buttons=$$('#utility button,#utility input,#utility textarea,#utility select,#office-workspace button,#office-workspace input,#office-workspace textarea,#office-workspace select');const disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{data=await api(path,{...body,revision:data.revision});state=await api('/api/state?date='+encodeURIComponent(state.date));return data;}finally{busy=false;buttons.forEach((b,i)=>b.disabled=disabled[i]);}}
  async function save(close=true){
   const form=$('#office-form');if(!form.reportValidity())return false;
-  try{const item=readForm();if(item.kind!=='collections')item.targets=[];if(!await mutate({action:'save',item}))return false;original=JSON.stringify(readForm());$('#utility').appDirty=false;if(close){$('#utility').close();layout();toast('办公记录已保存');}return true;}catch(e){$('#office-error').textContent=e.message;return false;}
+  try{const item=readForm();if(item.kind!=='collections')item.targets=[];if(!await mutate({action:'save',item}))return false;original=JSON.stringify(readForm());$('#utility').appDirty=false;if(close){$('#utility').close();layout();toast('办公记录已保存');}return true;}catch(e){if(!workstationLocked)$('#office-error').textContent=e.message;return false;}
  }
  async function attachmentDialog(id,department=''){
   utility('附件管理','<p role="status">正在读取归档附件…</p>');
@@ -137,8 +137,8 @@ const OfficeUI=(()=>{
    }
    $('#office-upload-file').value='';$('#office-file-note').value='';$('#utility').appDirty=false;
    $('#office-upload-status').textContent=`已归档 ${saved} 份附件。`;
-  }catch(error){$('#office-upload-status').textContent=`已归档 ${saved} 份；${error.message}。请核对列表，选择未成功的文件重试。`;}
-  finally{if($('#utility').appPending)$('#utility').appPending--;if(!$('#utility').appPending)$('#utility').removeAttribute('aria-busy');uploading=false;controls.forEach((c,i)=>c.disabled=wasDisabled[i]);if(page==='office'){if(tab==='home')drawTasks();if(tab!=='calendar')drawCollections();}}
+  }catch(error){if(!workstationLocked)$('#office-upload-status').textContent=`已归档 ${saved} 份；${error.message}。请核对列表，选择未成功的文件重试。`;}
+  finally{if($('#utility').appPending)$('#utility').appPending--;if(!$('#utility').appPending)$('#utility').removeAttribute('aria-busy');uploading=false;controls.forEach((c,i)=>c.disabled=wasDisabled[i]);if(!workstationLocked&&page==='office'){if(tab==='home')drawTasks();if(tab!=='calendar')drawCollections();}}
  }
  async function importDialog(){
   try{data=await api('/api/office');officeView=await api('/api/state?date='+today());}catch(e){toast(e.message);return;}
@@ -212,7 +212,15 @@ const OfficeUI=(()=>{
   }catch(error){toast(error.message);}
  });
  document.addEventListener('click',e=>{if(!$('#office-form'))return;if(e.target.closest('#nav a')){if(busy||!discard()){e.preventDefault();e.stopImmediatePropagation();}}},true);
- window.addEventListener('beforeunload',e=>{if(dirty()||uploading||($('#office-upload-form')&&$('#utility').open&&$('#utility').appDirty)){e.preventDefault();e.returnValue='';}});
+ window.addEventListener('beforeunload',e=>{if(!workstationLocked&&(dirty()||uploading||($('#office-upload-form')&&$('#utility').open&&$('#utility').appDirty))){e.preventDefault();e.returnValue='';}});
  document.addEventListener('DOMContentLoaded',()=>{$('#utility').addEventListener('close',()=>{if(page==='office'&&focusReturn?.isConnected)focusReturn.focus();});});
- return {render,importDialog};
+ function clearSession(){
+  ++sequence;
+  data={items:[],revision:0};
+  officeView={data:{departments:[],people:[],contacts:[]}};
+  attachmentContext=undoReceipt=focusReturn=null;
+  draft=original='';
+  uploading=false;
+ }
+ return {render,importDialog,clearSession};
 })();

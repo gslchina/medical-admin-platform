@@ -389,7 +389,9 @@ const UNASSIGNED='__unassigned__',MOBILE='__mobile__';
 let bedTab='beds',dataTab='departments',activityMode='',activityKind='',activityState='',statusFilter='',gradeFilter='',sortKey='',sortAsc=true;
 let renderedRoute=null,rotationCurrent=false;
 const entity=()=>page==='beds'?bedTab:page==='data'?dataTab:rotationCurrent?'people':page;
-function toast(msg){$('#toast').textContent=msg;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),4000);}
+let workstationLocked=false;
+const workstationRequests=new AbortController();
+function toast(msg){if(workstationLocked)return;$('#toast').textContent=msg;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),4000);}
 let appDialogStack=[];
 const registeredDialogs=new WeakSet();
 function topAppDialog(){appDialogStack=appDialogStack.filter(d=>d.open);return appDialogStack[appDialogStack.length-1];}
@@ -400,6 +402,7 @@ function showAppDialog(dialog){
  }
  if(!dialog.open)dialog.showModal();
  appDialogStack=appDialogStack.filter(d=>d.open&&d!==dialog);appDialogStack.push(dialog);
+ placeSessionWarning();
 }
 function requestDialogDismiss(dialog){
  if(!dialog?.open||dialog!==topAppDialog()||dialog.appPending)return;
@@ -417,9 +420,11 @@ async function keepUtilityOpen(work){
  try{return await work();}finally{if(dialog){dialog.appPending--;if(!dialog.appPending)dialog.removeAttribute('aria-busy');}}
 }
 async function api(path,body){return keepUtilityOpen(async()=>{
- const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{});
- if(r.status===401){editorDirty=false;location.replace('/');throw Error('请重新登录');}
+ if(workstationLocked)throw Error('请重新登录');
+ const r=await fetch(path,{...(body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{}),signal:workstationRequests.signal});
+ if(r.status===401){lockWorkstation();throw Error('请重新登录');}
  let data;try{data=JSON.parse(await r.text());}catch(e){throw Error(body?'未收到完整操作结果，请先刷新核对，避免重复提交。':'未收到完整资料，请点击 Reload 后重试。');}
+ if(workstationLocked)throw Error('请重新登录');
  if(!r.ok)throw Error(data.error||'请求失败');return data;
 });
 }
@@ -850,8 +855,12 @@ function importDialog(k){utility('导入'+schemas[k].label,`<p>使用标准模�
  $('#import-preview').onclick=async()=>{try{const file=$('#import-file').files[0];if(!file)throw Error('请选择文件');const raw=await fileBase64(file);const p=await api('/api/import/preview',{entity:k,file:raw,date:$('#import-date').value,sheet:$('#import-sheet').value||null});$('#import-result').innerHTML=`<div class="notice">识别 ${p.items.length} 条；待保存 ${p.changes.length} 条；错误 ${p.errors.length} 条。</div>${p.errors.map(e=>`<p class="danger">第 ${esc(e.row)} 行：${esc(e.message)}</p>`).join('')}<div class="checklist">${p.items.map(r=>`<div>${r.row} · ${esc(r.name)} ${badge(r.status)}</div>`).join('')}</div>${!p.errors.length&&p.changes.length?'<button class="primary" id="import-commit">确认导入</button>':''}`;if($('#import-commit'))$('#import-commit').onclick=async()=>{try{await api('/api/save',{changes:p.changes,revision:p.revision,reason:'Excel 导入：'+file.name});$('#utility').close();await refresh();toast('导入完成');}catch(e){toast(e.message);}};}catch(e){toast(e.message);}};
 }
 async function restoreFile(file){return keepUtilityOpen(async()=>{
- const response=await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-App-Token':token},body:file});
- const result=await response.json();if(!response.ok)throw Error(result.error||'备份恢复失败，请重试');return result;
+ if(workstationLocked)throw Error('请重新登录');
+ const response=await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-App-Token':token},body:file,signal:workstationRequests.signal});
+ if(response.status===401){lockWorkstation();throw Error('请重新登录');}
+ const result=await response.json();
+ if(workstationLocked)throw Error('请重新登录');
+ if(!response.ok)throw Error(result.error||'备份恢复失败，请重试');return result;
 });}
 async function fileBase64(file,maxMB=10){return keepUtilityOpen(async()=>{if(file.size>maxMB*1024*1024)throw Error('文件不能超过 '+maxMB+' MB');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});});}
 function renderDataTools(){const setting=items('settings')[0];$('#content').innerHTML=`<div class="settings-grid"><section class="panel"><div class="panel-head"><h3>全院核定床位</h3></div><div class="panel-body"><h1>${state.stats.approved} <small>张</small></h1><p>核定床位作为规模参考，开放床位按明细独立统计。</p><button ${setting?`data-edit="settings" data-id="${esc(setting.id)}"`:'data-new="settings"'}>维护核定床位</button></div></section><section class="panel"><div class="panel-head"><h3>Excel 数据交换</h3></div><div class="panel-body"><button data-office="import">迁入旧办公站 JSON</button><p>首次建档可先维护科室与病区，再导入人员和床位；之后以手动维护为主。</p><div class="calendar-row">${['buildings','departments','people','wards','allocations','beds','rotations','contacts','activities'].map(k=>`<button data-import="${k}">${schemas[k].label}导入</button>`).join('')}</div></div></section><section class="panel"><div class="panel-head"><h3>备份与恢复</h3></div><div class="panel-body"><p>每天首次使用自动备份，保留最近 30 份每日备份。手动备份不会自动清理。</p><div class="actions"><button class="primary" data-action="backup">立即备份并下载</button><button data-action="restore">从备份恢复</button></div><div id="backup-list"></div></div></section><section class="panel"><div class="panel-head"><h3>本地工作空间</h3></div><div class="panel-body"><p>资料保存在当前运行方式对应的资料目录。迁移时使用完整业务备份，登录密码独立保存。Excel 导出不包含全部历史，不能代替备份。</p><div class="actions"><a href="/api/report?kind=departments&date=${state.date}">导出科室人员汇总</a><a href="/api/report?kind=beds&date=${state.date}">导出床位分配汇总</a></div><p>首次建档日期：${state.earliest||'尚未建档'}<br>当前数据版本：${state.revision}<br>日常运行不需要网络连接。</p></div></section></div>`;api('/api/backups').then(rows=>{if($('#backup-list'))$('#backup-list').innerHTML=rows.slice(0,8).map(r=>`<div class="activity"><a href="/api/backup/download?name=${encodeURIComponent(r.name)}">${esc(r.name)}</a><small>${Math.round(r.size/1024)} KB</small></div>`).join('');}).catch(e=>toast(e.message));}
@@ -882,7 +891,7 @@ document.addEventListener('click',event=>{
 for(const type of ['input','change'])document.addEventListener(type,event=>{
  if(event.target.closest('#utility')&&event.target.matches('input:not([type=month]),textarea,select'))$('#utility').appDirty=true;
 });
-window.addEventListener('beforeunload',e=>{if(editorDirty){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(!workstationLocked&&editorDirty){e.preventDefault();e.returnValue='';}});
 document.addEventListener('change',e=>{if(e.target.dataset.select)e.target.checked?selected.add(e.target.dataset.select):selected.delete(e.target.dataset.select);if(e.target.dataset.location){const t=$('[name="locations"]');const lines=new Set(t.value.split('\n').map(x=>x.trim()).filter(Boolean));e.target.checked?lines.add(e.target.dataset.location):lines.delete(e.target.dataset.location);t.value=[...lines].join('\n');editorDirty=true;}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-go]');if(!b)return;try{
  if(b.hasAttribute('data-detail-back')){await backDetail();}
@@ -923,14 +932,230 @@ $('#change-password').onclick=()=>{
   try{await api('/api/auth/password',{old_password:$('#old-password').value,password:$('#new-password').value});event.target.reset();editorDirty=false;location.reload();}catch(e){error.textContent=e.message;}finally{button.disabled=false;}
  };
 };
-async function checkSession(){
- try{const response=await fetch('/api/auth/status');if(!response.ok)return;const status=await response.json();if(status.authenticated===false){editorDirty=false;location.replace('/');}}catch(e){/* A temporary network failure does not discard unsaved work. */}
+const SESSION_ACTIVITY_INTERVAL = 60000;
+const SESSION_STATUS_INTERVAL = 30000;
+const SESSION_WARNING_LEAD = 120000;
+let sessionDeadline = null;
+let sessionDeadlineTimer = 0;
+let lastActivityRequest = -Infinity;
+let lastStatusTick = Date.now();
+let sessionWarning = null;
+let sessionWarningReturnFocus = null;
+let sessionReview = null;
+let sessionQueue = Promise.resolve();
+const sessionRequests = new Map();
+
+function sessionRemaining() {
+ if (!sessionDeadline) return null;
+ const elapsed = Math.max(0, performance.now() - sessionDeadline.monotonic, Date.now() - sessionDeadline.wall);
+ return {
+  idle: sessionDeadline.idle - elapsed,
+  absolute: sessionDeadline.absolute - elapsed,
+ };
 }
-// Status polling never extends the server's idle timeout.
-setInterval(checkSession,30000);
-window.addEventListener('pageshow',event=>{if(event.persisted)checkSession();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession();});
-(async()=>{try{const {createContactsUI}=await import('/contacts.js');contactsUI=createContactsUI({esc,view:()=>state,search:q=>getSearchSession().search(q,{includeInactive:true}),draw:drawTable,detail,showDialog:showAppDialog,departmentLink:id=>ref('departments',id),searchText:contactSearchText,sort:()=>({key:sortKey,asc:sortAsc}),badge:statusBadge,empty,newButton:()=>buttonNew('contacts')});const b=await api('/api/bootstrap');schemas=b.schemas;schemas.people.fields.find(f=>f.key==='completed_date').label='正式定科日期';token=b.token;await refresh();}catch(e){$('#content').innerHTML=empty('连接本地服务失败',e.message);}})();
+
+function acceptSessionDeadline(session) {
+ if (!Number.isFinite(session?.idle_remaining_ms) || session.idle_remaining_ms <= 0 ||
+     !Number.isFinite(session.absolute_remaining_ms) || session.absolute_remaining_ms <= 0) return;
+ sessionDeadline = {
+  idle: session.idle_remaining_ms,
+  absolute: session.absolute_remaining_ms,
+  monotonic: performance.now(),
+  wall: Date.now(),
+ };
+ setSessionReview(false);
+ scheduleSessionDeadline();
+}
+
+function placeSessionWarning() {
+ if (!sessionWarning?.isConnected || sessionReview?.open || workstationLocked) return;
+ const host = topAppDialog() || document.body;
+ if (sessionWarning.parentElement !== host) {
+  if (!sessionWarning.contains(document.activeElement)) sessionWarningReturnFocus = document.activeElement;
+  host.append(sessionWarning);
+ }
+}
+
+function renderSessionWarning(kind) {
+ if (!kind) {
+  const restoreFocus = sessionWarning?.contains(document.activeElement) && sessionWarningReturnFocus?.isConnected;
+  sessionWarning?.remove();
+  if (restoreFocus) sessionWarningReturnFocus.focus({preventScroll:true});
+  sessionWarningReturnFocus = null;
+  return;
+ }
+ if (!sessionWarning) {
+  sessionWarning = document.createElement('aside');
+  sessionWarning.id = 'session-warning';
+  sessionWarning.className = 'session-warning';
+  const message = document.createElement('p');
+  message.setAttribute('role', 'status');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'session-continue';
+  button.className = 'primary';
+  button.textContent = '继续工作';
+  button.addEventListener('click', event => {
+   if (event.isTrusted) sendSessionActivity(true);
+  });
+  sessionWarning.append(message, button);
+ }
+ const message = sessionWarning.firstElementChild;
+ const button = sessionWarning.lastElementChild;
+ const text = kind === 'absolute' ? '登录即将达到 12 小时上限，锁定后请重新登录。' : '工作台即将锁定。继续工作可延长登录时间。';
+ if (message.textContent !== text) message.textContent = text;
+ button.hidden = kind === 'absolute';
+ if (!sessionWarning.isConnected) {
+  sessionWarningReturnFocus = document.activeElement;
+  document.body.append(sessionWarning);
+ }
+ placeSessionWarning();
+}
+
+function setSessionReview(active) {
+ if (active) {
+  if (!sessionReview) {
+   sessionReview = document.createElement('dialog');
+   sessionReview.id = 'session-review';
+   sessionReview.setAttribute('aria-label', '核验登录状态');
+   const message = document.createElement('p');
+   message.setAttribute('role', 'status');
+   message.textContent = '正在核验登录状态…';
+   sessionReview.append(message);
+   sessionReview.addEventListener('cancel', event => event.preventDefault());
+   document.body.append(sessionReview);
+  }
+  document.body.classList.add('session-reviewing');
+  if (!sessionReview.open) sessionReview.showModal();
+ } else if (sessionReview?.open) {
+  document.body.classList.remove('session-reviewing');
+  sessionReview.close();
+ }
+}
+
+function scheduleSessionDeadline() {
+ clearTimeout(sessionDeadlineTimer);
+ if (workstationLocked) return;
+ const remaining = sessionRemaining();
+ if (!remaining) return;
+ const untilExpiry = Math.min(remaining.idle, remaining.absolute);
+ if (untilExpiry <= 0) {
+  reviewSession();
+  return;
+ }
+ if (sessionReview?.open) return;
+ renderSessionWarning(untilExpiry <= SESSION_WARNING_LEAD ?
+   (remaining.absolute <= remaining.idle ? 'absolute' : 'idle') : null);
+ const delay = untilExpiry > SESSION_WARNING_LEAD ? untilExpiry - SESSION_WARNING_LEAD : untilExpiry;
+ sessionDeadlineTimer = setTimeout(scheduleSessionDeadline, Math.max(1, delay));
+}
+
+function lockWorkstation() {
+ if (workstationLocked) return;
+ workstationLocked = true;
+ clearTimeout(sessionDeadlineTimer);
+ clearInterval(sessionStatusTimer);
+ workstationRequests.abort();
+ setSessionReview(true);
+ sessionReview.firstElementChild.textContent = '工作台已锁定，未提交的草稿已丢弃。';
+ renderSessionWarning(null);
+ editorDirty = false;
+ editorContext = null;
+ detailTrail = [];
+ ++refreshSequence;
+ ++editorSequence;
+ ++detailSequence;
+ OfficeUI.clearSession();
+ schemas = {};
+ token = '';
+ state = {data:{}};
+ visibleRows = [];
+ selected.clear();
+ for (const dialog of $$('dialog[open]')) {
+  if (dialog === sessionReview) continue;
+  dialog.appDirty = false;
+  dialog.close();
+ }
+ for (const target of ['#content','#form-fields','#detail-content','#utility-content','#toast']) {
+  $(target).replaceChildren();
+ }
+ location.replace('/locked');
+}
+
+async function fetchSession(mode) {
+ if (workstationLocked || !token) return;
+ const activity = mode === 'activity';
+ const signal = AbortSignal.any([workstationRequests.signal, AbortSignal.timeout(5000)]);
+ try {
+  const response = await fetch(activity ? '/api/auth/activity' : '/api/auth/status', activity ? {
+   method: 'POST',
+   headers: {'Content-Type':'application/json', 'X-App-Token': token},
+   body: '{}',
+   signal,
+  } : {signal});
+  if (workstationLocked) return;
+  if (response.status === 401) {
+   lockWorkstation();
+   return;
+  }
+  if (!response.ok) return;
+  const status = await response.json();
+  if (workstationLocked || typeof status?.authenticated !== 'boolean') return;
+  if (!activity && (typeof status.configured !== 'boolean' || typeof status.token !== 'string' || !status.token)) return;
+  if (!status.authenticated) lockWorkstation();
+  else acceptSessionDeadline(status.session);
+ } catch {
+  // A transient or incomplete response preserves the last confirmed deadline.
+ }
+}
+
+function syncSession(mode) {
+ if (workstationLocked || !token || sessionRequests.has(mode)) return;
+ const pending = sessionQueue.then(() => fetchSession(mode));
+ sessionRequests.set(mode, pending);
+ sessionQueue = pending.finally(() => sessionRequests.delete(mode));
+}
+
+function reviewSession() {
+ if (workstationLocked || !token) return;
+ if (sessionDeadline) setSessionReview(true);
+ syncSession('status');
+}
+
+function sendSessionActivity(explicit = false) {
+ if (!token || workstationLocked || sessionReview?.open || document.hidden) return;
+ const now = performance.now();
+ if (sessionRequests.has('activity') || (!explicit && now - lastActivityRequest < SESSION_ACTIVITY_INTERVAL)) return;
+ lastActivityRequest = now;
+ syncSession('activity');
+}
+
+function noteSessionActivity(event) {
+ if (!event.isTrusted || event.target.closest?.('#session-warning')) return;
+ sendSessionActivity();
+}
+
+const sessionStatusTimer = setInterval(() => {
+ const now = Date.now();
+ const delayed = now - lastStatusTick >= SESSION_STATUS_INTERVAL * 1.5 || now < lastStatusTick;
+ lastStatusTick = now;
+ const remaining = sessionRemaining();
+ if (delayed || (remaining && Math.min(remaining.idle, remaining.absolute) <= 0)) reviewSession();
+ else syncSession('status');
+}, SESSION_STATUS_INTERVAL);
+for (const type of ['keydown','pointerdown','pointermove','touchstart']) {
+ document.addEventListener(type, noteSessionActivity, {capture:true, passive:true});
+}
+document.addEventListener('close', placeSessionWarning, true);
+window.addEventListener('pageshow', event => { if (event.persisted) reviewSession(); });
+window.addEventListener('focus', () => {
+ if (document.hidden) return;
+ const remaining = sessionRemaining();
+ if (remaining && Math.min(remaining.idle, remaining.absolute) <= 0) reviewSession();
+ else syncSession('status');
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reviewSession(); });
+(async()=>{try{const {createContactsUI}=await import('/contacts.js');contactsUI=createContactsUI({esc,view:()=>state,search:q=>getSearchSession().search(q,{includeInactive:true}),draw:drawTable,detail,showDialog:showAppDialog,departmentLink:id=>ref('departments',id),searchText:contactSearchText,sort:()=>({key:sortKey,asc:sortAsc}),badge:statusBadge,empty,newButton:()=>buttonNew('contacts')});const b=await api('/api/bootstrap');schemas=b.schemas;schemas.people.fields.find(f=>f.key==='completed_date').label='正式定科日期';token=b.token;acceptSessionDeadline(b.session);await refresh();}catch(e){if(workstationLocked)return;$('#content').innerHTML=empty('连接本地服务失败',e.message);}})();
 
 // Native account disclosure: dismiss after choosing an action or moving outside it.
 document.addEventListener('click',event=>{const menu=$('.account-menu');if(menu&&(event.target.closest('.account-menu button')||!event.target.closest('.account-menu')))menu.open=false;});

@@ -83,6 +83,24 @@ class IdleSessionHttp(unittest.TestCase):
             dict(configured=True, authenticated=False, token=self.server.login_token),
         )
 
+    def test_ordinary_http_and_static_access_do_not_renew_the_session(self):
+        self.now += 300
+        expected = (auth.IDLE_SECONDS - 300, auth.MAX_SESSION_SECONDS - 300)
+        self.assertIn(b'id="content"', self.request('/'))
+        self.assertTrue(self.request('/style.css'))
+        self.assert_session(self.request(STATUS), *expected)
+        state = self.request('/api/state')
+        self.assertEqual(state['revision'], 0)
+        self.assert_session(self.request(STATUS), *expected)
+        saved = HttpWorkflow.add(self, '合成会话测试科室')
+        self.assertEqual(saved['revision'], 1)
+        self.assert_session(self.request(STATUS), *expected)
+        self.now += auth.IDLE_SECONDS - 300
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            self.request('/api/state')
+        with caught.exception as response:
+            self.assertEqual(response.code, 401)
+
     def test_activity_rechecks_expiry_after_reading_body(self):
         self.now += auth.IDLE_SECONDS - 1
         read = server.ClientStream.read

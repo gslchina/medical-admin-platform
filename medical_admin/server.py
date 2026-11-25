@@ -44,7 +44,7 @@ LOCKED_PAGE = '''<!doctype html>
 <main class="panel session-locked-card">
 <h1>工作台已锁定</h1>
 <p>未提交的草稿已丢弃。</p>
-<a href="/">重新登录</a>
+<a class="primary" href="/">重新登录</a>
 </main>
 </body>
 </html>'''.encode('utf-8')
@@ -216,7 +216,7 @@ class Handler(BaseHTTPRequestHandler):
             return cookie[COOKIE].value if COOKIE in cookie else ''
         except Exception:
             return ''
-    def require_login(self, *, touch=True):
+    def require_login(self, *, touch=False):
         if not self.server.auth.authenticated(self.session(), touch=touch):
             raise LoginRequired('请先登录，或登录已过期')
 
@@ -356,12 +356,9 @@ class Handler(BaseHTTPRequestHandler):
             path,q=self.route();store=self.server.store
             public_auth=path in ('/api/auth/setup','/api/auth/login')
             expected=self.server.login_token if public_auth else self.server.token
-            check_login = self.require_login
-            if path == ACTIVITY_PATH:
-                check_login = lambda: self.require_login(touch=False)
             with self.server.lock:
                 if not public_auth:
-                    check_login()
+                    self.require_login()
                 if self.headers.get('X-App-Token')!=expected:
                     return self.send(403,dict(error='请刷新页面后重试'))
             size=int(self.headers.get('Content-Length','0'))
@@ -373,7 +370,7 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 # A restore or logout may have completed while we read the body.
                 if not public_auth:
-                    check_login()
+                    self.require_login()
                     if self.headers.get('X-App-Token')!=self.server.token:
                         return self.send(403,dict(error='请刷新页面后重试'))
                 if path == ACTIVITY_PATH:
