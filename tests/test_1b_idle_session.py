@@ -1,5 +1,6 @@
 """HTTP coverage for activity-based sessions with an isolated, synthetic service."""
 
+import re
 import time
 import unittest
 import urllib.error
@@ -162,16 +163,29 @@ class IdleSessionHttp(unittest.TestCase):
         self.assertEqual(bootstrap['token'], self.server.token)
         self.assertIn('people', bootstrap['schemas'])
 
-    def test_lock_page_uses_native_login_and_existing_security_headers(self):
+    def test_lock_page_serves_native_login_form_with_fixed_draft_notice(self):
         self.cookies.clear()
+        ordinary_login = self.request('/')
+        self.assertEqual(ordinary_login, (server.STATIC / 'login.html').read_bytes())
         with self.opener.open(self.base + '/locked', timeout=5) as response:
             body = response.read().decode('utf-8')
             self.assertEqual(response.code, 200)
             self.assertEqual(response.headers.get_content_type(), 'text/html')
             self.assertEqual(response.headers['Cache-Control'], 'no-store')
             self.assertIn("script-src 'self'", response.headers['Content-Security-Policy'])
-        self.assertIn('<h1>工作台已锁定</h1>', body)
-        self.assertIn('未提交的草稿已丢弃', body)
-        self.assertIn('href="/"', body)
-        self.assertIn('重新登录', body)
-        self.assertNotIn('id="content"', body)
+        self.assertIn('<form id="login-form" method="post" action="/auth/login" hidden>', body)
+        self.assertRegex(body, r'<input id="password"[^>]* type="password"')
+        notices = re.findall(r'<p\b[^>]*\bid="login-locked-notice"[^>]*>[^<]*</p>', body)
+        self.assertEqual(len(notices), 1)
+        notice = notices[0]
+        self.assertIn('role="status"', notice)
+        self.assertIn('class="login-description"', notice)
+        self.assertIn('工作台已锁定。未提交的草稿已丢弃。', notice)
+        self.assertEqual(body.replace(notice, '', 1).encode('utf-8'), ordinary_login)
+
+        login_status = self.request(STATUS)
+        self.assertFalse(login_status['authenticated'])
+        url, workbench = HttpWorkflow.native_form(self, token=login_status['token'])
+        self.assertEqual(url, self.base + '/')
+        self.assertIn('id="content"', workbench)
+        self.assertTrue(self.request(STATUS)['authenticated'])

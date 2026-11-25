@@ -32,22 +32,10 @@ TARGET_CSP="default-src 'self'; script-src 'self'; style-src 'self'; style-src-a
 
 ACTIVITY_PATH = '/api/auth/activity'
 ACTIVITY_INTERVAL_SECONDS = 60
-LOCKED_PAGE = '''<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>工作台已锁定 · 医务工作台</title>
-<link rel="stylesheet" href="/style.css">
-</head>
-<body class="session-locked-page">
-<main class="panel session-locked-card">
-<h1>工作台已锁定</h1>
-<p>未提交的草稿已丢弃。</p>
-<a class="primary" href="/">重新登录</a>
-</main>
-</body>
-</html>'''.encode('utf-8')
+LOCKED_LOGIN_NOTICE = (
+    '<p id="login-locked-notice" class="login-description" role="status">'
+    '工作台已锁定。未提交的草稿已丢弃。</p>'
+).encode('utf-8')
 
 
 def download_disposition(filename):
@@ -249,7 +237,12 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 path,q=self.route();at=q.get('date',date.today().isoformat());store=self.server.store
                 if path=='/api/health':return self.send(200,dict(app='medical-admin-platform',version='0.1.0'))
-                if path=='/locked':return self.send(200, LOCKED_PAGE, 'text/html; charset=utf-8')
+                if path=='/locked':
+                    # Keep the native login form and add only the fixed session notice.
+                    login = (STATIC / 'login.html').read_bytes()
+                    form_start = b'<form id="login-form"'
+                    page = login.replace(form_start, LOCKED_LOGIN_NOTICE + form_start, 1)
+                    return self.send(200, page, 'text/html; charset=utf-8')
                 if path=='/api/auth/status':
                     token = self.session()
                     authenticated = self.server.auth.authenticated(token)

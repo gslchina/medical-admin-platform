@@ -1514,24 +1514,3 @@ dialog > .session-warning {
  text-align: center;
 }
 #session-review::backdrop { background: var(--color-bg-app); }
-body.session-locked-page {
- display: grid;
- place-items: center;
- padding: var(--space-4);
-}
-.session-locked-page .session-locked-card {
- inline-size: min(100%, 32rem);
- margin: 0;
-}
-.session-locked-page .primary {
- display: inline-flex;
- align-items: center;
- min-block-size: var(--control-height);
- padding: var(--space-2) var(--space-4);
- border-radius: var(--radius-control);
- background: var(--color-primary);
- color: var(--color-text-on-primary);
- font-weight: var(--font-weight-medium);
- text-decoration: none;
-}
-.session-locked-page .primary:hover { background: var(--color-primary-hover); }

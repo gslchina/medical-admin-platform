@@ -66,9 +66,13 @@ class IdleSessionBrowser(unittest.TestCase):
 
     def expect_lock(self):
         expect(self.page).to_have_url(self.url + '/locked')
-        expect(self.page.get_by_role('heading', name='工作台已锁定')).to_be_visible()
-        expect(self.page.get_by_text('未提交的草稿已丢弃', exact=False)).to_be_visible()
-        expect(self.page.get_by_role('link', name='重新登录')).to_have_attribute('href', '/')
+        expect(self.page.locator('#password')).to_be_visible()
+        expect(self.page.locator('#login-submit')).to_be_enabled()
+        notice = self.page.locator('#login-locked-notice')
+        expect(notice).to_be_visible()
+        expect(notice).to_have_attribute('role', 'status')
+        expect(notice).to_have_text('工作台已锁定。未提交的草稿已丢弃。')
+        expect(self.page.get_by_role('link', name='重新登录', exact=True)).to_have_count(0)
         expect(self.page.locator('.cockpit-secondary, #editor, #utility')).to_have_count(0)
 
     def test_idle_warning_continue_and_lock(self):
@@ -177,6 +181,19 @@ class IdleSessionBrowser(unittest.TestCase):
         self.expect_lock()
         self.assertEqual(dialogs, [])
         expect(self.page.get_by_text('合成未保存科室')).to_have_count(0)
+
+        password = self.page.locator('#password')
+        password.fill('phase0-synthetic-password')
+        with self.page.expect_request(
+            lambda request: request.url == self.url + '/auth/login' and request.method == 'POST'
+        ):
+            password.press('Enter')
+        expect(self.page).to_have_url(self.url + '/')
+        expect(self.page.locator('.cockpit-secondary > section')).to_have_count(3)
+        expect(self.page.locator('#login-locked-notice')).to_have_count(0)
+        self.page.locator('#nav a[href="#data"]').click()
+        self.page.locator('#actions [data-new="departments"]').click()
+        expect(self.page.locator('#editor [name="name"]')).to_have_value('')
 
     def test_pending_office_attachment_upload_cannot_repaint_after_lock(self):
         self.page.locator('#nav a[href="#office"]').click()
