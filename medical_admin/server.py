@@ -24,11 +24,31 @@ from .office import Office
 from .migrations import migrate_office, restore_migration_metadata, restore_sequences
 from .schema import is_employed, SCHEMAS
 from .excel import workbook, preview, report
-from .auth import Auth, LoginRequired, RateLimited, COOKIE
+from .auth import Auth, LoginRequired, RateLimited, COOKIE, IDLE_SECONDS, MAX_SESSION_SECONDS
 
 STATIC=Path(__file__).parent/'static'
 MAX_BODY=16*1024*1024
 TARGET_CSP="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'"
+
+ACTIVITY_PATH = '/api/auth/activity'
+ACTIVITY_INTERVAL_SECONDS = 60
+LOCKED_PAGE = '''<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作台已锁定 · 医务工作台</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="session-locked-page">
+<main class="panel session-locked-card">
+<h1>工作台已锁定</h1>
+<p>未提交的草稿已丢弃。</p>
+<a href="/">重新登录</a>
+</main>
+</body>
+</html>'''.encode('utf-8')
+
 
 def download_disposition(filename):
     name=str(filename).replace('\\','/').rsplit('/',1)[-1]
@@ -196,9 +216,24 @@ class Handler(BaseHTTPRequestHandler):
             return cookie[COOKIE].value if COOKIE in cookie else ''
         except Exception:
             return ''
-    def require_login(self):
-        if not self.server.auth.authenticated(self.session(),touch=True):
+    def require_login(self, *, touch=True):
+        if not self.server.auth.authenticated(self.session(), touch=touch):
             raise LoginRequired('请先登录，或登录已过期')
+
+    def session_deadlines(self, token):
+        started, last_active = self.server.auth.sessions[token]
+        now = time.monotonic()
+        return dict(idle_remaining_ms=max(0, int((IDLE_SECONDS - (now - last_active)) * 1000)),
+                    absolute_remaining_ms=max(0, int((MAX_SESSION_SECONDS - (now - started)) * 1000)))
+
+    def acknowledge_activity(self):
+        # The caller has validated the session while holding the server lock.
+        token = self.session()
+        _, last_active = self.server.auth.sessions[token]
+        if time.monotonic() - last_active >= ACTIVITY_INTERVAL_SECONDS:
+            self.require_login(touch=True)
+        return dict(authenticated=True, session=self.session_deadlines(token))
+
     def allowed(self):
         port=self.server.server_port
         hosts=self.headers.get_all('Host',[])
@@ -214,11 +249,20 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 path,q=self.route();at=q.get('date',date.today().isoformat());store=self.server.store
                 if path=='/api/health':return self.send(200,dict(app='medical-admin-platform',version='0.1.0'))
+                if path=='/locked':return self.send(200, LOCKED_PAGE, 'text/html; charset=utf-8')
                 if path=='/api/auth/status':
-                    return self.send(200,dict(configured=self.server.auth.credentials is not None,authenticated=self.server.auth.authenticated(self.session()),token=self.server.login_token))
+                    token = self.session()
+                    authenticated = self.server.auth.authenticated(token)
+                    status = dict(configured=self.server.auth.credentials is not None,
+                                  authenticated=authenticated, token=self.server.login_token)
+                    if authenticated:
+                        status['session'] = self.session_deadlines(token)
+                    return self.send(200, status)
                 if path.startswith('/api/'):
                     self.require_login()
-                if path=='/api/bootstrap':return self.send(200,dict(schemas=SCHEMAS,token=self.server.token))
+                if path=='/api/bootstrap':
+                    return self.send(200, dict(schemas=SCHEMAS, token=self.server.token,
+                                               session=self.session_deadlines(self.session())))
                 if path=='/api/office/file':
                     file=Attachments(store).get(q.get('id',''))
                     mime,inline=response_type(file,q.get('view')=='1')
@@ -312,8 +356,12 @@ class Handler(BaseHTTPRequestHandler):
             path,q=self.route();store=self.server.store
             public_auth=path in ('/api/auth/setup','/api/auth/login')
             expected=self.server.login_token if public_auth else self.server.token
+            check_login = self.require_login
+            if path == ACTIVITY_PATH:
+                check_login = lambda: self.require_login(touch=False)
             with self.server.lock:
-                if not public_auth:self.require_login()
+                if not public_auth:
+                    check_login()
                 if self.headers.get('X-App-Token')!=expected:
                     return self.send(403,dict(error='请刷新页面后重试'))
             size=int(self.headers.get('Content-Length','0'))
@@ -325,9 +373,13 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 # A restore or logout may have completed while we read the body.
                 if not public_auth:
-                    self.require_login()
+                    check_login()
                     if self.headers.get('X-App-Token')!=self.server.token:
                         return self.send(403,dict(error='请刷新页面后重试'))
+                if path == ACTIVITY_PATH:
+                    if body != {}:
+                        raise ValidationError('活动请求体须为空对象')
+                    return self.send(200, self.acknowledge_activity())
                 auth=self.server.auth
                 if path=='/api/auth/setup':
                     session=auth.setup(body.get('password'))
