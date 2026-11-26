@@ -1,18 +1,18 @@
 # AGENTS.md · 医务工作台
 
-本仓库是本地离线单机的医务工作台（Python 标准库 HTTP 服务 + SQLite + 原生 HTML/CSS/JS）。开始任何任务前，先阅读本文件和 `docs/MASTER_SPEC_v2.md`。
+本仓库是本地离线单机的医务工作台（Python 标准库 HTTP 服务 + SQLite + 原生 HTML/CSS/JS）。开始任何任务前，先阅读本文件和 `MASTER_SPEC.md`。
 
 ## 1. 唯一基准
 
-- 唯一实施依据是 `docs/MASTER_SPEC_v2.md`。`docs/archive/` 下的文档只供追溯，不得作为依据。
-- 权威顺序：用户最新明确要求 → Master Spec v2 → 当前实现与有效验收证据 → 归档文档。
+- 唯一实施依据是 `MASTER_SPEC.md`。`docs/archive/` 下的文档只供追溯，不得作为依据。
+- 权威顺序：用户最新明确要求 → 根目录 Master Spec → 当前实现与有效验收证据 → 归档文档。
 - 规范与实现不一致时，把差异写入 `docs/DISCREPANCIES.md`，**不要自行改口径，也不要顺手修复**，等用户决定。
 
 ## 2. 绝对禁止
 
 - 不读取、修改、复制、提交真实业务数据：`medical.sqlite3`、`auth.json`、`backups/` 及任何真实数据库、备份、附件。测试只使用临时数据库和合成数据。
 - 不改动 Master Spec 附录 A 4.6 的公式口径。确需修改，先说明原因，等用户确认，再先改测试后改代码。
-- 不引入新框架、编译链、CDN、在线字体或任何联网依赖；运行时必须完全离线。
+- 不引入新框架、编译链、CDN、在线字体或任何联网依赖；核心业务须可完全离线使用。用户主动调用的可选 AI 简报按 Master Spec §4.5 执行。
 - 不放开监听地址，保持 `127.0.0.1`。
 - 不把密码、附件原文或业务数据写入 `localStorage`、`sessionStorage`。
 - 不在样式提交中夹带新增导航、删除功能、改字段或改主流程；这些属于产品变更，须先登记并经用户确认。
@@ -64,6 +64,6 @@
 
 ## 8. 仓库约定
 
-- Master Spec 位于 `docs/MASTER_SPEC_v2.md`；差异登记于 `docs/DISCREPANCIES.md`；各阶段产出放 `docs/phase<N>/`。
+- Master Spec 位于 `MASTER_SPEC.md`；差异登记于 `docs/DISCREPANCIES.md`；各阶段产出放 `docs/phase<N>/`。
 - 确保 `.gitignore` 排除真实数据库、`auth.json`、`backups/`、日志与本地配置。
 - 样张页 `static/styleguide.html` 不进入导航，也不进入打包。
