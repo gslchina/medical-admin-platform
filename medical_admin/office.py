@@ -314,6 +314,12 @@ class Office:
      key=body.get('department')
      if row['kind']!='collections' or key not in row['targets']:raise ValidationError('该科室不在专项应报名单')
      if row['status']=='已完成':raise ValidationError('专项已办结，请重新打开后修改收件')
+     if 'expected_received_at' in body:
+      expected=body['expected_received_at']
+      if expected is not None and not isinstance(expected,str):
+       raise ValidationError('预期收件时间须为字符串或空值')
+      if expected!=row['received'].get(key):
+       raise Conflict('收件状态已变化，请刷新后重试')
      if key in row['received']:del row['received'][key]
      else:row['received'][key]=now
     lookup[row['id']]=row;rows=list(lookup.values())

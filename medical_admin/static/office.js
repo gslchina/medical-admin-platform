@@ -66,9 +66,22 @@ const OfficeUI=(()=>{
  }
  function drawTasks(selected=selection()){
   const overdue=new Set(selected.overdue.ids);
-  const lookup=q.toLowerCase();
-  const rows=selected.tasks.rows.filter(r=>(!owner||r.owner===owner)&&(!status||r.status===status)&&
-   (!lookup||[r.title,r.content,r.owner,r.dept].join(' ').toLowerCase().includes(lookup))).sort(
+  const lookup=q.trim().toLowerCase();
+  const filesByItem=new Map();
+  if(lookup){
+   for(const file of data.files||[]){
+    if(!filesByItem.has(file.item))filesByItem.set(file.item,[]);
+    filesByItem.get(file.item).push(file.name);
+   }
+  }
+  const matchesSearch=r=>{
+   if(!lookup)return true;
+   const departments=[r.department,...(r.targets||[])].filter(Boolean).map(deptName);
+   const notes=(r.notes||[]).map(note=>note.text);
+   const files=filesByItem.get(r.id)||[];
+   return [r.title,r.content,r.owner,r.dept,...departments,...notes,...files].join(' ').toLowerCase().includes(lookup);
+  };
+  const rows=selected.tasks.rows.filter(r=>(!owner||r.owner===owner)&&(!status||r.status===status)&&matchesSearch(r)).sort(
    (a,b)=>Number(overdue.has(b.id))-Number(overdue.has(a.id))||
     (['高','中','低'].indexOf(a.priority)-['高','中','低'].indexOf(b.priority))||a.date.localeCompare(b.date));
   $('#office-list').innerHTML=rows.map(r=>`<details class="office-task"><summary><span class="office-task-title">${esc(r.title)}<small>${r.parent?'有关联工作 · ':''}${esc(r.dept||'')}</small></span><span class="badge gray">${esc(r.owner||'未指定经办人')}</span><time class="${overdue.has(r.id)?'office-overdue':''}">${esc(r.date)}</time>${badge(r.priority,r.priority==='高'?'amber':'gray')}<span>${esc(r.status)}</span></summary><div class="office-task-body"><div class="row-actions"><button class="link" data-office-edit="${esc(r.id)}">详情／编辑</button><button class="quiet small" data-office-toggle="${esc(r.id)}">标记办结</button><button class="quiet small" data-office-files="${esc(r.id)}">任务依据与附件 (${(data.files||[]).filter(f=>f.item===r.id).length})</button></div><p class="office-content">${esc(r.content||'暂无工作说明')}</p><ol class="office-timeline">${(r.notes||[]).map(n=>`<li><time>${esc(n.at.replace('T',' '))}</time><p>${esc(n.text)}</p></li>`).join('')||'<li>暂无推进备注</li>'}</ol><form class="office-note-form" data-office-note="${esc(r.id)}"><label><span class="sr-only">阶段性推进备注</span><textarea name="note" rows="2" maxlength="2000" required placeholder="追加阶段性推进备注…"></textarea></label><button class="primary" type="submit">追加备注</button><span role="status"></span></form></div></details>`).join('')||'<p class="office-empty">暂无匹配的在办督办事项。</p>';
@@ -186,7 +199,17 @@ const OfficeUI=(()=>{
   try{
    if(b.dataset.officeFiles){if(!discard())return;await attachmentDialog(b.dataset.officeFiles,b.dataset.filesDepartment||'');return;}
    if(b.dataset.officeFileDelete){if(confirm('确认删除此附件？文件将从工作台移除，请先确认已有留存。')){await mutate({action:'file-delete',file_id:b.dataset.officeFileDelete});paintAttachments();if(page==='office'){if(tab==='home')drawTasks();if(tab!=='calendar')drawCollections();}}return;}
-   if(b.dataset.officeReceive){const project=b.dataset.project,id=b.dataset.officeReceive;await mutate({action:'receive',id:project,department:id});undoReceipt={project,id};drawCollections();return;}
+   if(b.dataset.officeReceive){
+    const project=b.dataset.project,id=b.dataset.officeReceive;
+    const previous=findItem(project)?.received?.[id]??null;
+    const next=await mutate({action:'receive',id:project,department:id,expected_received_at:previous});
+    if(next){
+     const expected=next.items.find(row=>row.id===project)?.received?.[id]??null;
+     undoReceipt={project,id,expected};
+     drawCollections();
+    }
+    return;
+   }
    if(b.dataset.officePhone){const id=b.dataset.officePhone,phones=numbers(id);utility(deptName(id)+' · 催办电话',`<p>${phones.length?phones.map(n=>`<button class="link contact-number" data-search-copy="${esc(n)}">${esc(n)}</button>`).join(' ／ '):'暂无启用电话，请在院内通讯录维护。'}</p>`);return;}
    if(b.dataset.officeMonth){const [year,monthIndex]=calendarMonth.split('-').map(Number);const target=new Date(year,monthIndex-1+Number(b.dataset.officeMonth),1,12);calendarMonth=`${target.getFullYear()}-${String(target.getMonth()+1).padStart(2,'0')}`;drawCalendar();return;}
    if(b.dataset.officeDay){selectedDate=b.dataset.officeDay;drawCalendar();return;}
@@ -199,7 +222,13 @@ const OfficeUI=(()=>{
    switch(b.dataset.office){
     case 'library':library();break;
     case 'recent':selectedDate='';calendarMonth=today().slice(0,7);drawCalendar();break;
-    case 'undo-receipt':if(undoReceipt){await mutate({action:'receive',id:undoReceipt.project,department:undoReceipt.id});undoReceipt=null;drawCollections();}break;
+    case 'undo-receipt':
+     if(undoReceipt&&await mutate({action:'receive',id:undoReceipt.project,department:undoReceipt.id,
+                                  expected_received_at:undoReceipt.expected})){
+      undoReceipt=null;
+      drawCollections();
+     }
+     break;
     case 'reload':render();break;
     case 'new':edit(blank(tab==='collections'?'collections':tab==='calendar'?'meetings':'tasks'));break;
     case 'clear':q='';status='';department='';month='';layout();break;
