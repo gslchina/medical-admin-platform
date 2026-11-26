@@ -13,6 +13,12 @@ from .db import ClosingConnection, Conflict, ValidationError
 
 OFFICE_VERSION = 1
 OFFICE_KEY = 'office_schema_version'
+OFFICE_WORKFLOW_VERSION = 1
+OFFICE_WORKFLOW_KEY = 'office_workflow_schema_version'
+OFFICE_WORKFLOW_DATES_SQL = '''CREATE TABLE office_work_item_dates(
+    item TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL
+)'''
 LOG_SQL = '''CREATE TABLE IF NOT EXISTS migration_log(
     seq INTEGER PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -38,12 +44,21 @@ def office_version(connection):
     return OFFICE_VERSION
 
 
+def office_workflow_version(connection):
+    entry = connection.execute('SELECT value FROM meta WHERE key=?', (OFFICE_WORKFLOW_KEY,)).fetchone()
+    if entry is None:
+        return None
+    if entry[0] != str(OFFICE_WORKFLOW_VERSION):
+        raise ValidationError('工作事项目录版本不支持，请使用可以识别此版本的程序')
+    return OFFICE_WORKFLOW_VERSION
+
+
 def database_identity(connection):
     schema = connection.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
     revision = connection.execute(
         "SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='audit'),0)"
     ).fetchone()[0]
-    return schema, office_version(connection), revision
+    return schema, office_version(connection), revision, office_workflow_version(connection)
 
 
 def verify_backup(path, identity):
@@ -164,19 +179,135 @@ def migrate_office(store, revision, *, folder=None, preview=False):
     return dict(version=OFFICE_VERSION, revision=revision)
 
 
+def office_workflow_summary(connection):
+    """Validate identities and attachment bytes without applying current form rules."""
+    items = {}
+    if table_exists(connection, 'office_items'):
+        for identifier, payload in connection.execute('SELECT id,payload FROM office_items'):
+            try:
+                item = json.loads(payload)
+            except (TypeError, ValueError) as error:
+                raise ValidationError('办公事项载荷无效') from error
+            if (not isinstance(identifier, str) or not identifier or identifier in items
+                    or not isinstance(item, dict) or item.get('id') != identifier):
+                raise ValidationError('办公事项编号与存储记录不一致')
+            items[identifier] = item
+
+    file_ids = set()
+    if table_exists(connection, 'office_files'):
+        for file_id, item_id, department, size, digest, content in connection.execute(
+                'SELECT id,item,department,size,sha256,content FROM office_files'):
+            if not isinstance(file_id, str) or not file_id or file_id in file_ids:
+                raise ValidationError('办公附件编号与存储记录不一致')
+            if not isinstance(item_id, str) or item_id not in items or not isinstance(department, str):
+                raise ValidationError('办公附件关联的事项不存在或无效')
+            item = items[item_id]
+            targets = item.get('targets', [])
+            if department and (item.get('kind') != 'collections'
+                               or not isinstance(targets, list) or department not in targets):
+                raise ValidationError('办公附件的科室不在对应事项名单中')
+            if (not isinstance(content, bytes) or type(size) is not int or size != len(content)
+                    or sha256(content).hexdigest() != digest):
+                raise ValidationError('办公附件字节或摘要不一致')
+            file_ids.add(file_id)
+    return dict(checked=len(items), files=len(file_ids))
+
+
+def migrate_office_workflow(store, revision, *, folder=None, preview=False):
+    """Add versioned storage for new creation times, retaining old rows verbatim."""
+    if type(revision) is not int or revision < 0:
+        raise ValidationError('修订号无效')
+
+    def prepare(connection, _when):
+        office_version(connection)
+        version = office_workflow_version(connection)
+        if store.revision(connection) != revision:
+            raise Conflict('数据已变化，请刷新后重试')
+        if table_exists(connection, 'office_work_item_dates') != (version is not None):
+            raise ValidationError('工作事项版本与创建时间表不一致')
+        if version is not None:
+            return None
+        return office_workflow_summary(connection)
+
+    def write(connection, summary, when, backup):
+        connection.execute(OFFICE_WORKFLOW_DATES_SQL)
+        connection.execute('INSERT INTO meta VALUES(?,?)', (OFFICE_WORKFLOW_KEY, str(OFFICE_WORKFLOW_VERSION)))
+        log_migration(connection, 'office-workflow', OFFICE_WORKFLOW_VERSION, when, summary)
+        connection.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
+                           (when.isoformat(timespec='seconds'), '升级工作事项数据版本',
+                            json.dumps(summary, ensure_ascii=False)))
+        return dict(version=OFFICE_WORKFLOW_VERSION, revision=store.revision(connection),
+                    before_migration=backup.name)
+
+    if preview:
+        with store.connect() as connection:
+            connection.execute('BEGIN')
+            summary = prepare(connection, None)
+            return dict(version=OFFICE_WORKFLOW_VERSION, revision=revision,
+                        requires_migration=summary is not None, summary=summary)
+    result = run_migration(store, 'office-workflow', prepare, write, folder=folder)
+    if result is not None:
+        return result
+    return dict(version=OFFICE_WORKFLOW_VERSION, revision=revision)
+
+
+def _office_item_ids(connection):
+    if not table_exists(connection, 'office_items'):
+        return set()
+    return {row[0] for row in connection.execute('SELECT id FROM office_items')}
+
+
+def _work_item_dates(connection, workflow_version):
+    if table_exists(connection, 'office_work_item_dates') != (workflow_version is not None):
+        raise ValidationError('备份的工作事项版本与创建时间表不一致')
+    if workflow_version is None:
+        return []
+    known = _office_item_ids(connection)
+    entries = []
+    seen = set()
+    for item, created_at in connection.execute('SELECT item,created_at FROM office_work_item_dates'):
+        if not isinstance(item, str) or item not in known or item in seen:
+            raise ValidationError('备份的创建时间关联事项无效')
+        try:
+            created = datetime.fromisoformat(created_at)
+        except (TypeError, ValueError) as error:
+            raise ValidationError('备份的工作事项创建时间无效') from error
+        if created.utcoffset() is None:
+            raise ValidationError('备份的工作事项创建时间缺少时区偏移')
+        entries.append((item, created_at))
+        seen.add(item)
+    return entries
+
+
+def _restore_work_item_dates(destination, workflow_version, entries):
+    if not {item for item, _ in entries} <= _office_item_ids(destination):
+        raise ValidationError('恢复的创建时间关联事项不存在')
+    destination.execute('DELETE FROM meta WHERE key=?', (OFFICE_WORKFLOW_KEY,))
+    if table_exists(destination, 'office_work_item_dates'):
+        destination.execute('DROP TABLE office_work_item_dates')
+    if workflow_version is not None:
+        destination.execute('INSERT INTO meta VALUES(?,?)', (OFFICE_WORKFLOW_KEY, str(workflow_version)))
+        destination.execute(OFFICE_WORKFLOW_DATES_SQL)
+        destination.executemany('INSERT INTO office_work_item_dates VALUES(?,?)', entries)
+
+
 def restore_migration_metadata(source, destination):
     """Copy recognized marker and log rows to tables owned by this application."""
-    schema, version, _ = database_identity(source)
+    schema, version, _, workflow_version = database_identity(source)
+    dates = _work_item_dates(source, workflow_version)
     expected = set()
     if version is not None:
         expected.add(('office-schema', OFFICE_VERSION))
     if schema == '5':
         expected.add(('building-id', 5))
+    if workflow_version is not None:
+        expected.add(('office-workflow', OFFICE_WORKFLOW_VERSION))
     records = []
     if table_exists(source, 'migration_log'):
         records = source.execute('SELECT seq,kind,version,created,detail FROM migration_log ORDER BY seq').fetchall()
     if {(row['kind'], row['version']) for row in records} != expected or len(records) != len(expected):
         raise ValidationError('备份的数据版本与迁移记录不一致')
+    _restore_work_item_dates(destination, workflow_version, dates)
     destination.execute('DELETE FROM meta WHERE key=?', (OFFICE_KEY,))
     if version is not None:
         destination.execute('INSERT INTO meta VALUES(?,?)', (OFFICE_KEY, str(version)))

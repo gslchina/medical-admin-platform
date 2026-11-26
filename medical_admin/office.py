@@ -5,7 +5,9 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from .db import ValidationError, Conflict, iso
-from .migrations import mark_office_version, office_legacy_summary, office_version, run_migration
+from .metrics import office_work_item_metrics
+from .migrations import (mark_office_version, office_legacy_summary, office_version,
+                         office_workflow_summary, office_workflow_version, run_migration, table_exists)
 
 KINDS = ('tasks', 'docs', 'meetings', 'records', 'collab', 'collections')
 STATUSES = ('待处理', '进行中', '待反馈', '已完成')
@@ -32,6 +34,22 @@ class Office:
    c.execute('BEGIN')
    office_version(c)
    return self.view(c,self.rows(c))
+ def work_item_summary(self, start, end, *, owner=None):
+  start_day, end_day = (date.fromisoformat(iso(value)) for value in (start, end))
+  if start_day > end_day:raise ValidationError('起始日期不得晚于结束日期')
+  with self.store.connect() as connection:
+   connection.execute('BEGIN')
+   office_version(connection)
+   version = office_workflow_version(connection)
+   creation_dates = dict(connection.execute('SELECT item,created_at FROM office_work_item_dates')) if version else {}
+   items = self.rows(connection)
+   result = office_work_item_metrics(items, creation_dates, today=self.store.local_now().date(),
+                                     start=start_day, end=end_day, local_time=self.store.local_time, owner=owner)
+   included = set(result['detail_ids'])
+   result['items'] = [dict(item, created_at=creation_dates.get(item['id']))
+                      for item in items if item['id'] in included]
+   result['revision'] = self.store.revision(connection)
+   return result
  def normalize(self,row,departments):
   if not isinstance(row,dict):raise ValidationError('办公记录格式无效')
   out={k:str(row.get(k,'') if row.get(k) is not None else '').strip() for k in ('id','kind','title','date','status','priority','content','department','dept','parent','value','metric','unit')}
@@ -281,6 +299,8 @@ class Office:
    departments=self.store.snapshot(c,date.today().isoformat())['departments']
    rows=self.rows(c);lookup={r['id']:r for r in rows}
    now=self.store.timestamp()
+   work_item_version = office_workflow_version(c)
+   created_id = deleted_id = None
    if action in ('note','receive'):
     previous=lookup.get(body.get('id'))
     if not previous:raise ValidationError('记录不存在，请刷新')
@@ -306,26 +326,39 @@ class Office:
     row['notes']=previous.get('notes',[])
     row['received']={k:v for k,v in previous.get('received',{}).items() if k in row['targets']}
     row['completed_at']=(previous.get('completed_at','') if previous.get('status')=='已完成' else now) if row['status']=='已完成' else ''
-    row['id']=row['id'] or 'O-'+str(uuid.uuid4());lookup[row['id']]=row;rows=list(lookup.values())
+    if not row['id']:
+     row['id'] = created_id = 'O-'+str(uuid.uuid4())
+    lookup[row['id']]=row;rows=list(lookup.values())
    elif action=='delete':
     record_id=body.get('id')
     if record_id not in lookup:raise ValidationError('记录不存在')
     if any(f['item']==record_id for f in Attachments(self.store).rows(c)):raise ValidationError('事项仍有附件，请先另存或删除附件再删除事项')
     rows=[dict(r,parent='' if r['parent']==record_id else r['parent']) for r in rows if r['id']!=record_id]
+    deleted_id = record_id
    else:raise ValidationError('办公操作无效')
    self.validate(rows)
    c.execute('CREATE TABLE IF NOT EXISTS office_items(id TEXT PRIMARY KEY,payload TEXT NOT NULL)')
    c.execute('DELETE FROM office_items')
    c.executemany('INSERT INTO office_items VALUES(?,?)',[(r['id'],json.dumps(r,ensure_ascii=False)) for r in rows])
+   if work_item_version and created_id:
+    c.execute('INSERT INTO office_work_item_dates(item,created_at) VALUES(?,?)', (created_id, now))
+   if work_item_version and deleted_id:
+    c.execute('DELETE FROM office_work_item_dates WHERE item=?', (deleted_id,))
    c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(now,'日常办公',json.dumps(dict(action=action,count=len(rows)),ensure_ascii=False)))
    return self.view(c,rows)
  def restore_into(self,source,dest):
-  rows=self.rows(source)
   departments=self.store.snapshot(dest,date.today().isoformat())['departments']
-  rows=[self.normalize(r,departments) for r in rows];self.validate(rows)
+  rows=[self.normalize(row,departments) for row in self.rows(source)];self.validate(rows)
+  if office_workflow_version(source):
+   # Validate with the existing rules and restore the original stored payloads.
+   office_workflow_summary(source)
+   stored = (source.execute('SELECT id,payload FROM office_items ORDER BY rowid').fetchall()
+             if table_exists(source, 'office_items') else ())
+  else:
+   stored = [(row['id'],json.dumps(row,ensure_ascii=False)) for row in rows]
   dest.execute('CREATE TABLE IF NOT EXISTS office_items(id TEXT PRIMARY KEY,payload TEXT NOT NULL)')
   dest.execute('DELETE FROM office_items')
-  dest.executemany('INSERT INTO office_items VALUES(?,?)',[(r['id'],json.dumps(r,ensure_ascii=False)) for r in rows])
+  dest.executemany('INSERT INTO office_items VALUES(?,?)',stored)
 
   from .attachments import Attachments
   Attachments(self.store).restore_into(source,dest)

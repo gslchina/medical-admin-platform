@@ -1,6 +1,6 @@
 """Projection and classification of a dated medical view."""
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from .schema import MOBILE, SCHEMAS, department_scope_ids, is_business_department, is_employed
 
@@ -126,3 +126,102 @@ def medical_metrics(snapshot, at, bed_groups):
     }
     return dict(people=people, plans=plans, beds=beds,
                 departments=dict(roots=roots, children=children, by_id=per_department))
+
+
+def _office_due_date(value):
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _office_local_date(value, local_time):
+    try:
+        when = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    if when.utcoffset() is not None:
+        try:
+            when = local_time(when)
+        except (OverflowError, OSError, ValueError):
+            return None
+    return when.date()
+
+
+def office_work_item_metrics(items, creation_dates, *, today, start, end, local_time, owner=None):
+    """Select current office work items and report facts for an inclusive local date range."""
+    if start > end:
+        raise ValueError('Report start must be on or before the end')
+
+    unique_items = {}
+    for item in items:
+        unique_items.setdefault(item['id'], item)
+
+    week_start = today - timedelta(days=today.weekday())
+    pending, due_this_week, collection_in_progress, completed_this_month = [], [], [], []
+    started, completed, eligible, on_time, collections = [], [], [], [], []
+    missing_creation_count = 0
+
+    for item_id, item in unique_items.items():
+        if owner is not None and (item.get('owner') or '') != owner:
+            continue
+
+        creation_date = _office_local_date(creation_dates.get(item_id), local_time)
+        if creation_date is None:
+            missing_creation_count += 1
+        elif start <= creation_date <= end:
+            started.append(item_id)
+
+        due_date = _office_due_date(item.get('date'))
+        raw_targets = item.get('targets')
+        targets = {target for target in raw_targets if isinstance(target, str) and target} \
+            if isinstance(raw_targets, list) else set()
+
+        if item.get('status') != '已完成':
+            pending.append(item_id)
+            if due_date is not None and 0 <= (due_date - week_start).days < 7:
+                due_this_week.append(item_id)
+            if targets:
+                collection_in_progress.append(item_id)
+        else:
+            completion_date = _office_local_date(item.get('completed_at'), local_time)
+            if completion_date is not None:
+                if (completion_date.year, completion_date.month) == (today.year, today.month):
+                    completed_this_month.append(item_id)
+                if start <= completion_date <= end:
+                    completed.append(item_id)
+                    if due_date is not None:
+                        eligible.append(item_id)
+                        if completion_date <= due_date:
+                            on_time.append(item_id)
+
+        if due_date is not None and start <= due_date <= end and len(targets) >= 2:
+            raw_received = item.get('received')
+            received = raw_received if isinstance(raw_received, dict) else {}
+            receipt_dates = (_office_local_date(received.get(target), local_time) for target in targets)
+            received_count = sum(1 for day in receipt_dates if day is not None and day <= end)
+            collections.append({'id': item_id, 'received': received_count, 'expected': len(targets)})
+
+    response_rate = None
+    if collections:
+        response_rate = sum(row['received'] / row['expected'] for row in collections) / len(collections)
+    return {
+        'kpis': {
+            'pending': selection(pending),
+            'due_this_week': selection(due_this_week),
+            'collection_in_progress': selection(collection_in_progress),
+            'completed_this_month': selection(completed_this_month),
+        },
+        'indicators': {
+            'started': selection(started),
+            'completed': selection(completed),
+            'on_time_rate': {
+                'rate': len(on_time) / len(eligible) if eligible else None,
+                'eligible_ids': eligible,
+                'on_time_ids': on_time,
+            },
+            'response_rate': {'rate': response_rate, 'collections': collections},
+        },
+        'detail_ids': sorted(set(started) | set(completed) | {row['id'] for row in collections}),
+        'missing_creation_count': missing_creation_count,
+    }

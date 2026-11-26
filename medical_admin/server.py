@@ -21,7 +21,7 @@ from pathlib import Path
 from .db import Store, ValidationError, Conflict, ClosingConnection
 from .attachments import Attachments, response_type
 from .office import Office
-from .migrations import migrate_office, restore_migration_metadata, restore_sequences
+from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
 from .schema import is_employed, SCHEMAS
 from .excel import workbook, preview, report
 from .auth import Auth, LoginRequired, RateLimited, COOKIE, IDLE_SECONDS, MAX_SESSION_SECONDS
@@ -262,6 +262,9 @@ class Handler(BaseHTTPRequestHandler):
                     if inline:
                         return self.send(200,file['content'],mime)
                     return self.send(200,file['content'],mime,file['name'])
+                if path=='/api/office/work-items/summary':
+                    summary=Office(store).work_item_summary(q.get('start'),q.get('end'),owner=q.get('owner'))
+                    return self.send(200,summary)
                 if path=='/api/office':return self.send(200,Office(store).read())
                 if path=='/api/state':return self.send(200,store.view(at))
                 if path=='/api/history':return self.send(200,store.history(q.get('entity'),q.get('id')))
@@ -388,6 +391,10 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/buildings/migrate/confirm':
                     result=store.migrate_buildings(body.get('mappings',[]),body.get('confirmation'),
                                                    folder=self.server.backups)
+                    return self.send(200,result)
+                if path=='/api/office/work-items/migrate':
+                    result=migrate_office_workflow(store,body.get('revision'),folder=self.server.backups,
+                                                   preview=body.get('preview') is True)
                     return self.send(200,result)
                 if path=='/api/office/migrate':
                     result=migrate_office(store,body.get('revision'),folder=self.server.backups,
