@@ -521,6 +521,7 @@
   padding: var(--card-padding);
 }
 
+#office-form .form-grid > .full { grid-column: 1 / -1; }
 #office-form .dialog-foot { flex-wrap: wrap; }
 
 .office-create-modes,
@@ -541,7 +542,9 @@
   gap: var(--control-gap);
 }
 
-.office-targets {
+.office-create-modes,
+.office-targets,
+.office-file-metadata fieldset {
   min-width: 0;
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border);
@@ -574,10 +577,9 @@
   gap: var(--field-gap);
 }
 
-.office-file-metadata,
-.office-upload-meta {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-}
+.office-file-metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.office-file-metadata legend { max-width: 100%; overflow-wrap: anywhere; }
+.office-upload-meta { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 
 #office-form .office-record-fields:not([hidden]) {
   grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
