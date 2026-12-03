@@ -1,6 +1,6 @@
 # 已知间歇风险
 
-本登记追踪间歇风险。首跑的未登记错误保留原分类、回溯与退出码，活动已知差异仍为 4。
+本登记追踪间歇风险。首跑的未登记错误保留原分类、回溯与退出码。当前活动规范差异见测试清单。 [登记清单](../tests/phase0_known_differences.json)
 
 ## R1 导入预览状态就绪竞态
 
@@ -100,3 +100,7 @@
 Phase 2 至第一批连续汇总为 2/9。定向、干跑、单项诊断和中止运行单列。Phase 1A 恢复清理历史定位的 16/40 来自独立单测，原触发的入口缺少全量证据。
 
 [Phase 0](phase0/FINAL_REPORT.md) · [Phase 1.0](phase0/STEP1_0_FINAL_REPORT.md) · [Phase 1A 基线](phase1/1A_AUDIT.md) · [Phase 1A 结果](phase1/1A_RESULTS.md) · [Phase 2](phase2/PHASE2_RESULTS.md) · [第一批](phase1/1C_BATCH1_RESULTS.md)
+
+## 日常办公第二阶段
+
+2026-12-03 最终全量运行 189 项浏览器测试，未出现 R2 导航超时。既有间歇风险继续登记。首次运行因修正 1024 宽度的附件布局主动中止，后端 226 项已通过。 [第二阶段验收记录](phase1/OFFICE_WORKFLOW_STAGE2.md)
