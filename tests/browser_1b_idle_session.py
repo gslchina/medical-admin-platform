@@ -199,6 +199,7 @@ class IdleSessionBrowser(unittest.TestCase):
         self.page.locator('#nav a[href="#office"]').click()
         self.page.locator('#actions [data-office="new"]').click()
         self.page.locator('#office-form [name="title"]').fill('合成待归档事项')
+        self.page.locator('#office-form [name="owner"]').fill('合成医务科经办人')
         self.page.locator('#office-form button[type="submit"]').click()
         expect(self.page.locator('#utility')).to_be_hidden()
         self.page.locator('.office-task summary').click()

@@ -134,12 +134,15 @@ class GoldenBrowser(unittest.TestCase):
         expect(self.page.locator('.cockpit-grade-card .dashboard-card-header .dashboard-count')).to_have_text('6人',timeout=1000)
     def test_A24_A27_office_kpi_and_tasks_list(self):
         self.office()
-        self.assertEqual(self.page.locator('.office-kpi strong').all_text_contents(),['5项','2批','4项','1项'])
-        ids=set(self.page.locator('.office-task [data-office-edit]').evaluate_all('(es)=>es.map(e=>e.dataset.officeEdit)'))
-        self.assertEqual(ids,{'O-overdue','O-today','O-weekend','O-nextweek','O-boundaryYear'})
+        expect(self.page.locator('.office-kpi strong')).to_have_text(['9项', '4项', '2项', '1项'])
+        ids=set(self.page.locator('#office-list .office-task [data-office-edit]').evaluate_all(
+            '(es)=>es.map(e=>e.dataset.officeEdit)'))
+        self.assertEqual(ids, {'O-overdue', 'O-today', 'O-weekend', 'O-nextweek', 'O-boundaryYear',
+                               'O-collectionA', 'O-collectionB', 'O-meeting', 'O-boundarySunday'})
     def test_A28_due_today_not_overdue(self):
         self.office()
-        self.assertEqual(self.page.locator('.office-task:has(.office-overdue) [data-office-edit]').get_attribute('data-office-edit'),'O-overdue')
+        overdue=self.page.locator('.office-task').filter(has=self.page.locator('[data-office-edit="O-overdue"]'))
+        expect(overdue.locator('.office-overdue')).to_have_count(1)
         today=self.page.locator('.office-task').filter(has=self.page.locator('[data-office-edit="O-today"]'))
         expect(today.locator('.office-overdue')).to_have_count(0)
     @unittest.expectedFailure
@@ -153,22 +156,25 @@ class GoldenBrowser(unittest.TestCase):
     def test_A30_A32_dynamic_receipt_lists(self):
         self.office()
         for project,n,r,received in [('O-collectionA',3,1,{self.ids['a']}),('O-collectionB',1,0,set())]:
-            self.page.locator('#office-project').select_option(project)
-            expect(self.page.locator('.office-progress')).to_contain_text(f'已收 {r} / {n} 科')
-            expect(self.page.locator('[data-office-receive]')).to_have_count(n)
-            self.assertEqual(set(self.page.locator('[data-office-receive][aria-pressed=true]').evaluate_all('(es)=>es.map(e=>e.dataset.officeReceive)')),received)
-            expect(self.page.locator('[data-office-receive][aria-pressed=false]')).to_have_count(n-r)
-            expect(self.page.locator('.office-progress progress')).to_have_attribute('max',str(n))
-            expect(self.page.locator('.office-progress progress')).to_have_attribute('value',str(r))
-    @unittest.expectedFailure
+            row=self.page.locator('#office-list .office-task').filter(
+                has=self.page.locator(f'[data-office-edit="{project}"]'))
+            expect(row.locator('.office-progress')).to_contain_text(f'已收 {r} / {n} 科')
+            expect(row.locator('[data-office-receive]')).to_have_count(n)
+            self.assertEqual(set(row.locator('[data-office-receive][aria-pressed=true]').evaluate_all(
+                '(es)=>es.map(e=>e.dataset.officeReceive)')), received)
+            expect(row.locator('[data-office-receive][aria-pressed=false]')).to_have_count(n-r)
+            expect(row.locator('.office-progress progress')).to_have_attribute('max',str(n))
+            expect(row.locator('.office-progress progress')).to_have_attribute('value',str(r))
     def test_A31_D5_old_received_ignores_non_target(self):
-        """DISCREPANCIES D5: old received-map garbage must not inflate R."""
+        """A legacy receipt without a matching target does not count."""
         with self.store.connect() as c:
             row=c.execute('SELECT payload FROM office_items WHERE id=?',('O-collectionA',)).fetchone()
             data=json.loads(row['payload']);data['received']['non-target']='2026-11-15T12:00:00'
             c.execute('UPDATE office_items SET payload=? WHERE id=?',(json.dumps(data,ensure_ascii=False),'O-collectionA'))
         self.office()
-        expect(self.page.locator('.office-progress')).to_contain_text('已收 1 / 3 科',timeout=1000)
+        row=self.page.locator('#office-list .office-task').filter(
+            has=self.page.locator('[data-office-edit="O-collectionA"]'))
+        expect(row.locator('.office-progress')).to_contain_text('已收 1 / 3 科', timeout=1000)
     def test_A33_calendar_week_day_and_back(self):
         self.office()
         expected={'O-today','O-weekend','O-collectionB','O-meeting'}
@@ -178,14 +184,19 @@ class GoldenBrowser(unittest.TestCase):
         self.page.locator('[data-office="recent"]').click()
         self.assertEqual(set(self.page.locator('.office-agenda [data-office-edit]').evaluate_all('(es)=>es.map(e=>e.dataset.officeEdit)')),expected)
     def test_A26_A27_A33_sunday_month_and_year_boundaries(self):
-        for day,week,month,agenda in [('2026-12-27',1,1,{'O-boundarySunday','O-boundaryYear'}),
-                                    ('2027-01-01',1,1,{'O-boundaryYear'})]:
-            self.page.clock.set_fixed_time(datetime.fromisoformat(day+'T12:00:00+08:00'))
-            self.page.goto(self.url+'/#office');self.page.reload()
-            expect(self.page.locator('.office-kpi')).to_have_count(4)
-            expect(self.page.locator('.office-kpi').nth(2).locator('strong')).to_have_text(str(week)+'项')
-            expect(self.page.locator('.office-kpi').nth(3).locator('strong')).to_have_text(str(month)+'项')
-            self.assertEqual(set(self.page.locator('.office-agenda [data-office-edit]').evaluate_all('(es)=>es.map(e=>e.dataset.officeEdit)')),agenda)
+        for day,week,month,agenda in [
+            ('2026-12-27',1,1,{'O-boundarySunday','O-yearDone','O-boundaryYear','O-janDone'}),
+            ('2027-01-01',1,1,{'O-boundaryYear','O-janDone'}),
+        ]:
+            clock=datetime.fromisoformat(day+'T12:00:00+08:00')
+            with fixed_clock(clock):
+                self.page.clock.set_fixed_time(clock)
+                self.page.goto(self.url+'/#office');self.page.reload()
+                expect(self.page.locator('.office-kpi')).to_have_count(4)
+                expect(self.page.locator('.office-kpi').nth(1).locator('strong')).to_have_text(str(week)+'项')
+                expect(self.page.locator('.office-kpi').nth(3).locator('strong')).to_have_text(str(month)+'项')
+                self.assertEqual(set(self.page.locator('.office-agenda [data-office-edit]').evaluate_all(
+                    '(es)=>es.map(e=>e.dataset.officeEdit)')), agenda)
     def test_A34_attachment_count_click_versions(self):
         self.office()
         detail=self.page.locator('.office-task').filter(has=self.page.locator('[data-office-edit="O-today"]'))
@@ -195,8 +206,7 @@ class GoldenBrowser(unittest.TestCase):
         expect(self.page.locator('.office-file-row')).to_have_count(2)
         expect(self.page.locator('.office-file-row').first).to_contain_text('合成通知.txt')
         self.assertEqual(len(set(self.page.locator('[data-office-file-delete]').evaluate_all('(es)=>es.map(e=>e.dataset.officeFileDelete)'))),2)
-    @unittest.expectedFailure
     def test_D3_office_kpi_click_lists_exist(self):
-        """DISCREPANCIES D3: four office KPI sections are not clickable list entries."""
+        """Each office KPI opens the corresponding list."""
         self.office()
         self.assertEqual(self.page.locator('.office-kpi button,.office-kpi a').count(),4,'D3 missing KPI click lists')

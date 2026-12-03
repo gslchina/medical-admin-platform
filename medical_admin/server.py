@@ -262,6 +262,8 @@ class Handler(BaseHTTPRequestHandler):
                     if inline:
                         return self.send(200,file['content'],mime)
                     return self.send(200,file['content'],mime,file['name'])
+                if path=='/api/office/work-items':
+                    return self.send(200,Office(store).work_items())
                 if path=='/api/office/work-items/summary':
                     summary=Office(store).work_item_summary(q.get('start'),q.get('end'),owner=q.get('owner'))
                     return self.send(200,summary)

@@ -106,7 +106,7 @@ class CSPTour(unittest.TestCase):
             'test_off_duty_and_rotation_dialogs_share_person_row_layout',
             'test_leader_review_requires_confirmation_and_does_not_auto_assign_deputy',
             'test_bulk_transfer_rebases_at_effective_date']),
-            (OfficeBrowser,['test_receipt_undo_phone_timeline_and_calendar','test_edit_targets_complete_templates_and_legacy']),
+            (OfficeBrowser,['test_receipt_undo_phone_timeline_and_calendar','test_create_internal_collection_and_combined_items']),
             (AttachmentBrowser,['test_task_versions_download_delete_and_department_materials','test_failed_file_preserves_earlier_upload_and_backup_download']),
             (OutputSecurity,['test_import_previews_keep_user_text_literal']),
             (WebSecurityBrowser,['test_native_pdf_preview_download_and_auth_under_target_csp','test_real_chrome_origin_under_both_referrer_policies']),

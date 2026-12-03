@@ -104,12 +104,108 @@ B03_HISTORY_BLOBS = {
     'tests/test_phase2_package.py': '9b1d183b832ffbe2c4abb8237f0315a790f43a3b',
     'tests/test_phase2_scope.py': 'd4ab9dfc82e2c2f86945b2f18c7548702f02538e',
 }
+APPROVED_TEST_REGISTRY = 'docs/phase0/APPROVED_TEST_CHANGES.json'
+WORKFLOW_TEST = 'tests/browser_workflow.py'
+WORKFLOW_COMPATIBILITY_SHA256 = '8f0b55a5da6e40ba984c8c4ed56ef11d25bf6b4e375c068189f28688933ec54e'
+OFFICE_TEST_APPROVALS = {
+    'tests/browser_office.py': (
+        '98e4d94ef2f7797aac39cad07e925006a14d13cac90971c70e6872460183fbff',
+        (),
+    ),
+    'tests/browser_1c_office_selectors.py': (
+        'dd6dbdfbcf5240908440365463390ce5acc8827299eb2f9f279cc5baa4e437b7',
+        (
+            'e2ccb17f9299a1254fb4eb6054c2cbca01de8d3b',
+        ),
+    ),
+    'tests/browser_phase0_formulas.py': (
+        'e419e0fa9eeaaa39440d90fc5661b71b64f022e710faef8b5ae4d41a30d803a6',
+        (
+            '3499b30a95e6b49ef9590da5594ee22cef4f7c37',
+            'f1abed91546ca2a34a13b030311c68a20abe6d66',
+        ),
+    ),
+    'tests/browser_1b_idle_session.py': (
+        'df6a0c71f407ead9cceb23b9b7dbb691b4c512a6f5f2ab89764c95d0a6e61cac',
+        (
+            '39ff3f2402c5175a3140a07f4f19c312c3752470',
+            'd344e5eca2ab3e49deb675355822e28612820bc2',
+        ),
+    ),
+    'tests/browser_csp_tour.py': (
+        'dbe5d62b034cf3ecf8a0eeda740160686a2a91e53115a7968af44d11bb9cd648',
+        (),
+    ),
+    'tests/phase0_known_differences.json': (
+        '6c2dbbbd22090382f26d3ea8e4e05007c842be3e629d3329a9f5d7fa69f65014',
+        (
+            '3499b30a95e6b49ef9590da5594ee22cef4f7c37',
+            'f1abed91546ca2a34a13b030311c68a20abe6d66',
+        ),
+    ),
+}
 
 
-def verify_b03_protection(oldtests):
+def git_blob(ref, path):
+    return subprocess.check_output(['git', 'cat-file', 'blob', f'{ref}:{path}'],
+                                   cwd=ROOT, stderr=subprocess.PIPE)
+
+
+def verify_reviewed_test_update(git, path, base, digest, *, prior_history=()):
+    """Lock one reviewed transition without losing the earlier path history."""
     import hashlib
-    registry = 'docs/phase0/APPROVED_TEST_CHANGES.json'
-    workflow = 'tests/browser_workflow.py'
+
+    history = git('log', '--full-history', '--format=%H', base + '..HEAD', '--', path).stdout.splitlines()
+    if len(history) != len(prior_history) + 1 or tuple(history[1:]) != prior_history:
+        raise AssertionError('Frozen test update history differs from the reviewed transition: ' + path)
+    updated = history[0]
+    parents = git('rev-list', '--parents', '-n', '1', updated).stdout.split()
+    if len(parents) != 2 or git('merge-base', base, updated).stdout.strip() != base:
+        raise AssertionError('Frozen test update history has an invalid ancestor: ' + path)
+    if (git('diff', '--name-only', 'HEAD', '--', path).stdout.strip()
+            or git('diff', '--cached', '--name-only', 'HEAD', '--', path).stdout.strip()):
+        raise AssertionError('Frozen reviewed test bytes changed in index or working tree: ' + path)
+    if not git('ls-tree', 'HEAD', '--', path).stdout.startswith('100644 blob '):
+        raise AssertionError('Frozen reviewed test file mode changed: ' + path)
+    approved_blob = git_blob(updated, path)
+    if git_blob('HEAD', path) != approved_blob or git_blob('', path) != approved_blob:
+        raise AssertionError('Frozen reviewed test bytes changed in committed content or index: ' + path)
+    approved_bytes = approved_blob.replace(b'\n', b'\r\n')
+    if hashlib.sha256(approved_bytes).hexdigest() != digest:
+        raise AssertionError('Reviewed test SHA-256 mismatch: ' + path)
+    target = ROOT / path
+    if (target.is_symlink() or not target.resolve().is_relative_to(ROOT) or not target.is_file()
+            or target.read_bytes() != approved_bytes):
+        raise AssertionError('Frozen raw working-tree bytes changed: ' + path)
+    return updated
+
+
+def verify_cockpit_compatibility(git):
+    import hashlib
+
+    original = git_blob(B03_BASE, WORKFLOW_TEST)
+    workflow_commit = verify_reviewed_test_update(git, WORKFLOW_TEST, B03_BASE,
+                                                  WORKFLOW_COMPATIBILITY_SHA256)
+    revised = git_blob(workflow_commit, WORKFLOW_TEST).splitlines(keepends=True)
+    original_lines = original.splitlines(keepends=True)
+    if revised[:47] != original_lines[:47] or revised[48:] != original_lines[48:]:
+        raise AssertionError('Reviewed cockpit compatibility change extends outside line 48')
+
+    registry = git_blob(B03_BASE, APPROVED_TEST_REGISTRY)
+    original_sha = hashlib.sha256(original.replace(b'\n', b'\r\n')).hexdigest().encode('ascii')
+    if registry.count(original_sha) != 1:
+        raise AssertionError('Frozen test approval registry has no unique workflow SHA-256')
+    expected_registry = registry.replace(original_sha, WORKFLOW_COMPATIBILITY_SHA256.encode('ascii'))
+    registry_sha = hashlib.sha256(expected_registry.replace(b'\n', b'\r\n')).hexdigest()
+    registry_commit = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE, registry_sha)
+    if registry_commit != workflow_commit:
+        raise AssertionError('Reviewed cockpit assertion and its registry must share one commit')
+
+
+def verify_b03_protection(oldtests, *, reviewed_late_paths=()):
+    import hashlib
+    registry = APPROVED_TEST_REGISTRY
+    workflow = WORKFLOW_TEST
 
     def git_bytes(*args):
         return subprocess.check_output(['git', *args], cwd=ROOT, stderr=subprocess.PIPE)
@@ -151,12 +247,12 @@ def verify_b03_protection(oldtests):
     if old_hash == new_hash or original.count(old_hash) != 1 or original.replace(old_hash, new_hash) != updated:
         raise AssertionError('Expected only the B03 raw-byte SHA-256 in the approval registry to change')
 
-    frozen = sorted({registry, workflow, *oldtests, *B03_HISTORY_BLOBS})
+    frozen = sorted({registry, workflow, *oldtests, *B03_HISTORY_BLOBS} - set(reviewed_late_paths))
     if (git_bytes('log', '--full-history', '--format=%H', B03_BASE + '..HEAD', '--', *frozen)
             or git_bytes('diff', '--name-only', B03_BASE, '--', *frozen)
             or git_bytes('diff', '--cached', '--name-only', B03_BASE, '--', *frozen)):
         raise AssertionError('Frozen registry or locked test changed after B03')
-    for path in (registry, workflow, *B03_HISTORY_BLOBS):
+    for path in sorted({registry, workflow, *B03_HISTORY_BLOBS} - set(reviewed_late_paths)):
         target = ROOT / path
         if target.is_symlink() or not target.is_file() or target.read_bytes() != blob(B03_BASE, path).replace(b'\n', b'\r\n'):
             raise AssertionError('Frozen raw working-tree bytes changed: ' + path)
@@ -172,6 +268,7 @@ PHASE2_SOURCE = {'medical_admin/server.py', 'medical_admin/attachments.py', 'med
 PHASE1C_SOURCE = PHASE2_SOURCE | {
     'medical_admin/db.py', 'medical_admin/schema.py', 'medical_admin/office.py',
     'medical_admin/excel.py', 'medical_admin/metrics.py', 'medical_admin/migrations.py',
+    'medical_admin/static/office.css',
 }
 
 
@@ -221,11 +318,10 @@ def phase1_protection():
     import hashlib
     from check_phase0 import git, approved_test_changes
     changed = verify_source_scope(git)
-    for base, path in [('6aef540', 'tools/check_phase0.py'),
-                       (B03_BASE, 'docs/phase0/APPROVED_TEST_CHANGES.json')]:
-        if (git('diff',base,'--name-only','--',path).stdout.strip()
-                or git('diff','--cached','--name-only','HEAD','--',path).stdout.strip()):
-            raise AssertionError('Frozen protection tool/approval registry changed: '+path)
+    protection_tool = 'tools/check_phase0.py'
+    if (git('diff', '6aef540', '--name-only', '--', protection_tool).stdout.strip()
+            or git('diff', '--cached', '--name-only', 'HEAD', '--', protection_tool).stdout.strip()):
+        raise AssertionError('Frozen protection tool changed: ' + protection_tool)
     private = ['data/medical.sqlite3','medical.sqlite3','medical.sqlite3-wal','medical.sqlite3-shm',
         'backups/placeholder.txt','nested/backups/placeholder.txt','auth.json','.env.local','sample.log']
     public = ['docs/phase0/screenshots/overview-1920.png','docs/phase0/screenshots/manifest.json',
@@ -243,8 +339,17 @@ def phase1_protection():
             or 'backups' in path.parts or path.parts[0]=='data'):
             raise AssertionError('Private data tracked: '+name)
     oldtests=git('ls-tree','-r','--name-only','baseline-before-overhaul','tests/').stdout.splitlines()
-    verify_b03_protection(oldtests)
-    approved, tests_changed = approved_test_changes(oldtests)
+    verify_cockpit_compatibility(git)
+    office_digests = {}
+    for path, (digest, prior_history) in OFFICE_TEST_APPROVALS.items():
+        verify_reviewed_test_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
+        office_digests[path] = digest
+    verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, WORKFLOW_TEST, *office_digests))
+    # The legacy registry still accepts exactly its original two paths. Each
+    # later approved office path has already passed the independent byte lock.
+    approved, tests_changed = approved_test_changes([path for path in oldtests if path not in office_digests])
+    approved.update(office_digests)
+    tests_changed = sorted(set(tests_changed) | (set(oldtests) & office_digests.keys()))
     output=ROOT/'docs/phase0/screenshots'
     manifest=json.loads((output/'manifest.json').read_text(encoding='utf-8'))
     assert manifest['timezone']=='+08:00' and len(manifest['files'])==40

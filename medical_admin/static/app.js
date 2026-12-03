@@ -425,7 +425,7 @@ async function api(path,body){return keepUtilityOpen(async()=>{
  if(r.status===401){lockWorkstation();throw Error('请重新登录');}
  let data;try{data=JSON.parse(await r.text());}catch(e){throw Error(body?'未收到完整操作结果，请先刷新核对，避免重复提交。':'未收到完整资料，请点击 Reload 后重试。');}
  if(workstationLocked)throw Error('请重新登录');
- if(!r.ok)throw Error(data.error||'请求失败');return data;
+ if(!r.ok)throw Object.assign(Error(data.error||'请求失败'),{status:r.status});return data;
 });
 }
 const items=k=>state.data[k]||[];
@@ -458,11 +458,16 @@ function render(){
  }
  if(page==='data')dataTab=route[0]==='people'?'people':(['people','departments','buildings','activities','exchange','backups'].includes(route[1])?route[1]:'departments');
  $('#nav').innerHTML=['dashboard','office','departments','beds','rotations','contacts','data'].map(k=>[k,pages[k]]).map(([k,v])=>`<a href="#${k}" class="${page===k?'active':''}" ${page===k?'aria-current="page"':''}><span class="nav-icon">${navigationIcon(k)}</span>${v[0]}</a>`).join('');
- $('#page-title').textContent=pages[page][0];$('#page-subtitle').textContent=pages[page][2];$('#breadcrumb').textContent='工作空间 / '+pages[page][0];$('#footer-date').textContent='数据日期 '+state.date;
+ const officePage=page==='office',localDate=today();
+ $('.top-actions').classList.toggle('hidden',officePage);
+ $('#page-title').textContent=pages[page][0];
+ $('#page-subtitle').textContent=officePage?'当前办公台账 · 今天 '+localDate:pages[page][2];
+ $('#breadcrumb').textContent='工作空间 / '+pages[page][0];
+ $('#footer-date').textContent='数据日期 '+(officePage?localDate:state.date);
  if(rotationCurrent){$('#page-title').textContent='当前轮转人员';$('#page-subtitle').textContent='按查看日期列出正在轮转的在职人员，每人一行。';}
- const hist=state.date!==today();$('#historical').classList.toggle('hidden',!hist&&!state.earliest);
- $('#historical').textContent=hist?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:(!state.earliest?'开始建立你的医院档案：建议先新增科室与病区，再录入人员和床位。':'');
- if(!hist&&state.earliest)$('#historical').classList.add('hidden');
+ const hist=state.date!==localDate;
+ $('#historical').classList.toggle('hidden',officePage||!hist);
+ $('#historical').textContent=!officePage&&hist?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:'';
  $('#actions').innerHTML='';
  if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else renderList();
 }

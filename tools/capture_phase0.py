@@ -17,7 +17,7 @@ from phase0_support import fixed_clock, synthetic_server, prepare_page, login, r
 WIDTHS=(1920,1440,1280,1024)
 ROUTES=[('overview','dashboard','.workspace-stats'),
         ('office-home','office/home','#office-calendar'),
-        ('office-collections','office/collections','#office-collections'),
+        ('office-collections','office/home','#office-list'),
         ('office-calendar','office/calendar','#office-calendar'),
         ('departments','departments','#department-directory'),
         ('beds','beds','#list-table'),
@@ -60,6 +60,9 @@ def capture(folder, output=None):
                     if route.startswith('office/'):
                         page.wait_for_selector('.office-kpi')
                         page.wait_for_function('!document.querySelector("#content").textContent.includes("姝ｅ湪璇诲彇鍔炲叕浜嬮」")')
+                    if name=='office-collections':
+                        page.locator('[data-office-kpi="collection_in_progress"]').click()
+                        page.wait_for_selector('#office-list .office-row-collections')
                     shot(name,'/#'+route)
                 context.close()
         finally:browser.close()

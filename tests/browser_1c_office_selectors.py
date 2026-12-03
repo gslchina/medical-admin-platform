@@ -1,10 +1,12 @@
-"""Office cards, list membership, and synthetic browser time share one selector."""
+"""Office cards and list membership consume the same dated API snapshot."""
+from datetime import datetime
 from pathlib import Path
 import tempfile
 import unittest
 
 import browser_workflow as bw
 from make_fixture_db import build
+from medical_admin.office import Office
 from phase0_support import fixed_clock, login, prepare_page, synthetic_server
 from playwright.sync_api import expect
 
@@ -14,42 +16,52 @@ class OfficeSelectorBrowser(unittest.TestCase):
     tearDownClass = classmethod(bw.WorkflowBrowser.tearDownClass.__func__)
 
     def setUp(self):
-        tmp = self.enterContext(tempfile.TemporaryDirectory())
-        store, _ = build(Path(tmp) / 'office')
+        self.sandbox = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        store, _ = build(self.sandbox / 'office')
         self.enterContext(fixed_clock())
-        _, self.url = self.enterContext(synthetic_server(store))
+        self.server, self.url = self.enterContext(synthetic_server(store))
         context, self.page = prepare_page(self.browser, self.url)
         self.addCleanup(context.close)
         login(self.page)
         self.page.locator('#nav a[href="#office"]').click()
         expect(self.page.locator('.office-kpi')).to_have_count(4)
 
+    def metrics(self):
+        return self.page.evaluate("async () => (await api('/api/office/work-items')).kpis")
+
     def test_selector_counts_match_cards_and_list_ids(self):
-        self.assertEqual(self.page.evaluate("typeof selectOfficeMetrics"), 'function')
-        result = self.page.evaluate('''async () => {
-            const view=await api('/api/office');
-            const groups=selectOfficeMetrics(view.items,today(),view.completed_months);
-            return groups;
-        }''')
-        groups = ['tasks', 'openCollections', 'week', 'completed']
-        self.assertEqual([result[key]['count'] for key in groups], [5, 2, 4, 1])
-        for key in groups:
-            self.assertEqual(result[key]['count'], len(result[key]['ids']))
-        for card, expected in zip(self.page.locator('.office-kpi strong').all(),
-                                  ('5项', '2批', '4项', '1项')):
-            expect(card).to_have_text(expected)
-        task_ids = self.page.locator('#office-list .office-task [data-office-edit]').evaluate_all(
-            'rows=>rows.map(row=>row.dataset.officeEdit)')
-        self.assertCountEqual(task_ids, result['tasks']['ids'])
-        expect(self.page.locator('time.office-overdue').first).to_be_visible()
-        self.assertEqual(self.page.locator('time.office-overdue').count(), result['overdue']['count'])
+        result = self.metrics()
+        overdue = self.page.locator('#office-list .office-task').filter(
+            has=self.page.locator('[data-office-edit="O-overdue"]'))
+        expect(overdue.locator('time.office-overdue')).to_be_visible()
         upcoming = self.page.locator('.office-agenda [data-office-edit]').evaluate_all(
             'rows=>rows.map(row=>row.dataset.officeEdit)')
-        self.assertCountEqual(upcoming, result['recent']['ids'])
+        self.assertCountEqual(upcoming, ['O-today', 'O-weekend', 'O-collectionB', 'O-meeting'])
         self.page.locator('[data-office-month="1"]').click()
         expect(self.page.locator('.office-kpi strong').nth(3)).to_have_text('1项')
         self.page.locator('[data-office="recent"]').click()
         expect(self.page.locator('.office-month-head strong')).to_have_text('2026年11月')
+
+        groups = {
+            'pending': {'O-overdue', 'O-today', 'O-weekend', 'O-nextweek', 'O-boundaryYear',
+                        'O-collectionA', 'O-collectionB', 'O-meeting', 'O-boundarySunday'},
+            'due_this_week': {'O-today', 'O-weekend', 'O-collectionB', 'O-meeting'},
+            'collection_in_progress': {'O-collectionA', 'O-collectionB'},
+            'completed_this_month': {'O-done'},
+        }
+        rows = self.page.locator('#office-list .office-task')
+        cards = self.page.locator('.office-kpi')
+        for index, (key, expected) in enumerate(groups.items()):
+            with self.subTest(metric=key):
+                self.assertCountEqual(result[key]['ids'], expected)
+                self.assertEqual(result[key]['count'], len(expected))
+                card = cards.nth(index)
+                expect(card.locator('strong')).to_have_text(f'{len(expected)}项')
+                card.get_by_role('button').click()
+                expect(rows).to_have_count(len(expected))
+                shown = rows.locator('[data-office-edit]').evaluate_all(
+                    'rows=>rows.map(row=>row.dataset.officeEdit)')
+                self.assertEqual(set(shown), expected)
 
         self.page.goto(self.url)
         date_field = self.page.locator('#asof')
@@ -58,43 +70,59 @@ class OfficeSelectorBrowser(unittest.TestCase):
         expect(self.page.locator('#footer-date')).to_contain_text('2026-11-15')
         self.page.locator('#nav a[href="#office"]').click()
         self.assertEqual(self.page.evaluate('today()'), '2026-11-16')
-        expect(self.page.locator('.office-kpi')).to_have_count(4)
-        for card, expected in zip(self.page.locator('.office-kpi strong').all(),
-                                  ('5项', '2批', '4项', '1项')):
-            expect(card).to_have_text(expected)
+        expect(self.page.locator('.office-kpi strong')).to_have_text(['9项', '4项', '2项', '1项'])
 
     def test_selector_sunday_year_end_and_completion_facts(self):
-        selector = '''() => {
-            const items=[
-              {id:'old',kind:'tasks',status:'进行中',date:'2026-12-20'},
-              {id:'sun',kind:'tasks',status:'待处理',date:'2026-12-27'},
-              {id:'mon',kind:'tasks',status:'进行中',date:'2026-12-28'},
-              {id:'collection',kind:'collections',status:'待反馈',date:'2026-12-27'},
-              {id:'meeting',kind:'meetings',status:'进行中',date:'2027-01-02'},
-              {id:'after',kind:'meetings',status:'待处理',date:'2027-01-03'},
-              {id:'missing',kind:'tasks',status:'已完成',date:'2026-12-01'},
-              ...['tasks','collections','meetings','docs','records','collab'].map(
-                  kind=>({id:'closed-'+kind,kind,status:'已完成',date:'2026-12-01',
-                          completed_at:'2027-01-01T00:15:00+14:00'}))
-            ];
-            const months=Object.fromEntries(items.filter(i=>i.id.startsWith('closed-')).map(i=>[i.id,'2026-12']));
-            months.missing=null;
-            return {
-              sunday:selectOfficeMetrics(items,'2026-12-27',months),
-              january:selectOfficeMetrics(items,'2027-01-01',months),
-              empty:selectOfficeMetrics([],'2027-01-01',{}),
-            };
-        }'''
-        result = self.page.evaluate(selector)
-        sunday = result['sunday']
-        self.assertEqual(sunday['tasks']['ids'], ['old', 'sun', 'mon'])
-        self.assertEqual(sunday['openCollections']['ids'], ['collection'])
-        self.assertEqual([row['id'] for row in sunday['collections']], ['collection', 'closed-collections'])
-        self.assertEqual(sunday['week']['ids'], ['sun', 'collection'])
-        self.assertEqual(sunday['overdue']['ids'], ['old'])
-        self.assertEqual(sunday['recent']['ids'], ['sun', 'mon', 'collection', 'meeting'])
-        self.assertEqual(sunday['completed']['ids'],
-                         ['closed-tasks', 'closed-collections', 'closed-meetings',
-                          'closed-docs', 'closed-records', 'closed-collab'])
-        self.assertEqual(result['january']['completed']['ids'], [])
-        self.assertEqual(result['empty']['tasks'], {'count': 0, 'ids': [], 'rows': []})
+        store, _ = build(self.sandbox / 'boundary', empty=True)
+        self.server.store = store
+        self.assertEqual(self.metrics()['pending'], {'count': 0, 'ids': []})
+        targets = store.apply([
+            dict(entity='departments', effective='2026-01-01',
+                 data=dict(name=name, category='临床', status='启用'))
+            for name in ('合成年界内科', '合成年界外科')
+        ])['ids']
+
+        def item(key, kind, day, **extras):
+            return dict(id=key, title='合成年界 ' + key, kind=kind, date=day,
+                        status='待处理', priority='中') | extras
+
+        kinds = ('tasks', 'collections', 'meetings', 'docs', 'records', 'collab')
+        closed = [item('closed-' + kind, kind, '2026-12-01', status='已完成',
+                       completed_at='2027-01-01T00:15:00+14:00',
+                       targets=targets if kind == 'collections' else [],
+                       value='1' if kind == 'records' else '') for kind in kinds]
+        rows = [
+            item('old', 'tasks', '2026-12-20'), item('sun', 'tasks', '2026-12-27'),
+            item('mon', 'tasks', '2026-12-28'),
+            item('collection', 'collections', '2026-12-27', targets=targets),
+            item('meeting', 'meetings', '2027-01-02'), item('after', 'meetings', '2027-01-03'),
+            item('target-task', 'tasks', '2026-12-29', targets=targets[:1]),
+            item('legacy-document', 'docs', '2026-12-27'),
+            item('missing', 'tasks', '2026-12-01', status='已完成'),
+            *closed,
+        ]
+        ledger = Office(store)
+        ledger.change(dict(action='import', revision=ledger.read()['revision'],
+                           backup=dict(version=1, items=rows)))
+
+        checks = (
+            ('2026-12-27', {'sun', 'collection', 'legacy-document'},
+             {'closed-' + kind for kind in kinds},
+             {'sun', 'mon', 'collection', 'meeting', 'target-task', 'legacy-document'}),
+            ('2027-01-01', {'mon', 'target-task', 'meeting', 'after'}, set(), {'meeting', 'after'}),
+        )
+        for day, week, completed, agenda in checks:
+            with self.subTest(day=day):
+                clock = datetime.fromisoformat(day + 'T12:00:00+08:00')
+                with fixed_clock(clock):
+                    self.page.clock.set_fixed_time(clock)
+                    self.page.reload()
+                    expect(self.page.locator('.office-kpi strong')).to_have_text(
+                        ['8项', f'{len(week)}项', '2项', f'{len(completed)}项'])
+                    result = self.metrics()
+                    self.assertEqual(set(result['due_this_week']['ids']), week)
+                    self.assertEqual(set(result['completed_this_month']['ids']), completed)
+                    self.assertEqual(set(result['collection_in_progress']['ids']), {'collection', 'target-task'})
+                    shown = self.page.locator('.office-agenda [data-office-edit]').evaluate_all(
+                        'rows=>rows.map(row=>row.dataset.officeEdit)')
+                    self.assertEqual(set(shown), agenda)

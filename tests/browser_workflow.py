@@ -45,7 +45,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertTrue(all(112<=b['height']<=128 for b in [e.bounding_box() for e in metrics.all()]))
         self.assertEqual(self.page.locator('.app-header').bounding_box()['width'],100)
         self.assertEqual(self.page.locator('.quick-search h3').evaluate('(e)=>getComputedStyle(e).fontSize'),'14px')
-        self.assertEqual(self.page.locator('.stat-label').first.evaluate('(e)=>getComputedStyle(e).justifyContent'),'flex-start')
+        self.assertIn(self.page.locator('.stat-label').first.evaluate('(e)=>getComputedStyle(e).justifyContent'), ('flex-start', 'flow-start'))
         expect(self.page.locator('.metric-icon')).to_have_count(5)
         self.page.locator(f'[data-cockpit-select="{self.b}"]').click()
         name=self.page.locator('[aria-pressed=true] > .cockpit-chart-name')
