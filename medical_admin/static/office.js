@@ -332,7 +332,7 @@ const OfficeUI=(()=>{
     if(committedId){
      retainFiles(form,'new',queue);
      showCreatedItem(form.elements.date.value);
-     for(const field of form.querySelectorAll('.form-grid > :not(.office-attachments) input,.form-grid textarea'))field.disabled=true;
+     for(const field of form.querySelectorAll('.form-grid > :not(.office-attachments) :is(input,select,textarea)'))field.disabled=true;
      form.querySelector('button[type="submit"]').textContent='重试附件';
      report.textContent=`工作事项已创建。已归档 ${initial-queue.length} 份。${error.message}`;
     }else report.textContent=error.message;
