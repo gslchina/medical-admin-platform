@@ -13,5 +13,16 @@
       "path": "tests/browser_workflow.py",
       "sha256": "8f0b55a5da6e40ba984c8c4ed56ef11d25bf6b4e375c068189f28688933ec54e"
     }
+  ],
+  "reviewedTransitions": [
+    {
+      "path": "tests/browser_workflow.py",
+      "assertion": "WorkflowBrowser.test_cockpit_equal_gaps_independent_stats_and_three_two_alignment 的指标卡配色与脱岗描边断言",
+      "oldSha256": "8f0b55a5da6e40ba984c8c4ed56ef11d25bf6b4e375c068189f28688933ec54e",
+      "newSha256": "2d5ec00b4c75ee47aa4b07a8c068389e460ea1da50da613ca803ba5dfb1c73a9",
+      "reason": "全院总览的当前脱岗卡有意采用浅暖底加描边，便于快速识别脱岗状态。",
+      "confirmedBy": "本次任务用户",
+      "confirmedOn": "2026-12-05"
+    }
   ]
 }

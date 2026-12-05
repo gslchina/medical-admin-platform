@@ -130,7 +130,12 @@ class WorkflowBrowser(unittest.TestCase):
     def test_cockpit_equal_gaps_independent_stats_and_three_two_alignment(self):
         boxes=self.page.evaluate('''()=>{
             const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height};};
-            return {search:box('.quick-search'),stats:box('.workspace-stats'),cards:[...document.querySelectorAll('.workspace-stats > .stat')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,h:r.height,bottom:r.bottom,bg:getComputedStyle(e).backgroundColor,radius:getComputedStyle(e).borderRadius};}),main:box('.cockpit-principal'),left:box('.overview-departments'),right:box('#cockpit-selection'),secondary:box('.cockpit-secondary'),lower:[...document.querySelectorAll('.cockpit-secondary > section')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right};}),ring:box('.composition-bar')};
+            const cards=[...document.querySelectorAll('.workspace-stats > .stat')].map(e=>{
+                const r=e.getBoundingClientRect(),style=getComputedStyle(e);
+                return {x:r.x,right:r.right,y:r.y,h:r.height,bottom:r.bottom,offDuty:e.hasAttribute('data-show-off-duty'),
+                        bg:style.backgroundColor,border:style.borderTop,radius:style.borderRadius};
+            });
+            return {search:box('.quick-search'),stats:box('.workspace-stats'),cards,main:box('.cockpit-principal'),left:box('.overview-departments'),right:box('#cockpit-selection'),secondary:box('.cockpit-secondary'),lower:[...document.querySelectorAll('.cockpit-secondary > section')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right};}),ring:box('.composition-bar')};
         }''')
         self.assertAlmostEqual(boxes['cards'][1]['x']-boxes['cards'][0]['right'],16,delta=1)
         self.assertAlmostEqual(boxes['stats']['y']-boxes['search']['bottom'],16,delta=1)
@@ -141,7 +146,10 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertAlmostEqual(boxes['right']['x']-boxes['left']['right'],16,delta=1)
         self.assertAlmostEqual(boxes['lower'][1]['x']-boxes['lower'][0]['right'],16,delta=1)
         self.assertLess(max(c['h'] for c in boxes['cards'])-min(c['h'] for c in boxes['cards']),1)
-        self.assertTrue(all(c['bg']=='rgb(255, 255, 255)' and c['radius']!='0px' for c in boxes['cards']))
+        self.assertTrue(all(c['radius'] != '0px' for c in boxes['cards']))
+        self.assertEqual([c['bg'] for c in boxes['cards'] if not c['offDuty']], ['rgb(255, 255, 255)'] * 4)
+        self.assertEqual([(c['bg'], c['border']) for c in boxes['cards'] if c['offDuty']],
+                         [('rgb(255, 251, 235)', '1px solid rgb(146, 64, 14)')])
         self.assertGreaterEqual(boxes['ring']['w'],200)
 
     def test_cockpit_missing_grades_are_not_chart_categories(self):

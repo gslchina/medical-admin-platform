@@ -106,7 +106,9 @@ B03_HISTORY_BLOBS = {
 }
 APPROVED_TEST_REGISTRY = 'docs/phase0/APPROVED_TEST_CHANGES.json'
 WORKFLOW_TEST = 'tests/browser_workflow.py'
+WORKFLOW_COMPATIBILITY_COMMIT = 'aa2a4215c4f14de4721ef2c57f3e7f81d0a502af'
 WORKFLOW_COMPATIBILITY_SHA256 = '8f0b55a5da6e40ba984c8c4ed56ef11d25bf6b4e375c068189f28688933ec54e'
+OVERVIEW_PALETTE_REGISTRY_SHA256 = '60a84cf5d862c1bcf4a94a8a4f813432b6e1641dc9495671670185c3de11ba94'
 OFFICE_TEST_APPROVALS = {
     'tests/browser_office.py': (
         'ecd3beb849fea9a8f7a5cc4957a392b9d71b4bd6d860f95dcda5e214e7d36a9a',
@@ -196,13 +198,18 @@ def verify_reviewed_test_update(git, path, base, digest, *, prior_history=()):
     return updated
 
 
-def verify_cockpit_compatibility(git):
+def verify_cockpit_compatibility(git, oldtests):
     import hashlib
 
     original = git_blob(B03_BASE, WORKFLOW_TEST)
-    workflow_commit = verify_reviewed_test_update(git, WORKFLOW_TEST, B03_BASE,
-                                                  WORKFLOW_COMPATIBILITY_SHA256)
-    revised = git_blob(workflow_commit, WORKFLOW_TEST).splitlines(keepends=True)
+    previous = WORKFLOW_COMPATIBILITY_COMMIT
+    parents = git('rev-list', '--parents', '-n', '1', previous).stdout.split()
+    if len(parents) != 2 or git('merge-base', B03_BASE, previous).stdout.strip() != B03_BASE:
+        raise AssertionError('Invalid cockpit compatibility ancestry')
+    compatible = git_blob(previous, WORKFLOW_TEST)
+    if hashlib.sha256(compatible.replace(b'\n', b'\r\n')).hexdigest() != WORKFLOW_COMPATIBILITY_SHA256:
+        raise AssertionError('Historical cockpit compatibility SHA-256 mismatch')
+    revised = compatible.splitlines(keepends=True)
     original_lines = original.splitlines(keepends=True)
     if revised[:47] != original_lines[:47] or revised[48:] != original_lines[48:]:
         raise AssertionError('Reviewed cockpit compatibility change extends outside line 48')
@@ -212,10 +219,37 @@ def verify_cockpit_compatibility(git):
     if registry.count(original_sha) != 1:
         raise AssertionError('Frozen test approval registry has no unique workflow SHA-256')
     expected_registry = registry.replace(original_sha, WORKFLOW_COMPATIBILITY_SHA256.encode('ascii'))
-    registry_sha = hashlib.sha256(expected_registry.replace(b'\n', b'\r\n')).hexdigest()
-    registry_commit = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE, registry_sha)
+    if git_blob(previous, APPROVED_TEST_REGISTRY) != expected_registry:
+        raise AssertionError('Historical cockpit approval registry differs')
+
+    registry_commit = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE,
+                                                   OVERVIEW_PALETTE_REGISTRY_SHA256, prior_history=(previous,))
+    record = json.loads(git_blob(registry_commit, APPROVED_TEST_REGISTRY))
+    transition, = record.pop('reviewedTransitions')
+    if (record != json.loads(expected_registry)
+            or record['baselineCommit'] != git('rev-parse', 'baseline-before-overhaul').stdout.strip()
+            or transition['path'] != WORKFLOW_TEST or transition['oldSha256'] != WORKFLOW_COMPATIBILITY_SHA256):
+        raise AssertionError('Overview palette transition differs from its historical approval')
+    workflow_commit = verify_reviewed_test_update(git, WORKFLOW_TEST, B03_BASE,
+                                                   transition['newSha256'], prior_history=(previous,))
     if registry_commit != workflow_commit:
-        raise AssertionError('Reviewed cockpit assertion and its registry must share one commit')
+        raise AssertionError('Reviewed overview palette assertion and its registry must share one commit')
+
+    approved = {entry['path']: entry['sha256'] for entry in record['files']}
+    approved[WORKFLOW_TEST] = transition['newSha256']
+    if set(approved) != {'tests/browser_dashboard_headers.py', WORKFLOW_TEST} or not set(approved).issubset(oldtests):
+        raise AssertionError('Approved legacy test path set changed')
+    for path, digest in approved.items():
+        target = ROOT / path
+        if (target.is_symlink() or not target.resolve().is_relative_to(ROOT) or not target.is_file()
+                or hashlib.sha256(target.read_bytes()).hexdigest() != digest):
+            raise AssertionError('Approved test content SHA-256 mismatch or unsafe path: ' + path)
+    if git('diff', '--cached', '--name-only', 'HEAD', '--', APPROVED_TEST_REGISTRY, *oldtests).stdout.strip():
+        raise AssertionError('Staged existing-test or approval-registry changes need a new reviewed commit')
+    changed = git('diff', '--name-only', 'baseline-before-overhaul', '--', *oldtests).stdout.splitlines()
+    if set(changed) - set(approved):
+        raise AssertionError('Unapproved existing test source changed: ' + ', '.join(sorted(set(changed) - set(approved))))
+    return approved, changed
 
 
 def verify_b03_protection(oldtests, *, reviewed_late_paths=()):
@@ -332,7 +366,7 @@ def verify_source_scope(git):
 def phase1_protection():
     """Check source scope, frozen test history and private-data isolation."""
     import hashlib
-    from check_phase0 import git, approved_test_changes
+    from check_phase0 import git
     changed = verify_source_scope(git)
     protection_tool = 'tools/check_phase0.py'
     if (git('diff', '6aef540', '--name-only', '--', protection_tool).stdout.strip()
@@ -355,15 +389,12 @@ def phase1_protection():
             or 'backups' in path.parts or path.parts[0]=='data'):
             raise AssertionError('Private data tracked: '+name)
     oldtests=git('ls-tree','-r','--name-only','baseline-before-overhaul','tests/').stdout.splitlines()
-    verify_cockpit_compatibility(git)
+    approved, tests_changed = verify_cockpit_compatibility(git, [path for path in oldtests if path not in OFFICE_TEST_APPROVALS])
     office_digests = {}
     for path, (digest, prior_history) in OFFICE_TEST_APPROVALS.items():
         verify_reviewed_test_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
         office_digests[path] = digest
     verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, WORKFLOW_TEST, *office_digests))
-    # The legacy registry still accepts exactly its original two paths. Each
-    # later approved office path has already passed the independent byte lock.
-    approved, tests_changed = approved_test_changes([path for path in oldtests if path not in office_digests])
     approved.update(office_digests)
     tests_changed = sorted(set(tests_changed) | (set(oldtests) & office_digests.keys()))
     output=ROOT/'docs/phase0/screenshots'
