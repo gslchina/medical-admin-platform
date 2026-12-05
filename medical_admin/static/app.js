@@ -178,7 +178,24 @@ const departmentWorkspace=(()=>{
    return `<div class="cockpit-section-heading"><h3>${esc(d.name)}</h3><button class="quiet small" data-cockpit-clear>返回全院</button></div><p class="small">${d.child_department_count?'一级 · 含下级汇总':d.parent?'二级科室':'本科室'} · 查看日期 ${esc(state.date)}</p><div class="cockpit-selection-counts">${[['all','当前科室人数',d.people_count,'人'],['on_duty','目前在岗',d.on_duty_count,'人'],['off_duty','当前脱岗',d.off_duty_count,'人'],['beds','开放床位',d.bed_count,'张']].map(([mode,label,n,unit])=>`<button class="quiet" data-overview-people="${mode}" data-department="${esc(d.id)}"><span>${label}</span><strong>${n}<small> ${unit}</small></strong></button>`).join('')}</div><p class="small"><button class="link" data-overview-people="rotation" data-department="${esc(d.id)}">当前轮转 ${d.rotation_count} 人</button></p><div class="cockpit-member-preview">${members.slice(0,5).map(p=>`<div>${ref('people',p.id)}<small>${esc(p.title||p.grade||'职称待补充')}${p.status==='退休返聘'?' · 退休返聘':''}</small></div>`).join('')||'<p class="small">本范围暂无在职人员</p>'}</div><button class="quiet small" data-overview-department="${esc(d.id)}">打开科室综合信息</button>`;
   }
   const s=state.stats,total=s.doctors+s.technicians,ratio=total?s.doctors/total*100:0;
-  return `<div class="composition-card"><header class="composition-header dashboard-card-header"><h3>人员构成</h3>${dashboardCount(s.people,'人','在职及返聘人员总数')}</header><div class="composition-portraits"><img src="/personnel-portraits.png" width="1774" height="887" decoding="async" alt="医生与医技人员插画"></div><div class="composition-bar ${ratio<20||ratio>80?'is-extreme':''}" role="img" aria-label="医生 ${s.doctors} 人，占 ${ratio.toFixed(1)}%；医技 ${s.technicians} 人，占 ${(total?100-ratio:0).toFixed(1)}%"><span class="composition-doctors" data-bar-width="${ratio}"></span><div class="composition-values"><span>医生 <strong>${s.doctors}</strong> 人 <small>(${ratio.toFixed(1)}%)</small></span><span>医技 <strong>${s.technicians}</strong> 人 <small>(${(total?100-ratio:0).toFixed(1)}%)</small></span></div></div><button type="button" class="quiet composition-rehired" data-cockpit-rehired>其中退休返聘 <strong>${s.rehired||0}</strong> 人 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>`;
+  const mix=[['医生',s.doctors,`${ratio.toFixed(1)}%`],['医技',s.technicians,`${(total?100-ratio:0).toFixed(1)}%`]];
+  const description=mix.map(([label,count,share])=>`${label} ${count} 人，占 ${share}`).join('；');
+  return `<div class="composition-card">
+   <header class="composition-header dashboard-card-header"><h3>人员构成</h3>${dashboardCount(s.people,'人','在职及返聘人员总数')}</header>
+   <div class="composition-bar" role="img" aria-label="${esc(description)}">
+    <div class="composition-values">${mix.map(([label,count,share])=>`
+     <span>
+      <span class="composition-label">${label}</span>
+      <span class="composition-readout">
+       <span class="composition-headcount"><strong>${count}</strong><small>人</small></span>
+       <span class="composition-percentage">${share}</span>
+      </span>
+     </span>`).join('')}</div>
+    <div class="composition-track${total?'':' is-empty'}"><span class="composition-doctors" data-bar-width="${ratio}"></span></div>
+   </div>
+   <div class="composition-portraits"><img src="/personnel-portraits.png" width="1774" height="887" decoding="async" alt="医生与医技人员插画"></div>
+   <button type="button" class="quiet composition-rehired" data-cockpit-rehired>其中退休返聘 <strong>${s.rehired||0}</strong> 人 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>`;
 
  }
  const resourcePercentage=(count,total)=>(total?count/total*100:0).toFixed(1)+'%';
@@ -215,9 +232,9 @@ const departmentWorkspace=(()=>{
   values.style.gridTemplateColumns=`${ratio}fr ${100-ratio}fr`;
   const available=bar.clientWidth;
   const fits=[...values.children].every((label,i)=>{const range=document.createRange();range.selectNodeContents(label);return range.getBoundingClientRect().width+16<=available*(i?100-ratio:ratio)/100;});
-  const below=ratio<20||ratio>80||!fits;
-  bar.classList.toggle('is-extreme',below);
-  if(below)values.style.gridTemplateColumns='1fr 1fr';
+  const useEqualColumns=ratio<20||ratio>80||!fits;
+  bar.classList.toggle('is-extreme',useEqualColumns);
+  if(useEqualColumns)values.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
  }
  function renderCockpit(resetScroll=false){
   if(!$('#cockpit-chart'))return;
