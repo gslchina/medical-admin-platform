@@ -1,0 +1,92 @@
+[
+  {
+    "test": "test_edit_confirmation_long_public_contact_keeps_actions_visible",
+    "exitCode": 0,
+    "seconds": 8.86
+  },
+  {
+    "test": "test_import_backdrop_preserves_selection_and_blocks_during_request",
+    "exitCode": 0,
+    "seconds": 8.312
+  },
+  {
+    "test": "test_quick_contact_compact_three_fields_and_copy",
+    "exitCode": 0,
+    "seconds": 8.844
+  },
+  {
+    "test": "test_quick_contact_long_number_preserves_purpose_and_copy_failure",
+    "exitCode": 0,
+    "seconds": 8.281
+  },
+  {
+    "test": "test_quick_contacts_use_real_enabled_records_and_follow_manual_phone_changes",
+    "exitCode": 0,
+    "seconds": 9.063
+  },
+  {
+    "test": "test_home_workspace_empty_history_and_directory_no_match",
+    "exitCode": 0,
+    "seconds": 9.031
+  },
+  {
+    "test": "test_department_workspace_switches_sections_and_restores_bed_tab",
+    "exitCode": 0,
+    "seconds": 9.61
+  },
+  {
+    "test": "test_confirmed_pages_separate_overview_and_department_directory",
+    "exitCode": 0,
+    "seconds": 8.469
+  },
+  {
+    "test": "test_top_navigation_and_account_menu_work_on_desktop_and_mobile",
+    "exitCode": 0,
+    "seconds": 10.625
+  },
+  {
+    "test": "test_history_query_keeps_last_selected_date_when_responses_reverse",
+    "exitCode": 0,
+    "seconds": 8.375
+  },
+  {
+    "test": "test_daily_manual_changes_keep_history",
+    "exitCode": 0,
+    "seconds": 8.875
+  },
+  {
+    "test": "test_detail_back_late_parent_history_preserves_new_interaction",
+    "exitCode": 0,
+    "seconds": 8.671
+  },
+  {
+    "test": "test_query_change_history_export_journey",
+    "exitCode": 0,
+    "seconds": 11.141
+  },
+  {
+    "test": "test_layout_screenshots",
+    "exitCode": 0,
+    "seconds": 10.625
+  },
+  {
+    "test": "test_public_contact_person_and_department_hierarchy",
+    "exitCode": 0,
+    "seconds": 9.843
+  },
+  {
+    "test": "test_search_functional_department_and_phone_purpose",
+    "exitCode": 0,
+    "seconds": 8.297
+  },
+  {
+    "test": "test_search_linked_phone_uses_view_date",
+    "exitCode": 0,
+    "seconds": 8.25
+  },
+  {
+    "test": "test_filtered_export_matches_visible_people_and_contacts",
+    "exitCode": 0,
+    "seconds": 9.25
+  }
+]

@@ -30,6 +30,15 @@ class PersonnelChanges(unittest.TestCase):
     def view(self, at):
         return self.store.view(at)
 
+    def test_backfill_settlement_date_without_backdating_archive(self):
+        row=self.store.current('2026-01-01')['people'][self.person]
+        self.save('people',dict(row,completed_date='2025-11-01'),'2026-02-01',self.person)
+        self.assertEqual(self.store.current('2026-02-01')['people'][self.person]['completed_date'],'2025-11-01')
+        self.assertEqual(self.store.current('2026-01-01')['people'][self.person]['completed_date'],'')
+        self.assertFalse(self.store.current('2025-11-01')['departments'])
+        with self.assertRaisesRegex(ValidationError,'不能晚于'):
+            self.save('people',dict(row,completed_date='2026-03-01'),'2026-02-01',self.person)
+
     def test_department_outgoing_study_deduplicates_and_follows_dates(self):
         self.save('activities',self.activity())
         self.save('activities',self.activity(destination='另一进修事项'))

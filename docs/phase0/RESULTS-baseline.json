@@ -1,0 +1,48 @@
+{
+  "test_*.py": {
+    "tests": 99,
+    "failures": [],
+    "errors": [],
+    "expectedFailures": [],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "browser*.py": {
+    "tests": 123,
+    "failures": [
+      [
+        "browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_dashboard_headers.py\", line 79, in test_responsive_header_geometry_and_synthetic_screenshots\n    self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')\nAssertionError: 'rgb(15, 23, 42)' != 'rgb(37, 99, 235)'\n- rgb(15, 23, 42)\n+ rgb(37, 99, 235)\n\n"
+      ],
+      [
+        "browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_summary_cards.py\", line 87, in test_five_width_screenshots_and_footer_alignment\n    DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots(self)\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_dashboard_headers.py\", line 79, in test_responsive_header_geometry_and_synthetic_screenshots\n    self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(37, 99, 235)')\nAssertionError: 'rgb(15, 23, 42)' != 'rgb(37, 99, 235)'\n- rgb(15, 23, 42)\n+ rgb(37, 99, 235)\n\n"
+      ],
+      [
+        "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 193, in test_cockpit_fixed_cards_with_25_departments_and_filter\n    self.assertLessEqual(max(heights),320)\nAssertionError: 493 not less than or equal to 320\n"
+      ],
+      [
+        "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 63, in test_cockpit_visual_match_layout_and_navigation\n    expect(self.page.locator('#nav a')).to_have_count(6)\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\sync_api\\_generated.py\", line 15216, in to_have_count\n    self._sync(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_sync_base.py\", line 111, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 465, in to_have_count\n    await self._expect_impl(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 128, in _expect_impl\n    _record_soft_or_raise(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 60, in _record_soft_or_raise\n    raise error\nAssertionError: Locator expected to have count '6'\nActual value: 7 \nCall log:\n  - Expect \"to_have_count\" locator(\"#nav a\") with timeout 5000ms\n  - waiting for locator(\"#nav a\")\n    14 × locator resolved to 7 elements\n       - unexpected value \"7\"\n\n"
+      ],
+      [
+        "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 1108, in test_top_navigation_and_account_menu_work_on_desktop_and_mobile\n    expect(self.page.locator('.app-header #nav a')).to_have_count(6)\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\sync_api\\_generated.py\", line 15216, in to_have_count\n    self._sync(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_sync_base.py\", line 111, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 465, in to_have_count\n    await self._expect_impl(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 128, in _expect_impl\n    _record_soft_or_raise(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 60, in _record_soft_or_raise\n    raise error\nAssertionError: Locator expected to have count '6'\nActual value: 7 \nCall log:\n  - Expect \"to_have_count\" locator(\".app-header #nav a\") with timeout 5000ms\n  - waiting for locator(\".app-header #nav a\")\n    14 × locator resolved to 7 elements\n       - unexpected value \"7\"\n\n"
+      ]
+    ],
+    "errors": [],
+    "expectedFailures": [],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "node": {
+    "exitCode": 0
+  },
+  "smoke": {
+    "exitCode": 0
+  },
+  "timezone": "+08:00",
+  "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+  "note": "Initial file: URI guard error corrected in test harness; all 99 backend tests rerun successfully."
+}

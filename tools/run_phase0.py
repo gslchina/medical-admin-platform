@@ -1,0 +1,502 @@
+"""Offline Phase 0 entry point. Never uses an existing application data directory."""
+from __future__ import annotations
+import argparse
+import importlib
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+import urllib.parse
+import urllib.request
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORT = ROOT / 'tools/.cache/phase0'
+sys.path[:0] = [str(ROOT), str(ROOT/'tests'), str(ROOT/'tools')]
+
+def install_guard(folder):
+    """CPython audit hook blocks SQLite and private-file access outside sandbox."""
+    allowed = Path(folder).resolve()
+    def audit(event, args):
+        if event not in ('open', 'sqlite3.connect') or not args:
+            return
+        raw = args[0]
+        if isinstance(raw, int) or raw in (':memory:', ''):
+            return
+        if not isinstance(raw, (str, bytes, os.PathLike)):
+            return
+        raw = os.fsdecode(raw)
+        if event == 'sqlite3.connect' and raw.startswith('file:'):
+            raw = urllib.request.url2pathname(urllib.parse.unquote(urllib.parse.urlsplit(raw).path))
+        path = Path(raw).resolve()
+        sensitive = (event == 'sqlite3.connect' or path.name == 'auth.json'
+                     or '.sqlite3' in path.name or path.suffix == '.db' or 'backups' in path.parts
+                     or (path.is_relative_to(ROOT) and 'data' in path.relative_to(ROOT).parts))
+        if sensitive and not path.is_relative_to(allowed):
+            raise RuntimeError('Phase0 safety guard: private path outside temporary sandbox')
+    sys.addaudithook(audit)
+
+def collect(pattern):
+    suite = unittest.TestSuite()
+    loader = unittest.TestLoader()
+    seen = set()
+    for file in sorted((ROOT/'tests').glob(pattern)):
+        if file.name == 'browser_smoke.py':
+            continue  # executable script, run once separately
+        module = importlib.import_module(file.stem)
+        for obj in vars(module).values():
+            if (isinstance(obj, type) and issubclass(obj, unittest.TestCase)
+                    and obj.__module__ == module.__name__):
+                for test in loader.loadTestsFromTestCase(obj):
+                    if test.id() not in seen:
+                        seen.add(test.id()); suite.addTest(test)
+    return suite
+
+class TrackingResult(unittest.TextTestResult):
+    diagnostics = None
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.executed = set()
+    def startTest(self, test):
+        self.executed.add(test.id())
+        super().startTest(test)
+    def addError(self, test, err):
+        super().addError(test, err)
+        if self.diagnostics: self.diagnostics.capture(test, err, 'error')
+    def addFailure(self, test, err):
+        super().addFailure(test, err)
+        if self.diagnostics: self.diagnostics.capture(test, err, 'failure')
+
+def classify(results, registry, full_run):
+    known = registry['knownFailures']
+    expected = registry['expectedFailures']
+    registered = set(known) | set(expected)
+    rows = [v for v in results.values() if isinstance(v, dict)]
+    failures = {t for v in rows for t, _ in v.get('failures', [])}
+    errors = {t for v in rows for t, _ in v.get('errors', [])}
+    expected_failed = {t for v in rows for t in v.get('expectedFailures', [])}
+    unexpected = {t for v in rows for t in v.get('unexpectedSuccesses', [])}
+    executed = {t for v in rows for t in v.get('executed', [])}
+    skipped = {t for v in rows for t, _ in v.get('skipped', [])}
+    missing = (registered - executed) | (registered & skipped) if full_run else set()
+    unexpected.update((registered & executed) - failures - errors - expected_failed - skipped)
+    unregistered = (failures - set(known)) | errors | (expected_failed - set(expected))
+    classification = dict(knownFailures={t: known[t] for t in sorted(failures & set(known))},
+        expectedFailures=sorted(expected_failed & set(expected)),
+        unregisteredFailures=sorted(unregistered), unexpectedSuccesses=sorted(unexpected),
+        missingRegisteredTests=sorted(missing))
+    exit_code = int(bool(unregistered or unexpected or missing) or any(
+        v.get('exitCode', 0) or v.get('pageErrors') or v.get('blocked') for v in rows))
+    return classification, exit_code
+
+
+B03_FIRST = '39f11061bc1dd710327463529add9732b160422c'
+B03_HANDOFF = '7dad6b777445de0aa615119b26198986f310495b'
+B03_BASE = '955102a8b74ee487dea902f98980b5e09b899d70'
+B03_BLOCK_SHA256 = '28bb2d63489312eae7e6a7ebc0c4db92335ec7fc026c7612d1c07569b53c4a94'
+B03_HISTORY_BLOBS = {
+    'tests/browser_contacts_v2.py': 'd1f5b2bdfafc08f09da207f70dad1c5a8172fbae',
+    'tests/test_css_colors.py': '46d21e222586b2cbc2d47e639d8c02708661ce2a',
+    'tests/test_phase2_package.py': '9b1d183b832ffbe2c4abb8237f0315a790f43a3b',
+    'tests/test_phase2_scope.py': 'd4ab9dfc82e2c2f86945b2f18c7548702f02538e',
+}
+APPROVED_TEST_REGISTRY = 'docs/phase0/APPROVED_TEST_CHANGES.json'
+WORKFLOW_TEST = 'tests/browser_workflow.py'
+WORKFLOW_COMPATIBILITY_SHA256 = '8f0b55a5da6e40ba984c8c4ed56ef11d25bf6b4e375c068189f28688933ec54e'
+OFFICE_TEST_APPROVALS = {
+    'tests/browser_office.py': (
+        'ecd3beb849fea9a8f7a5cc4957a392b9d71b4bd6d860f95dcda5e214e7d36a9a',
+        (
+            'aa2a4215c4f14de4721ef2c57f3e7f81d0a502af',
+        ),
+    ),
+    'tests/browser_1c_office_selectors.py': (
+        '36c817017ccca95ea33cf64bde9906ec48cd1d12b4238182813455227c5de4c9',
+        (
+            'aa2a4215c4f14de4721ef2c57f3e7f81d0a502af',
+            'e2ccb17f9299a1254fb4eb6054c2cbca01de8d3b',
+        ),
+    ),
+    'tests/browser_phase0_formulas.py': (
+        '5cb32d32c3a694371c439af1a559a5d7d51b7db5e89556b4e8828d1bf94e66b4',
+        (
+            'aa2a4215c4f14de4721ef2c57f3e7f81d0a502af',
+            '3499b30a95e6b49ef9590da5594ee22cef4f7c37',
+            'f1abed91546ca2a34a13b030311c68a20abe6d66',
+        ),
+    ),
+    'tests/browser_1b_idle_session.py': (
+        'df6a0c71f407ead9cceb23b9b7dbb691b4c512a6f5f2ab89764c95d0a6e61cac',
+        (
+            '39ff3f2402c5175a3140a07f4f19c312c3752470',
+            'd344e5eca2ab3e49deb675355822e28612820bc2',
+        ),
+    ),
+    'tests/browser_csp_tour.py': (
+        'dbe5d62b034cf3ecf8a0eeda740160686a2a91e53115a7968af44d11bb9cd648',
+        (),
+    ),
+    'tests/phase0_known_differences.json': (
+        '6c2dbbbd22090382f26d3ea8e4e05007c842be3e629d3329a9f5d7fa69f65014',
+        (
+            '3499b30a95e6b49ef9590da5594ee22cef4f7c37',
+            'f1abed91546ca2a34a13b030311c68a20abe6d66',
+        ),
+    ),
+    'tests/browser_attachments.py': (
+        '1b71de32ff4be585c3a0d77352acd9fb0000191c6cccb1124f1cf1c94f279e3f',
+        (),
+    ),
+    'tests/test_attachments.py': (
+        'e60821a3763697d7349bdb7d8d590e7c5dbd8ef50126c2276e583a80752e9358',
+        (),
+    ),
+    'tests/test_office.py': (
+        '782234c7b6706d6ec6cae3a98e243c5782f17e589fc5b3c4038bbbd291274b18',
+        (),
+    ),
+}
+
+
+def git_blob(ref, path):
+    return subprocess.check_output(['git', 'cat-file', 'blob', f'{ref}:{path}'],
+                                   cwd=ROOT, stderr=subprocess.PIPE)
+
+
+def verify_reviewed_test_update(git, path, base, digest, *, prior_history=()):
+    """Lock one reviewed transition without losing the earlier path history."""
+    import hashlib
+
+    history = git('log', '--full-history', '--format=%H', base + '..HEAD', '--', path).stdout.splitlines()
+    if len(history) != len(prior_history) + 1 or tuple(history[1:]) != prior_history:
+        raise AssertionError('Frozen test update history differs from the reviewed transition: ' + path)
+    updated = history[0]
+    parents = git('rev-list', '--parents', '-n', '1', updated).stdout.split()
+    if len(parents) != 2 or git('merge-base', base, updated).stdout.strip() != base:
+        raise AssertionError('Frozen test update history has an invalid ancestor: ' + path)
+    if (git('diff', '--name-only', 'HEAD', '--', path).stdout.strip()
+            or git('diff', '--cached', '--name-only', 'HEAD', '--', path).stdout.strip()):
+        raise AssertionError('Frozen reviewed test bytes changed in index or working tree: ' + path)
+    if not git('ls-tree', 'HEAD', '--', path).stdout.startswith('100644 blob '):
+        raise AssertionError('Frozen reviewed test file mode changed: ' + path)
+    approved_blob = git_blob(updated, path)
+    if git_blob('HEAD', path) != approved_blob or git_blob('', path) != approved_blob:
+        raise AssertionError('Frozen reviewed test bytes changed in committed content or index: ' + path)
+    approved_bytes = approved_blob.replace(b'\n', b'\r\n')
+    if hashlib.sha256(approved_bytes).hexdigest() != digest:
+        raise AssertionError('Reviewed test SHA-256 mismatch: ' + path)
+    target = ROOT / path
+    if (target.is_symlink() or not target.resolve().is_relative_to(ROOT) or not target.is_file()
+            or target.read_bytes() != approved_bytes):
+        raise AssertionError('Frozen raw working-tree bytes changed: ' + path)
+    return updated
+
+
+def verify_cockpit_compatibility(git):
+    import hashlib
+
+    original = git_blob(B03_BASE, WORKFLOW_TEST)
+    workflow_commit = verify_reviewed_test_update(git, WORKFLOW_TEST, B03_BASE,
+                                                  WORKFLOW_COMPATIBILITY_SHA256)
+    revised = git_blob(workflow_commit, WORKFLOW_TEST).splitlines(keepends=True)
+    original_lines = original.splitlines(keepends=True)
+    if revised[:47] != original_lines[:47] or revised[48:] != original_lines[48:]:
+        raise AssertionError('Reviewed cockpit compatibility change extends outside line 48')
+
+    registry = git_blob(B03_BASE, APPROVED_TEST_REGISTRY)
+    original_sha = hashlib.sha256(original.replace(b'\n', b'\r\n')).hexdigest().encode('ascii')
+    if registry.count(original_sha) != 1:
+        raise AssertionError('Frozen test approval registry has no unique workflow SHA-256')
+    expected_registry = registry.replace(original_sha, WORKFLOW_COMPATIBILITY_SHA256.encode('ascii'))
+    registry_sha = hashlib.sha256(expected_registry.replace(b'\n', b'\r\n')).hexdigest()
+    registry_commit = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE, registry_sha)
+    if registry_commit != workflow_commit:
+        raise AssertionError('Reviewed cockpit assertion and its registry must share one commit')
+
+
+def verify_b03_protection(oldtests, *, reviewed_late_paths=()):
+    import hashlib
+    registry = APPROVED_TEST_REGISTRY
+    workflow = WORKFLOW_TEST
+
+    def git_bytes(*args):
+        return subprocess.check_output(['git', *args], cwd=ROOT, stderr=subprocess.PIPE)
+
+    def blob(ref, path):
+        return git_bytes('cat-file', 'blob', ref + ':' + path)
+
+    for older, newer in ((B03_FIRST, B03_HANDOFF), (B03_HANDOFF, B03_BASE), (B03_BASE, 'HEAD')):
+        try:
+            git_bytes('merge-base', '--is-ancestor', older, newer)
+        except subprocess.CalledProcessError as error:
+            raise AssertionError(f'Missing base or invalid ancestor chain: {older} -> {newer}') from error
+
+    changes = git_bytes('diff', '--no-renames', '--name-status', B03_FIRST, B03_HANDOFF, '--', 'tests/').decode('utf-8').splitlines()
+    if sorted(changes) != sorted('A\t' + path for path in B03_HISTORY_BLOBS):
+        raise AssertionError('Expected exactly four additions in historical tests: ' + repr(changes))
+    for path, expected in B03_HISTORY_BLOBS.items():
+        if git_bytes('rev-parse', B03_HANDOFF + ':' + path).decode('ascii').strip() != expected:
+            raise AssertionError('Unexpected historical blob: ' + path)
+
+    for path in (workflow, registry):
+        for ref in (B03_FIRST, B03_HANDOFF, B03_BASE):
+            if not git_bytes('ls-tree', ref, '--', path).startswith(b'100644 blob '):
+                raise AssertionError('Invalid B03 file mode: ' + path)
+    if git_bytes('diff', '--name-status', B03_HANDOFF, B03_BASE, '--', 'tests/').decode('utf-8').splitlines() != ['M\t' + workflow]:
+        raise AssertionError('Changed test paths outside B03')
+    before = blob(B03_HANDOFF, workflow).splitlines(keepends=True)
+    after = blob(B03_BASE, workflow)
+    prefix, suffix = b''.join(before[:191]), b''.join(before[194:])
+    if not suffix or not after.startswith(prefix) or not after.endswith(b'\n' + suffix):
+        raise AssertionError('Changed test bytes outside B03')
+    if hashlib.sha256(after[len(prefix):-len(suffix)]).hexdigest() != B03_BLOCK_SHA256:
+        raise AssertionError('Unreviewed B03 assertion bytes')
+
+    original, updated = blob(B03_FIRST, registry), blob(B03_BASE, registry)
+    entries = json.loads(original.decode('utf-8'))['files']
+    old_hash, = [entry['sha256'].encode('ascii') for entry in entries if entry['path'] == workflow]
+    new_hash = hashlib.sha256(after.replace(b'\n', b'\r\n')).hexdigest().encode('ascii')
+    if old_hash == new_hash or original.count(old_hash) != 1 or original.replace(old_hash, new_hash) != updated:
+        raise AssertionError('Expected only the B03 raw-byte SHA-256 in the approval registry to change')
+
+    frozen = sorted({registry, workflow, *oldtests, *B03_HISTORY_BLOBS} - set(reviewed_late_paths))
+    if (git_bytes('log', '--full-history', '--format=%H', B03_BASE + '..HEAD', '--', *frozen)
+            or git_bytes('diff', '--name-only', B03_BASE, '--', *frozen)
+            or git_bytes('diff', '--cached', '--name-only', B03_BASE, '--', *frozen)):
+        raise AssertionError('Frozen registry or locked test changed after B03')
+    for path in sorted({registry, workflow, *B03_HISTORY_BLOBS} - set(reviewed_late_paths)):
+        target = ROOT / path
+        if target.is_symlink() or not target.is_file() or target.read_bytes() != blob(B03_BASE, path).replace(b'\n', b'\r\n'):
+            raise AssertionError('Frozen raw working-tree bytes changed: ' + path)
+
+
+PHASE2_END = 'd51f709f04fcc8cef93e04bddd088e9c731ad978'
+PHASE1C_BASE = 'a4682e577219b5193600f5563e71f2c6841bc774'
+PHASE2_SOURCE = {'medical_admin/server.py', 'medical_admin/attachments.py', 'medical_admin/static/app.js', 'medical_admin/static/office.js',
+        'medical_admin/static/style.css', 'medical_admin/static/index.html',
+        'medical_admin/static/contacts.js', 'medical_admin/static/contacts.css',
+        'medical_admin/static/styleguide.html', 'medical_admin/static/styleguide.js',
+        'medical_admin/static/styleguide.css'}
+PHASE1C_SOURCE = PHASE2_SOURCE | {
+    'medical_admin/db.py', 'medical_admin/schema.py', 'medical_admin/office.py',
+    'medical_admin/excel.py', 'medical_admin/metrics.py', 'medical_admin/migrations.py',
+    'medical_admin/static/office.css',
+}
+
+
+def verify_source_scope(git):
+    for older, newer in ((PHASE2_END, PHASE1C_BASE), (PHASE1C_BASE, 'HEAD')):
+        if git('merge-base', older, newer).stdout.strip() != older:
+            raise AssertionError(f'Invalid source-scope ancestor chain: {older} -> {newer}')
+
+    def check(paths, allowed, where):
+        outside = set(paths) - allowed
+        if outside:
+            raise AssertionError(f'Outside approved source scope at {where}: {sorted(outside)}')
+
+    # A side branch forked before the boundary does not acquire 1C permissions
+    # merely by being merged later. Inspect each commit, including merge diffs.
+    later = set(git('rev-list', '--ancestry-path', PHASE1C_BASE+'..HEAD').stdout.splitlines())
+    history = git('log', '--full-history', '--diff-merges=separate', '--no-renames',
+                  '--name-only', '--format=@%H', 'baseline-before-overhaul..HEAD',
+                  '--', 'medical_admin/').stdout
+    changed = set()
+    commit = None
+    for line in history.splitlines():
+        if line.startswith('@'):
+            commit = line[1:]
+        elif line:
+            check([line], PHASE1C_SOURCE if commit in later else PHASE2_SOURCE, commit)
+            changed.add(line)
+
+    # Paths with the same blob at the boundary and HEAD retain the old
+    # cumulative diff exactly. The commit walk above also sees reverted edits.
+    post = git('diff', '--no-renames', '--name-only', PHASE1C_BASE, 'HEAD',
+               '--', 'medical_admin/').stdout.splitlines()
+    exclusions = [':(exclude,literal)' + path for path in post]
+    historical = git('diff', 'baseline-before-overhaul..HEAD', '--no-renames', '--name-only',
+                     '--', 'medical_admin/', *exclusions).stdout.splitlines()
+    check(historical, PHASE2_SOURCE, PHASE1C_BASE)
+
+    for scope in ((), ('--cached',)):
+        paths = git('diff', *scope, '--no-renames', '--name-only', '--', 'medical_admin/').stdout.splitlines()
+        check(paths, PHASE1C_SOURCE, 'working tree or index')
+        changed.update(paths)
+    return changed
+
+
+def phase1_protection():
+    """Check source scope, frozen test history and private-data isolation."""
+    import hashlib
+    from check_phase0 import git, approved_test_changes
+    changed = verify_source_scope(git)
+    protection_tool = 'tools/check_phase0.py'
+    if (git('diff', '6aef540', '--name-only', '--', protection_tool).stdout.strip()
+            or git('diff', '--cached', '--name-only', 'HEAD', '--', protection_tool).stdout.strip()):
+        raise AssertionError('Frozen protection tool changed: ' + protection_tool)
+    private = ['data/medical.sqlite3','medical.sqlite3','medical.sqlite3-wal','medical.sqlite3-shm',
+        'backups/placeholder.txt','nested/backups/placeholder.txt','auth.json','.env.local','sample.log']
+    public = ['docs/phase0/screenshots/overview-1920.png','docs/phase0/screenshots/manifest.json',
+        'tools/run_phase0.py','tools/make_fixture_db.py']
+    checks = {}
+    for path in private+public:
+        result=git('check-ignore','-v','--no-index','--',path)
+        if (result.returncode == 0) != (path in private):
+            raise AssertionError('Unexpected ignore rule: '+path)
+        checks[path] = result.stdout.strip()
+    for name in git('ls-files','-z').stdout.split('\0'):
+        if not name: continue
+        path=Path(name)
+        if (path.name=='auth.json' or '.sqlite3' in path.name or path.suffix in ('.db','.sqlite')
+            or 'backups' in path.parts or path.parts[0]=='data'):
+            raise AssertionError('Private data tracked: '+name)
+    oldtests=git('ls-tree','-r','--name-only','baseline-before-overhaul','tests/').stdout.splitlines()
+    verify_cockpit_compatibility(git)
+    office_digests = {}
+    for path, (digest, prior_history) in OFFICE_TEST_APPROVALS.items():
+        verify_reviewed_test_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
+        office_digests[path] = digest
+    verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, WORKFLOW_TEST, *office_digests))
+    # The legacy registry still accepts exactly its original two paths. Each
+    # later approved office path has already passed the independent byte lock.
+    approved, tests_changed = approved_test_changes([path for path in oldtests if path not in office_digests])
+    approved.update(office_digests)
+    tests_changed = sorted(set(tests_changed) | (set(oldtests) & office_digests.keys()))
+    output=ROOT/'docs/phase0/screenshots'
+    manifest=json.loads((output/'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['timezone']=='+08:00' and len(manifest['files'])==40
+    for width in (1920,1440,1280,1024):
+        assert sum(x['viewport']['width']==width for x in manifest['files'])==10
+    for item in manifest['files']:
+        assert item['timezone']=='+08:00' and item['dateOffsetMinutes']==-480
+        if item['retained']:
+            raw=(output/item['file']).read_bytes()
+            assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
+    return dict(mode='phase1A-phase2-phase1C-source-scope',allowedSourceFiles=sorted(PHASE1C_SOURCE),
+        changedSourceFiles=sorted(changed), businessDiff=git('diff','--stat','baseline-before-overhaul..HEAD','--','medical_admin/').stdout,
+        approvedTestChanges=approved,changedExistingTests=tests_changed,ignoreChecks=checks,
+        trackedPrivatePaths=[],screenshots=40,timezone='+08:00')
+
+
+def main():
+    global REPORT
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--suite', choices=['existing','golden','all'], default='all')
+    parser.add_argument('--skip-screenshots', action='store_true')
+    parser.add_argument('--smoke-only', action='store_true')
+    parser.add_argument('--part', choices=['all','backend','browser'], default='all')
+    parser.add_argument('--match', help='Optional test ID substring for focused verification')
+    parser.add_argument('--update-baseline', action='store_true', help='Explicitly replace committed phase0 outputs')
+    args = parser.parse_args()
+    REPORT = ROOT / ('docs/phase0' if args.update_baseline else 'tools/.cache/phase0')
+    REPORT.mkdir(parents=True, exist_ok=True)
+    os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+    os.environ['TZ'] = 'Asia/Shanghai'
+    os.environ.setdefault('CHROMIUM_PATH', r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+    from phase0_diagnostics import Diagnostics
+    registry=json.loads((ROOT/'tests/phase0_known_differences.json').read_text(encoding='utf-8'))
+    from csp_audit import CSPAudit
+    csp_audit = CSPAudit()
+    diagnostics = Diagnostics(registry)
+    TrackingResult.diagnostics = diagnostics
+    results = {}
+    with tempfile.TemporaryDirectory(prefix='medical-phase0-') as sandbox:
+        os.environ['TMP'] = os.environ['TEMP'] = sandbox
+        tempfile.tempdir = sandbox
+        install_guard(sandbox)
+        from playwright.sync_api import Browser, Page, Locator
+        original_context = Browser.new_context
+        def context(browser, *a, **kw):
+            kw['timezone_id'] = 'Asia/Shanghai'
+            return csp_audit.attach(original_context(browser, *a, **kw))
+        def screenshot_wrapper(original):
+            def screenshot(obj, *a, **kw):
+                if kw.get('path'):
+                    kw['path'] = str(Path(sandbox)/Path(kw['path']).name)
+                return original(obj, *a, **kw)
+            return screenshot
+        with diagnostics.timing(), patch.object(Browser, 'new_context', context), \
+             patch.object(Page, 'screenshot', screenshot_wrapper(Page.screenshot)), \
+             patch.object(Locator, 'screenshot', screenshot_wrapper(Locator.screenshot)):
+            if args.smoke_only:
+                import medical_admin.server
+                from phase0_support import offset_clock
+                original_popen=subprocess.Popen
+                def spawn(command,*a,**kw):
+                    if isinstance(command,list) and command[1:3]==['-m','medical_admin.server']:
+                        command=[command[0],'-B',str(ROOT/'tools/phase0_server.py')]+command[3:]
+                    return original_popen(command,*a,**kw)
+                with offset_clock(),patch.object(subprocess,'Popen',spawn):
+                    runpy.run_path(str(ROOT/'tests/browser_smoke.py'), run_name='__main__')
+                return 0
+            patterns = []
+            if args.suite in ('existing','all'):
+                patterns += ['test_*.py','browser*.py']
+            else:
+                patterns += ['test_phase0*.py','browser_phase0*.py']
+            if args.part != 'all':
+                patterns = [p for p in patterns if p.startswith('test_') == (args.part == 'backend')]
+            for pattern in patterns:
+                suite = collect(pattern)
+                if args.suite == 'existing':
+                    suite = unittest.TestSuite(t for t in suite if 'phase0' not in t.__class__.__module__)
+                if args.match:
+                    suite = unittest.TestSuite(t for t in suite if args.match in t.id())
+                with (REPORT/(pattern.replace('*','all')+'.log')).open('w', encoding='utf-8') as log:
+                    from phase0_support import offset_clock
+                    with offset_clock():
+                        result = unittest.TextTestRunner(stream=log, verbosity=2, resultclass=TrackingResult).run(suite)
+                results[pattern] = dict(tests=result.testsRun, executed=sorted(result.executed), failures=[(t.id(),s) for t,s in result.failures],
+                    errors=[(t.id(),s) for t,s in result.errors],
+                    expectedFailures=[t.id() for t,s in result.expectedFailures],
+                    unexpectedSuccesses=[t.id() for t in result.unexpectedSuccesses],
+                    skipped=[(t.id(),s) for t,s in result.skipped])
+                passed=result.testsRun-len(result.failures)-len(result.errors)-len(result.expectedFailures)-len(result.unexpectedSuccesses)-len(result.skipped)
+                print(pattern, 'tests', result.testsRun, 'passed', passed, 'failures', len(result.failures),
+                      'errors', len(result.errors), 'knownExpected', len(result.expectedFailures),
+                      'unexpectedSuccesses',len(result.unexpectedSuccesses), flush=True)
+            with offset_clock():
+                diagnostics.finish(REPORT)
+            if args.suite in ('existing','all') and args.part == 'all':
+                for name, command in [('node',['node','--test','tests/search.test.js']),
+                                      ('smoke',[sys.executable,'-B',__file__,'--smoke-only'])]:
+                    proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+                    (REPORT/(name+'.log')).write_text(proc.stdout+proc.stderr, encoding='utf-8')
+                    results[name] = dict(exitCode=proc.returncode)
+                    print(name, proc.returncode, flush=True)
+        if args.suite == 'all' and not args.skip_screenshots:
+            if not (ROOT/'tools/capture_phase0.py').exists():
+                results['screenshots'] = dict(blocked='T5 not implemented yet')
+            else:
+                from capture_phase0 import capture
+                results['screenshots'] = capture(Path(sandbox)/'visual', output=REPORT/'screenshots')
+        if args.suite == 'all' and args.part == 'all':
+            from check_phase0 import check
+            results['protection'] = phase1_protection()
+        results['csp'] = csp_audit.write(REPORT)
+    results['timezone'] = '+08:00'
+    results['clockPolicy'] = 'legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00'
+    registry=json.loads((ROOT/'tests/phase0_known_differences.json').read_text(encoding='utf-8'))
+    classification, exit_code = classify(results, registry,
+        args.suite == 'all' and args.part == 'all' and not args.match)
+    results['classification'] = classification
+    print('SUMMARY failures:',len(classification['unregisteredFailures']),
+          'known differences:',len(classification['knownFailures'])+len(classification['expectedFailures']),
+          'unexpected successes:',len(classification['unexpectedSuccesses']),
+          'missing registered tests:',len(classification['missingRegisteredTests']),flush=True)
+    if classification['unexpectedSuccesses']:
+        print('意外通过，需复核:', ', '.join(classification['unexpectedSuccesses']),flush=True)
+    if classification['missingRegisteredTests']:
+        print('核验缺失:', ', '.join(classification['missingRegisteredTests']),flush=True)
+    suffix = '' if args.part == 'all' else '-'+args.part
+    if args.match:suffix+='-matched'
+    (REPORT/('RESULTS-'+args.suite+suffix+'.json')).write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
+    return exit_code
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

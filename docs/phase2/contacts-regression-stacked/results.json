@@ -1,0 +1,47 @@
+[
+  {
+    "test": "test_functional_departments_directory_and_contact_scope",
+    "exitCode": 0,
+    "seconds": 9.625
+  },
+  {
+    "test": "test_cockpit_visual_match_layout_and_navigation",
+    "exitCode": 0,
+    "seconds": 9.375
+  },
+  {
+    "test": "test_cockpit_illustration_fills_right_column_and_keeps_contact_dialog",
+    "exitCode": 0,
+    "seconds": 8.453
+  },
+  {
+    "test": "test_cockpit_keyboard_sort_and_copy_feedback_inside_dialog",
+    "exitCode": 0,
+    "seconds": 8.656
+  },
+  {
+    "test": "test_cockpit_charts_switch_select_and_keep_both_searches",
+    "exitCode": 0,
+    "seconds": 8.547
+  },
+  {
+    "test": "test_cockpit_parent_scope_history_and_zero_mobile",
+    "exitCode": 0,
+    "seconds": 8.797
+  },
+  {
+    "test": "test_rehired_status_totals_filters_and_contacts",
+    "exitCode": 0,
+    "seconds": 9.375
+  },
+  {
+    "test": "test_medical_blue_theme_and_mobile_controls",
+    "exitCode": 0,
+    "seconds": 8.547
+  },
+  {
+    "test": "test_medical_blue_phone_display_preserves_text",
+    "exitCode": 1,
+    "seconds": 8.172
+  }
+]

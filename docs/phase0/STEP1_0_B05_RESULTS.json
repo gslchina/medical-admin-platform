@@ -1,0 +1,17 @@
+{
+  "browser*.py": {
+    "tests": 1,
+    "failures": [],
+    "errors": [],
+    "expectedFailures": [],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "timezone": "+08:00",
+  "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+  "classification": {
+    "knownFailures": {},
+    "unregisteredFailures": [],
+    "previouslyFailingNowPassed": []
+  }
+}

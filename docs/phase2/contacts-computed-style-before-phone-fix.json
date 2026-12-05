@@ -1,0 +1,210 @@
+{
+  "baseline": {
+    ".phone": {
+      "present": true,
+      "text": "00123456789",
+      "styles": {
+        "font-size": "18px",
+        "font-weight": "600",
+        "line-height": "21.6px",
+        "display": "inline",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "姓名": {
+      "present": true,
+      "text": "同一合成联系人",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "500",
+        "line-height": "22.4px",
+        "display": "inline-block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "科室入口": {
+      "present": true,
+      "text": "合成职能科",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "500",
+        "line-height": "22.4px",
+        "display": "inline-block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "类别": {
+      "present": true,
+      "text": "公用",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "400",
+        "line-height": "22.4px",
+        "display": "table-cell",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "短号/分机号码": {
+      "present": true,
+      "text": "0012",
+      "styles": {
+        "font-size": "18px",
+        "font-weight": "600",
+        "line-height": "21.6px",
+        "display": "inline",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "分机标签": {
+      "present": false
+    },
+    "列表备注": {
+      "present": false
+    },
+    "列表复制按钮": {
+      "present": false
+    },
+    "详情备注": {
+      "present": true,
+      "text": "同一份合成备注",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "400",
+        "line-height": "22.4px",
+        "display": "block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    }
+  },
+  "new": {
+    ".phone": {
+      "present": true,
+      "text": "00123456789",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "600",
+        "line-height": "16.8px",
+        "display": "block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "姓名": {
+      "present": true,
+      "text": "同一合成联系人",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "500",
+        "line-height": "22.4px",
+        "display": "inline-block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "科室入口": {
+      "present": true,
+      "text": "合成职能科",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "500",
+        "line-height": "22.4px",
+        "display": "inline-block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "类别": {
+      "present": true,
+      "text": "公用",
+      "styles": {
+        "font-size": "12px",
+        "font-weight": "400",
+        "line-height": "18px",
+        "display": "block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "短号/分机号码": {
+      "present": true,
+      "text": "0012",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "600",
+        "line-height": "16.8px",
+        "display": "block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "分机标签": {
+      "present": true,
+      "text": "分机",
+      "styles": {
+        "font-size": "12px",
+        "font-weight": "400",
+        "line-height": "18px",
+        "display": "block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "列表备注": {
+      "present": true,
+      "text": "同一份合成备注",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "400",
+        "line-height": "22.4px",
+        "display": "table-cell",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "列表复制按钮": {
+      "present": true,
+      "text": "00123456789",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "600",
+        "line-height": "16.8px",
+        "display": "block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    },
+    "详情备注": {
+      "present": true,
+      "text": "同一份合成备注",
+      "styles": {
+        "font-size": "14px",
+        "font-weight": "400",
+        "line-height": "22.4px",
+        "display": "block",
+        "visibility": "visible",
+        "text-align": "start",
+        "font-variant-numeric": "lining-nums tabular-nums"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:47:19.150452+00:00", "local": "2026-11-18T08:47:19.150452+08:00"}
+test_import_backdrop_preserves_selection_and_blocks_during_request (browser_workflow.WorkflowBrowser.test_import_backdrop_preserves_selection_and_blocks_during_request) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.247s
+
+OK

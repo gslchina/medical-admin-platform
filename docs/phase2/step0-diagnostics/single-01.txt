@@ -1,0 +1,17 @@
+test_backdrop_saving_keeps_confirmation_open (browser_workflow.WorkflowBrowser.test_backdrop_saving_keeps_confirmation_open) ... FAIL
+
+======================================================================
+FAIL: test_backdrop_saving_keeps_confirmation_open (browser_workflow.WorkflowBrowser.test_backdrop_saving_keeps_confirmation_open)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\create\medical-admin-platform\tests\browser_workflow.py", line 745, in test_backdrop_saving_keeps_confirmation_open
+    self.assertEqual(self.record()['phone'],'保存中不可退出')
+AssertionError: '新号码' != '保存中不可退出'
+- 新号码
++ 保存中不可退出
+
+
+----------------------------------------------------------------------
+Ran 1 test in 5.271s
+
+FAILED (failures=1)

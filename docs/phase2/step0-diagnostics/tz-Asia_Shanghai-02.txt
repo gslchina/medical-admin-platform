@@ -1,0 +1,10 @@
+ENVIRONMENT {"group": "Asia/Shanghai", "windowsTimezone": "China Standard Time", "python": {"dateToday": "2026-11-18", "datetimeNow": "2026-11-18 00:04:54.958625", "datetimeUtcnow": "2026-11-18 00:04:54.958625", "timeTimezone": 0, "timeTzname": ["中国标准时间", "中国夏令时"], "TZ": "Asia/Shanghai", "utc": "2026-11-18T00:04:54.958625+00:00", "processLocal": "2026-11-18T00:04:54.958625+00:00", "shanghaiLocal": "2026-11-18T08:04:54.958625+08:00"}}
+BEFORE_TEST {"selfNow": "2026-11-18", "serverToday": "2026-11-18", "python": {"dateToday": "2026-11-18", "datetimeNow": "2026-11-18 00:05:00.259674", "datetimeUtcnow": "2026-11-18 00:05:00.259674", "timeTimezone": 0, "timeTzname": ["中国标准时间", "中国夏令时"], "TZ": "Asia/Shanghai", "utc": "2026-11-18T00:05:00.259674+00:00", "processLocal": "2026-11-18T00:05:00.259674+00:00", "shanghaiLocal": "2026-11-18T08:05:00.259674+08:00"}, "browser": {"toString": "Wed Nov 18 2026 08:05:00 GMT+0800 (中国标准时间)", "zone": "Asia/Shanghai", "localDate": "2026-11-18", "offset": -480, "utc": "2026-11-18T00:05:00.299Z"}}
+OUTCOME {"result": "PASS", "selfNow": "2026-11-18", "serverToday": "2026-11-18", "effective": "2026-11-18", "latestPhone": "保存中不可退出", "snapshotPhone": "保存中不可退出", "python": {"dateToday": "2026-11-18", "datetimeNow": "2026-11-18 00:05:00.711483", "datetimeUtcnow": "2026-11-18 00:05:00.711483", "timeTimezone": 0, "timeTzname": ["中国标准时间", "中国夏令时"], "TZ": "Asia/Shanghai", "utc": "2026-11-18T00:05:00.711483+00:00", "processLocal": "2026-11-18T00:05:00.711483+00:00", "shanghaiLocal": "2026-11-18T08:05:00.711483+08:00"}, "browser": {"toString": "Wed Nov 18 2026 08:05:00 GMT+0800 (中国标准时间)", "zone": "Asia/Shanghai", "localDate": "2026-11-18", "effective": "2026-11-18", "utc": "2026-11-18T00:05:00.714Z"}}
+
+test_backdrop_saving_keeps_confirmation_open (browser_workflow.WorkflowBrowser.test_backdrop_saving_keeps_confirmation_open) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.667s
+
+OK

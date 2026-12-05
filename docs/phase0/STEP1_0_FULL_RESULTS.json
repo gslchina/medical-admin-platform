@@ -1,0 +1,144 @@
+{
+  "exitCode": 1,
+  "totalTests": 278,
+  "passed": 266,
+  "expectedFailures": 11,
+  "rawFailures": [
+    "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter"
+  ],
+  "unregisteredFailures": [],
+  "command": ".\\.venv\\Scripts\\python.exe -B tools/run_phase0.py",
+  "results": {
+    "test_*.py": {
+      "tests": 113,
+      "failures": [],
+      "errors": [],
+      "expectedFailures": [
+        "test_phase0_formulas.GoldenMedical.test_A14_D1_exclude_disabled_wards",
+        "test_phase0_formulas.GoldenMedical.test_A17_D1_department_beds_exclude_disabled"
+      ],
+      "unexpectedSuccesses": [],
+      "skipped": []
+    },
+    "browser*.py": {
+      "tests": 150,
+      "failures": [
+        [
+          "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter",
+          "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 194, in test_cockpit_fixed_cards_with_25_departments_and_filter\n    self.assertLessEqual(max(heights),320)\nAssertionError: 493 not less than or equal to 320\n"
+        ]
+      ],
+      "errors": [],
+      "expectedFailures": [
+        "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist",
+        "browser_phase0_formulas.GoldenBrowser.test_A13_D6_study_count_click_entry_exists",
+        "browser_phase0_formulas.GoldenBrowser.test_A17_D1_bed_share_denominator",
+        "browser_phase0_formulas.GoldenBrowser.test_A18_D1_bed_full_list_and_denominator",
+        "browser_phase0_formulas.GoldenBrowser.test_A18_D1_full_list_sum",
+        "browser_phase0_formulas.GoldenBrowser.test_A19_A20_D4_unknown_legacy_grade_is_missing",
+        "browser_phase0_formulas.GoldenBrowser.test_A29_D2_collection_overdue_metric_and_click_list",
+        "browser_phase0_formulas.GoldenBrowser.test_A31_D5_old_received_ignores_non_target",
+        "browser_phase0_formulas.GoldenBrowser.test_D3_office_kpi_click_lists_exist"
+      ],
+      "unexpectedSuccesses": [],
+      "skipped": []
+    },
+    "node": {
+      "exitCode": 0
+    },
+    "smoke": {
+      "exitCode": 0
+    },
+    "screenshots": {
+      "captured": 40,
+      "retained": 40,
+      "totalBytes": 5094490,
+      "retainedBytes": 5094490,
+      "pageErrors": []
+    },
+    "protection": {
+      "ignoreChecks": {
+        "data/medical.sqlite3": {
+          "ignored": true,
+          "rule": ".gitignore:223:/data/\tdata/medical.sqlite3"
+        },
+        "medical.sqlite3": {
+          "ignored": true,
+          "rule": ".gitignore:224:*.sqlite3\tmedical.sqlite3"
+        },
+        "medical.sqlite3-wal": {
+          "ignored": true,
+          "rule": ".gitignore:235:*.sqlite3-*\tmedical.sqlite3-wal"
+        },
+        "medical.sqlite3-shm": {
+          "ignored": true,
+          "rule": ".gitignore:235:*.sqlite3-*\tmedical.sqlite3-shm"
+        },
+        "backups/placeholder.txt": {
+          "ignored": true,
+          "rule": ".gitignore:240:backups/\tbackups/placeholder.txt"
+        },
+        "nested/backups/placeholder.txt": {
+          "ignored": true,
+          "rule": ".gitignore:240:backups/\tnested/backups/placeholder.txt"
+        },
+        "auth.json": {
+          "ignored": true,
+          "rule": ".gitignore:228:auth.json\tauth.json"
+        },
+        ".env.local": {
+          "ignored": true,
+          "rule": ".gitignore:242:.env.*\t.env.local"
+        },
+        "sample.log": {
+          "ignored": true,
+          "rule": ".gitignore:60:*.log\tsample.log"
+        },
+        "docs/phase0/screenshots/overview-1920.png": {
+          "ignored": false,
+          "rule": ""
+        },
+        "docs/phase0/screenshots/manifest.json": {
+          "ignored": false,
+          "rule": ""
+        },
+        "tools/run_phase0.py": {
+          "ignored": false,
+          "rule": ""
+        },
+        "tools/make_fixture_db.py": {
+          "ignored": false,
+          "rule": ""
+        }
+      },
+      "trackedPrivatePaths": [],
+      "existingTestDiff": "approved SHA-256-locked changes",
+      "approvedTestChanges": {
+        "tests/browser_dashboard_headers.py": "8af1fcfc86499730d816e12b5f9cf9439b06fd770620b227c2898cfea8059b5d",
+        "tests/browser_workflow.py": "cbf5c1dd0a344491f45dded687aef1e9400d8814139dc9fcf9fb920a5e70d0de"
+      },
+      "changedExistingTests": [
+        "tests/browser_dashboard_headers.py",
+        "tests/browser_workflow.py"
+      ],
+      "businessDiff": "",
+      "screenshots": 40,
+      "screenshotBytes": 5094490,
+      "timezone": "+08:00"
+    },
+    "timezone": "+08:00",
+    "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+    "classification": {
+      "knownFailures": {
+        "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter": "B03"
+      },
+      "unregisteredFailures": [],
+      "previouslyFailingNowPassed": [
+        "browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots",
+        "browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment",
+        "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+        "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile"
+      ]
+    }
+  }
+}
