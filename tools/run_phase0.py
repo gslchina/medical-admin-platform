@@ -106,9 +106,12 @@ B03_HISTORY_BLOBS = {
 }
 APPROVED_TEST_REGISTRY = 'docs/phase0/APPROVED_TEST_CHANGES.json'
 WORKFLOW_TEST = 'tests/browser_workflow.py'
+DASHBOARD_HEADERS_TEST = 'tests/browser_dashboard_headers.py'
 WORKFLOW_COMPATIBILITY_COMMIT = 'aa2a4215c4f14de4721ef2c57f3e7f81d0a502af'
 WORKFLOW_COMPATIBILITY_SHA256 = '8f0b55a5da6e40ba984c8c4ed56ef11d25bf6b4e375c068189f28688933ec54e'
+OVERVIEW_PALETTE_COMMIT = '93fd7367d98c25ddd15e93eb98dbb4920403e48c'
 OVERVIEW_PALETTE_REGISTRY_SHA256 = '60a84cf5d862c1bcf4a94a8a4f813432b6e1641dc9495671670185c3de11ba94'
+OVERVIEW_RING_REGISTRY_SHA256 = '35447b23ab9ab3e467400d379802086f9c7d0b3c475f55207f23aa6418082b8b'
 OFFICE_TEST_APPROVALS = {
     'tests/browser_office.py': (
         'ecd3beb849fea9a8f7a5cc4957a392b9d71b4bd6d860f95dcda5e214e7d36a9a',
@@ -222,23 +225,40 @@ def verify_cockpit_compatibility(git, oldtests):
     if git_blob(previous, APPROVED_TEST_REGISTRY) != expected_registry:
         raise AssertionError('Historical cockpit approval registry differs')
 
-    registry_commit = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE,
-                                                   OVERVIEW_PALETTE_REGISTRY_SHA256, prior_history=(previous,))
-    record = json.loads(git_blob(registry_commit, APPROVED_TEST_REGISTRY))
+    palette = git_blob(OVERVIEW_PALETTE_COMMIT, APPROVED_TEST_REGISTRY)
+    if hashlib.sha256(palette.replace(b'\n', b'\r\n')).hexdigest() != OVERVIEW_PALETTE_REGISTRY_SHA256:
+        raise AssertionError('Historical overview palette registry SHA-256 mismatch')
+    record = json.loads(palette)
     transition, = record.pop('reviewedTransitions')
     if (record != json.loads(expected_registry)
             or record['baselineCommit'] != git('rev-parse', 'baseline-before-overhaul').stdout.strip()
             or transition['path'] != WORKFLOW_TEST or transition['oldSha256'] != WORKFLOW_COMPATIBILITY_SHA256):
         raise AssertionError('Overview palette transition differs from its historical approval')
-    workflow_commit = verify_reviewed_test_update(git, WORKFLOW_TEST, B03_BASE,
-                                                   transition['newSha256'], prior_history=(previous,))
-    if registry_commit != workflow_commit:
-        raise AssertionError('Reviewed overview palette assertion and its registry must share one commit')
-
     approved = {entry['path']: entry['sha256'] for entry in record['files']}
     approved[WORKFLOW_TEST] = transition['newSha256']
-    if set(approved) != {'tests/browser_dashboard_headers.py', WORKFLOW_TEST} or not set(approved).issubset(oldtests):
+    if set(approved) != {DASHBOARD_HEADERS_TEST, WORKFLOW_TEST} or not set(approved).issubset(oldtests):
         raise AssertionError('Approved legacy test path set changed')
+    for path, ref in ((WORKFLOW_TEST, OVERVIEW_PALETTE_COMMIT), (DASHBOARD_HEADERS_TEST, B03_BASE)):
+        historical_bytes = git_blob(ref, path).replace(b'\n', b'\r\n')
+        if hashlib.sha256(historical_bytes).hexdigest() != approved[path]:
+            raise AssertionError('Historical approved test SHA-256 mismatch: ' + path)
+
+    palette_history = (OVERVIEW_PALETTE_COMMIT, previous)
+    registry_commit = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE,
+                                                  OVERVIEW_RING_REGISTRY_SHA256, prior_history=palette_history)
+    latest = json.loads(git_blob(registry_commit, APPROVED_TEST_REGISTRY))
+    transitions = latest.pop('reviewedTransitions')
+    if (latest != record or transitions[:1] != [transition]
+            or [item['path'] for item in transitions[1:]] != [WORKFLOW_TEST, DASHBOARD_HEADERS_TEST]):
+        raise AssertionError('Overview ring transitions differ from the approved registry history')
+    for update in transitions[1:]:
+        path = update['path']
+        if update['oldSha256'] != approved[path]:
+            raise AssertionError('Overview ring transition starts from the wrong approved bytes: ' + path)
+        history = palette_history if path == WORKFLOW_TEST else ()
+        if verify_reviewed_test_update(git, path, B03_BASE, update['newSha256'], prior_history=history) != registry_commit:
+            raise AssertionError('Overview ring assertions and registry must share one commit: ' + path)
+        approved[path] = update['newSha256']
     for path, digest in approved.items():
         target = ROOT / path
         if (target.is_symlink() or not target.resolve().is_relative_to(ROOT) or not target.is_file()
@@ -394,7 +414,8 @@ def phase1_protection():
     for path, (digest, prior_history) in OFFICE_TEST_APPROVALS.items():
         verify_reviewed_test_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
         office_digests[path] = digest
-    verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, WORKFLOW_TEST, *office_digests))
+    verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, WORKFLOW_TEST,
+                                                         DASHBOARD_HEADERS_TEST, *office_digests))
     approved.update(office_digests)
     tests_changed = sorted(set(tests_changed) | (set(oldtests) & office_digests.keys()))
     output=ROOT/'docs/phase0/screenshots'

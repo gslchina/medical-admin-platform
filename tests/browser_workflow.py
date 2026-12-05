@@ -19,23 +19,31 @@ class WorkflowBrowser(unittest.TestCase):
     def test_cockpit_axis_and_composition_labels_use_available_width(self):
         self.store.apply([dict(entity='people',data=dict(employee_no=f'FIT{i}',name=f'合成标签医技{i}',category='医技',department=self.a,status='在职',grade='中级'),effective=self.old) for i in range(3)])
         self.page.reload()
+        ring=self.page.locator('.composition-ring')
+        expect(ring).to_be_visible()
         for width in (1440,1920,1024,390):
             self.page.set_viewport_size(dict(width=width,height=900))
             self.page.wait_for_timeout(100)
             geometry=self.page.evaluate('''()=>{const track=document.querySelector('.cockpit-track').getBoundingClientRect(),axis=document.querySelector('.cockpit-axis > div').getBoundingClientRect();return {track:track.width,axis:axis.width,x:track.x,axisX:axis.x}}''')
             self.assertAlmostEqual(geometry['track'],geometry['axis'],delta=1)
             self.assertAlmostEqual(geometry['x'],geometry['axisX'],delta=1)
-            self.assertTrue(self.page.locator('.composition-bar').evaluate('''bar=>{
-                if(bar.classList.contains('is-extreme'))return true;
-                const ratio=parseFloat(bar.querySelector('.composition-doctors').style.width)/100;
-                return [...bar.querySelectorAll('.composition-values > span')].every((e,i)=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width<=bar.clientWidth*(i?1-ratio:ratio)});
-            }'''))
+            layout=self.page.locator('.composition-bar').evaluate('''bar=>{
+                const [ring,values,illustration]=[...bar.children].map(e=>e.getBoundingClientRect());
+                const fits=[...bar.querySelectorAll('.composition-readout > *')].every(e=>{
+                    const box=e.getBoundingClientRect(),row=e.closest('.composition-values > span').getBoundingClientRect();
+                    return box.left>=row.left-1&&box.right<=row.right+1;
+                });
+                return {fits,square:ring.width-ring.height,ordered:ring.right<=values.left&&values.right<=illustration.left};
+            }''')
+            self.assertTrue(layout['fits'])
+            self.assertAlmostEqual(layout['square'],0,delta=1)
+            if width>=1440:self.assertTrue(layout['ordered'])
         self.page.set_viewport_size(dict(width=1440,height=900))
-        expect(self.page.locator('.composition-bar')).to_have_class('composition-bar is-extreme')
         self.store.apply([dict(entity='people',data=dict(employee_no=f'DFIT{i}',name=f'合成标签医生{i}',category='医生',department=self.a,status='在职',grade='中级'),effective=self.old) for i in range(8)])
         self.page.reload()
         expect(self.page.locator('.composition-values')).to_contain_text('75.0%')
-        expect(self.page.locator('.composition-bar')).to_have_class('composition-bar is-extreme')
+        self.assertEqual(ring.evaluate("(e)=>e.style.getPropertyValue('--composition-share')"),'75%')
+        self.assertTrue(ring.evaluate("(e)=>getComputedStyle(e).backgroundImage.startsWith('conic-gradient(')"))
 
     def test_cockpit_visual_match_layout_and_navigation(self):
         self.save('people',dict(employee_no='V001',name='视觉回归医技',category='医技',department=self.a,status='退休返聘',grade='中级'),self.old)
@@ -77,8 +85,9 @@ class WorkflowBrowser(unittest.TestCase):
         self.store.apply([dict(entity='people',data=dict(employee_no=f'VIS{i:03}',name=f'合成规模人员{i}',category='医生',department=dep,status='在职',grade='中级'),effective=self.old) for i in range(83)])
         self.save('people',dict(employee_no='VIS900',name='合成医技',category='医技',department=dep,status='退休返聘',grade='副高'),self.old)
         self.page.reload()
-        self.assertAlmostEqual(float(self.page.locator('.composition-doctors').evaluate('(e)=>e.style.width').rstrip('%')),84/85*100,places=3)
-        expect(self.page.locator('.composition-bar')).to_have_class('composition-bar is-extreme')
+        ring=self.page.locator('.composition-ring')
+        share=ring.evaluate("(e)=>e.style.getPropertyValue('--composition-share')")
+        self.assertAlmostEqual(float(share.rstrip('%')),84/85*100,places=3)
         button=self.page.locator(f'[data-cockpit-select="{dep}"]')
         self.assertIn(long_name,button.get_attribute('aria-label'))
         button.click()
@@ -93,7 +102,8 @@ class WorkflowBrowser(unittest.TestCase):
             self.page.screenshot(path=str(output/f'long-extreme-{width}.png'),full_page=True)
         self.asof((date.today()-timedelta(days=91)).isoformat())
         expect(self.page.locator('#cockpit-chart')).to_contain_text('暂无匹配的启用科室')
-        expect(self.page.locator('.composition-header')).to_contain_text('0')
+        expect(self.page.locator('.composition-total')).to_have_text('0人')
+        expect(ring).to_have_css('background-image','none')
         expect(self.page.locator('.composition-bar')).to_have_attribute('aria-label','医生 0 人，占 0.0%；医技 0 人，占 0.0%')
         self.assertNotIn('NaN',self.page.locator('#content').inner_text())
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
@@ -112,10 +122,11 @@ class WorkflowBrowser(unittest.TestCase):
         self.save('people',dict(employee_no='R900',name='合成返聘医技',category='医技',department=self.a,status='退休返聘',grade='中级'),self.old)
         self.page.reload()
         expect(self.page.locator('.composition-values')).to_contain_text('50.0%')
-        self.assertEqual(self.page.locator('.composition-doctors').evaluate('(e)=>e.style.width'),'50%')
+        ring=self.page.locator('.composition-ring')
+        self.assertEqual(ring.evaluate("(e)=>e.style.getPropertyValue('--composition-share')"),'50%')
         self.page.emulate_media(reduced_motion='reduce')
         self.page.reload()
-        self.assertEqual(self.page.locator('.composition-doctors').evaluate('(e)=>e.getAnimations().length'),0)
+        self.assertEqual(ring.evaluate('(e)=>e.getAnimations().length'),0)
         self.page.locator('[data-cockpit-rehired]').click()
         expect(self.page.locator('#utility-content')).to_contain_text('合成返聘医技')
         expect(self.page.locator('#utility-content')).not_to_contain_text('测试医生')

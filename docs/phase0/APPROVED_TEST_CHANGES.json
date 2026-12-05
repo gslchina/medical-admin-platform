@@ -23,6 +23,24 @@
       "reason": "全院总览的当前脱岗卡有意采用浅暖底加描边，便于快速识别脱岗状态。",
       "confirmedBy": "本次任务用户",
       "confirmedOn": "2026-12-05"
+    },
+    {
+      "path": "tests/browser_workflow.py",
+      "assertion": "人员构成环形图的比例、三列空间、零值与退休返聘断言",
+      "oldSha256": "2d5ec00b4c75ee47aa4b07a8c068389e460ea1da50da613ca803ba5dfb1c73a9",
+      "newSha256": "39fafec049ced4861e04a4fbc2e31db616118a1d622b4fb80c529216c2ca71f2",
+      "reason": "人员构成有意改为环形图、数字列表和插画三列，总人数移入环心。",
+      "confirmedBy": "本次任务用户",
+      "confirmedOn": "2026-12-05"
+    },
+    {
+      "path": "tests/browser_dashboard_headers.py",
+      "assertion": "人员构成总人数位置的两处断言",
+      "oldSha256": "a00783ddac975eefdd416a623f48652fe8ab53117318d2388678c91e5d9029e6",
+      "newSha256": "39ce49393531a20f9a3fd0e72150478f09eb2daa2f403cd045de092572fa9eb8",
+      "reason": "人员构成有意改为环形图、数字列表和插画三列，总人数移入环心。",
+      "confirmedBy": "本次任务用户",
+      "confirmedOn": "2026-12-05"
     }
   ]
 }
