@@ -46,7 +46,7 @@ class OfficeSelectorBrowser(unittest.TestCase):
             'pending': {'O-overdue', 'O-today', 'O-weekend', 'O-nextweek', 'O-boundaryYear',
                         'O-collectionA', 'O-collectionB', 'O-meeting', 'O-boundarySunday'},
             'due_this_week': {'O-today', 'O-weekend', 'O-collectionB', 'O-meeting'},
-            'collection_in_progress': {'O-collectionA', 'O-collectionB'},
+            'overdue': {'O-overdue', 'O-collectionA'},
             'completed_this_month': {'O-done'},
         }
         rows = self.page.locator('#office-list .office-task')
@@ -108,21 +108,22 @@ class OfficeSelectorBrowser(unittest.TestCase):
         checks = (
             ('2026-12-27', {'sun', 'collection', 'legacy-document'},
              {'closed-' + kind for kind in kinds},
-             {'sun', 'mon', 'collection', 'meeting', 'target-task', 'legacy-document'}),
-            ('2027-01-01', {'mon', 'target-task', 'meeting', 'after'}, set(), {'meeting', 'after'}),
+             {'sun', 'mon', 'collection', 'meeting', 'target-task', 'legacy-document'}, {'old'}),
+            ('2027-01-01', {'mon', 'target-task', 'meeting', 'after'}, set(), {'meeting', 'after'},
+             {'old', 'sun', 'mon', 'collection', 'target-task', 'legacy-document'}),
         )
-        for day, week, completed, agenda in checks:
+        for day, week, completed, agenda, overdue in checks:
             with self.subTest(day=day):
                 clock = datetime.fromisoformat(day + 'T12:00:00+08:00')
                 with fixed_clock(clock):
                     self.page.clock.set_fixed_time(clock)
                     self.page.reload()
                     expect(self.page.locator('.office-kpi strong')).to_have_text(
-                        ['8项', f'{len(week)}项', '2项', f'{len(completed)}项'])
+                        ['8项', f'{len(week)}项', f'{len(overdue)}项', f'{len(completed)}项'])
                     result = self.metrics()
                     self.assertEqual(set(result['due_this_week']['ids']), week)
                     self.assertEqual(set(result['completed_this_month']['ids']), completed)
-                    self.assertEqual(set(result['collection_in_progress']['ids']), {'collection', 'target-task'})
+                    self.assertEqual(set(result['overdue']['ids']), overdue)
                     shown = self.page.locator('.office-agenda [data-office-edit]').evaluate_all(
                         'rows=>rows.map(row=>row.dataset.officeEdit)')
                     self.assertEqual(set(shown), agenda)

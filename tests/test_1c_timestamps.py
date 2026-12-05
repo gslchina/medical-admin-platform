@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from medical_admin.db import Conflict, Store
+from medical_admin.db import Store, ValidationError
 from medical_admin.office import Office
 
 
@@ -62,24 +62,24 @@ class LocalTimestamps(unittest.TestCase):
         )])['ids'][0]
         office = Office(store)
         created = self.change(office, 'save', item=dict(
-            kind='collections', status='进行中', date='2026-11-30', title='合成材料',
-            priority='中', targets=[department],
+            kind='tasks', status='进行中', date='2026-11-30', title='合成材料',
+            priority='中', department=department,
         ))
         item_id = created['items'][0]['id']
         self.assertEqual(created['completed_months'], {item_id: None})
         note = self.change(office, 'note', id=item_id, text='合成进度')
         self.assertEqual(note['items'][0]['notes'][0]['at'], '2026-12-01T00:00:00+08:00')
         self.assertEqual(self.audit(store), note['items'][0]['notes'][0]['at'])
-        uploaded = self.change(office, 'upload', id=item_id, department=department,
-                               name='合成附件.txt', reported='2026-11-30', received=True,
+        uploaded = self.change(office, 'upload', id=item_id,
+                               name='合成附件.txt', reported='2026-11-30',
                                file=base64.b64encode(b'synthetic').decode('ascii'))
         file = uploaded['files'][0]
         self.assertEqual(file['uploaded'], '2026-12-01T00:00:01+08:00')
-        self.assertEqual(file['uploaded'], uploaded['items'][0]['received'][department])
+        self.assertNotIn('received', uploaded['items'][0])
         self.assertEqual(file['uploaded'], self.audit(store))
         self.assertEqual(file['reported'], '2026-11-30')
         self.assertEqual(office.read(), uploaded)
-        with self.assertRaises(Conflict):
+        with self.assertRaises(ValidationError):
             office.change(dict(action='receive', revision=note['revision'], id=item_id, department=department))
         self.assertEqual(office.read(), uploaded)
         self.assertEqual(self.calls, 4)

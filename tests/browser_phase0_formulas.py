@@ -155,16 +155,16 @@ class GoldenBrowser(unittest.TestCase):
         self.assertEqual(set(self.page.locator('[data-office-edit]').evaluate_all('(es)=>es.map(e=>e.dataset.officeEdit)')),{'O-collectionA'})
     def test_A30_A32_dynamic_receipt_lists(self):
         self.office()
-        for project,n,r,received in [('O-collectionA',3,1,{self.ids['a']}),('O-collectionB',1,0,set())]:
+        items=self.page.evaluate("async () => (await api('/api/office')).items")
+        indexed={item['id']:item for item in items}
+        for project,n,received in [('O-collectionA',3,{self.ids['a']}),('O-collectionB',1,set())]:
+            item=indexed[project]
+            self.assertEqual(len(set(item['targets'])),n)
+            self.assertEqual(set(item['targets']).intersection(item['received']),received)
             row=self.page.locator('#office-list .office-task').filter(
                 has=self.page.locator(f'[data-office-edit="{project}"]'))
-            expect(row.locator('.office-progress')).to_contain_text(f'已收 {r} / {n} 科')
-            expect(row.locator('[data-office-receive]')).to_have_count(n)
-            self.assertEqual(set(row.locator('[data-office-receive][aria-pressed=true]').evaluate_all(
-                '(es)=>es.map(e=>e.dataset.officeReceive)')), received)
-            expect(row.locator('[data-office-receive][aria-pressed=false]')).to_have_count(n-r)
-            expect(row.locator('.office-progress progress')).to_have_attribute('max',str(n))
-            expect(row.locator('.office-progress progress')).to_have_attribute('value',str(r))
+            expect(row.locator('.office-progress,[data-office-receive]')).to_have_count(0)
+
     def test_A31_D5_old_received_ignores_non_target(self):
         """A legacy receipt without a matching target does not count."""
         with self.store.connect() as c:
@@ -172,9 +172,10 @@ class GoldenBrowser(unittest.TestCase):
             data=json.loads(row['payload']);data['received']['non-target']='2026-11-15T12:00:00'
             c.execute('UPDATE office_items SET payload=? WHERE id=?',(json.dumps(data,ensure_ascii=False),'O-collectionA'))
         self.office()
-        row=self.page.locator('#office-list .office-task').filter(
-            has=self.page.locator('[data-office-edit="O-collectionA"]'))
-        expect(row.locator('.office-progress')).to_contain_text('已收 1 / 3 科', timeout=1000)
+        result=self.page.evaluate("async () => api('/api/office/work-items/summary?start=2026-11-01&end=2026-11-30')")
+        self.assertEqual(result['indicators']['response_rate']['collections'],
+                         [dict(id='O-collectionA',received=1,expected=3)])
+
     def test_A33_calendar_week_day_and_back(self):
         self.office()
         expected={'O-today','O-weekend','O-collectionB','O-meeting'}

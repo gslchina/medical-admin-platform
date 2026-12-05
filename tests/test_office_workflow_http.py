@@ -89,8 +89,8 @@ class OfficeWorkflowHttp(unittest.TestCase):
         departments = [self.store.apply([dict(entity='departments', effective='2026-01-01',
                         data=dict(name=name, status='启用', category='临床'))])['ids'][0]
                        for name in ['合成甲科', '合成乙科']]
-        item = self.save('合成组合事项', kind='collections', owner='合成经办',
-                         department=departments[0], targets=departments, content='合成背景')
+        item = self.save('合成工作事项', owner='合成经办',
+                         department=departments[0], content='合成背景')
         identifier = item['id']
         self.instant += timedelta(days=1)
         self.request('/api/office', dict(action='note', id=identifier, text='合成推进备注',

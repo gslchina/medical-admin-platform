@@ -13,16 +13,16 @@ const OfficeUI=(()=>{
  const kpiCards=[
   ['pending','待办推进中','office'],
   ['due_this_week','本周到期节点','rotations'],
-  ['collection_in_progress','科室落实中','contacts'],
+  ['overdue','已逾期','office'],
   ['completed_this_month','本月已办结','data'],
  ];
  const kinds={tasks:'督办',docs:'文稿',meetings:'会议',records:'数据记录',collab:'协同',collections:'材料催收'};
  const fileTypes='.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.zip,.7z,.rar';
  const fileLimit=10*1024*1024;
  const officePath='/api/office/work-items';
- let data={items:[],files:[],revision:0,kpis:{}},officeView={data:{departments:[],people:[],contacts:[]}};
+ let data={items:[],files:[],revision:0,kpis:{}},officeView={data:{departments:[],people:[]}};
  let tab='home',term='',owner='',department='',status='active',kpi='',selectedDate='',calendarMonth='';
- let undoReceipt=null,attachmentContext=null,focusReturn=null,busy=false,uploading=false,sequence=0;
+ let attachmentContext=null,focusReturn=null,busy=false,uploading=false,sequence=0;
  const expanded=new Set(),notes=new Map(),inlineFiles=new Map();
  const all=()=>data.items;
  const findItem=id=>all().find(row=>row.id===id);
@@ -31,11 +31,11 @@ const OfficeUI=(()=>{
  const options=(choices,value)=>choices.map(([id,label])=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(label)}</option>`).join('');
  const isDone=row=>row.status==='已完成';
  const isDated=row=>typeof row.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row.date);
- const fileRows=(id,dept)=> (data.files||[]).filter(file=>file.item===id&&(dept===undefined||file.department===dept))
+ const fileRows=id=>(data.files||[]).filter(file=>file.item===id)
   .sort((a,b)=>b.uploaded.localeCompare(a.uploaded)||b.id.localeCompare(a.id));
  const fileLink=(file,view=false)=>'/api/office/file?id='+encodeURIComponent(file.id)+(view?'&view=1':'');
- const category=row=>row.targets?.length?'collection':row.kind==='meetings'?'meeting':'task';
- const categoryNames={task:'事项',collection:'科室落实',meeting:'会议'};
+ const category=row=>row.kind==='meetings'?'meeting':'task';
+ const categoryNames={task:'事项',meeting:'会议'};
 
  function download(name,text){
   const link=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
@@ -83,26 +83,6 @@ const OfficeUI=(()=>{
   if($('#office-calendar'))drawCalendar();
  }
 
- function numbers(id){
-  const live=(officeView.data.people||[]).filter(isEmployed);
-  return [...new Set(resolvedContacts(officeView)
-   .filter(contact=>contact.department===id&&contact.status==='启用'&&(!contact.person||live.some(person=>person.id===contact.person)))
-   .sort((a,b)=>Number(b.kind==='公用')-Number(a.kind==='公用'))
-   .flatMap(contact=>[contact.short_phone,contact.phone]).filter(Boolean))];
- }
- function collectionHTML(row,files){
-  const targetIds=[...new Set((row.targets||[]).filter(Boolean))];
-  if(!targetIds.length)return '';
-  const receivedAt=id=>row.received?.[id];
-  const hasReceipt=id=>typeof receivedAt(id)==='string'&&Number.isFinite(Date.parse(receivedAt(id)));
-  const receiptCount=targetIds.filter(hasReceipt).length;
-  const fileCount=new Map();
-  for(const file of files)fileCount.set(file.department,(fileCount.get(file.department)||0)+1);
-  return `<div class="office-row-collections"><div class="office-progress"><span>已收 <b>${receiptCount}</b> / ${targetIds.length} 科</span><progress max="${targetIds.length}" value="${receiptCount}" aria-label="科室收件进度"></progress></div><div class="office-chips">${targetIds.map(id=>{
-   const received=hasReceipt(id)?receivedAt(id):null,name=deptName(id);
-   return `<div class="office-chip"><button type="button" class="office-receipt ${received?'received':row.date<today()?'late':''}" data-office-receive="${esc(id)}" data-project="${esc(row.id)}" aria-pressed="${!!received}" ${isDone(row)?'disabled':''} title="${esc(received?'收件 '+received:'未交')}">${esc(name)}${received?' ✓':' · 未交'}</button><button type="button" class="office-phone" data-office-phone="${esc(id)}" aria-label="查看${esc(name)}分机号">☎</button>${row.kind==='collections'?`<button type="button" class="office-materials" data-office-files="${esc(row.id)}" data-files-department="${esc(id)}" aria-label="管理${esc(name)}报送材料">材料 ${fileCount.get(id)||0}</button>`:''}</div>`;
-  }).join('')}</div>${undoReceipt?.id===row.id?'<button type="button" class="link office-undo" data-office="undo-receipt">撤销上次收件切换</button>':''}</div>`;
- }
  function attachmentRows(files,includeDelete=false){
   return files.map(file=>`<article class="${includeDelete?'office-file-row':'office-inline-file'}"><div><strong>${esc(file.name)}</strong><p>${esc(file.note||'未填写备注')}</p><small>${file.department?esc(deptName(file.department))+' · ':''}收到 ${esc(file.reported)} · 上传 ${esc(file.uploaded.replace('T',' '))} · ${file.size<1024?file.size+' B':(file.size/1024).toFixed(1)+' KB'}</small></div><div class="row-actions"><a class="link" href="${fileLink(file,true)}" target="_blank" rel="noopener">${includeDelete?'打开':'预览'}</a><a class="link" href="${fileLink(file)}" download>${includeDelete?'另存':'下载'}</a>${includeDelete?`<button type="button" class="quiet small" data-office-file-delete="${esc(file.id)}">删除</button>`:''}</div></article>`).join('')||'<p class="small">暂无附件</p>';
  }
@@ -134,7 +114,7 @@ const OfficeUI=(()=>{
    priorities.indexOf(a.priority)-priorities.indexOf(b.priority)||String(a.date||'').localeCompare(String(b.date||'')));
   list.innerHTML=rows.map(row=>{
    const files=fileCache.get(row.id)||[],open=expanded.has(row.id);
-   return `<article class="office-task" data-office-item="${esc(row.id)}" ${open?'open':''}><details class="office-task-detail" ${open?'open':''}><summary><span class="office-task-title">${esc(row.title)}<small>${esc(row.dept||'')}</small></span><span class="badge gray">${esc(row.owner||'未指定经办人')}</span><time class="${overdue(row)?'office-overdue':''}">${esc(row.date||'暂无日期')}</time><span class="office-row-status">${esc(row.status)}</span><span class="office-attachment-count" aria-label="${files.length} 份附件">📎 ${files.length}</span></summary>${detailsHTML(row,files)}</details>${collectionHTML(row,files)}</article>`;
+   return `<article class="office-task" data-office-item="${esc(row.id)}" ${open?'open':''}><details class="office-task-detail" ${open?'open':''}><summary><span class="office-task-title">${esc(row.title)}<small>${esc(row.dept||'')}</small></span><span class="badge gray">${esc(row.owner||'未指定经办人')}</span><time class="${overdue(row)?'office-overdue':''}">${esc(row.date||'暂无日期')}</time><span class="office-row-status">${esc(row.status)}</span><span class="office-attachment-count" aria-label="${files.length} 份附件">📎 ${files.length}</span></summary>${detailsHTML(row,files)}</details></article>`;
   }).join('')||'<p class="office-empty">暂无匹配的工作事项</p>';
   const indicators=$('#office-list-filter');
   indicators.innerHTML=selectedDate||kpi?`<span>${esc(selectedDate||kpiCards.find(([key])=>key===kpi)?.[1])}</span><button type="button" class="link" data-office="clear-scope">清除范围</button>`:'';
@@ -175,7 +155,7 @@ const OfficeUI=(()=>{
   $('#office-calendar').innerHTML=`<div class="office-month-head"><button type="button" class="quiet" data-office-month="-1" aria-label="上个月">‹</button><strong>${year}年${monthIndex}月</strong><button type="button" class="quiet" data-office-month="1" aria-label="下个月">›</button></div><div class="office-calendar-grid">${['一','二','三','四','五','六','日'].map(day=>`<span class="office-weekday">${day}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(offset)}${Array.from({length:total},(_,index)=>{
    const day=calendarMonth+'-'+String(index+1).padStart(2,'0'),events=byDay.get(day)||[],types=[...new Set(events.map(category))];
    return `<button type="button" class="office-day ${day===current?'today':''} ${day===selectedDate?'selected':''}" data-office-day="${day}" aria-pressed="${day===selectedDate}" aria-label="${day}，${events.length}项节点">${index+1}<span class="office-dots" aria-hidden="true">${types.map(type=>`<i class="${type}-dot"></i>`).join('')}</span></button>`;
-  }).join('')}</div><p class="office-calendar-key"><i class="task-dot"></i>事项 <i class="collection-dot"></i>科室落实 <i class="meeting-dot"></i>会议</p><div class="office-agenda-head"><h4>${selectedDate||'近期 7 天'}</h4><button type="button" class="link" data-office="recent">返回近期 7 天</button></div><div class="office-agenda">${upcoming.map(row=>`<button type="button" class="link" data-office-edit="${esc(row.id)}" data-from-agenda="true" aria-label="${esc(row.date.slice(5)+' · '+categoryNames[category(row)]+' · '+row.title)}"><time>${esc(row.date.slice(5))}</time><i class="${category(row)}-dot" aria-hidden="true"></i><span>${esc(row.title)}</span></button>`).join('')||'<p class="small">该范围暂无安排</p>'}</div>`;
+  }).join('')}</div><p class="office-calendar-key"><i class="task-dot"></i>事项 <i class="meeting-dot"></i>会议</p><div class="office-agenda-head"><h4>${selectedDate||'近期 7 天'}</h4><button type="button" class="link" data-office="recent">返回近期 7 天</button></div><div class="office-agenda">${upcoming.map(row=>`<button type="button" class="link" data-office-edit="${esc(row.id)}" data-from-agenda="true" aria-label="${esc(row.date.slice(5)+' · '+categoryNames[category(row)]+' · '+row.title)}"><time>${esc(row.date.slice(5))}</time><i class="${category(row)}-dot" aria-hidden="true"></i><span>${esc(row.title)}</span></button>`).join('')||'<p class="small">该范围暂无安排</p>'}</div>`;
  }
 
  function configureFiles(form,prefix){
@@ -205,7 +185,7 @@ const OfficeUI=(()=>{
   if(queue.length)inlineFiles.set(id,queue);
   else inlineFiles.delete(id);
  }
- async function uploads(queue,id,report,extra={}){
+ async function uploads(queue,id,report){
   const failures=[];
   let attempt=0;
   while(queue.length){
@@ -219,7 +199,7 @@ const OfficeUI=(()=>{
    try{
     const raw=await fileBase64(file);
     if(workstationLocked)throw Error('请重新登录');
-    await post({action:'upload',id,name:file.name,note,reported,file:raw,...extra});
+    await post({action:'upload',id,name:file.name,note,reported,file:raw});
    }catch(error){
     if(workstationLocked)throw error;
     failures.push({entry,message:error.message});
@@ -299,36 +279,21 @@ const OfficeUI=(()=>{
   const names=[...new Set([...all().map(item=>item.owner),
    ...(officeView.data.people||[]).filter(person=>isEmployed(person)&&deptName(person.current_department||person.department)==='医务科').map(person=>person.name)
   ].filter(Boolean))];
-  const oldTargets=row?.targets||[],legacyCollection=row?.kind==='collections'||oldTargets.length>0;
-  const targetOptions=departments().filter(dep=>dep.status==='启用'||oldTargets.includes(dep.id));
   const selectedName=row?.dept||(row?.department?deptName(row.department):'');
-  const editFields=row?`<label class="field"><span>状态</span><select name="status">${options(itemStatuses.map(value=>[value,value]),row.status)}</select></label>
-   <label class="field"><span>优先级</span><select name="priority">${options(priorities.map(value=>[value,value]),row.priority)}</select></label>`:'';
+  const statusField=row?`<label class="field"><span>状态</span><select name="status">${options(itemStatuses.map(value=>[value,value]),row.status)}</select></label>`:'';
   const recordFields=row?.kind==='records'?`<div class="full office-record-fields"><label class="field"><span>指标名称</span><input name="metric" value="${esc(row.metric)}"></label>
    <label class="field"><span>数值 *</span><input type="number" name="value" min="0" step="any" required value="${esc(row.value)}"></label>
    <label class="field"><span>单位</span><input name="unit" value="${esc(row.unit)}"></label></div>`:'';
   utility(row?'办公事项 · 详情与编辑':'新建工作事项',`<form id="office-form"><div class="form-grid"><label class="field"><span>事项标题 *</span><input name="title" required maxlength="120" value="${esc(row?.title)}"></label><label class="field"><span>截止／安排日期 *</span><input name="date" type="date" required value="${esc(row?.date||selectedDate||today())}"></label>
-   ${row?'':`<fieldset class="full office-create-modes"><legend>执行方式 *</legend><label><input type="checkbox" name="internal" checked>科内专人／内部安排</label><label><input type="checkbox" name="collection">多科室落实／材料催收</label></fieldset>`}
-   <div class="full office-form-internal"><label class="field"><span>医务科经办人</span><input name="owner" list="office-owners" maxlength="80" value="${esc(row?.owner)}"><datalist id="office-owners">${names.map(name=>`<option value="${esc(name)}">`).join('')}</datalist></label><label class="field"><span>配合部门</span><input name="dept" list="office-cooperation" maxlength="120" value="${esc(selectedName)}"><datalist id="office-cooperation">${active.map(dep=>`<option value="${esc(dep.name)}">`).join('')}</datalist></label></div>
-   <fieldset class="full office-targets" ${legacyCollection?'':'hidden'}><legend>应报科室名单</legend><div>${targetOptions.map(dep=>`<label><input type="checkbox" name="targets" value="${esc(dep.id)}" ${oldTargets.includes(dep.id)?'checked':''}>${esc(dep.name)}${dep.status==='启用'?'':'（已停用）'}</label>`).join('')||'<p>暂无可选科室</p>'}</div></fieldset>
-   ${editFields}${recordFields}
+   <label class="field"><span>医务科经办人</span><input name="owner" list="office-owners" maxlength="80" value="${esc(row?.owner)}"><datalist id="office-owners">${names.map(name=>`<option value="${esc(name)}">`).join('')}</datalist></label><label class="field"><span>配合部门</span><input name="dept" list="office-cooperation" maxlength="120" value="${esc(selectedName)}"><datalist id="office-cooperation">${active.map(dep=>`<option value="${esc(dep.name)}">`).join('')}</datalist></label>
+   <label class="field"><span>优先级</span><select name="priority">${options(priorities.map(value=>[value,value]),row?.priority||'中')}</select></label>
+   ${statusField}${recordFields}
    <label class="field full"><span>背景说明</span><textarea name="content" rows="4" maxlength="10000">${esc(row?.content)}</textarea></label>
    ${row?'':`<div class="full office-attachments"><label class="field"><span>依据附件（可多选，每份不超过 10 MB）</span><input id="office-new-files" name="files" type="file" multiple accept="${fileTypes}"></label><div class="office-file-metadata"></div></div>`}
    </div><p id="office-error" role="alert"></p><div class="dialog-foot">${row?`<button type="button" data-office-export="${esc(row.id)}">导出正文</button><button type="button" data-office-files="${esc(row.id)}">附件管理</button><button type="button" class="danger" data-office-delete="${esc(row.id)}">删除事项</button>`:''}<button type="submit" class="primary">${row?'保存记录':'创建工作事项'}</button></div></form>`);
   const form=$('#office-form');
   let committedId=null;
-  if(!row){
-   configureFiles(form,'new');
-   const sync=()=>{
-    const internal=form.elements.internal.checked,collection=form.elements.collection.checked;
-    form.querySelector('.office-form-internal').hidden=!internal;
-    form.elements.owner.required=internal;
-    form.elements.owner.disabled=!internal;form.elements.dept.disabled=!internal;
-    form.querySelector('.office-targets').hidden=!collection;
-   };
-   form.elements.internal.onchange=form.elements.collection.onchange=sync;
-   sync();
-  }
+  if(!row)configureFiles(form,'new');
   form.onsubmit=async event=>{
    event.preventDefault();if(busy||uploading||!form.reportValidity())return;
    const dialog=$('#utility'),report=$('#office-error');
@@ -338,20 +303,11 @@ const OfficeUI=(()=>{
     if(!row){queue=collectFiles(form,'new');initial=queue.length;}
     const value=form.elements.dept.value.trim(),matched=active.filter(dep=>dep.name===value);
     const linked=row&&value===selectedName?row.department||'':matched.length===1?matched[0].id:'';
-    const targets=[...form.querySelectorAll('[name="targets"]:checked')].map(input=>input.value);
     const fields={title:form.elements.title.value,date:form.elements.date.value,content:form.elements.content.value,
-                  owner:form.elements.owner.value.trim(),department:linked,dept:value,targets};
-    if(!row&&!committedId){
-     fields.internal=form.elements.internal.checked;
-     const collecting=form.elements.collection.checked;
-     if(!fields.internal&&!collecting)throw Error('请至少选择一种执行方式');
-     if(fields.internal&&!fields.owner)throw Error('请填写医务科经办人');
-     if(collecting&&targets.length<2)throw Error('多科室落实请至少选择两个应报科室');
-     if(!collecting)fields.targets=[];
-    }
+                  owner:form.elements.owner.value.trim(),priority:form.elements.priority.value,department:linked,dept:value};
     await controlled(controls(form),async()=>{
      if(row){
-      Object.assign(fields,{status:form.elements.status.value,priority:form.elements.priority.value});
+      fields.status=form.elements.status.value;
       if(row.kind==='records')for(const key of ['metric','value','unit'])fields[key]=form.elements[key].value;
       await post({action:'save',item:{...row,...fields}});
      }
@@ -384,31 +340,30 @@ const OfficeUI=(()=>{
   };
  }
 
- async function attachmentDialog(id,departmentId=''){
+ async function attachmentDialog(id){
   focusReturn=document.activeElement;
   utility('附件管理','<p role="status">正在读取归档附件…</p>');
   try{
    await refresh();const row=findItem(id);
    if(!row)throw Error('事项不存在，请刷新');
-   attachmentContext={id,department:departmentId};
-   utility(departmentId?deptName(departmentId)+' · 报送材料':row.title+' · 任务依据与附件',`<section class="office-attachments"><form id="office-upload-form"><label class="field"><span>选择附件（可多选，每份不超过 10 MB）</span><input id="office-upload-file" type="file" multiple required accept="${fileTypes}"></label><div class="office-upload-meta"><label class="field"><span>收到日期</span><input id="office-file-date" type="date" required value="${today()}"></label><label class="field"><span>版本备注</span><input id="office-file-note" maxlength="1000"></label></div>${departmentId&&!isDone(row)?'<label class="office-received-check"><input id="office-file-received" type="checkbox">上传成功后，同时标记该科室已收</label>':''}<button class="primary" type="submit">上传并归档</button><p id="office-upload-status" role="status"></p></form><h3>已归档附件</h3><div id="office-file-list"></div></section>`);
+   attachmentContext={id};
+   utility(row.title+' · 任务依据与附件',`<section class="office-attachments"><form id="office-upload-form"><label class="field"><span>选择附件（可多选，每份不超过 10 MB）</span><input id="office-upload-file" type="file" multiple required accept="${fileTypes}"></label><div class="office-upload-meta"><label class="field"><span>收到日期</span><input id="office-file-date" type="date" required value="${today()}"></label><label class="field"><span>版本备注</span><input id="office-file-note" maxlength="1000"></label></div><button class="primary" type="submit">上传并归档</button><p id="office-upload-status" role="status"></p></form><h3>已归档附件</h3><div id="office-file-list"></div></section>`);
    paintAttachments();$('#office-upload-form').onsubmit=uploadAttachments;
   }catch(error){if(!workstationLocked)toast(error.message);}
  }
  function paintAttachments(){
   const list=$('#office-file-list');
-  if(list&&attachmentContext)list.innerHTML=attachmentRows(fileRows(attachmentContext.id,attachmentContext.department),true);
+  if(list&&attachmentContext)list.innerHTML=attachmentRows(fileRows(attachmentContext.id),true);
  }
  async function uploadAttachments(event){
   event.preventDefault();if(busy||uploading)return;
   const form=event.currentTarget,dialog=$('#utility'),report=$('#office-upload-status'),input=$('#office-upload-file');
-  const additional={department:attachmentContext.department,received:$('#office-file-received')?.checked||false};
   const queue=[...input.files].map(file=>({file,reported:$('#office-file-date').value,note:$('#office-file-note').value}));
   const initial=queue.length;
   uploading=true;
   try{
    await controlled(controls(dialog),async()=>{
-    const uploadError=await uploads(queue,attachmentContext.id,report,additional);
+    const uploadError=await uploads(queue,attachmentContext.id,report);
     await refresh(true);
     if(uploadError)throw Error(uploadError);
    },dialog);
@@ -471,11 +426,11 @@ const OfficeUI=(()=>{
   const dialog=$('#utility');
   return !dialog?.open||!dialog.appDirty||confirm('有未保存的办公内容，确认放弃？');
  }
- async function changed(body,after,revision=data.revision){
+ async function changed(body,after){
   if(busy||uploading)return;
   busy=true;
   try{
-   const result=await post(body,'/api/office',revision);
+   const result=await post(body);
    await refresh(true);
    if(after)after(result);
    if(page==='office'){drawLedger();if($('#office-calendar'))drawCalendar();refreshCards();}
@@ -499,33 +454,17 @@ const OfficeUI=(()=>{
   summary?.focus();summary?.scrollIntoView({block:'nearest'});
  }
  document.addEventListener('click',async event=>{
-  const b=event.target.closest('[data-office],[data-office-tab],[data-office-status],[data-office-kpi],[data-office-edit],[data-office-toggle],[data-office-export],[data-office-delete],[data-office-receive],[data-office-phone],[data-office-month],[data-office-day],[data-office-files],[data-office-file-delete]');
+  const b=event.target.closest('[data-office],[data-office-tab],[data-office-status],[data-office-kpi],[data-office-edit],[data-office-toggle],[data-office-export],[data-office-delete],[data-office-month],[data-office-day],[data-office-files],[data-office-file-delete]');
   if(!b||busy||uploading)return;
   try{
    if(b.dataset.officeFiles){
-    if(canLeave())await attachmentDialog(b.dataset.officeFiles,b.dataset.filesDepartment||'');
+    if(canLeave())await attachmentDialog(b.dataset.officeFiles);
     return;
    }
    if(b.dataset.officeFileDelete){
     if(confirm('确认删除此附件？文件将从工作台移除，请先确认已有留存。')){
      await changed({action:'file-delete',file_id:b.dataset.officeFileDelete},paintAttachments);
     }
-    return;
-   }
-   if(b.dataset.officeReceive){
-    const id=b.dataset.project,departmentId=b.dataset.officeReceive;
-    await changed({action:'receive',id,department:departmentId,expected_received_at:findItem(id)?.received?.[departmentId]??null},result=>{
-     const received=result.items.find(row=>row.id===id).received?.[departmentId]??null;
-     undoReceipt={id,department:departmentId,expected:received,revision:result.revision};
-     toast('收件状态已更新');
-    });
-    $('#office-list [data-project="'+CSS.escape(id)+'"][data-office-receive="'+CSS.escape(departmentId)+'"]')?.focus();
-    return;
-   }
-   if(b.dataset.officePhone){
-    focusReturn=b;
-    const id=b.dataset.officePhone,phones=numbers(id);
-    utility(deptName(id)+' · 催办电话',`<p>${phones.length?phones.map(number=>`<button class="link contact-number" data-search-copy="${esc(number)}">${esc(number)}</button>`).join(' ／ '):'暂无启用电话，请在院内通讯录维护。'}</p>`);
     return;
    }
    if(b.dataset.officeMonth){
@@ -588,16 +527,6 @@ const OfficeUI=(()=>{
     case 'clear-scope':
      selectedDate=kpi='';status='active';drawLedger();drawCalendar();
      $('#office-search')?.focus();break;
-    case 'undo-receipt':
-     if(undoReceipt){
-      const {id,department:departmentId,expected,revision}=undoReceipt;
-      await changed({action:'receive-undo',id,department:departmentId,expected_received_at:expected},()=>{
-       undoReceipt=null;
-       toast('已撤销上次收件切换');
-      },revision);
-      $('#office-list [data-project="'+CSS.escape(id)+'"][data-office-receive="'+CSS.escape(departmentId)+'"]')?.focus();
-     }
-     break;
     case 'reload':render();break;
     case 'new':if(canLeave())edit();break;
     case 'backup':{
@@ -624,8 +553,8 @@ const OfficeUI=(()=>{
  });});
  function clearSession(){
   ++sequence;data={items:[],files:[],revision:0,kpis:{}};
-  officeView={data:{departments:[],people:[],contacts:[]}};
-  undoReceipt=attachmentContext=focusReturn=null;busy=uploading=false;
+  officeView={data:{departments:[],people:[]}};
+  attachmentContext=focusReturn=null;busy=uploading=false;
   term=owner=department=kpi=selectedDate=calendarMonth='';status='active';expanded.clear();notes.clear();inlineFiles.clear();
  }
  return {render,importDialog,clearSession};

@@ -11,10 +11,9 @@ class AttachmentBrowser(unittest.TestCase):
  tearDown=browser_office.OfficeBrowser.tearDown
  save=browser_office.OfficeBrowser.save
  seed=browser_office.OfficeBrowser.seed
- def upload(self,name,body,received=False):
+ def upload(self,name,body):
   self.page.locator('#office-upload-file').set_input_files(dict(name=name,mimeType='text/plain',buffer=body))
   self.page.locator('#office-file-note').fill('合成文件留痕')
-  if received:self.page.locator('#office-file-received').check()
   self.page.locator('#office-upload-form button[type=submit]').click()
   expect(self.page.locator('#office-upload-status')).to_contain_text('已归档 1 份附件')
  def test_task_versions_download_delete_and_department_materials(self):
@@ -28,13 +27,24 @@ class AttachmentBrowser(unittest.TestCase):
   out=Path(__file__).resolve().parents[1]/'docs/reviews/office-attachments-20261116';out.mkdir(parents=True,exist_ok=True)
   self.page.screenshot(path=str(out/'task-files-1440.png'))
   self.page.locator('#utility [data-close]').click()
-  self.page.locator(f'[data-office-files][data-files-department="{self.a}"]').click();self.upload('内科报送材料.txt',b'synthetic department report',True)
-  expect(self.page.locator('.office-file-row')).to_have_count(1)
+  expect(self.page.locator('[data-files-department],[data-office-receive]')).to_have_count(0)
+  collection=self.page.locator('.office-task').filter(has_text='收集科室工作反馈')
+  collection.locator('summary').click()
+  collection.locator('[data-office-files]').click()
+  expect(self.page.locator('#office-file-received')).to_have_count(0)
+  filename='合成历史报送材料.txt'
+  self.upload(filename,b'synthetic historical department report')
+  with self.store.connect() as connection:
+   connection.execute('UPDATE office_files SET department=? WHERE name=?',(self.a,filename))
   self.page.set_viewport_size(dict(width=390,height=900));self.assertTrue(self.page.locator('#utility').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
-  self.page.screenshot(path=str(out/'department-files-390.png'))
-  self.page.locator('#utility [data-close]').click();expect(self.page.locator(f'[data-office-receive="{self.a}"]')).to_have_attribute('aria-pressed','true')
+  self.page.locator('#utility [data-close]').click()
   self.page.reload();expect(self.page.locator('#office-calendar')).to_be_visible()
-  self.page.locator(f'[data-office-files][data-files-department="{self.a}"]').click();expect(self.page.locator('.office-file-row')).to_have_count(1)
+  collection.locator('summary').click()
+  collection.locator('[data-office-files]').click()
+  expect(self.page.locator('.office-file-row')).to_have_count(1)
+  expect(self.page.locator('.office-file-row')).to_contain_text(filename)
+  expect(self.page.locator('#office-file-received')).to_have_count(0)
+  self.page.screenshot(path=str(out/'department-files-390.png'))
  def test_failed_file_preserves_earlier_upload_and_backup_download(self):
   self.seed();self.page.locator('.office-task').first.locator('summary').click();self.page.locator('.office-task[open] [data-office-files]').click()
   self.page.locator('#office-upload-file').set_input_files([dict(name='valid.txt',mimeType='text/plain',buffer=b'valid'),dict(name='blocked.html',mimeType='text/html',buffer=b'blocked')])

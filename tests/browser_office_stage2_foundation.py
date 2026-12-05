@@ -1,4 +1,4 @@
-"""Verify the office search and receipt checks with a synthetic browser session."""
+"""Verify office search and the removal of receipt controls with a synthetic browser session."""
 import base64
 import unittest
 
@@ -17,9 +17,12 @@ class OfficeStage2Foundation(unittest.TestCase):
 
     def seed(self, title, kind='tasks', **fields):
         office = Office(self.store)
-        return office.change(dict(action='save', revision=office.read()['revision'],
-                                  item=dict(title=title, kind=kind, date=self.now,
-                                            status='进行中', priority='中') | fields))
+        item = dict(title=title, kind=kind, date=self.now,status='进行中', priority='中') | fields
+        revision = office.read()['revision']
+        if item.get('targets'):
+            return office.change(dict(action='import', revision=revision,
+                                      backup=dict(version=1, items=[dict(item,id='O-legacy-fixture')])))
+        return office.change(dict(action='save', revision=revision,item=item))
 
     def office_home(self):
         self.page.locator('#nav a[href="#office"]').click()
@@ -49,20 +52,16 @@ class OfficeStage2Foundation(unittest.TestCase):
         search.fill('')
         expect(rows).to_have_count(2)
 
-    def test_receipt_undo_sends_the_server_returned_timestamp(self):
+    def test_legacy_receipt_controls_are_absent_and_notes_still_save(self):
         self.seed('合成材料批次', kind='collections', targets=[self.a])
+        before = Office(self.store).read()['items'][0]
         self.office_home()
-        chip = self.page.locator(f'[data-office-receive="{self.a}"]')
-
-        def is_receipt(request):
-            return request.method == 'POST' and request.url == self.url + '/api/office'
-
-        with self.page.expect_request(is_receipt) as receive:
-            chip.click()
-        self.assertIsNone(receive.value.post_data_json['expected_received_at'])
-        expect(chip).to_have_attribute('aria-pressed', 'true')
-        expected = Office(self.store).read()['items'][0]['received'][self.a]
-        with self.page.expect_request(is_receipt) as undo:
-            self.page.locator('[data-office="undo-receipt"]').click()
-        self.assertEqual(undo.value.post_data_json['expected_received_at'], expected)
-        expect(chip).to_have_attribute('aria-pressed', 'false')
+        row = self.page.locator('[data-office-item="O-legacy-fixture"]')
+        expect(row.locator('[data-office-receive],[data-office-phone],[data-files-department]')).to_have_count(0)
+        expect(self.page.locator('[data-office="undo-receipt"]')).to_have_count(0)
+        row.locator('summary').click()
+        row.locator('.office-note-form textarea').fill('合成推进备注')
+        row.locator('.office-note-form button[type=submit]').click()
+        expect(row.locator('.office-timeline')).to_contain_text('合成推进备注')
+        after = Office(self.store).read()['items'][0]
+        self.assertEqual((after['targets'],after['received']),(before['targets'],before['received']))

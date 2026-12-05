@@ -39,7 +39,13 @@ class OfficeWorkItemApi(unittest.TestCase):
         return self.request(MIGRATE, dict(revision=self.request(OFFICE)['revision']))
 
     def row(self, **fields):
-        return dict(dict(title='合成立项', date='2026-11-30', internal=True, owner='合成经办'), **fields)
+        return dict(dict(title='合成立项', date='2026-11-30'), **fields)
+
+    def legacy(self, **fields):
+        item = dict(id='LEGACY', kind='collections', title='合成旧单科事项',
+                    date='2026-11-30', status='待处理', priority='中',
+                    targets=[self.alpha]) | fields
+        return self.change('import', backup=dict(version=1, items=[item]))['items'][0]
 
     def error(self, expected, fn, *args, **kwargs):
         with self.assertRaises(HTTPError) as raised:
@@ -60,62 +66,64 @@ class OfficeWorkItemApi(unittest.TestCase):
         self.assertEqual(view['kpis'], {
             'pending': {'count': 1, 'ids': [identifier]},
             'due_this_week': {'count': 1, 'ids': [identifier]},
-            'collection_in_progress': {'count': 0, 'ids': []},
+            'overdue': {'count': 0, 'ids': []},
             'completed_this_month': {'count': 0, 'ids': []},
         })
         self.cookies.clear()
         self.error(401, self.request, WORK_ITEMS)
 
-    def test_migration_required_then_new_a_b_and_a_plus_b_write_stable_ids_and_file_versions(self):
+    def test_migration_required_then_new_task_writes_stable_ids_and_file_versions(self):
         before = self.request(OFFICE)
         self.error(409, self.change, 'work-save', item=self.row())
         self.assertEqual(self.request(OFFICE), before)
         self.migrate()
         self.assertFalse(self.request(WORK_ITEMS)['requires_migration'])
-        a = self.saved_row(self.change('work-save', item=self.row(dept='合成配合原文')))
-        b = self.saved_row(self.change('work-save', item=self.row(
-            internal=False, owner='旧隐藏字段', dept='旧隐藏字段', targets=[self.alpha, self.beta],
+        minimal = self.saved_row(self.change('work-save', item=self.row()))
+        described = self.saved_row(self.change('work-save', item=self.row(
+            title='合成逾期事项', date='2026-11-29', owner='合成经办', dept='合成配合原文', priority='高',
         )))
-        both = self.saved_row(self.change('work-save', item=self.row(
-            department=self.alpha, targets=[self.alpha, self.beta], content='合成背景',
+        linked = self.saved_row(self.change('work-save', item=self.row(
+            title='合成配合事项', department=self.alpha, content='合成背景',
         )))
-        self.assertEqual(len({row['id'] for row in (a, b, both)}), 3)
-        self.assertEqual([(row['kind'], row['owner'], row['dept']) for row in (a, b, both)], [
-            ('tasks', '合成经办', '合成配合原文'), ('collections', '', ''),
-            ('collections', '合成经办', '合成甲科'),
+        created = (minimal, described, linked)
+        self.assertEqual(len({row['id'] for row in created}), 3)
+        self.assertEqual([(row['kind'], row['owner'], row['dept'], row['priority']) for row in created], [
+            ('tasks', '', '', '中'), ('tasks', '合成经办', '合成配合原文', '高'),
+            ('tasks', '', '合成甲科', '中'),
         ])
-        self.assertEqual(both['status'], '待处理')
-        self.assertEqual(both['content'], '合成背景')
+        for row in created:
+            self.assertEqual(row['status'], '待处理')
+            self.assertNotIn('targets', row)
+            self.assertNotIn('received', row)
+        self.assertEqual(linked['content'], '合成背景')
 
         for version in (1, 2):
-            self.change('upload', id=both['id'], name='synthetic.txt', reported='2026-11-30',
+            self.change('upload', id=linked['id'], name='synthetic.txt', reported='2026-11-30',
                         note=f'合成版本 {version}',
                         file=base64.b64encode(f'bytes-version-{version}'.encode('ascii')).decode('ascii'))
         view = self.request(WORK_ITEMS)
-        self.assertEqual(view['kpis']['pending']['ids'], [a['id'], b['id'], both['id']])
-        self.assertEqual(view['kpis']['collection_in_progress']['ids'], [b['id'], both['id']])
+        self.assertEqual(view['kpis']['pending']['ids'], [row['id'] for row in created])
+        self.assertEqual(view['kpis']['overdue'], dict(count=1, ids=[described['id']]))
         self.assertEqual(len({file['id'] for file in view['files']}), 2)
-        self.assertEqual({file['item'] for file in view['files']}, {both['id']})
+        self.assertEqual({file['item'] for file in view['files']}, {linked['id']})
         self.assertEqual({self.request(OFFICE + '/file?id=' + file['id']) for file in view['files']},
                          {b'bytes-version-1', b'bytes-version-2'})
         with self.store.connect() as connection:
             self.assertEqual(dict(connection.execute('SELECT item,created_at FROM office_work_item_dates')),
-                             {row['id']: '2026-11-30T12:00:00+08:00' for row in (a, b, both)})
+                             {row['id']: '2026-11-30T12:00:00+08:00' for row in created})
 
     def test_new_validation_is_strict_while_legacy_single_target_and_raw_rows_stay_compatible(self):
-        r = self.change('save', item=dict(kind='collections', title='合成旧单科事项',
-                        date='2026-11-30', status='待处理', priority='中', targets=[self.alpha]))
-        identifier = r['items'][0]['id']
+        legacy = self.legacy()
+        identifier = legacy['id']
         with self.store.connect() as connection:
-            raw = json.dumps(dict(r['items'][0], original='保留原始字节'), ensure_ascii=False, indent=2)
+            raw = json.dumps(dict(legacy, original='保留原始字节'), ensure_ascii=False, indent=2)
             connection.execute('UPDATE office_items SET payload=? WHERE id=?', (raw, identifier))
         self.migrate()
         before = self.request(OFFICE)
         for item in (
-            self.row(title=''), self.row(date='2026-11-31'), self.row(internal='true'),
-            self.row(owner='  '), self.row(department=self.disabled),
-            self.row(internal=False, targets=[]), self.row(targets=[self.alpha]),
-            self.row(targets=[self.alpha, self.alpha]), self.row(targets=[self.alpha, self.disabled]),
+            self.row(title=''), self.row(date='2026-11-31'),
+            self.row(owner='长'*81), self.row(department=self.disabled), self.row(priority='紧急'),
+            self.row(targets=[self.alpha]), self.row(received={self.alpha:'2026-11-30T08:00:00'}),
             self.row(id=identifier), self.row(targets='not-a-list'),
         ):
             with self.subTest(item=item):
@@ -126,56 +134,31 @@ class OfficeWorkItemApi(unittest.TestCase):
             self.assertEqual(connection.execute(
                 'SELECT payload FROM office_items WHERE id=?', (identifier,)).fetchone()[0], raw)
 
-    def test_historical_non_collection_receipts_follow_targets_without_changing_attachment_scope(self):
-        legacy = self.change('save', item=dict(kind='tasks', title='合成旧督办名册',
-                             date='2026-11-30', status='待反馈', priority='中',
-                             targets=[self.alpha]))['items'][0]
+    def test_historical_non_collection_receipts_stay_readable_when_saving(self):
+        stamp = '2026-11-30T08:00:00+08:00'
+        legacy = self.legacy(kind='tasks', status='待反馈', received={self.alpha:stamp})
         identifier = legacy['id']
-        self.assertEqual(self.request(WORK_ITEMS)['kpis']['collection_in_progress']['ids'], [identifier])
-        targeted = dict(id=identifier, department=self.alpha)
-        checked = self.change('receive', expected_received_at=None, **targeted)
-        stamp = checked['items'][0]['received'][self.alpha]
-        self.error(400, self.change, 'receive', id=identifier, department=self.beta,
-                   expected_received_at=None)
-        self.error(400, self.change, 'upload', name='synthetic.txt', **targeted,
-                   file=base64.b64encode(b'no per-department attachment for this type').decode('ascii'))
-        self.assertEqual(self.request(OFFICE), checked)
-        self.instant += timedelta(minutes=2)
-        self.change('receive', expected_received_at=stamp, **targeted)
-        undone = self.change('receive-undo', expected_received_at=None, **targeted)
-        self.assertEqual(undone['items'][0]['received'], {self.alpha: stamp})
-        self.assertEqual(undone['items'][0]['kind'], 'tasks')
-        completed = self.change('save', item=dict(undone['items'][0], status='已完成'))
-        self.error(400, self.change, 'receive', expected_received_at=stamp, **targeted)
-        self.assertEqual(self.request(OFFICE), completed)
+        blocked = dict(id=identifier, department=self.alpha)
+        before = self.request(OFFICE)
+        for action in ('receive', 'receive-undo'):
+            self.error(400, self.change, action, expected_received_at=stamp, **blocked)
+        self.error(400, self.change, 'upload', name='synthetic.txt', **blocked,
+                   file=base64.b64encode(b'no new per-department attachment').decode('ascii'))
+        self.assertEqual(self.request(OFFICE), before)
 
-    def test_receipt_undo_restores_prior_exact_timestamp_only_for_the_latest_matching_operation(self):
-        item = self.change('save', item=dict(kind='collections', title='合成收件事项',
-                           date='2026-11-30', status='待处理', priority='中', targets=[self.alpha]))['items'][0]
-        fields = dict(id=item['id'], department=self.alpha)
-        first = self.change('receive', expected_received_at=None, **fields)
-        first_stamp = first['items'][0]['received'][self.alpha]
-        self.instant += timedelta(minutes=3)
-        removed = self.change('receive', expected_received_at=first_stamp, **fields)
-        self.assertEqual(removed['items'][0]['received'], {})
-        self.error(409, self.change, 'receive-undo', expected_received_at=first_stamp, **fields)
-        self.assertEqual(self.request(OFFICE), removed)
-        undid = self.change('receive-undo', expected_received_at=None, **fields)
-        self.assertEqual(undid['items'][0]['received'][self.alpha], first_stamp)
-        self.error(409, self.change, 'receive-undo', expected_received_at=first_stamp, **fields)
-        self.assertEqual(self.request(OFFICE), undid)
+        completed = self.change('save', item=dict(legacy,status='已完成',targets=[self.beta],received={}))
+        self.assertEqual(completed['items'][0]['targets'], [self.alpha])
+        self.assertEqual(completed['items'][0]['received'], {self.alpha:stamp})
+        reopened = self.change('save', item=dict(completed['items'][0], status='待处理'))
+        self.assertEqual(reopened['items'][0]['received'], {self.alpha:stamp})
+        self.assertEqual(reopened['items'][0]['completed_at'], '')
 
-        latest = self.change('receive', expected_received_at=first_stamp, **fields)
-        note = self.change('note', id=item['id'], text='另一笔推进备注')
-        self.error(409, self.change, 'receive-undo', expected_received_at=None,
-                   revision=latest['revision'], **fields)
-        self.error(409, self.change, 'receive-undo', expected_received_at=None, **fields)
-        self.assertEqual(self.request(OFFICE), note)
-
-        added = self.change('receive', expected_received_at=None, **fields)
-        reversed_add = self.change('receive-undo', expected_received_at=added['items'][0]['received'][self.alpha],
-                                   **fields)
-        self.assertEqual(reversed_add['items'][0]['received'], {})
+    def test_attachment_cannot_mark_receipt_without_department(self):
+        legacy = self.legacy()
+        before = self.request(OFFICE)
+        self.error(400, self.change, 'upload', id=legacy['id'], name='synthetic.txt',
+                   received=True, file=base64.b64encode(b'no receipt').decode('ascii'))
+        self.assertEqual(self.request(OFFICE), before)
 
 
 if __name__ == '__main__':

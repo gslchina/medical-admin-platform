@@ -61,7 +61,7 @@ def capture(folder, output=None):
                         page.wait_for_selector('.office-kpi')
                         page.wait_for_function('!document.querySelector("#content").textContent.includes("姝ｅ湪璇诲彇鍔炲叕浜嬮」")')
                     if name=='office-collections':
-                        page.locator('[data-office-kpi="collection_in_progress"]').click()
+                        page.locator('[data-office-kpi="overdue"]').click()
                         page.wait_for_selector('#office-list .office-row-collections')
                     shot(name,'/#'+route)
                 context.close()

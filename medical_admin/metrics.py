@@ -158,7 +158,7 @@ def office_work_item_metrics(items, creation_dates, *, today, start, end, local_
         unique_items.setdefault(item['id'], item)
 
     week_start = today - timedelta(days=today.weekday())
-    pending, due_this_week, collection_in_progress, completed_this_month = [], [], [], []
+    pending, due_this_week, overdue, completed_this_month = [], [], [], []
     started, completed, eligible, on_time, collections = [], [], [], [], []
     missing_creation_count = 0
 
@@ -181,8 +181,8 @@ def office_work_item_metrics(items, creation_dates, *, today, start, end, local_
             pending.append(item_id)
             if due_date is not None and 0 <= (due_date - week_start).days < 7:
                 due_this_week.append(item_id)
-            if targets:
-                collection_in_progress.append(item_id)
+            if due_date is not None and due_date < today:
+                overdue.append(item_id)
         else:
             completion_date = _office_local_date(item.get('completed_at'), local_time)
             if completion_date is not None:
@@ -209,7 +209,7 @@ def office_work_item_metrics(items, creation_dates, *, today, start, end, local_
         'kpis': {
             'pending': selection(pending),
             'due_this_week': selection(due_this_week),
-            'collection_in_progress': selection(collection_in_progress),
+            'overdue': selection(overdue),
             'completed_this_month': selection(completed_this_month),
         },
         'indicators': {

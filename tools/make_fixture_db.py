@@ -107,8 +107,12 @@ def build(folder, empty=False):
         for content in [b'synthetic version one',b'synthetic version two']:
             ledger.change(dict(action='upload',id='O-today',name='合成通知.txt',reported='2026-11-16',
                 file=base64.b64encode(content).decode(),revision=ledger.read()['revision']))
-        ledger.change(dict(action='upload',id='O-collectionA',department=ids['a'],name='合成材料.txt',
+        ledger.change(dict(action='upload',id='O-collectionA',name='合成材料.txt',
             file=base64.b64encode(b'synthetic department material').decode(),revision=ledger.read()['revision']))
+        # A legacy department attachment predates the current upload workflow.
+        with store.connect() as connection:
+            connection.execute('UPDATE office_files SET department=? WHERE item=?',
+                               (ids['a'], 'O-collectionA'))
     return store,ids
 
 def main():

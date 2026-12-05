@@ -38,7 +38,7 @@ class OfficeWorkItemMetrics(unittest.TestCase):
         self.assertEqual(self.report(rows)['kpis'], {
             'pending': {'count': 4, 'ids': ['week-left', 'last-sunday', 'week-right', 'next-monday']},
             'due_this_week': {'count': 2, 'ids': ['week-left', 'week-right']},
-            'collection_in_progress': {'count': 1, 'ids': ['week-left']},
+            'overdue': {'count': 2, 'ids': ['week-left', 'last-sunday']},
             'completed_this_month': {'count': 1, 'ids': ['local-january']},
         })
 

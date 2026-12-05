@@ -60,7 +60,7 @@ class Office:
                       for item in items if item['id'] in included]
    result['revision'] = self.store.revision(connection)
    return result
- def normalize(self,row,departments):
+ def normalize(self,row,departments,*,include_receipts=True):
   if not isinstance(row,dict):raise ValidationError('办公记录格式无效')
   out={k:str(row.get(k,'') if row.get(k) is not None else '').strip() for k in ('id','kind','title','date','status','priority','content','department','dept','parent','value','metric','unit')}
   if not out['title'] or len(out['title'])>120:raise ValidationError('标题须为1–120字')
@@ -93,6 +93,7 @@ class Office:
    except (KeyError,ValueError,TypeError):raise ValidationError('备注时间无效')
    clean.append(dict(text=note['text'],at=note['at']))
   out['notes']=clean
+  if not include_receipts:return out
   targets=row.get('targets',[])
   if not isinstance(targets,list) or len(targets)>1000 or any(not isinstance(t,str) or t not in departments for t in targets) or len(set(targets))!=len(targets):raise ValidationError('请核对专项应报科室名单')
   if out['kind']=='collections' and not targets:raise ValidationError('请至少选择一个应报科室')
@@ -298,30 +299,19 @@ class Office:
  def normalize_work_item(self,item,departments):
   if not isinstance(item,dict) or item.get('id'):
    raise ValidationError('此入口只用于新建工作事项')
-  internal=item.get('internal')
-  if type(internal) is not bool:
-   raise ValidationError('请选择事项执行方式')
   fields={key:item.get(key,'') for key in ('title','date','owner','department','dept','content')}
-  if any(not isinstance(value,str) for value in fields.values()):
+  priority=item.get('priority','中')
+  if any(not isinstance(value,str) for value in fields.values()) or not isinstance(priority,str):
    raise ValidationError('请核对工作事项字段格式')
-  targets=item.get('targets',[])
-  if not isinstance(targets,list):
-   raise ValidationError('请核对专项应报科室名单')
-  if not internal and not targets:
-   raise ValidationError('请至少选择一种执行方式')
-  if targets and (len(targets)<2 or any(
-      not isinstance(key,str) or departments.get(key,{}).get('status')!='启用' for key in targets)):
-   raise ValidationError('请选择至少两个启用的应报科室')
-  if internal:
-   if not 1<=len(fields['owner'].strip())<=80:
-    raise ValidationError('经办人须为1–80字')
-   department=fields['department'].strip()
-   if department and departments.get(department,{}).get('status')!='启用':
-    raise ValidationError('请核对启用的配合科室')
-  else:
-   fields.update(owner='',department='',dept='')
-  return self.normalize(dict(fields,kind='collections' if targets else 'tasks',
-                             status='待处理',priority='中',targets=targets),departments)
+  if len(fields['owner'].strip())>80:
+   raise ValidationError('经办人最多80字')
+  department=fields['department'].strip()
+  if department and departments.get(department,{}).get('status')!='启用':
+   raise ValidationError('请核对启用的配合科室')
+  if item.get('targets') or item.get('received'):
+   raise ValidationError('新建事项不支持科室收件')
+  return self.normalize(dict(fields,kind='tasks',status='待处理',priority=priority),
+                        departments,include_receipts=False)
 
  @staticmethod
  def receipt_before(c,revision,identifier,department,current):
@@ -344,6 +334,7 @@ class Office:
  def change(self,body):
   from .attachments import Attachments
   action=body.get('action')
+  if action in ('receive','receive-undo'):raise ValidationError('科室收件已停用')
   if action in ('upload','file-delete'):return Attachments(self.store).change(body)
   if action=='preview':return self.preview_import(body)
   if action=='import':return self.confirm_import(body)
@@ -358,37 +349,14 @@ class Office:
    rows=self.rows(c);lookup={r['id']:r for r in rows}
    work_item_version = office_workflow_version(c)
    created_id = deleted_id = None
-   receipt=None
-   if action in ('note','receive','receive-undo'):
+   if action=='note':
     previous=lookup.get(body.get('id'))
     if not previous:raise ValidationError('记录不存在，请刷新')
-    row=self.normalize(previous,departments)
-    if action=='note':
-     text=body.get('text','')
-     if not isinstance(text,str) or not 1<=len(text.strip())<=2000:raise ValidationError('备注须为1–2000字')
-     row['notes'].append(dict(text=text.strip(),at=now))
-     if len(row['notes'])>2000:raise ValidationError('备注已达2000条，请先归档专项')
-    else:
-     key=body.get('department')
-     if not isinstance(key,str) or key not in row['targets']:raise ValidationError('该科室不在事项应报名单')
-     if row['status']=='已完成':raise ValidationError('专项已办结，请重新打开后修改收件')
-     current=row['received'].get(key)
-     if action=='receive-undo' and 'expected_received_at' not in body:
-      raise ValidationError('撤销时须提供预期收件状态')
-     if 'expected_received_at' in body:
-      expected=body['expected_received_at']
-      if expected is not None and not isinstance(expected,str):
-       raise ValidationError('预期收件时间须为字符串或空值')
-      if expected!=current:
-       raise Conflict('收件状态已变化，请刷新后重试')
-     if action=='receive-undo':
-      updated=self.receipt_before(c,revision,row['id'],key,current)
-     else:
-      updated=now if current is None else None
-      receipt=dict(item=row['id'],department=key,before=current,after=updated)
-     if updated is None:row['received'].pop(key,None)
-     else:row['received'][key]=updated
-    lookup[row['id']]=row;rows=list(lookup.values())
+    row=self.normalize(previous,departments,include_receipts=False)
+    text=body.get('text','')
+    if not isinstance(text,str) or not 1<=len(text.strip())<=2000:raise ValidationError('备注须为1–2000字')
+    row['notes'].append(dict(text=text.strip(),at=now))
+    if len(row['notes'])>2000:raise ValidationError('备注已达2000条，请先归档事项')
    elif action=='work-save':
     if not work_item_version:
      raise Conflict('请先完成工作事项数据迁移')
@@ -396,17 +364,21 @@ class Office:
     row['id']=created_id='O-'+str(uuid.uuid4())
     rows.append(row)
    elif action=='save':
-    row=self.normalize(body.get('item'),departments)
+    item=body.get('item')
+    row=self.normalize(item,departments,include_receipts=False)
     if row['id'] and row['id'] not in lookup:raise ValidationError('记录不存在，请刷新')
     previous=lookup.get(row['id'],{})
+    if (row['kind']=='collections' and previous.get('kind')!='collections') or (
+        not previous and (item.get('targets') or item.get('received'))):
+     raise ValidationError('新建事项不支持科室收件')
     linked=Attachments(self.store).rows(c)
-    if any(f['item']==row['id'] and f['department'] and (row['kind']!='collections' or f['department'] not in row['targets']) for f in linked):raise ValidationError('科室仍有报送附件，请先处理附件再移出名单')
+    if any(f['item']==row['id'] and f['department'] and
+           (row['kind']!='collections' or f['department'] not in previous.get('targets',[])) for f in linked):
+     raise ValidationError('事项仍有科室报送附件，请保留原事项类型')
     row['notes']=previous.get('notes',[])
-    row['received']={k:v for k,v in previous.get('received',{}).items() if k in row['targets']}
     row['completed_at']=(previous.get('completed_at','') if previous.get('status')=='已完成' else now) if row['status']=='已完成' else ''
     if not row['id']:
      row['id'] = created_id = 'O-'+str(uuid.uuid4())
-    lookup[row['id']]=row;rows=list(lookup.values())
    elif action=='delete':
     record_id=body.get('id')
     if record_id not in lookup:raise ValidationError('记录不存在')
@@ -414,6 +386,10 @@ class Office:
     rows=[dict(r,parent='' if r['parent']==record_id else r['parent']) for r in rows if r['id']!=record_id]
     deleted_id = record_id
    else:raise ValidationError('办公操作无效')
+   if action in ('note','save'):
+    for field in ('targets','received'):
+     if field in previous:row[field]=previous[field]
+    lookup[row['id']]=row;rows=list(lookup.values())
    c.execute('CREATE TABLE IF NOT EXISTS office_items(id TEXT PRIMARY KEY,payload TEXT NOT NULL)')
    if action=='work-save':
     c.execute('INSERT INTO office_items VALUES(?,?)',(created_id,json.dumps(row,ensure_ascii=False)))
@@ -426,7 +402,6 @@ class Office:
    if work_item_version and deleted_id:
     c.execute('DELETE FROM office_work_item_dates WHERE item=?', (deleted_id,))
    detail=dict(action=action,count=len(rows))
-   if receipt is not None:detail['receipt']=receipt
    c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
              (now,'日常办公',json.dumps(detail,ensure_ascii=False)))
    response=self.view(c,rows)
@@ -434,13 +409,17 @@ class Office:
    return response
  def restore_into(self,source,dest):
   departments=self.store.snapshot(dest,date.today().isoformat())['departments']
-  rows=[self.normalize(row,departments) for row in self.rows(source)];self.validate(rows)
+  original=self.rows(source)
+  rows=[self.normalize(row,departments) for row in original];self.validate(rows)
   if office_workflow_version(source):
    # Validate with the existing rules and restore the original stored payloads.
    office_workflow_summary(source)
    stored = (source.execute('SELECT id,payload FROM office_items ORDER BY rowid').fetchall()
              if table_exists(source, 'office_items') else ())
   else:
+   for row,prior in zip(rows,original):
+    for field in ('targets','received'):
+     if field not in prior:row.pop(field)
    stored = [(row['id'],json.dumps(row,ensure_ascii=False)) for row in rows]
   dest.execute('CREATE TABLE IF NOT EXISTS office_items(id TEXT PRIMARY KEY,payload TEXT NOT NULL)')
   dest.execute('DELETE FROM office_items')

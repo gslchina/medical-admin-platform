@@ -109,18 +109,22 @@ WORKFLOW_TEST = 'tests/browser_workflow.py'
 WORKFLOW_COMPATIBILITY_SHA256 = '8f0b55a5da6e40ba984c8c4ed56ef11d25bf6b4e375c068189f28688933ec54e'
 OFFICE_TEST_APPROVALS = {
     'tests/browser_office.py': (
-        '98e4d94ef2f7797aac39cad07e925006a14d13cac90971c70e6872460183fbff',
-        (),
+        'ecd3beb849fea9a8f7a5cc4957a392b9d71b4bd6d860f95dcda5e214e7d36a9a',
+        (
+            'aa2a4215c4f14de4721ef2c57f3e7f81d0a502af',
+        ),
     ),
     'tests/browser_1c_office_selectors.py': (
-        'dd6dbdfbcf5240908440365463390ce5acc8827299eb2f9f279cc5baa4e437b7',
+        '36c817017ccca95ea33cf64bde9906ec48cd1d12b4238182813455227c5de4c9',
         (
+            'aa2a4215c4f14de4721ef2c57f3e7f81d0a502af',
             'e2ccb17f9299a1254fb4eb6054c2cbca01de8d3b',
         ),
     ),
     'tests/browser_phase0_formulas.py': (
-        'e419e0fa9eeaaa39440d90fc5661b71b64f022e710faef8b5ae4d41a30d803a6',
+        '5cb32d32c3a694371c439af1a559a5d7d51b7db5e89556b4e8828d1bf94e66b4',
         (
+            'aa2a4215c4f14de4721ef2c57f3e7f81d0a502af',
             '3499b30a95e6b49ef9590da5594ee22cef4f7c37',
             'f1abed91546ca2a34a13b030311c68a20abe6d66',
         ),
@@ -142,6 +146,18 @@ OFFICE_TEST_APPROVALS = {
             '3499b30a95e6b49ef9590da5594ee22cef4f7c37',
             'f1abed91546ca2a34a13b030311c68a20abe6d66',
         ),
+    ),
+    'tests/browser_attachments.py': (
+        '1b71de32ff4be585c3a0d77352acd9fb0000191c6cccb1124f1cf1c94f279e3f',
+        (),
+    ),
+    'tests/test_attachments.py': (
+        'e60821a3763697d7349bdb7d8d590e7c5dbd8ef50126c2276e583a80752e9358',
+        (),
+    ),
+    'tests/test_office.py': (
+        '782234c7b6706d6ec6cae3a98e243c5782f17e589fc5b3c4038bbbd291274b18',
+        (),
     ),
 }
 

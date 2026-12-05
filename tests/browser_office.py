@@ -20,7 +20,13 @@ class OfficeBrowser(unittest.TestCase):
   ledger=Office(self.store)
   for kind,title,extra in [('tasks','整理月度医疗质量分析材料',{}),('tasks','核对临床工作计划',{'owner':'合成经办乙','priority':'高'}),('collections','收集科室工作反馈',{'targets':[self.a,self.b]}),('meetings','医疗质量协调会',{})]:
    item=dict(kind=kind,title=title,date=self.now,status='进行中',priority='中',owner='合成经办甲',content='合成资料，仅用于验收',department=self.a,**{})
-   item.update(extra);ledger.change(dict(action='save',item=item,revision=ledger.read()['revision']))
+   item.update(extra)
+   revision=ledger.read()['revision']
+   if kind=='collections':
+    item.update(id='O-legacy-feedback',received={self.a:self.old+'T10:00:00'})
+    ledger.change(dict(action='import',revision=revision,backup=dict(version=1,items=[item])))
+   else:
+    ledger.change(dict(action='save',item=item,revision=revision))
   self.page.reload();self.page.locator('#nav a[href="#office"]').click();expect(self.page.locator('#office-calendar')).to_be_visible()
  def submit(self):
   self.page.locator('#office-form button[type=submit]').click();expect(self.page.locator('#utility')).not_to_be_visible()
@@ -31,27 +37,18 @@ class OfficeBrowser(unittest.TestCase):
   migrate_office_workflow(self.store, revision)
   self.page.reload()
   expect(self.page.locator('#office-calendar')).to_be_visible()
- def open_new(self, title, *, internal=False, collection=False):
+ def open_new(self, title):
   self.page.locator('#actions [data-office="new"]').click()
   form = self.page.locator('#office-form')
   form.locator('[name="title"]').fill(title)
-  form.locator('[name="internal"]').set_checked(internal)
-  form.locator('[name="collection"]').set_checked(collection)
   return form
 
  def test_receipt_undo_phone_timeline_and_calendar(self):
   self.seed()
   expect(self.page.locator('.office-tabs button')).to_have_text(['工作台账', '完整日程历', '工作汇总与简报'])
   collection = self.rows().filter(has_text='收集科室工作反馈')
-  chip = collection.locator(f'[data-office-receive="{self.a}"]')
-  chip.click()
-  expect(chip).to_have_attribute('aria-pressed', 'true')
-  self.page.locator('[data-office="undo-receipt"]').click()
-  expect(chip).to_have_attribute('aria-pressed', 'false')
-  collection.locator(f'[data-office-phone="{self.a}"]').click()
-  expect(self.page.locator('#utility')).to_contain_text('6322')
-  self.page.locator('#utility [data-close]').click()
-  expect(chip).to_have_attribute('aria-pressed', 'false')
+  expect(collection).to_have_count(1)
+  expect(self.page.locator('[data-office-receive],[data-office-phone],[data-files-department],[data-office="undo-receipt"]')).to_have_count(0)
 
   task = self.rows().filter(has_text='核对临床工作计划')
   task.locator('summary').click()
@@ -60,7 +57,7 @@ class OfficeBrowser(unittest.TestCase):
   expect(task.locator('.office-timeline')).to_contain_text('已电话沟通，等待反馈')
   day = self.page.locator(f'[data-office-day="{self.now}"]')
   expect(day.locator('.task-dot')).to_have_count(1)
-  expect(day.locator('.collection-dot')).to_have_count(1)
+  expect(day.locator('.collection-dot')).to_have_count(0)
   day.click()
   expect(self.page.locator('.office-agenda')).to_contain_text('收集科室工作反馈')
   expect(self.page.locator('.office-agenda')).to_contain_text('医疗质量协调会')
@@ -80,9 +77,8 @@ class OfficeBrowser(unittest.TestCase):
   selected_files.set_input_files(dict(name='draft.txt', mimeType='text/plain', buffer=b'draft'))
   form.locator('[data-inline-file-date]').fill(self.old)
   form.locator('[data-inline-file-note]').fill('保留合成版本备注')
-  chip = collection.locator(f'[data-office-receive="{self.a}"]')
-  chip.click()
-  expect(chip).to_have_attribute('aria-pressed', 'true')
+  self.page.locator('#office-search').fill('收集科室工作反馈')
+  expect(self.rows()).to_have_count(1)
   expect(form.locator('[data-inline-file-note]')).to_have_value('保留合成版本备注', timeout=2000)
   expect(form.locator('[data-inline-file-date]')).to_have_value(self.old)
   self.assertEqual(selected_files.evaluate('(input)=>input.files[0].name'), 'draft.txt')
@@ -106,33 +102,24 @@ class OfficeBrowser(unittest.TestCase):
   self.seed()
   collection = self.rows().filter(has_text='收集科室工作反馈')
   item_id = collection.get_attribute('data-office-item')
-  chip = collection.locator(f'[data-office-receive="{self.a}"]')
   ledger = Office(self.store)
-  intervening_revisions = []
-
-  def change_before_refresh(route):
-   if not intervening_revisions:
-    view = ledger.read()
-    [item] = [item for item in view['items'] if item['id'] == item_id]
-    received_at = item['received'][self.a]
-    changed = ledger.change(dict(action='receive', id=item_id, department=self.a,
-                                 expected_received_at=received_at, revision=view['revision']))
-    intervening_revisions.append(changed['revision'])
-   route.continue_()
-
-  self.page.route('**/api/office/work-items', change_before_refresh)
-  chip.click()
-  undo = self.page.locator('[data-office="undo-receipt"]')
-  expect(undo).to_be_visible()
-  expect(chip).to_have_attribute('aria-pressed', 'false')
-  with self.page.expect_response(lambda response: response.url == self.url + '/api/office'
-                                 and response.request.method == 'POST') as attempted:
-   undo.click()
-  self.assertEqual(attempted.value.status, 409)
-  view = ledger.read()
-  self.assertEqual([view['revision']], intervening_revisions)
-  [item] = [item for item in view['items'] if item['id'] == item_id]
-  self.assertNotIn(self.a, item['received'])
+  before = ledger.read()['items']
+  [legacy] = [item for item in before if item['id']==item_id]
+  collection.locator('summary').click()
+  collection.get_by_role('button',name='标记办结').click()
+  expect(collection).to_have_count(0)
+  self.page.get_by_role('button',name='已办结',exact=True).click()
+  expect(collection.locator('.office-row-status')).to_have_text('已完成')
+  if not collection.locator('details').evaluate('(node)=>node.open'):
+   collection.locator('summary').click()
+  collection.get_by_role('button',name='重新打开').click()
+  expect(collection).to_have_count(0)
+  self.page.get_by_role('button',name='在办',exact=True).click()
+  expect(collection.locator('.office-row-status')).to_have_text('待处理')
+  expect(collection.locator('[data-office-receive]')).to_have_count(0)
+  [saved] = [item for item in ledger.read()['items'] if item['id']==item_id]
+  self.assertEqual(saved['targets'],legacy['targets'])
+  self.assertEqual(saved['received'],legacy['received'])
 
  def test_create_internal_collection_and_combined_items(self):
   self.seed()
@@ -140,36 +127,38 @@ class OfficeBrowser(unittest.TestCase):
   expect(self.page.locator('[data-office="new"]')).to_have_count(1)
   expect(self.page.locator('[data-office-create]')).to_have_count(0)
   cases = (
-   ('合成科内落实', True, False, '合成经办甲', '合成配合部门', []),
-   ('合成多科落实', False, True, '', '', [self.a, self.b]),
-   ('合成一事项组合落实', True, True, '合成经办乙', '合成组合配合', [self.a, self.b]),
+   ('合成最简事项', '', '', '中'),
+   ('合成科内落实', '合成经办甲', '合成配合部门', '高'),
   )
   ledger = Office(self.store)
-  for index, (title, internal, collection, owner, department, targets) in enumerate(cases, 1):
+  for index, (title, owner, department, priority) in enumerate(cases, 1):
    with self.subTest(title=title):
-    form = self.open_new(title, internal=internal, collection=collection)
+    form = self.open_new(title)
     expect(form.locator('select[name=kind]')).to_have_count(0)
-    if internal:
+    expect(form.locator('[name="internal"],[name="collection"],[name="targets"]')).to_have_count(0)
+    form.locator('[name="date"]').fill(self.now)
+    if owner:
      form.locator('[name="owner"]').fill(owner)
      form.locator('[name="dept"]').fill(department)
-    for target in targets:
-     form.locator(f'[name="targets"][value="{target}"]').check()
+     form.locator('[name="priority"]').select_option(priority)
     self.submit()
     row = self.rows().filter(has_text=title)
     expect(row).to_have_count(1)
-    expect(row.locator('[data-office-receive]')).to_have_count(len(targets))
+    expect(row.locator('[data-office-receive]')).to_have_count(0)
     items = ledger.read()['items']
     self.assertEqual(len(items), 4 + index)
     [item] = [item for item in items if item['title'] == title]
-    self.assertEqual((item['owner'], item['dept'], item['date']), (owner, department, self.now))
-    self.assertCountEqual(item['targets'], targets)
+    self.assertEqual((item['owner'],item['dept'],item['date'],item['priority']),(owner,department,self.now,priority))
+    self.assertEqual(item['kind'],'tasks')
+    self.assertNotIn('targets',item)
+    self.assertNotIn('received',item)
     self.assertFalse(item['parent'])
 
  def test_new_item_preserves_individual_same_name_attachment_versions(self):
   self.seed()
   self.prepare_workflow()
   title = '合成多文件归档'
-  form = self.open_new(title, internal=True)
+  form = self.open_new(title)
   form.locator('[name="owner"]').fill('合成经办甲')
   filename = '合成同名依据.txt'
   contents = (b'synthetic original version', b'synthetic revised version')
@@ -199,7 +188,7 @@ class OfficeBrowser(unittest.TestCase):
   self.seed()
   self.prepare_workflow()
   title = '合成部分归档'
-  form = self.open_new(title, internal=True)
+  form = self.open_new(title)
   form.locator('[name="owner"]').fill('合成经办甲')
   form.locator('#office-new-files').set_input_files([
    dict(name='first.txt', mimeType='text/plain', buffer=b'first'),
@@ -264,7 +253,7 @@ class OfficeBrowser(unittest.TestCase):
    for width in [1920,1440,1280,1024,768,390]:
     self.page.set_viewport_size(dict(width=width,height=1000));self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(tab,width))
     if width in [1440,390]:self.page.screenshot(path=str(out/f'{tab}-{width}.png'),full_page=True)
-  self.open_new('保存保护验证', internal=True).locator('[name="owner"]').fill('合成经办甲');checks=[]
+  self.open_new('保存保护验证').locator('[name="owner"]').fill('合成经办甲');checks=[]
   def hold(route):
    if route.request.method=='POST':checks.append(self.page.locator('#office-form [name=title]').is_disabled())
    route.continue_()
