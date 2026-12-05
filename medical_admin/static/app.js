@@ -22,7 +22,6 @@ const departmentWorkspace=(()=>{
  const enabledDepartments=()=>items('departments').filter(d=>d.status==='启用'&&isBusinessDepartment(d));
  const expandedOverview=new Set();
  let cockpitMode='staff',cockpitSelected='',cockpitSorted=true,cockpitCategory='';
- let compositionObserver;
  let includeInactive=false,searchCounts={},contactLimit=10,searchDate='',searchResultsOpen=false;
  const cockpitRoots=()=>enabledDepartments().filter(d=>!d.parent&&(!cockpitCategory||d.category===cockpitCategory));
  const cockpitGradeTotal=d=>registeredGradeCount(gradeCounts(departmentMembers(d.id,'all')));
@@ -171,6 +170,26 @@ const departmentWorkspace=(()=>{
    return `<div class="cockpit-chart-line ${d.parent?'is-child':''}"><button class="cockpit-chart-row" data-cockpit-select="${esc(d.id)}" aria-pressed="${cockpitSelected===d.id}" aria-label="${esc(d.name)}：${esc(summary)}；查看科室明细" title="${esc(summary)}"><span class="cockpit-chart-name">${esc(d.name)}${d.child_department_count?'<small>含下级</small>':''}</span><span class="cockpit-track"><span class="cockpit-stack" data-bar-width="${total/limit*100}">${parts.map(([n,cls,label])=>`<span class="cockpit-segment ${cls}" data-bar-width="${total?n/total*100:0}"><span class="sr-only">${label} ${n}</span></span>`).join('')}</span></span><span class="cockpit-chart-value">${total}<small>${cockpitMode==='beds'?'张':'人'}</small></span></button>${children.length?`<button class="quiet small cockpit-expand" data-cockpit-expand="${esc(d.id)}" aria-expanded="${expandedOverview.has(d.id)}" aria-label="${expandedOverview.has(d.id)?'收起':'展开'}${esc(d.name)}二级科室">${expandedOverview.has(d.id)?'收起':'展开'}二级</button>`:''}</div>`;
   }).join('')||'<div class="panel-body"><p class="workspace-empty">本查看日期暂无匹配的启用科室</p><button data-go="data/departments">维护科室</button></div>'}</div><div class="cockpit-axis" aria-hidden="true"><span>${cockpitMode==='beds'?'张':'人'}</span><div>${[0,1,2,3,4].map(n=>`<span>${n*step}</span>`).join('')}</div><span></span></div>`;
  }
+ function cockpitDutyCompositionHTML(){
+  const people=state.medical_metrics?.people;
+  if(!people)return '';
+  const {count,ids}=people.on_duty;
+  const onDutyIds=new Set(ids);
+  const groups=count?[
+   ['doctor','医生',people.doctors],
+   ['technician','医技',people.technicians],
+  ].map(([category,label,selection])=>{
+   const onDutyCount=selection.ids.filter(id=>onDutyIds.has(id)).length;
+   return {category,label,share:onDutyCount/count*100};
+  }):[];
+  return `<figure class="composition-duty-chart">
+   <figcaption>在岗人员构成</figcaption>
+   <div class="composition-duty-track" aria-hidden="true">
+    ${groups.map(({share})=>`<span data-bar-width="${share}"></span>`).join('')}
+   </div>
+   ${groups.length?groups.map(({category,label,share})=>`<span class="composition-duty-${category}">${label} ${share.toFixed(1)}%</span>`).join(''):'<span class="composition-duty-empty">暂无在岗人员</span>'}
+  </figure>`;
+ }
  function cockpitSelectionHTML(){
   const d=enabledDepartments().find(d=>d.id===cockpitSelected);
   if(d){
@@ -181,20 +200,25 @@ const departmentWorkspace=(()=>{
   const mix=[['医生',s.doctors,`${ratio.toFixed(1)}%`],['医技',s.technicians,`${(total?100-ratio:0).toFixed(1)}%`]];
   const description=mix.map(([label,count,share])=>`${label} ${count} 人，占 ${share}`).join('；');
   return `<div class="composition-card">
-   <header class="composition-header dashboard-card-header"><h3>人员构成</h3>${dashboardCount(s.people,'人','在职及返聘人员总数')}</header>
-   <div class="composition-bar" role="img" aria-label="${esc(description)}">
-    <div class="composition-values">${mix.map(([label,count,share])=>`
+   <header class="composition-header dashboard-card-header"><h3>人员构成</h3></header>
+   <div class="composition-bar" role="group" aria-label="${esc(description)}" aria-description="在职及返聘人员总数 ${s.people} 人">
+    <div class="composition-ring${total?'':' is-empty'}" data-composition-share="${ratio}" aria-hidden="true">
+     <div class="composition-total">${dashboardCount(s.people,'人')}</div>
+    </div>
+    <div class="composition-values" aria-hidden="true">${mix.map(([label,count,share])=>`
      <span>
       <span class="composition-label">${label}</span>
       <span class="composition-readout">
-       <span class="composition-headcount"><strong>${count}</strong><small>人</small></span>
+       <span class="composition-headcount"><strong>${count}</strong></span>
        <span class="composition-percentage">${share}</span>
       </span>
      </span>`).join('')}</div>
-    <div class="composition-track${total?'':' is-empty'}"><span class="composition-doctors" data-bar-width="${ratio}"></span></div>
+    <div class="composition-portraits">
+     <img src="/personnel-portraits.png" width="1774" height="887" decoding="async" alt="">
+     <button type="button" class="quiet composition-rehired" data-cockpit-rehired>其中退休返聘 <strong>${s.rehired||0}</strong> 人 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
    </div>
-   <div class="composition-portraits"><img src="/personnel-portraits.png" width="1774" height="887" decoding="async" alt="医生与医技人员插画"></div>
-   <button type="button" class="quiet composition-rehired" data-cockpit-rehired>其中退休返聘 <strong>${s.rehired||0}</strong> 人 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+   ${cockpitDutyCompositionHTML()}
   </div>`;
 
  }
@@ -225,17 +249,6 @@ const departmentWorkspace=(()=>{
   const ending=new Set(items('rotations').filter(r=>r.status==='有效'&&r.start<=state.date&&r.end>=state.date&&r.end<=end&&isEmployed(find('people',r.person))).map(r=>r.person)).size;
   return `<div class="cockpit-secondary"><section class="panel cockpit-summary-card cockpit-grade-card"><div class="panel-head dashboard-card-header"><h3>职称结构</h3>${dashboardCount(registered,'人','已登记职称人数')}</div><div class="panel-body cockpit-grade-body"><div class="cockpit-grade-grid">${gradeLevels.map(g=>`<button type="button" class="cockpit-grade-stat" data-grade-digits="${String(grades[g]).length}" data-cockpit-grade="${g}" aria-label="${g} ${grades[g]} 人，占已登记职称人数${resourcePercentage(grades[g],registered)}，查看名单"><span class="grade-name">${g}</span>${dashboardCount(grades[g],'人')}<span class="grade-percentage">${resourcePercentage(grades[g],registered)}</span></button>`).join('')}</div>${grades['待补充']?`<p class="small grade-missing">另 ${grades['待补充']} 人未录入职称。</p>`:''}</div></section><section class="panel cockpit-summary-card cockpit-bed-card"><div class="panel-head dashboard-card-header"><h3>床位资源</h3>${dashboardCount(state.stats.beds,'张','全院开放床位')}</div><div class="panel-body">${bedResourceColumns()}</div></section><section class="panel"><div class="panel-head dashboard-card-header"><h3>近期人员安排</h3></div><div class="panel-body cockpit-plans"><button class="quiet" data-cockpit-activity="returning">${dashboardCount(state.stats.returning||0,'人')}<span>预计返回<small>未来 30 天</small></span></button><button class="quiet" data-cockpit-activity="overdue">${dashboardCount(state.stats.overdue||0,'人')}<span>到期未确认返回<small>核对实际返回日期</small></span></button><button class="quiet" data-cockpit-ending>${dashboardCount(ending,'人')}<span>轮转阶段将结束<small>未来 30 天</small></span></button><p class="small">安排可能重叠，不相加。</p></div></section></div>`;
  }
- function fitCompositionLabels(){
-  const bar=$('#cockpit-selection .composition-bar');if(!bar)return;
-  const values=bar.querySelector('.composition-values'),ratio=Number(bar.querySelector('.composition-doctors').dataset.barWidth)||0;
-  bar.classList.remove('is-extreme');
-  values.style.gridTemplateColumns=`${ratio}fr ${100-ratio}fr`;
-  const available=bar.clientWidth;
-  const fits=[...values.children].every((label,i)=>{const range=document.createRange();range.selectNodeContents(label);return range.getBoundingClientRect().width+16<=available*(i?100-ratio:ratio)/100;});
-  const useEqualColumns=ratio<20||ratio>80||!fits;
-  bar.classList.toggle('is-extreme',useEqualColumns);
-  if(useEqualColumns)values.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
- }
  function renderCockpit(resetScroll=false){
   if(!$('#cockpit-chart'))return;
   const scrollTop=resetScroll?0:$('#cockpit-chart .cockpit-bars,#cockpit-chart .table-wrap')?.scrollTop||0;
@@ -247,9 +260,8 @@ const departmentWorkspace=(()=>{
   $('#cockpit-selection').classList.toggle('is-composition',!!$('#cockpit-selection .composition-card'));
   $$('[data-cockpit-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cockpitMode===cockpitMode)));
   $$('[data-bar-width]').forEach(b=>{b.style.width=Math.max(0,Math.min(100,Number(b.dataset.barWidth)||0))+'%';});
-  fitCompositionLabels();
-  if(!compositionObserver)compositionObserver=new ResizeObserver(fitCompositionLabels);
-  compositionObserver.disconnect();compositionObserver.observe($('#cockpit-selection'));
+  const ring=$('#cockpit-selection .composition-ring');
+  if(ring)ring.style.setProperty('--composition-share',ring.dataset.compositionShare+'%');
   const scroll=$('#cockpit-chart .cockpit-bars,#cockpit-chart .table-wrap');if(scroll){scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','科室对比列表，可上下滚动');scroll.scrollTop=scrollTop;}
  }
  document.addEventListener('keydown',event=>{if(event.target.matches('[data-cockpit-rehired][role=button]')&&['Enter',' '].includes(event.key)){event.preventDefault();event.target.click();}});
