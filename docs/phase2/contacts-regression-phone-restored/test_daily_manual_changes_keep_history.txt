@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:48:40.116354+00:00", "local": "2026-11-18T08:48:40.116354+08:00"}
+test_daily_manual_changes_keep_history (browser_workflow.WorkflowBrowser.test_daily_manual_changes_keep_history) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.415s
+
+OK

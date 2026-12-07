@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:47:36.152049+00:00", "local": "2026-11-18T08:47:36.152049+08:00"}
+test_quick_contact_long_number_preserves_purpose_and_copy_failure (browser_workflow.WorkflowBrowser.test_quick_contact_long_number_preserves_purpose_and_copy_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.371s
+
+OK

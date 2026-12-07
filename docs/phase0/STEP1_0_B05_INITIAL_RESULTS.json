@@ -1,0 +1,24 @@
+{
+  "browser*.py": {
+    "tests": 1,
+    "failures": [
+      [
+        "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile",
+        "Traceback (most recent call last):\n  File \"D:\\create\\medical-admin-platform\\tests\\browser_workflow.py\", line 1135, in test_top_navigation_and_account_menu_work_on_desktop_and_mobile\n    expect(self.page.locator('.app-header #nav a')).to_have_count(6)\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\sync_api\\_generated.py\", line 15216, in to_have_count\n    self._sync(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_sync_base.py\", line 111, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 465, in to_have_count\n    await self._expect_impl(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 128, in _expect_impl\n    _record_soft_or_raise(\n  File \"D:\\create\\medical-admin-platform\\.venv\\Lib\\site-packages\\playwright\\_impl\\_assertions.py\", line 60, in _record_soft_or_raise\n    raise error\nAssertionError: Locator expected to have count '6'\nActual value: 7 \nCall log:\n  - Expect \"to_have_count\" locator(\".app-header #nav a\") with timeout 5000ms\n  - waiting for locator(\".app-header #nav a\")\n    - locator resolved to 0 elements\n    - unexpected value \"0\"\n    12 × locator resolved to 7 elements\n       - unexpected value \"7\"\n\n"
+      ]
+    ],
+    "errors": [],
+    "expectedFailures": [],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "timezone": "+08:00",
+  "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+  "classification": {
+    "knownFailures": {
+      "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile": "B05"
+    },
+    "unregisteredFailures": [],
+    "previouslyFailingNowPassed": []
+  }
+}

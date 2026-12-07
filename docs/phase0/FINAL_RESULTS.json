@@ -1,0 +1,44 @@
+{
+  "uniquePythonTests": 263,
+  "pythonPassed": 247,
+  "nodeTests": 15,
+  "nodePassed": 15,
+  "totalUniqueTests": 278,
+  "totalPassed": 262,
+  "knownRawFailures": [
+    "browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots",
+    "browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment",
+    "browser_workflow.WorkflowBrowser.test_cockpit_fixed_cards_with_25_departments_and_filter",
+    "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+    "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile"
+  ],
+  "knownExpectedFailures": [
+    "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist",
+    "browser_phase0_formulas.GoldenBrowser.test_A13_D6_study_count_click_entry_exists",
+    "browser_phase0_formulas.GoldenBrowser.test_A17_D1_bed_share_denominator",
+    "browser_phase0_formulas.GoldenBrowser.test_A18_D1_bed_full_list_and_denominator",
+    "browser_phase0_formulas.GoldenBrowser.test_A18_D1_full_list_sum",
+    "browser_phase0_formulas.GoldenBrowser.test_A19_A20_D4_unknown_legacy_grade_is_missing",
+    "browser_phase0_formulas.GoldenBrowser.test_A29_D2_collection_overdue_metric_and_click_list",
+    "browser_phase0_formulas.GoldenBrowser.test_A31_D5_old_received_ignores_non_target",
+    "browser_phase0_formulas.GoldenBrowser.test_D3_office_kpi_click_lists_exist",
+    "test_phase0_formulas.GoldenMedical.test_A14_D1_exclude_disabled_wards",
+    "test_phase0_formulas.GoldenMedical.test_A17_D1_department_beds_exclude_disabled"
+  ],
+  "unregisteredFailures": [],
+  "smokeExitCode": 0,
+  "screenshots": {
+    "captured": 40,
+    "retained": 40,
+    "totalBytes": 5094446,
+    "retainedBytes": 5094446,
+    "pageErrors": []
+  },
+  "timezone": "+08:00",
+  "evidence": [
+    "RESULTS-all.json",
+    "RESULTS-golden.json",
+    "PROTECTION_CHECKS.json"
+  ],
+  "note": "Full run preceded three reviewer-added cases; complete latest golden suite rerun separately. Count is unique IDs, not sum of overlapping runs."
+}

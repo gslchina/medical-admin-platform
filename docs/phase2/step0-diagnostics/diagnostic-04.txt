@@ -1,0 +1,28 @@
+test_backdrop_saving_keeps_confirmation_open (browser_workflow.WorkflowBrowser.test_backdrop_saving_keeps_confirmation_open) ... FAILURE_TIME {"local": "2026-11-17T23:59:49.598609+00:00", "utc": "2026-11-17T23:59:49.598609+00:00"}
+HISTORY_ALL_DATES_PHONE [{"seq": 5, "effective": "2026-11-18", "phone": "保存中不可退出", "created": "2026-11-17T23:59:49"}, {"seq": 4, "effective": "2026-10-18", "phone": "新号码", "created": "2026-11-17T23:59:46"}, {"seq": 3, "effective": "2026-08-19", "phone": "旧号码", "created": "2026-11-17T23:59:46"}]
+HISTORY_LAST_TWO_BY_SEQ [{"seq": 4, "entity": "people", "id": "f84cc57f-f2d5-486a-948a-be16ea1ae2e3", "effective": "2026-10-18", "payload": {"employee_no": "0001", "name": "测试医生", "category": "医生", "department": "f27e21e7-3ba8-4874-861e-97fe5e883b38", "position": "无", "title": "副主任医师", "grade": "副高", "specialty": "", "education": "", "college": "", "masters_college": "", "status": "在职", "phone": "新号码", "short_phone": "", "rotation_start": "", "rotation_end": "", "completed_date": "2026-08-19", "notes": ""}, "created": "2026-11-17T23:59:46", "reason": "手动维护", "batch": "472f8fa4-146f-4501-a5c1-b44d5ed877ba"}, {"seq": 5, "entity": "people", "id": "f84cc57f-f2d5-486a-948a-be16ea1ae2e3", "effective": "2026-11-18", "payload": {"employee_no": "0001", "name": "测试医生", "category": "医生", "department": "f27e21e7-3ba8-4874-861e-97fe5e883b38", "position": "无", "title": "副主任医师", "grade": "副高", "specialty": "", "education": "", "college": "", "masters_college": "", "status": "在职", "phone": "保存中不可退出", "short_phone": "", "rotation_start": "", "rotation_end": "", "completed_date": "2026-08-19", "notes": ""}, "created": "2026-11-17T23:59:49", "reason": "手动维护", "batch": "82891c98-2617-40ec-8a60-a2d07f450b54"}]
+DATES {"selfNow": "2026-11-17", "serverToday": "2026-11-17", "pythonLocal": "2026-11-17T23:59:49.600607+00:00", "browser": {"date": "Wed Nov 18 2026 07:59:49 GMT+0800 (中国标准时间)", "iso": "2026-11-17T23:59:49.603Z", "localDate": "2026-11-18", "timezone": "Asia/Shanghai", "offset": -480, "effective": "2026-11-18"}}
+PENDING_COUNT 1
+RELEASED_REQUEST {"payload": {"changes": [{"entity": "people", "id": "f84cc57f-f2d5-486a-948a-be16ea1ae2e3", "data": {"employee_no": "0001", "name": "测试医生", "category": "医生", "department": "f27e21e7-3ba8-4874-861e-97fe5e883b38", "position": "无", "title": "副主任医师", "grade": "副高", "specialty": "", "education": "", "college": "", "masters_college": "", "status": "在职", "phone": "保存中不可退出", "short_phone": "", "rotation_start": "", "rotation_end": "", "completed_date": "2026-08-19", "notes": ""}, "effective": "2026-11-18"}], "revision": 4, "reason": "手动维护"}, "status": 200, "bodyFirst200Bytes": "b'{\"ids\": [\"f84cc57f-f2d5-486a-948a-be16ea1ae2e3\"], \"batch\": \"82891c98-2617-40ec-8a60-a2d07f450b54\", \"revision\": 5}'"}
+FAILURE_UI {"dialogs": [{"id": "editor", "open": false, "visible": false, "ariaBusy": null}, {"id": "edit-confirm", "open": false, "visible": false, "ariaBusy": null}], "formBusy": null, "busy": false, "events": [{"type": "backdrop-pointerdown", "id": "edit-confirm", "time": 1794959989533, "busy": true, "formBusy": "true"}, {"type": "close", "id": "edit-confirm", "time": 1794959989565}, {"type": "close", "id": "editor", "time": 1794959989565}]}
+SAVE_RESPONSES [{"url": "http://127.0.0.1:55803/api/save", "status": 200, "observedUTC": "2026-11-17T23:59:49.450316+00:00"}, {"url": "http://127.0.0.1:55803/api/save", "status": 200, "observedUTC": "2026-11-17T23:59:49.561317+00:00"}]
+FAIL
+
+======================================================================
+FAIL: test_backdrop_saving_keeps_confirmation_open (browser_workflow.WorkflowBrowser.test_backdrop_saving_keeps_confirmation_open)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\create\medical-admin-platform\tools\.cache\phase0\diagnose_backdrop.py", line 22, in diagnostic
+    try:original(self)
+        ^^^^^^^^^^^^^^
+  File "D:\create\medical-admin-platform\tests\browser_workflow.py", line 745, in test_backdrop_saving_keeps_confirmation_open
+    self.assertEqual(self.record()['phone'],'保存中不可退出')
+AssertionError: '新号码' != '保存中不可退出'
+- 新号码
++ 保存中不可退出
+
+
+----------------------------------------------------------------------
+Ran 1 test in 5.517s
+
+FAILED (failures=1)

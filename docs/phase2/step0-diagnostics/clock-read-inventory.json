@@ -1,0 +1,796 @@
+{
+  "scope": "Existing tests/test_*.py and tests/browser*.py, excluding untracked browser_contacts_v2.py; direct AST references, not transitive inheritance coverage",
+  "summary": {
+    "date.today()": {
+      "directTestMethods": 3,
+      "fixtureOrHelperFunctions": 1,
+      "occurrences": 8
+    },
+    "datetime.now()": {
+      "directTestMethods": 1,
+      "fixtureOrHelperFunctions": 0,
+      "occurrences": 1
+    },
+    "self.now": {
+      "directTestMethods": 44,
+      "fixtureOrHelperFunctions": 4,
+      "occurrences": 84
+    },
+    "unionDirectTestMethods": 46,
+    "unionFixtureOrHelperFunctions": 4
+  },
+  "records": [
+    {
+      "file": "tests/browser_csp_tour.py",
+      "function": "test_whole_application",
+      "line": 25,
+      "test": true,
+      "hits": [
+        {
+          "kind": "datetime.now()",
+          "line": 28
+        },
+        {
+          "kind": "self.now",
+          "line": 76
+        },
+        {
+          "kind": "self.now",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_csp_tour.py",
+      "function": "test_routes_crud_previews_and_restore",
+      "line": 30,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 76
+        },
+        {
+          "kind": "self.now",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_dashboard_headers.py",
+      "function": "test_responsive_header_geometry_and_synthetic_screenshots",
+      "line": 46,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 50
+        },
+        {
+          "kind": "self.now",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_office.py",
+      "function": "seed",
+      "line": 16,
+      "test": false,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_office.py",
+      "function": "test_receipt_undo_phone_timeline_and_calendar",
+      "line": 25,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_summary_cards.py",
+      "function": "test_empty_values_are_zero_and_do_not_scroll_cards",
+      "line": 66,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_summary_cards.py",
+      "function": "test_five_width_screenshots_and_footer_alignment",
+      "line": 86,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 89
+        },
+        {
+          "kind": "self.now",
+          "line": 88
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_cockpit_visual_match_long_names_extreme_and_empty",
+      "line": 74,
+      "test": true,
+      "hits": [
+        {
+          "kind": "date.today()",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_cockpit_missing_grades_are_not_chart_categories",
+      "line": 147,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_off_duty_and_rotation_dialogs_share_person_row_layout",
+      "line": 249,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 250
+        },
+        {
+          "kind": "self.now",
+          "line": 252
+        },
+        {
+          "kind": "self.now",
+          "line": 265
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_overview_hides_header_actions_and_shows_on_duty_rotations",
+      "line": 273,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 276
+        },
+        {
+          "kind": "self.now",
+          "line": 278
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_off_duty_dialog_refreshes_after_return_is_saved",
+      "line": 292,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 298
+        },
+        {
+          "kind": "self.now",
+          "line": 293
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_child_leader_picker_includes_parent_direct_staff_but_not_siblings",
+      "line": 334,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 351
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_leader_review_requires_confirmation_and_does_not_auto_assign_deputy",
+      "line": 353,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 367
+        },
+        {
+          "kind": "self.now",
+          "line": 374
+        },
+        {
+          "kind": "self.now",
+          "line": 375
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_person_editor_explicit_leader_checkbox_is_in_confirmation_batch",
+      "line": 377,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 382
+        },
+        {
+          "kind": "self.now",
+          "line": 385
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_leader_candidate_confirmation_and_tree_directory",
+      "line": 387,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 398
+        },
+        {
+          "kind": "self.now",
+          "line": 406
+        },
+        {
+          "kind": "self.now",
+          "line": 407
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "setUp",
+      "line": 519,
+      "test": false,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 523
+        },
+        {
+          "kind": "date.today()",
+          "line": 523
+        },
+        {
+          "kind": "date.today()",
+          "line": 524
+        },
+        {
+          "kind": "date.today()",
+          "line": 525
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "record",
+      "line": 557,
+      "test": false,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 558
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_edit_confirmation_dialog_return_escape_and_save",
+      "line": 592,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 598
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_edit_confirmation_conflict_returns_to_form",
+      "line": 620,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 624
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_import_backdrop_preserves_selection_and_blocks_during_request",
+      "line": 755,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 776
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_overview_all_statistics_open_details",
+      "line": 778,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 784
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_overview_study_rotation_counts_open_matching_people",
+      "line": 789,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 790
+        },
+        {
+          "kind": "self.now",
+          "line": 791
+        },
+        {
+          "kind": "self.now",
+          "line": 792
+        },
+        {
+          "kind": "self.now",
+          "line": 790
+        },
+        {
+          "kind": "self.now",
+          "line": 790
+        },
+        {
+          "kind": "self.now",
+          "line": 792
+        },
+        {
+          "kind": "self.now",
+          "line": 792
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_building_floor_select_and_mobile_allocation",
+      "line": 823,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 849
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_dashboard_current_rotations_list_people_and_export_at_view_date",
+      "line": 895,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 900
+        },
+        {
+          "kind": "self.now",
+          "line": 912
+        },
+        {
+          "kind": "date.today()",
+          "line": 913
+        },
+        {
+          "kind": "date.today()",
+          "line": 899
+        },
+        {
+          "kind": "date.today()",
+          "line": 900
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_quick_contacts_use_real_enabled_records_and_follow_manual_phone_changes",
+      "line": 991,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1008
+        },
+        {
+          "kind": "self.now",
+          "line": 1009
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_home_workspace_history_beds_and_mobile_picker",
+      "line": 1012,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1015
+        },
+        {
+          "kind": "self.now",
+          "line": 1014
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_home_workspace_empty_history_and_directory_no_match",
+      "line": 1027,
+      "test": true,
+      "hits": [
+        {
+          "kind": "date.today()",
+          "line": 1037
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_settled_person_edit",
+      "line": 1096,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1104
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_historical_edit_baseline",
+      "line": 1138,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1140
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_history_query_keeps_last_selected_date_when_responses_reverse",
+      "line": 1147,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1159
+        },
+        {
+          "kind": "self.now",
+          "line": 1163
+        },
+        {
+          "kind": "self.now",
+          "line": 1164
+        },
+        {
+          "kind": "self.now",
+          "line": 1158
+        },
+        {
+          "kind": "self.now",
+          "line": 1157
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_effective_date_change_keeps_only_intended_edits",
+      "line": 1168,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1174
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_editor_concurrent_update_is_not_overwritten",
+      "line": 1197,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1199
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_historical_settlement_date_keeps_current_effective_and_saves",
+      "line": 1204,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1207
+        },
+        {
+          "kind": "self.now",
+          "line": 1210
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_department_change_can_record_past_settlement_today",
+      "line": 1243,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1247
+        },
+        {
+          "kind": "self.now",
+          "line": 1251
+        },
+        {
+          "kind": "self.now",
+          "line": 1252
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_past_settlement_submit_keeps_today_without_change_event",
+      "line": 1254,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1258
+        },
+        {
+          "kind": "self.now",
+          "line": 1262
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_explicit_history_correction_shows_full_diff",
+      "line": 1273,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1280
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_position_dropdown_optional_preserves_existing_value",
+      "line": 1291,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1301
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "seed_members",
+      "line": 1433,
+      "test": false,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1437
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_department_empty_history_and_bed_navigation",
+      "line": 1476,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1486
+        },
+        {
+          "kind": "self.now",
+          "line": 1486
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_bulk_transfer_rebases_at_effective_date",
+      "line": 1496,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1502
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_bulk_transfer_keeps_captured_date_during_delayed_read",
+      "line": 1510,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1522
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_query_change_history_export_journey",
+      "line": 1534,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1545
+        },
+        {
+          "kind": "self.now",
+          "line": 1560
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_functional_departments_directory_and_contact_scope",
+      "line": 1605,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1645
+        },
+        {
+          "kind": "self.now",
+          "line": 1646
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_public_contact_person_and_department_hierarchy",
+      "line": 1652,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1697
+        },
+        {
+          "kind": "self.now",
+          "line": 1698
+        },
+        {
+          "kind": "self.now",
+          "line": 1681
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_filtered_export_matches_visible_people_and_contacts",
+      "line": 1725,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1743
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_manual_maintenance_exchange_and_dated_confirmation",
+      "line": 1786,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1797
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_person_change_department_uses_today_baseline_and_keeps_archive",
+      "line": 1822,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1827
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_person_change_retirement_keeps_history_and_no_preset",
+      "line": 1857,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1866
+        }
+      ]
+    },
+    {
+      "file": "tests/browser_workflow.py",
+      "function": "test_person_change_director_retirement_refused_without_writes",
+      "line": 1868,
+      "test": true,
+      "hits": [
+        {
+          "kind": "self.now",
+          "line": 1869
+        },
+        {
+          "kind": "self.now",
+          "line": 1869
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5122 @@
+[
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 209.609375,
+      "left": 100,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 283.34375,
+      "left": 216.609375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 222.734375,
+      "left": 100,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 171,
+      "left": 121,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 225,
+      "left": 175,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 279,
+      "left": 229,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 203,
+      "left": 121,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 353,
+      "left": 121,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 247,
+      "left": 121,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 231,
+      "left": 121,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 139,
+      "left": 113,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 178,
+      "left": 139,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 204,
+      "left": 178,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 303,
+      "left": 212,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 139,
+      "left": 113,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 165,
+      "left": 139,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 233,
+      "left": 207,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 197,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 197,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 204.515625,
+      "left": 149,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 204.515625,
+      "left": 149,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 149,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 197,
+      "left": 153,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 181,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 149,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 203,
+      "left": 149,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 149,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 390,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 197,
+      "left": 153,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 209.609375,
+      "left": 100,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 283.34375,
+      "left": 216.609375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 413.078125,
+      "left": 290.34375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 171,
+      "left": 121,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 225,
+      "left": 175,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 279,
+      "left": 229,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 365,
+      "left": 283,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 364.40625,
+      "left": 121,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 502.40625,
+      "left": 376.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 624.40625,
+      "left": 514.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 139,
+      "left": 113,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 178,
+      "left": 139,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 204,
+      "left": 178,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 303,
+      "left": 212,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 337,
+      "left": 311,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 363,
+      "left": 337,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 431,
+      "left": 405,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 197,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 197,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 204.515625,
+      "left": 149,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 204.515625,
+      "left": 149,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 149,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 197,
+      "left": 153,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 181,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 149,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 203,
+      "left": 149,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 149,
+      "left": 117,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 720,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 197,
+      "left": 153,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 548.6875,
+      "left": 446.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 621.84375,
+      "left": 556.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 744,
+      "left": 629.84375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 273,
+      "left": 211,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 339,
+      "left": 277,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 433,
+      "left": 343,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 422.40625,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 550.40625,
+      "left": 434.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 664.40625,
+      "left": 562.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 167,
+      "left": 141,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 206,
+      "left": 167,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 232,
+      "left": 206,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 349.40625,
+      "left": 258.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 383.28125,
+      "left": 357.28125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 409.28125,
+      "left": 383.28125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 649,
+      "left": 623,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 324.40625,
+      "left": 254.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 440.796875,
+      "left": 385.28125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 440.796875,
+      "left": 385.28125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 702.609375,
+      "left": 674.609375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 718.609375,
+      "left": 674.609375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 193,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 282.40625,
+      "left": 254.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 439.28125,
+      "left": 385.28125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 702.609375,
+      "left": 674.609375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 768,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 718.609375,
+      "left": 674.609375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 780.6875,
+      "left": 678.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 853.84375,
+      "left": 788.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 976,
+      "left": 861.84375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 273,
+      "left": 211,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 339,
+      "left": 277,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 433,
+      "left": 343,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 654.40625,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 782.40625,
+      "left": 666.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 896.40625,
+      "left": 794.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 167,
+      "left": 141,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 206,
+      "left": 167,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 232,
+      "left": 206,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 393.5,
+      "left": 302.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 464.5,
+      "left": 438.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 490.5,
+      "left": 464.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 830,
+      "left": 804,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 368.5,
+      "left": 298.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 522.015625,
+      "left": 466.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 522.015625,
+      "left": 466.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 904.5,
+      "left": 876.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 952.5,
+      "left": 908.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 193,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 326.5,
+      "left": 298.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 520.5,
+      "left": 466.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 904.5,
+      "left": 876.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1000,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 952.5,
+      "left": 908.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 804.6875,
+      "left": 702.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 877.84375,
+      "left": 812.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1000,
+      "left": 885.84375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 273,
+      "left": 211,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 339,
+      "left": 277,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 433,
+      "left": 343,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 678.40625,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 806.40625,
+      "left": 690.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 920.40625,
+      "left": 818.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 167,
+      "left": 141,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 206,
+      "left": 167,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 232,
+      "left": 206,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 398.046875,
+      "left": 307.046875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 472.875,
+      "left": 446.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 498.875,
+      "left": 472.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 848.6875,
+      "left": 822.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 373.046875,
+      "left": 303.046875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 530.390625,
+      "left": 474.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 530.390625,
+      "left": 474.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 925.34375,
+      "left": 897.34375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 973.34375,
+      "left": 929.34375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 193,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 331.046875,
+      "left": 303.046875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 528.875,
+      "left": 474.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 925.34375,
+      "left": 897.34375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1024,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 973.34375,
+      "left": 929.34375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 880.6875,
+      "left": 778.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 953.84375,
+      "left": 888.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1076,
+      "left": 961.84375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 273,
+      "left": 211,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 339,
+      "left": 277,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 433,
+      "left": 343,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 754.40625,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 882.40625,
+      "left": 766.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 996.40625,
+      "left": 894.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 167,
+      "left": 141,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 206,
+      "left": 167,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 232,
+      "left": 206,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 412.5,
+      "left": 321.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 499.5,
+      "left": 473.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 525.5,
+      "left": 499.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 908,
+      "left": 882,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 387.5,
+      "left": 317.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 557.015625,
+      "left": 501.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 557.015625,
+      "left": 501.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 991.5,
+      "left": 963.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1039.5,
+      "left": 995.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 193,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 345.5,
+      "left": 317.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 555.5,
+      "left": 501.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 991.5,
+      "left": 963.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1100,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1039.5,
+      "left": 995.5,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1060.6875,
+      "left": 958.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1133.84375,
+      "left": 1068.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1256,
+      "left": 1141.84375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 273,
+      "left": 211,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 339,
+      "left": 277,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 433,
+      "left": 343,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 934.40625,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1062.40625,
+      "left": 946.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1176.40625,
+      "left": 1074.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 167,
+      "left": 141,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 206,
+      "left": 167,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 232,
+      "left": 206,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 446.6875,
+      "left": 355.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 562.484375,
+      "left": 536.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 588.484375,
+      "left": 562.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1048.375,
+      "left": 1022.375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 421.6875,
+      "left": 351.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 620,
+      "left": 564.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 620,
+      "left": 564.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1148.0625,
+      "left": 1120.0625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1196.0625,
+      "left": 1152.0625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 193,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 379.6875,
+      "left": 351.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 618.484375,
+      "left": 564.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1148.0625,
+      "left": 1120.0625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1280,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1196.0625,
+      "left": 1152.0625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1146.6875,
+      "left": 1044.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1219.84375,
+      "left": 1154.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1342,
+      "left": 1227.84375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 273,
+      "left": 211,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 339,
+      "left": 277,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 433,
+      "left": 343,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1020.40625,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1148.40625,
+      "left": 1032.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1262.40625,
+      "left": 1160.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 167,
+      "left": 141,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 206,
+      "left": 167,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 232,
+      "left": 206,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 463.03125,
+      "left": 372.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 592.578125,
+      "left": 566.578125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 618.578125,
+      "left": 592.578125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1115.4375,
+      "left": 1089.4375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 438.03125,
+      "left": 368.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 650.09375,
+      "left": 594.578125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 650.09375,
+      "left": 594.578125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1222.875,
+      "left": 1194.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1270.875,
+      "left": 1226.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 193,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 396.03125,
+      "left": 368.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 648.578125,
+      "left": 594.578125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1222.875,
+      "left": 1194.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1366,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1270.875,
+      "left": 1226.875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1220.6875,
+      "left": 1118.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1293.84375,
+      "left": 1228.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1416,
+      "left": 1301.84375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 273,
+      "left": 211,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 339,
+      "left": 277,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 433,
+      "left": 343,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1094.40625,
+      "left": 145,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1222.40625,
+      "left": 1106.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1336.40625,
+      "left": 1234.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 167,
+      "left": 141,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 206,
+      "left": 167,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 232,
+      "left": 206,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 477.09375,
+      "left": 386.09375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 618.484375,
+      "left": 592.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 644.484375,
+      "left": 618.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1173.171875,
+      "left": 1147.171875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 207,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 452.09375,
+      "left": 382.09375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 676,
+      "left": 620.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 676,
+      "left": 620.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1287.265625,
+      "left": 1259.265625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1335.265625,
+      "left": 1291.265625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 193,
+      "left": 137,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 410.09375,
+      "left": 382.09375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 674.484375,
+      "left": 620.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1287.265625,
+      "left": 1259.265625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1335.265625,
+      "left": 1291.265625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↓ 导出 Excel",
+      "attributes": {
+        "data-action": "export"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1630.6875,
+      "left": 1528.03125,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "↑ 导入",
+      "attributes": {
+        "data-import": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1703.84375,
+      "left": 1638.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "＋ 新增通讯录",
+      "attributes": {
+        "data-new": "contacts"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1826,
+      "left": 1711.84375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "全部",
+      "attributes": {
+        "data-contact-kind": ""
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 277,
+      "left": 215,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "个人",
+      "attributes": {
+        "data-contact-kind": "个人"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 343,
+      "left": 281,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "公用",
+      "attributes": {
+        "data-contact-kind": "公用"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 409,
+      "left": 347,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "其他部门",
+      "attributes": {
+        "data-contact-kind": "other"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 503,
+      "left": 413,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "INPUT",
+      "text": "",
+      "attributes": {
+        "id": "search"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1504.40625,
+      "left": 215,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部分组内科外科合成职能科",
+      "attributes": {
+        "id": "filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1632.40625,
+      "left": 1516.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "SELECT",
+      "text": "全部状态启用停用",
+      "attributes": {
+        "id": "status-filter"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1746.40625,
+      "left": 1644.40625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "名称",
+      "attributes": {
+        "data-sort": "name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 237,
+      "left": 211,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "联系人",
+      "attributes": {
+        "data-sort": "contact_name"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 276,
+      "left": 237,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "类型",
+      "attributes": {
+        "data-sort": "kind"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 302,
+      "left": 276,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "所属科室／分组",
+      "attributes": {
+        "data-sort": "department"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 611.6875,
+      "left": 520.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "主号",
+      "attributes": {
+        "data-sort": "phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 807.484375,
+      "left": 781.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "分机",
+      "attributes": {
+        "data-sort": "short_phone"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 833.484375,
+      "left": 807.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "状态",
+      "attributes": {
+        "data-sort": "status"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1508.375,
+      "left": 1482.375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成办公室",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 277,
+      "left": 207,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "合成职能科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "5191d3ef-5251-49ab-bf06-023ca0bccb71"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 586.6875,
+      "left": 516.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "10086",
+      "attributes": {
+        "data-quick-copy": "10086"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 865,
+      "left": 809.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "00600",
+      "attributes": {
+        "data-quick-copy": "00600"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 865,
+      "left": 809.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1653.0625,
+      "left": 1625.0625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "contacts",
+        "data-id": "03f8ab67-16d5-423b-89ff-88d271e5b910"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1701.0625,
+      "left": 1657.0625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "测试医生",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 263,
+      "left": 207,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "外科",
+      "attributes": {
+        "data-detail": "departments",
+        "data-id": "6089c4f0-5736-4821-b351-6834fa77affb"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 544.6875,
+      "left": 516.6875,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "新号码",
+      "attributes": {
+        "data-quick-copy": "新号码"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 863.484375,
+      "left": 809.484375,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "详情",
+      "attributes": {
+        "data-detail": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1653.0625,
+      "left": 1625.0625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "element": {
+      "tag": "BUTTON",
+      "text": "编辑",
+      "attributes": {
+        "data-edit": "people",
+        "data-id": "ac490554-f471-4417-bd5d-2db99264771e"
+      }
+    },
+    "visible": true,
+    "geometry": {
+      "right": 1701.0625,
+      "left": 1657.0625,
+      "hit": true,
+      "clipped": false
+    },
+    "passed": true
+  }
+]

@@ -1,10 +1,12 @@
 import calendar
+from .metrics import medical_metrics
 import json
+import secrets
 import sqlite3
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timezone
 from pathlib import Path
-from .schema import is_employed, SCHEMAS, UNASSIGNED, MOBILE, is_business_department, department_scope_ids, department_leader_scope_ids
+from .schema import is_employed, SCHEMAS, UNASSIGNED, MOBILE, department_leader_scope_ids
 
 class ClosingConnection(sqlite3.Connection):
     """Keep SQLite transaction semantics and release file handles at scope exit."""
@@ -33,19 +35,23 @@ def add_months(value, months):
     return date(y, m % 12 + 1, min(d.day, calendar.monthrange(y, m % 12 + 1)[1])).isoformat()
 
 class Store:
-    def __init__(self, path):
+    def __init__(self, path, *, clock=None, offset=None):
+        self._clock = clock
+        self._offset = offset
+        self.rotate_building_migration_confirmation()
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
             existing = c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone()
             version = c.execute("SELECT value FROM meta WHERE key='schema'").fetchone() if existing else None
-            if existing and (not version or version[0] not in ('1', '2', '3', '4')):
+            if existing and (not version or version[0] not in ('1', '2', '3', '4', '5')):
                 raise ValidationError('数据库版本不支持，请勿使用旧程序打开较新的资料')
             if version and version[0] in ('1', '2', '3'):
                 # Preserve the complete old database before changing even its metadata.
+                upgrade_time = self.local_now()
                 folder = self.path.parent/'backups'
                 folder.mkdir(exist_ok=True)
-                target = folder/('before-schema-'+version[0]+'-to-4-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
+                target = folder/('before-schema-'+version[0]+'-to-4-'+upgrade_time.strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3')
                 with sqlite3.connect(target, factory=ClosingConnection) as dest:
                     c.backup(dest)
             c.executescript('''
@@ -63,11 +69,41 @@ class Store:
             if version and version[0] in ('1', '2', '3'):
                 c.execute("UPDATE meta SET value='4' WHERE key='schema'")
                 c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
-                          (datetime.now().isoformat(timespec='seconds'),'升级数据版本',version[0]+' → 4；保留原始版本，支持楼幢、机动床位、科室层级和通讯录联系人'))
+                          (upgrade_time.isoformat(timespec='seconds'),'升级数据版本',version[0]+' → 4；保留原始版本，支持楼幢、机动床位、科室层级和通讯录联系人'))
+    def local_time(self, instant):
+        """Convert an aware instant using this machine's offset at that instant."""
+        if instant.utcoffset() is None:
+            raise ValueError('The timestamp clock must supply an aware instant')
+        if self._offset is None:
+            return instant.astimezone()
+        utc = instant.astimezone(timezone.utc)
+        return utc.astimezone(timezone(self._offset(utc)))
+
+    def local_now(self):
+        instant = self._clock() if self._clock is not None else datetime.now(timezone.utc)
+        return self.local_time(instant)
+
+    def timestamp(self):
+        return self.local_now().isoformat(timespec='seconds')
+
     def connect(self):
         c = sqlite3.connect(self.path, timeout=10, factory=ClosingConnection)
         c.row_factory = sqlite3.Row
         return c
+    def rotate_building_migration_confirmation(self):
+        self._building_migration_key = secrets.token_bytes(32)
+
+    def preview_building_migration(self, mappings):
+        from .migrations import preview_building_migration
+        return preview_building_migration(self, mappings)
+
+    def migrate_buildings(self, mappings, confirmation, *, folder=None):
+        from .migrations import migrate_buildings
+        return migrate_buildings(self, mappings, confirmation, folder=folder)
+
+    def schema_version(self, c):
+        return c.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
+
     def revision(self, c):
         return c.execute("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='audit'),0)").fetchone()[0]
     def snapshot(self, c, at):
@@ -78,9 +114,26 @@ class Store:
             data = json.loads(row['payload'])
             out[row['entity']][row['id']] = dict(data, id=row['id'], effective=row['effective'], seq=row['seq'])
         return out
+    @staticmethod
+    def _display_ward(ward, buildings):
+        building_id = ward['building']
+        building = buildings.get(building_id)
+        if not building:
+            raise ValidationError('楼幢不存在或尚未生效')
+        return dict(ward, building=building['name'], building_id=building_id)
+
+    def _display_snapshot(self, c, at):
+        state = self.snapshot(c, at)
+        if self.schema_version(c) == '5':
+            state['wards'] = {identifier: self._display_ward(ward, state['buildings'])
+                              for identifier, ward in state['wards'].items()}
+        return state
+
     def current(self, at):
         with self.connect() as c:
-            return self.snapshot(c, at)
+            c.execute('BEGIN')
+            return self._display_snapshot(c, at)
+
     def normalize(self, entity, payload, allow_legacy=False):
         if entity not in SCHEMAS or not isinstance(payload, dict):
             raise ValidationError('未知资料类型')
@@ -127,7 +180,15 @@ class Store:
             if out['returned'] and out['returned'] < out['start']:
                 raise ValidationError('实际返回日期不能早于开始日期')
         return out
-    def validate_state(self, state, at):
+    @staticmethod
+    def valid_ward_floor(floor, max_floors):
+        floor = str(floor).removesuffix('层')
+        try:
+            return floor.isdecimal() and 1 <= int(floor) <= max_floors
+        except ValueError:
+            return False
+
+    def validate_state(self, state, at, schema_version='4'):
         for entity, key in [('buildings','name'),('departments','name'),('people','employee_no'),('wards','name'),('beds','number')]:
             seen = set()
             for row in state[entity].values():
@@ -138,15 +199,18 @@ class Store:
                 if val in seen:
                     raise ValidationError(f'{at}：{SCHEMAS[entity]["label"]}的{key}重复：{val}')
                 seen.add(val)
-        buildings = {b['name']: b for b in state['buildings'].values()}
+        buildings = state['buildings']
+        if schema_version != '5':
+            buildings = {row['name']: row for row in buildings.values()}
         for building in buildings.values():
             if not 1 <= building['floors'] <= 200:
                 raise ValidationError('楼层数须为1至200')
         for ward in state['wards'].values():
             building = buildings.get(ward['building'])
+            if not building and schema_version == '5':
+                raise ValidationError(f'{at}：楼幢不存在或尚未生效')
             if building:
-                floor = str(ward['floor']).removesuffix('层')
-                if not floor.isdigit() or not 1 <= int(floor) <= building['floors']:
+                if not self.valid_ward_floor(ward['floor'], building['floors']):
                     raise ValidationError('病区楼层超出所选楼幢范围')
                 if ward['status']=='启用' and building['status']!='启用':
                     raise ValidationError('楼幢仍有关联的启用病区，不能停用')
@@ -203,6 +267,22 @@ class Store:
             if (activity['status'] == '有效' and (not activity['returned'] or activity['returned'] > at)
                     and not is_employed(state['people'][activity['person']])):
                 raise ValidationError('离职或退休前，请先结束或取消未完成的人员安排记录')
+    def _save_ward_building_ids(self, c, choices):
+        buildings_by_date = {}
+        for seq, effective, payload, provided_id, provided_name in choices:
+            if effective not in buildings_by_date:
+                buildings_by_date[effective] = self.snapshot(c, effective)['buildings']
+            buildings = buildings_by_date[effective]
+            if provided_id:
+                building = buildings.get(provided_id)
+            else:
+                building = next((row for row in buildings.values() if row['name'] == provided_name), None)
+            if not building or (provided_name and building['name'] != provided_name):
+                raise ValidationError(f'{effective}：楼幢名称和 ID 未找到对应的已生效楼幢')
+            payload['building'] = building['id']
+            c.execute('UPDATE versions SET payload=? WHERE seq=?',
+                      (json.dumps(payload, ensure_ascii=False), seq))
+
     def apply(self, changes, revision=None, reason='手动维护', dry_run=False, batch=None):
         if not isinstance(changes, list) or not changes or len(changes)>5000:
             raise ValidationError('每批需包含 1–5000 条记录')
@@ -212,8 +292,11 @@ class Store:
             c.execute('BEGIN IMMEDIATE')
             if revision is not None and self.revision(c) != revision:
                 raise Conflict('数据已变化，请刷新后重试，避免覆盖其他窗口的修改')
+            created = self.timestamp()
+            schema_version = self.schema_version(c)
             ids = []
             touched = set()
+            ward_choices = []
             for change in changes:
                 entity = change['entity']
                 record_id = change.get('id') or str(uuid.uuid4())
@@ -224,32 +307,52 @@ class Store:
                 if change.get('id') and not existing:
                     raise ValidationError('记录不存在，请刷新')
                 effective = iso(change['effective'])
-                payload = self.normalize(entity, change['data'])
+                data = change['data']
+                use_building_id = schema_version == '5' and entity == 'wards'
+                supplied_building_id = None
+                has_building_name = True
+                if use_building_id and isinstance(data, dict) and 'building_id' in data:
+                    supplied_building_id = data['building_id']
+                    if not isinstance(supplied_building_id, str) or not supplied_building_id.strip():
+                        raise ValidationError('楼幢 ID 无效')
+                    supplied_building_id = supplied_building_id.strip()
+                    has_building_name = bool(str(data.get('building') or '').strip())
+                    if not has_building_name:
+                        data = dict(data, building=supplied_building_id)
+                payload = self.normalize(entity, data)
                 before = self.snapshot(c,effective) if entity in ('departments','wards') else None
                 previous_row = c.execute('SELECT payload FROM versions WHERE entity=? AND id=? AND effective<=? ORDER BY effective DESC,seq DESC LIMIT 1',(entity,record_id,effective)).fetchone()
                 previous = json.loads(previous_row['payload']) if previous_row else None
                 if entity=='buildings' and previous and payload['name']!=previous['name']:
-                    linked=c.execute("SELECT payload FROM versions WHERE entity='wards'").fetchall()
-                    if any(json.loads(r[0]).get('building')==previous['name'] for r in linked):
+                    pending_seqs = {choice[0] for choice in ward_choices}
+                    linked = c.execute("SELECT seq,payload FROM versions WHERE entity='wards'")
+                    reference = record_id if schema_version == '5' else previous['name']
+                    if any(json.loads(row['payload']).get('building') == reference
+                           for row in linked if row['seq'] not in pending_seqs):
                         raise ValidationError('楼幢已有病区历史引用，名称不能直接修改；可维护别称')
                 if entity=='wards' and previous and previous.get('count_mode')=='数量台账' and payload['count_mode']=='床位明细':
                     allocations=self.bed_summary(before)
                     if any(x['ward']==record_id and x['quantity']!=x['detail'] for x in allocations):
                         raise ValidationError('该病区数量台账与床位明细不一致，请在分配汇总核对差额后再切换')
                 if entity=='people' and payload['completed_date'] and (not previous or previous['completed_date']!=payload['completed_date']):
-                    if payload['department'] in ('',UNASSIGNED) or effective!=payload['completed_date']:
-                        raise ValidationError('正式定科必须选择科室，生效日期应与实际完成日期一致')
+                    if payload['department'] in ('',UNASSIGNED) or payload['completed_date']>effective:
+                        raise ValidationError('正式定科必须选择科室，正式定科日期不能晚于本次生效日期')
                 if entity=='activities' and payload['returned'] and (not previous or previous['returned']!=payload['returned']):
                     if effective!=payload['returned']:
                         raise ValidationError('登记返回的生效日期应与实际返回日期一致')
-                c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
-                    (entity,record_id,effective,json.dumps(payload,ensure_ascii=False),datetime.now().isoformat(timespec='seconds'),reason,batch))
+                inserted = c.execute('INSERT INTO versions(entity,id,effective,payload,created,reason,batch) VALUES(?,?,?,?,?,?,?)',
+                    (entity,record_id,effective,json.dumps(payload,ensure_ascii=False),created,reason,batch))
+                if use_building_id:
+                    supplied_building_name = payload['building'] if has_building_name else None
+                    ward_choices.append((inserted.lastrowid, effective, payload, supplied_building_id, supplied_building_name))
                 ids.append(record_id)
+            # Resolve references after all versions in this batch are visible, irrespective of input order.
+            self._save_ward_building_ids(c, ward_choices)
             # Validate every boundary, including future records, so retroactive edits cannot corrupt links.
             boundaries = [r[0] for r in c.execute('SELECT DISTINCT effective FROM versions ORDER BY effective')]
             for boundary in boundaries:
-                self.validate_state(self.snapshot(c,boundary),boundary)
-            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)', (datetime.now().isoformat(timespec='seconds'),'保存', json.dumps(dict(batch=batch,count=len(changes),reason=reason),ensure_ascii=False)))
+                self.validate_state(self.snapshot(c,boundary), boundary, schema_version)
+            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)', (created,'保存', json.dumps(dict(batch=batch,count=len(changes),reason=reason),ensure_ascii=False)))
             revision = self.revision(c)
             if dry_run: c.rollback()
             else: c.commit()
@@ -261,7 +364,8 @@ class Store:
             c.close()
     def view(self, at):
         with self.connect() as c:
-            s = self.snapshot(c, at)
+            c.execute('BEGIN')
+            s = self._display_snapshot(c, at)
             rev = self.revision(c)
             earliest = c.execute('SELECT MIN(effective) FROM versions').fetchone()[0]
         people = []
@@ -297,44 +401,57 @@ class Store:
             p['return_expected'] = max((a['end'] for a in detached),default='') if not any(a['current_status']=='到期未确认' for a in detached) else ''
             p['needs_completion'] = not p['department']
         s['people'] = {p['id']:p for p in people}
-        live = [p for p in people if is_employed(p)]
-        allocations = self.bed_summary(s)
-        for d in s['departments'].values():
-            scope=department_scope_ids(s['departments'],d['id'])
-            d['scope_department_ids']=[id for id in s['departments'] if id in scope]
-            d['leader_scope_department_ids']=list(department_leader_scope_ids(s['departments'],d['id']))
-            d['direct_people_count']=sum(p['current_department']==d['id'] for p in live)
-            d['leader_candidate_ids']=[p['id'] for p in live if p['department']==d['id'] and any(role.strip() in ('科主任','组长','副主任','负责人') for role in p['position'].replace('；',';').split(';'))]
-            d['child_department_count']=sum(child.get('parent')==d['id'] for child in s['departments'].values())
-            members = [p for p in live if p['current_department'] in scope]
-            member_ids={p['id'] for p in members}
-            d['study_person_ids']=[p['id'] for p in live if p['department'] in scope and any(a['person']==p['id'] and a['kind']=='进修' and a['off_duty']=='脱岗' and a['current_status'] in ('进行中','到期未确认') for a in activities)]
-            d['study_count']=len(d['study_person_ids'])
-            d['people_count']=len(members)
-            d['rotation_count']=sum(p['rotation_label']=='轮转' for p in members)
-            d['pending_rotation_count']=sum(p['rotation_label']=='到期待处理' for p in members)
-            wards={w['id']:w for w in s['wards'].values()}
-            d['inpatient_locations']=list(dict.fromkeys(wards[b['ward']]['building']+' / '+wards[b['ward']]['floor'] for b in allocations if b['department'] in scope and b['count']))
-            d['bed_count']=sum(b['count'] for b in allocations if b['department'] in scope)
-            d['off_duty_count']=sum(p['off_duty'] for p in members)
-            d['off_duty_kind_counts']={kind:len({a['person'] for a in activities if a['person'] in member_ids and a['off_duty']=='脱岗' and a['kind']==kind and a['current_status'] in ('进行中','到期未确认')}) for kind in ('请假','进修','培训','外派','其他')}
-            d['off_duty_kind_counts']={kind:count for kind,count in d['off_duty_kind_counts'].items() if count}
-            d['on_duty_count']=len(members)-d['off_duty_count']
-        away_ids = {p['id'] for p in live if p['off_duty']}
-        soon = (date.fromisoformat(at)+timedelta(days=30)).isoformat()
-        returning = {p['id'] for p in live if p['off_duty'] and at<=p['return_expected']<=soon}
-        overdue = {a['person'] for a in activities if a['person'] in away_ids and a['off_duty']=='脱岗' and a['current_status']=='到期未确认'}
-        return dict(data={k:list(v.values()) for k,v in s.items()}, revision=rev, earliest=earliest, date=at,
-            bed_summary=allocations, stats=dict(people=len(live),rehired=sum(p['status']=='退休返聘' for p in live),doctors=sum(p['category']=='医生' for p in live),technicians=sum(p['category']=='医技' for p in live),departments=sum(d['status']=='启用' and is_business_department(d,s['departments']) and not d.get('parent') for d in s['departments'].values()),department_children=sum(d['status']=='启用' and is_business_department(d,s['departments']) and bool(d.get('parent')) for d in s['departments'].values()),beds=sum(b['count'] for b in allocations),approved=sum(x['approved_beds'] for x in s['settings'].values()),rotating=sum(p['rotation_label']=='轮转' for p in live),pending=sum(bool(p['rotation_label']) and p['rotation_label']!='轮转' for p in live),off_duty=len(away_ids),returning=len(returning),overdue=len(overdue)))
+        allocations = self.bed_summary(s, enabled_only=True)
+        data = {key: list(rows.values()) for key, rows in s.items()}
+        projection = medical_metrics(data, at, allocations)
+        by_department = projection['departments']['by_id']
+        bed_groups = {(group['ward'], group['department']): group for group in allocations}
+        wards = s['wards']
+        for d in data['departments']:
+            department_id = d['id']
+            counts = by_department[department_id]
+            d['scope_department_ids'] = counts['scope_ids']
+            d['leader_scope_department_ids'] = list(department_leader_scope_ids(s['departments'], department_id))
+            d['direct_people_count'] = counts['direct_members']['count']
+            d['leader_candidate_ids'] = [
+                p['id'] for p in people if is_employed(p) and p['department'] == department_id
+                and any(role.strip() in ('科主任','组长','副主任','负责人') for role in p['position'].replace('；',';').split(';'))
+            ]
+            d['child_department_count'] = sum(child.get('parent') == department_id for child in data['departments'])
+            d['study_person_ids'] = counts['study']['ids']
+            d['study_count'] = counts['study']['count']
+            d['people_count'] = counts['members']['count']
+            d['rotation_count'] = counts['rotating']['count']
+            d['pending_rotation_count'] = counts['pending_rotation']['count']
+            locations = (wards[ward]['building'] + ' / ' + wards[ward]['floor']
+                         for ward, dept in counts['beds']['group_keys'] if bed_groups[ward, dept]['count'])
+            d['inpatient_locations'] = list(dict.fromkeys(locations))
+            d['bed_count'] = counts['beds']['count']
+            d['off_duty_count'] = counts['off_duty']['count']
+            d['off_duty_kind_counts'] = {kind: group['count'] for kind, group in counts['off_duty_by_kind'].items()
+                                         if group['count']}
+            d['on_duty_count'] = counts['on_duty']['count']
+
+        staff, plans, departments, beds = (projection[key] for key in ('people', 'plans', 'departments', 'beds'))
+        stats = dict(people=staff['employed']['count'], rehired=staff['rehired']['count'],
+                     doctors=staff['doctors']['count'], technicians=staff['technicians']['count'],
+                     departments=departments['roots']['count'], department_children=departments['children']['count'],
+                     beds=beds['open']['count'], approved=beds['approved'], rotating=staff['rotating']['count'],
+                     pending=staff['pending']['count'], off_duty=staff['off_duty']['count'],
+                     returning=plans['returning']['count'], overdue=plans['overdue']['count'])
+        return dict(data=data, revision=rev, earliest=earliest, date=at,
+                    bed_summary=allocations, stats=stats, medical_metrics=projection)
     @staticmethod
     def activity_status(activity, at):
         if activity['status']=='取消': return '已取消'
         if activity['returned'] and at>=activity['returned']: return '已返回'
         if at<activity['start']: return '待开始'
         return '到期未确认' if at>activity['end'] else '进行中'
-    def bed_summary(self, state):
+    def bed_summary(self, state, *, enabled_only=False):
         out=[]
         for ward in state['wards'].values():
+            if enabled_only and ward.get('status') != '启用':
+                continue
             mode=ward.get('count_mode','床位明细')
             for dept in [*state['departments'].values(), {'id':MOBILE}]:
                 detail=sum(b['ward']==ward['id'] and b['department']==dept['id'] for b in state['beds'].values())
@@ -353,9 +470,10 @@ class Store:
             if c.execute('SELECT 1 FROM versions WHERE seq>? LIMIT 1',(max(r['seq'] for r in rows),)).fetchone():
                 raise ValidationError('此批次之后已有维护记录，请使用历史版本纠错，避免覆盖后续工作')
             c.execute('DELETE FROM versions WHERE batch=?',(batch,))
+            schema_version = self.schema_version(c)
             for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
-                self.validate_state(self.snapshot(c,boundary[0]),boundary[0])
-            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(datetime.now().isoformat(timespec='seconds'),'撤销批次',json.dumps([dict(r) for r in rows],ensure_ascii=False)))
+                self.validate_state(self.snapshot(c,boundary[0]), boundary[0], schema_version)
+            c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(self.timestamp(),'撤销批次',json.dumps([dict(r) for r in rows],ensure_ascii=False)))
             c.commit()
         except Exception:
             c.rollback();raise
@@ -363,10 +481,21 @@ class Store:
         return {'ok':True}
     def history(self, entity=None, record_id=None):
         with self.connect() as c:
+            c.execute('BEGIN')
             if entity and record_id:
                 rows=c.execute('SELECT * FROM versions WHERE entity=? AND id=? ORDER BY effective DESC,seq DESC',(entity,record_id))
             else: rows=c.execute('SELECT * FROM versions ORDER BY seq DESC LIMIT 100')
-            return [dict(r,payload=json.loads(r['payload'])) for r in rows]
+            history = [dict(row, payload=json.loads(row['payload'])) for row in rows]
+            if self.schema_version(c) == '5':
+                buildings_by_date = {}
+                for row in history:
+                    if row['entity'] != 'wards':
+                        continue
+                    effective = row['effective']
+                    if effective not in buildings_by_date:
+                        buildings_by_date[effective] = self.snapshot(c, effective)['buildings']
+                    row['payload'] = self._display_ward(row['payload'], buildings_by_date[effective])
+            return history
     def backup(self, folder, name=None):
         folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
         target=folder/(name or ('manual-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3'))

@@ -1,0 +1,15 @@
+{
+  "knownFailures": {},
+  "specDifferences": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6"
+  ],
+  "expectedFailures": {
+    "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist": "DIFF-D6",
+    "browser_phase0_formulas.GoldenBrowser.test_A29_D2_collection_overdue_metric_and_click_list": "DIFF-D2"
+  }
+}

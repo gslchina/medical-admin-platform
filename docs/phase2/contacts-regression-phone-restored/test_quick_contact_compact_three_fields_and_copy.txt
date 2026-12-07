@@ -1,0 +1,7 @@
+DATE_PREFLIGHT {"pythonDate": "2026-11-18", "chromiumDate": "2026-11-18", "utc": "2026-11-18T00:47:27.298710+00:00", "local": "2026-11-18T08:47:27.298710+08:00"}
+test_quick_contact_compact_three_fields_and_copy (browser_workflow.WorkflowBrowser.test_quick_contact_compact_three_fields_and_copy) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.929s
+
+OK

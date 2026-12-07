@@ -1,0 +1,38 @@
+{
+  "test_phase0*.py": {
+    "tests": 14,
+    "failures": [],
+    "errors": [],
+    "expectedFailures": [
+      "test_phase0_formulas.GoldenMedical.test_A14_D1_exclude_disabled_wards",
+      "test_phase0_formulas.GoldenMedical.test_A17_D1_department_beds_exclude_disabled"
+    ],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "browser_phase0*.py": {
+    "tests": 27,
+    "failures": [],
+    "errors": [],
+    "expectedFailures": [
+      "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist",
+      "browser_phase0_formulas.GoldenBrowser.test_A13_D6_study_count_click_entry_exists",
+      "browser_phase0_formulas.GoldenBrowser.test_A17_D1_bed_share_denominator",
+      "browser_phase0_formulas.GoldenBrowser.test_A18_D1_bed_full_list_and_denominator",
+      "browser_phase0_formulas.GoldenBrowser.test_A18_D1_full_list_sum",
+      "browser_phase0_formulas.GoldenBrowser.test_A19_A20_D4_unknown_legacy_grade_is_missing",
+      "browser_phase0_formulas.GoldenBrowser.test_A29_D2_collection_overdue_metric_and_click_list",
+      "browser_phase0_formulas.GoldenBrowser.test_A31_D5_old_received_ignores_non_target",
+      "browser_phase0_formulas.GoldenBrowser.test_D3_office_kpi_click_lists_exist"
+    ],
+    "unexpectedSuccesses": [],
+    "skipped": []
+  },
+  "timezone": "+08:00",
+  "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+  "classification": {
+    "knownFailures": {},
+    "unregisteredFailures": [],
+    "previouslyFailingNowPassed": []
+  }
+}
