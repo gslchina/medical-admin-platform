@@ -117,3 +117,26 @@ class WardViews(unittest.TestCase):
         self.page.evaluate("location.hash='beds/summary'")
         expect(self.page.locator('#bed-summary')).to_contain_text('共 7 张')
         expect(self.page.locator('#bed-summary [data-bed-maintain]')).not_to_have_count(0)
+
+    def test_maintenance_subtitle_matches_the_section(self):
+        self.save('wards', dict(name='一病区', building='1号楼', floor='3层', status='启用', count_mode='床位明细'), self.old)
+        self.page.reload()
+        expectations = {
+            'beds/wards': '维护病区档案。',
+            'beds/beds': '按床号维护开放床位。',
+            'beds/allocations': '按病区和科室维护数量台账。',
+            'beds/summary': '对照开放张数和已登记床号。',
+            'beds/config?section=buildings': '维护楼幢。',
+            'beds/config?section=approved': '维护全院核定。',
+        }
+        for route, subtitle in expectations.items():
+            self.page.evaluate("hash => location.hash = hash", route)
+            expect(self.page.locator('#page-subtitle')).to_have_text(subtitle)
+        self.page.evaluate("location.hash='beds/wards'")
+        expect(self.page.locator('#search')).to_have_attribute('placeholder', '搜索病区或别称')
+        self.page.evaluate("location.hash='beds/beds'")
+        expect(self.page.locator('#search')).to_have_attribute('placeholder', '搜索床号、房间或科室')
+        self.open_workspace()
+        expect(self.page.locator('#page-subtitle')).to_have_text('按楼幢查看病区、床位与科室分配。')
+        self.page.set_viewport_size({'width': 1024, 'height': 900})
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
