@@ -99,3 +99,21 @@ class WardViews(unittest.TestCase):
         self.page.locator('[data-tab=beds]').click()
         expect(self.page.locator('#list-table tbody tr')).to_have_count(3)
         self.assertNotIn('ward=', self.page.evaluate('() => location.hash'))
+
+    def test_workspace_hospital_compare_is_read_only_and_summary_route_stays(self):
+        self.w1 = self.save('wards', dict(name='一病区', building='1号楼', floor='3层', status='启用', count_mode='床位明细'), self.old)
+        self.w2 = self.save('wards', dict(name='二病区', building='2号楼', floor='5层', status='启用', count_mode='数量台账'), self.old)
+        self.save('allocations', dict(ward=self.w2, department=self.b, count=5), self.old)
+        for ward, number in ((self.w1, '101'), (self.w1, '102'), (self.w2, '201'), (self.w2, '202')):
+            self.save('beds', dict(number=number, ward=ward, department=self.b, room='房间'+number), self.old)
+        self.page.reload()
+        self.open_workspace()
+        self.page.get_by_role('button', name='全院对照', exact=True).click()
+        hospital = self.page.locator('#ward-hospital')
+        expect(hospital).to_contain_text('共 7 张')
+        expect(hospital).to_contain_text('床号待补齐 3 张')
+        expect(hospital).to_contain_text('数量台账')
+        expect(hospital.locator('[data-bed-maintain], [data-edit], [data-new]')).to_have_count(0)
+        self.page.evaluate("location.hash='beds/summary'")
+        expect(self.page.locator('#bed-summary')).to_contain_text('共 7 张')
+        expect(self.page.locator('#bed-summary [data-bed-maintain]')).not_to_have_count(0)
