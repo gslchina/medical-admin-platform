@@ -38,3 +38,23 @@ class WardViews(unittest.TestCase):
         ):
             expect(workspace.locator(selector)).to_have_count(0)
         expect(record.locator('[data-detail]')).to_have_count(0)
+
+    def test_quantity_ward_shows_ledger_not_bed_editor(self):
+        self.save('buildings', dict(name='2号楼', floors=12, status='启用'), self.old)
+        ward = self.save('wards', dict(
+            name='二病区', building='2号楼', floor='5层', status='启用', count_mode='数量台账'), self.old)
+        self.save('allocations', dict(ward=ward, department=self.b, count=5), self.old)
+        self.save('beds', dict(number='201', ward=ward, department=self.b, room='501'), self.old)
+        self.save('wards', dict(
+            name='停用病区', building='2号楼', floor='6层', status='停用', count_mode='床位明细'), self.old)
+        self.page.reload()
+        self.open_workspace()
+        self.page.locator('[data-ward-select]').filter(has_text='二病区').click()
+        record = self.page.locator('#ward-record')
+        expect(record).to_contain_text('数量台账')
+        expect(record).to_contain_text('台账张数')
+        expect(record).to_contain_text('5')
+        expect(record).to_contain_text('外科')
+        expect(record.locator('[data-new], [data-edit], [data-bed-maintain]')).to_have_count(0)
+        disabled = self.page.locator('[data-ward-select]').filter(has_text='停用病区')
+        expect(disabled).to_contain_text('停用，不计入统计')
