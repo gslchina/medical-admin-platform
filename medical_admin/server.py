@@ -20,7 +20,7 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 from .db import Store, ValidationError, Conflict
 from .attachments import Attachments, response_type
-from .office import Office, Training, brief_docx
+from .office import Consultations, Office, Training, brief_docx
 from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
@@ -256,6 +256,8 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/bootstrap':
                     return self.send(200, dict(schemas=SCHEMAS, token=self.server.token,
                                                session=self.session_deadlines(self.session())))
+                if path=='/api/consultations':
+                    return self.send(200,Consultations(store).read(q.get('month','')))
                 if path=='/api/training':return self.send(200,Training(store).read())
                 if path=='/api/training/summary':
                     return self.send(200,Training(store).summary(q.get('start'),q.get('end'),q.get('department','')))
@@ -389,6 +391,10 @@ class Handler(BaseHTTPRequestHandler):
                     if body != {}:
                         raise ValidationError('活动请求体须为空对象')
                     return self.send(200, self.acknowledge_activity())
+                if path=='/api/consultations/file':
+                    data,mime,filename=Consultations(store).file(body)
+                    self.require_login()
+                    return self.send(200,data,mime,filename)
                 if path=='/api/office/brief.docx':
                     if not isinstance(body,dict):raise ValidationError('导出参数无效')
                     return self.send(200,brief_docx(body.get('text')),
@@ -436,7 +442,9 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/office' and body.get('action') in ('preview','import'):
                     return self.send(200,Office(store).change(body))
                 store.daily_backup(self.server.backups)
-                if path=='/api/training':
+                if path=='/api/consultations':
+                    result=Consultations(store).change(body,folder=self.server.backups)
+                elif path=='/api/training':
                     if not isinstance(body,dict):raise ValidationError('培训请求无效')
                     result=Training(store).change(body,folder=self.server.backups)
                 elif path=='/api/office':

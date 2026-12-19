@@ -593,8 +593,9 @@ class Store:
                         state[entity][identifier] = dict(record, id=identifier, effective=at, seq=seq)
                     self.validate_state(state, at, schema[0], preserve_inactive=not for_restore)
                 office_workflow_summary(check, restore_store=self)
-                from .office import Training
+                from .office import Consultations, Training
                 Training(self).validate_stored(check)
+                Consultations(self).validate_stored(check)
             except ValidationError:
                 raise
             except (KeyError, TypeError, ValueError, OverflowError, AttributeError) as error:

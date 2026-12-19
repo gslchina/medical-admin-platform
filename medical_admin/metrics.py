@@ -353,3 +353,53 @@ def training_period(items, start, end):
                 events=sum(r['events'] for r in rows), visits=sum(r['visits'] for r in rows),
                 incomplete=sum(r['incomplete'] for r in rows), subjects=list(subjects.values()),
                 pending=pending, partial=partial)
+
+
+def consultation_status(row, files):
+    """Track proof independently of the decision, attendance and report dates."""
+    have = {(f['partner'], f['slot']) for f in files}
+    missing = []
+    if row['kind'] == 'MDT' and row['status'] == '已举行' and not row['archived']:
+        missing.append('会诊资料待归档')
+    for hospital in row['partners']:
+        for slot in ('邀请证明', hospital['method']+'审批原档'):
+            if (hospital['id'], slot) not in have:
+                missing.append(hospital['hospital']+' · '+slot)
+    reports = [d['person'] for d in row['doctors'] if row['status']=='已举行'
+               and not (d['returned'] and d['department_report'] and d['office_report'])]
+    return dict(missing=missing, reports_due=reports)
+
+
+def consultation_month(rows, month):
+    """An MDT with guest hospitals belongs to two subsets but to one overall event."""
+    ids = {key: [] for key in ('held','mdt','cases','incoming','outgoing','pending','cancelled','missing')}
+    counts_by_department = {}
+    case_indices = {}
+    for row in rows:
+        held = row['status']=='已举行'
+        if (row['actual'] if held else row['planned'])[:7] != month:
+            continue
+        key = row['id']
+        if row['missing']:
+            ids['missing'].append(key)
+        if not held:
+            ids['cancelled' if row['status']=='已取消' else 'pending'].append(key)
+            continue
+        ids['held'].append(key)
+        group = counts_by_department.setdefault(row['department'], dict(held=0,mdt=0,cases=0,incoming=0,outgoing=0))
+        group['held'] += 1
+        if row['kind']=='MDT':
+            ids['mdt'].append(key)
+            group['mdt'] += 1
+            discussed = [i for i,case in enumerate(row['cases']) if case['discussed']]
+            if discussed:
+                ids['cases'].append(key)
+                case_indices[key] = discussed
+            group['cases'] += len(discussed)
+        if row['partners']:
+            direction = 'outgoing' if row['kind']=='本院外出' else 'incoming'
+            ids[direction].append(key)
+            group[direction] += 1
+    counts = {label:len(keys) for label,keys in ids.items()}
+    counts['cases'] = sum(map(len,case_indices.values()))
+    return dict(month=month,counts=counts,ids=ids,case_indices=case_indices,departments=counts_by_department)

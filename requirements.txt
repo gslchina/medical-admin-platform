@@ -1,2 +1,6 @@
 openpyxl==3.1.5
 et-xmlfile==2.0.0
+# Local consultation originals and in-memory PDF page previews.
+cryptography==50.0.2
+pypdfium2==5.13.0
+Pillow==13.0.0

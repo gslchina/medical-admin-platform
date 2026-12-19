@@ -106,7 +106,8 @@ const OfficeUI=(()=>{
   const calendar=`<section class="panel office-calendar-card">${head(tab==='calendar'?'完整日程历':'联动日历与日程')}<div id="office-calendar"></div></section>`;
   const ledger=`<section class="panel office-left" aria-label="统一工作台账">${head('统一工作台账','<button type="button" data-office="memo-new" class="quiet small">记备忘</button>')}${filters}<div id="office-list"></div></section>`;
   const content=tab==='brief'?'<section id="office-report" aria-label="工作汇总与简报"></section>':tab==='calendar'?`${kpiHTML()}<div class="office-calendar-full">${calendar}</div>`:`${kpiHTML()}<div class="office-grid">${ledger}${calendar}</div>`;
-  $('#content').innerHTML=`<div id="office-workspace"><nav class="tabs office-tabs" aria-label="日常办公分区">${tabs.map(([id,label])=>`<button type="button" data-office-tab="${id}" class="${tab===id?'active':''}" aria-pressed="${tab===id}">${label}</button>`).join('')}</nav><div class="office-tab-content">${content}</div></div>`;
+  $('#content').innerHTML=`<div id="office-workspace"><div class="office-sections"><nav class="tabs office-tabs" aria-label="日常办公分区">${tabs.map(([id,label])=>`<button type="button" data-office-tab="${id}" class="${tab===id?'active':''}" aria-pressed="${tab===id}">${label}</button>`).join('')}</nav>
+   <a href="#consultations" class="consult-entry">医政管理<span>会诊管理　→</span></a></div><div class="office-tab-content">${content}</div></div>`;
   const search=$('#office-search');
   if(search){
    const update=e=>{if(!e.isComposing){term=e.target.value;drawLedger();}};
@@ -1026,7 +1027,7 @@ const OfficeUI=(()=>{
   }catch(error){if(!workstationLocked)toast(error.message);}
  });
  document.addEventListener('click',event=>{
-  if(page==='office'&&event.target.closest('#nav a')&&!canLeave()){
+  if(page==='office'&&event.target.closest('#nav a,.consult-entry')&&!canLeave()){
    event.preventDefault();event.stopImmediatePropagation();
   }
  },true);
@@ -1145,7 +1146,7 @@ const TrainingUI=(()=>{
      empty('还没有培训记录','医务科组织的培训可以先记一场。科室自办学习只需按期间录入汇总和台账。',action('new','新建培训')+' '+action('department','登记科室汇总')));
  }
  function drawer(title,content,id=''){
-  utility(title,`<div class="training-drawer" data-training-id="${esc(id)}">${content}<p id="training-error" role="alert"></p></div>`);
+  utility(title,`<div class="training-drawer ledger-drawer" data-training-id="${esc(id)}">${content}<p id="training-error" role="alert"></p></div>`);
   const dialog=$('#utility');
   $('#utility-content').scrollTop=0;
   const heading=$('#utility-title');
@@ -1574,6 +1575,484 @@ const TrainingUI=(()=>{
   if(returnFocus?.isConnected)returnFocus.focus();
   else if(personnelTab==='training')$('#training-query')?.focus();
   returnFocus=null;
+ }));
+ return {render,clearSession};
+})();
+
+
+/* 医政管理 · one consultation per event, even when several hospitals are invited. */
+const ConsultationUI=(()=>{
+ const path='/api/consultations';
+ const kinds=['MDT','外请来院','本院外出'];
+ const labels={MDT:'院内 MDT',外请来院:'外请来院',本院外出:'本院外出'};
+ const metrics={held:'已举行',mdt:'院内 MDT',cases:'讨论例次',incoming:'含外请',outgoing:'本院外出',missing:'材料待补'};
+ const filters=['待确认','已举行','已取消','材料待补','返院待核'];
+ const action=(key,label,style='',id='')=>`<button type="button" data-consult="${key}" data-key="${esc(id)}" class="${style}">${esc(label)}</button>`;
+ const choices=(values,current='',names={})=>values.map(v=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(names[v]??v)}</option>`).join('');
+ const check=(key,value,yes,label)=>`<label class="consult-check"><input type="checkbox" name="${key}" value="${esc(value)}" ${yes?'checked':''}>${esc(label)}</label>`;
+ const text=(key,label,value='',type='text',extra='')=>`<label class="field">${esc(label)}<input name="${key}" type="${type}" value="${esc(value)}" ${extra}></label>`;
+ const pick=(key,label,content,extra='')=>`<label class="field">${esc(label)}<select name="${key}" ${extra}>${content}</select></label>`;
+ const selected=(node,name)=>[...node.querySelectorAll(`input[name="${name}"]:checked`)].map(n=>n.value);
+ const val=(node,name)=>node.querySelector(`[name="${name}"]`).value.trim();
+ const dept=id=>departments.get(id)?.name||'原科室';
+ const doctor=id=>{const p=staff.get(id);return p?p.name+' · '+p.employee_no:'原医师';};
+ const record=id=>data.items.find(r=>r.id===id);
+ let data,staff,departments,month='',metric='',query='',kind='',status='',sequence=0,origin=null,previewURL='',busy=false;
+ function setData(next){
+  data=next;month=next.summary.month;
+  staff=new Map(data.people.map(r=>[r.id,r]));departments=new Map(data.departments.map(r=>[r.id,r]));
+ }
+ function resetFilters(){metric=query=kind=status='';}
+ function clearSession(){
+  ++sequence;clearPreview();data=staff=departments=origin=null;month='';resetFilters();busy=false;
+ }
+ async function render(value=month){
+  const turn=++sequence;
+  $('#breadcrumb').textContent='医政管理 / 会诊管理';
+  $('#actions').innerHTML='';
+  $('#content').innerHTML='<p class="panel-body" role="status">正在读取会诊台账…</p>';
+  try{
+   const next=await api(path+(value?'?month='+encodeURIComponent(value):''));
+   if(page!=='consultations'||turn!==sequence||workstationLocked)return;
+   setData(next);layout();
+  }catch(error){
+   if(page==='consultations'&&turn===sequence&&!workstationLocked)$('#content').innerHTML=empty('会诊台账暂未载入',error.message,action('reload','重新加载'));
+  }
+ }
+ function layout(){
+  $('#actions').innerHTML=action('report','查看月报')+action('new','＋ 登记会诊','primary');
+  $('#content').innerHTML=`<section class="panel consult-summary" aria-label="按月统计">
+   <label class="field">统计月份<input id="consult-month" type="month" value="${esc(month)}"></label>
+   ${Object.entries(metrics).map(([key,label])=>`<button type="button" data-consult-metric="${key}" aria-pressed="${metric===key}">
+    <span>${label}</span><strong>${data.summary.counts[key]}</strong></button>`).join('')}</section>
+   <section class="panel consult-ledger"><div class="panel-head"><h2>会诊台账</h2><span id="consult-result" role="status"></span></div>
+   <div class="toolbar">
+    <input type="search" class="search" id="consult-query" aria-label="搜索会诊" placeholder="申请单编号、科室、医院、医师或工号" value="${esc(query)}">
+    <select id="consult-kind" aria-label="会诊类型"><option value="">全部类型</option>${choices(kinds,kind,labels)}</select>
+    <select id="consult-status" aria-label="会诊进度"><option value="">全部进度</option>${choices(filters,status)}</select>
+    ${action('reset','清除筛选','quiet')}</div>
+    <div id="consult-list"></div></section>`;
+  $('#consult-month').onchange=e=>{if(e.target.value){resetFilters();render(e.target.value);}};
+  $('#consult-query').oninput=e=>{query=e.target.value;drawList();};
+  $('#consult-kind').onchange=e=>{kind=e.target.value;drawList();};
+  $('#consult-status').onchange=e=>{status=e.target.value;drawList();};
+  drawList();
+ }
+ function drawList(){
+  const ids=metric?new Set(data.summary.ids[metric]):null;
+  const perCase=metric==='cases';
+  const source=perCase?data.items.flatMap(r=>(data.summary.case_indices[r.id]||[])
+   .map(i=>({...r,cases:[r.cases[i]]}))):data.items;
+  const term=query.toLowerCase().trim();
+  const rows=source.filter(r=>{
+   if(ids&&!ids.has(r.id))return false;
+   if(kind&&(kind==='外请来院'?r.kind==='本院外出'||!r.partners.length:kind!==r.kind))return false;
+   if(status&&(status==='材料待补'?!r.missing.length:status==='返院待核'?!r.reports_due.length:r.status!==status))return false;
+   return !term||[r.serial,r.location,r.planned,r.actual,dept(r.department),...r.invited.map(dept),...r.attended.map(dept),
+    ...r.people.map(doctor),...r.doctors.map(d=>doctor(d.person)),...r.cases.map(c=>c.number),
+    ...r.partners.flatMap(p=>[p.hospital,p.experts,p.reference])].some(s=>s.toLowerCase().includes(term));
+  });
+  $('#consult-result').textContent=(metric?month+' · '+metrics[metric]:'全部月份')+'　'+rows.length+(perCase?' 例次':' 条');
+  $('#consult-list').innerHTML=rows.length?`<div class="table-wrap"><table class="consult-table">
+   <thead><tr><th>日期与类型</th><th>本院科室</th><th>${perCase?'实际讨论申请单':'申请单或对方医院'}</th><th>进度</th><th>材料与跟进</th><th>操作</th></tr></thead>
+   <tbody>${rows.map(r=>{
+    const hospitals=r.partners.map(p=>p.hospital).join('、');
+    const numbers=r.cases.map(c=>c.number).join('、');
+    const attendance=r.kind==='本院外出'?r.doctors.map(d=>doctor(d.person)).join('、'):r.status==='已举行'?
+      '实到 '+r.attended.length+' 科 · '+r.people.length+' 人':'通知 '+r.notified.length+' / '+r.invited.length+' 科';
+    return `<tr data-consult-row="${esc(r.id)}">
+     <td><strong>${esc(r.actual||r.planned)}</strong><span class="subtext">${labels[r.kind]}${r.kind==='MDT'&&hospitals?' · 外请':''}</span></td>
+     <td>${esc(dept(r.department))}<span class="subtext">${esc(r.location||r.time)}</span></td>
+     <td>${esc(numbers||hospitals||r.serial||'待补充')}<span class="subtext">${esc(numbers?hospitals:hospitals?r.serial:'')}</span></td>
+     <td>${badge(r.status,r.status==='已举行'?'blue':r.status==='待确认'?'amber':'gray')}<span class="subtext">${esc(attendance)}</span></td>
+     <td>${r.missing.length?badge('待补 '+r.missing.length+' 项','amber'):r.archived?'已归档':r.partners.length?'材料已齐':'—'}
+     ${r.reports_due.length?`<span class="subtext">${r.reports_due.length} 人待核报告</span>`:''}</td>
+     <td>${action('detail','查看','link',r.id)}</td></tr>`;
+   }).join('')}</tbody></table></div>`:
+   data.items.length?empty('没有匹配的会诊','可清除筛选，按申请单编号跨月查找。',action('reset','查看全部')):empty('还没有会诊记录','登记一次协调，举行后再补充实到名单和归档资料。');
+ }
+ function drawer(title,html,id=''){
+  clearPreview();
+  utility(title,`<div class="ledger-drawer consult-drawer" data-event="${esc(id)}">${html}<p id="consult-error" class="form-error" role="alert"></p></div>`);
+  $('#utility-content').scrollTop=0;
+  $('#utility .close').focus({preventScroll:true});
+ }
+ function fail(error){
+  if(workstationLocked)return;
+  const output=$('#consult-error');
+  if(!output){toast(error.message);return;}
+  output.textContent=error.message;
+  if(error.status===409)output.insertAdjacentHTML('beforeend',action('refresh','核对最新记录','quiet'));
+  output.scrollIntoView({block:'nearest'});
+ }
+ function reportRows(){
+  const summary=data.summary;
+  const values=r=>[r.held,r.mdt,r.cases,r.incoming,r.outgoing];
+  return [['科室','场次','MDT','例次','含外请','外出'],['全院',...values(summary.counts)],
+   ...Object.entries(summary.departments).map(([id,row])=>[dept(id),...values(row)])];
+ }
+ function report(){
+  const s=data.summary.counts;
+  drawer(month+' 会诊月报',`<div id="consult-report"><p>实际举行 ${s.held} 场，其中 MDT ${s.mdt} 场，讨论 ${s.cases} 例次。</p>
+   <div class="table-wrap"><table>${reportRows().map((row,i)=>`<tr>${row.map(t=>i?`<td>${esc(t)}</td>`:`<th>${esc(t)}</th>`).join('')}</tr>`).join('')}</table></div>
+   <p>按计划日期另列待确认 ${s.pending} 场、已取消 ${s.cancelled} 场。当前材料待补 ${s.missing} 场。</p>
+   <p class="small">已举行按实际日期统计。MDT 同场外请计入两个分项，全院只计一场。讨论例次不代表去重人数。</p>
+   <div class="dialog-foot">${action('export','导出月报 CSV','primary')}</div></div>`);
+ }
+ function exportReport(){
+  const safe=x=>'"'+String(x).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"';
+  const rows=reportRows(),s=data.summary.counts;
+  rows.unshift([month+' 会诊月报']);
+  rows.push([],['计划待确认',s.pending],['已取消',s.cancelled],['材料待补',s.missing],['MDT 与外请可重叠，全院按实际举行场次去重。']);
+  const file=new Blob(['\ufeff'+rows.map(row=>row.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=month+'-会诊月报.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ }
+
+ function caseRow(c={}){
+  return `<div class="consult-case">${text('case-number','申请单编号',c.number||'','text','maxlength="64"')}
+   ${check('discussed','yes',c.discussed,'已讨论')}${action('remove','移除','quiet')}</div>`;
+ }
+ function hospitalRow(p={},bound=false){
+  return `<fieldset class="consult-partner" data-id="${esc(p.id||'')}"><legend>院际协作</legend><div class="consult-grid">
+   ${text('hospital','对方医院',p.hospital||'','text','list="consult-hospitals" maxlength="100" required '+(bound?'readonly':''))}
+   <div data-inbound>${text('experts','来院医师',p.experts||'','text','maxlength="200"')}</div>
+   ${pick('approval','审批进度',choices(['待审批','已通过','未通过'],p.approval))}
+   ${pick('method','审批途径',choices(['','纸质','钉钉'],p.method,{'':'待核对'}))}
+   ${text('reference','纸质存放位置或钉钉流程编号',p.reference||'','text','maxlength="100"')}
+   ${text('notice','会后通报日期',p.notice||'','date')}
+   </div>${bound?'<p class="small">已有原档，保留医院归属。</p>':action('remove','移除医院','quiet')}</fieldset>`;
+ }
+ function doctorRow(d={}){
+  const options=data.people.filter(p=>p.category==='医生'||p.id===d.person).map(p=>`<option value="${esc(p.id)}" ${p.id===d.person?'selected':''}>${esc(doctor(p.id))} · ${esc(dept(p.department))}</option>`).join('');
+  return `<fieldset class="consult-doctor"><legend>派出与返院报告</legend><div class="consult-grid">
+   ${pick('doctor','派出医师','<option value="">请选择医师</option>'+options,'required')}
+   ${text('returned','实际返院日期',d.returned||'','date')}
+   ${text('department_report','向科室报告日期',d.department_report||'','date')}
+   ${text('office_report','向医务管理部门报告日期',d.office_report||'','date')}
+   </div>${action('remove','移除医师','quiet')}</fieldset>`;
+ }
+ function edit(r){
+  const x=r||{kind:'MDT',planned:data.today,status:'待确认',cases:[],partners:[],doctors:[],invited:[],notified:[],attended:[],people:[]};
+  const hospitals=[...new Set(data.items.flatMap(row=>row.partners.map(p=>p.hospital)))];
+  const list=data.departments.filter(d=>d.status==='启用'||[x.department,...x.invited,...x.attended].includes(d.id));
+  const depOptions=list.map(d=>`<option value="${esc(d.id)}" ${x.department===d.id?'selected':''}>${esc(d.name)}</option>`).join('');
+  drawer(r?'更新会诊':'登记会诊',`<form id="consult-form" autocomplete="off">
+   <div class="consult-grid">
+   ${pick('kind','会诊类型',choices(kinds,x.kind,labels),r?'disabled':'')}
+   ${pick('department','本院科室','<option value="">请选择科室</option>'+depOptions,'required')}
+   ${text('planned','计划日期',x.planned,'date','required') }${text('time','计划时间',x.time,'time')}
+   ${text('location','地点',x.location,'text','maxlength="100"') }${text('serial','经办编号',x.serial,'text','maxlength="64"')}
+   ${pick('status','举行情况',choices(['待确认','已举行','已取消'],x.status))}
+   <div data-held>${text('actual','实际举行日期',x.actual,'date')}</div>
+   </div>
+   <section class="consult-block" data-mdt><div class="consult-line"><h3>讨论病例</h3>${action('add-case','＋ 添加申请单','link')}</div>
+    <p class="small">只填申请单编号，保留前导零。请勿录入姓名、诊断或病历。</p>
+    <div id="consult-cases">${(x.cases.length?x.cases:[{}]).map(caseRow).join('')}</div>
+   </section>
+   <section class="consult-block" data-inbound>
+    <details id="consult-depts"><summary>拟邀与实到科室</summary><div class="consult-picks">
+     ${list.map(d=>`<div class="consult-line"><span>${esc(d.name)}</span>
+      ${check('invited',d.id,x.invited.includes(d.id),'拟邀') }${check('notified',d.id,x.notified.includes(d.id),'已通知')}
+      ${check('attended',d.id,x.attended.includes(d.id),'实到')}</div>`).join('')}</div></details>
+    <details id="consult-people" data-held><summary>实到人员</summary>
+     <input type="search" id="consult-person-query" aria-label="检索实到人员" placeholder="姓名或工号">
+     <div class="consult-picks">${data.people.map(p=>check('people',p.id,x.people.includes(p.id),doctor(p.id)+' · '+dept(p.department))).join('')}</div></details>
+   </section>
+   <section class="consult-block"><div class="consult-line"><h3 id="consult-partner-title">外请来院</h3>${action('add-hospital','＋ 添加医院','link')}</div>
+    <datalist id="consult-hospitals">${hospitals.map(h=>`<option value="${esc(h)}"></option>`).join('')}</datalist>
+    <div id="consult-hospital-rows">${x.partners.map(p=>hospitalRow(p,x.files.some(f=>f.partner===p.id))).join('')}</div>
+   </section>
+   <section class="consult-block" data-outbound><div class="consult-line"><h3>外出医师</h3>${action('add-doctor','＋ 添加医师','link')}</div>
+    <div id="consult-doctors">${x.doctors.map(doctorRow).join('')}</div>
+   </section>
+   <div class="consult-block">${text('archived','资料归档日期',x.archived,'date')}</div>
+   <div id="consult-preview" hidden></div>
+   <div class="dialog-foot">${r?action('back','返回详情','quiet'):'<button type="button" data-close="utility">取消</button>'}
+    <button type="submit" class="primary">核对并保存</button></div></form>`,r?.id);
+  const form=$('#consult-form'),preview=$('#consult-preview');
+  const blocks=(selector,visible)=>form.querySelectorAll(selector).forEach(node=>node.hidden=!visible);
+  const type=()=>val(form,'kind');
+  function adjust(){
+   const out=type()==='本院外出',held=val(form,'status')==='已举行';
+   if(type()!=='MDT'&&!$('.consult-partner'))$('#consult-hospital-rows').insertAdjacentHTML('beforeend',hospitalRow());
+   if(out&&!$('.consult-doctor'))$('#consult-doctors').insertAdjacentHTML('beforeend',doctorRow());
+   blocks('[data-mdt]',type()==='MDT');blocks('[data-held]',held);blocks('[data-inbound]',!out);blocks('[data-outbound]',out);
+   $('#consult-partner-title').textContent=out?'邀请医院':'外请来院';
+   blocks('[data-consult="add-hospital"]',!out);
+   form.querySelectorAll('[name=discussed],[name=attended]').forEach(n=>n.disabled=!held);
+   form.querySelectorAll('[name=doctor]').forEach(n=>n.disabled=!out);
+   form.elements.actual.required=held;
+  }
+  adjust();
+  form.addEventListener('invalid',e=>{const parent=e.target.closest('details');if(parent)parent.open=true;},true);
+  function invalidate(){
+   preview.hidden=true;preview.replaceChildren();$('#consult-error').replaceChildren();
+   form.querySelector('button[type=submit]').hidden=false;$('#utility').appDirty=true;
+  }
+  form.oninput=e=>{
+   if(e.target.id==='consult-person-query'){
+    const term=e.target.value.trim().toLowerCase();
+    form.querySelectorAll('#consult-people label').forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(term));
+   }else invalidate();
+  };
+  form.onchange=e=>{
+   const input=e.target;
+   if(input.name==='kind'||input.name==='status')adjust();
+   if(input.name==='notified'&&input.checked)input.closest('.consult-line').querySelector('[name=invited]').checked=true;
+   if(input.name==='invited'&&!input.checked)input.closest('.consult-line').querySelector('[name=notified]').checked=false;
+  };
+  form.addEventListener('click',event=>{
+   const b=event.target.closest('[data-consult]');
+   if(!b||busy)return;
+   const key=b.dataset.consult;
+   if(key==='remove'){
+    const row=b.closest('.consult-partner,.consult-case,.consult-doctor');
+    if(row.matches('.consult-partner')&&type()!=='MDT'&&form.querySelectorAll('.consult-partner').length===1){fail(Error('请保留一家对方医院'));return;}
+    row.remove();invalidate();return;
+   }
+   const add={'add-case':['#consult-cases',caseRow],'add-hospital':['#consult-hospital-rows',hospitalRow],'add-doctor':['#consult-doctors',doctorRow]}[key];
+   if(add){
+    const area=$(add[0]);area.insertAdjacentHTML('beforeend',add[1]());adjust();invalidate();
+    area.lastElementChild.querySelector('input,select').focus();
+   }
+  });
+  const fields=(node,keys)=>Object.fromEntries(keys.map(k=>[k,val(node,k)]));
+  function payload(){
+   const entry=fields(form,['kind','department','planned','time','status','location','serial','archived']);
+   const held=entry.status==='已举行',out=entry.kind==='本院外出';
+   entry.actual=held?val(form,'actual'):'';
+   for(const key of ['invited','notified','attended','people'])entry[key]=!out&&(held||['invited','notified'].includes(key))?selected(form,key):[];
+   entry.cases=entry.kind==='MDT'?[...form.querySelectorAll('.consult-case')].map(node=>({
+    number:val(node,'case-number'),discussed:held&&node.querySelector('[name=discussed]').checked
+   })).filter(c=>c.number||c.discussed):[];
+   entry.partners=[...form.querySelectorAll('.consult-partner')].map(node=>({
+    id:node.dataset.id,...fields(node,['hospital','approval','method','reference','notice']),experts:out?'':val(node,'experts')
+   }));
+   entry.doctors=out?[...form.querySelectorAll('.consult-doctor')].map(node=>({
+    person:val(node,'doctor'),...fields(node,['returned','department_report','office_report'])
+   })):[];
+   return entry;
+  }
+  form.onsubmit=event=>{
+   event.preventDefault();
+   if(busy)return;
+   const entry=payload();
+   const reset=r?.status==='已举行'&&entry.status!=='已举行';
+   preview.innerHTML=`<strong>${labels[entry.kind]} · ${esc(dept(entry.department))}</strong>
+    <p>${esc(entry.actual||entry.planned)} · ${esc(entry.status)} · ${entry.partners.length} 家医院</p>
+    ${entry.kind==='MDT'?`<p>申请 ${entry.cases.length} 例，实际讨论 ${entry.cases.filter(c=>c.discussed).length} 例次。</p>`:''}
+    ${reset?'<p>此次将清除原实际日期、实到名单和讨论勾选，并从已举行统计移出。</p>':''}
+    ${!data.enabled?'<p>首次保存会在本机先做整库备份。</p>':''}
+    <button type="button" class="primary" id="consult-confirm">确认保存</button>`;
+   preview.hidden=false;form.querySelector('button[type=submit]').hidden=true;
+   const confirm=$('#consult-confirm');
+   confirm.focus();
+   confirm.onclick=()=>{
+    if(JSON.stringify(payload())!==JSON.stringify(entry)){invalidate();return;}
+    save({action:'save',id:r?.id||'',entry});
+   };
+  };
+ }
+
+ const names=(ids,lookup)=>esc(ids.map(lookup).join('、')||'未登记');
+ function detail(r){
+  const out=r.kind==='本院外出',held=r.status==='已举行';
+  drawer(labels[r.kind]+' · '+dept(r.department),`<div id="consult-detail">
+   <div class="consult-line"><strong>${badge(r.status,held?'blue':r.status==='已取消'?'gray':'amber')}　${esc(r.actual||r.planned)}</strong>
+    ${action('edit','编辑会诊')}</div>
+   <p>计划　${esc(r.planned)} ${esc(r.time)}　${esc(r.location)} ${r.serial?' · '+esc(r.serial):''}</p>
+   ${r.changes.length?`<details><summary>改期记录（${r.changes.length}）</summary>
+    ${r.changes.map(c=>`<p>${esc(c.changed.slice(0,10))} 调整，原安排 ${esc(c.planned)} ${esc(c.time)}</p>`).join('')}</details>`:''}
+   ${r.kind==='MDT'?`<section class="consult-block"><h3>申请单</h3>
+    ${r.cases.map(c=>`<div class="consult-line"><span>${esc(c.number)}</span>${held?(c.discussed?'已讨论':'未讨论'):'待核'}</div>`).join('')||'未登记'}</section>`:''}
+   ${out?'':`<section class="consult-block"><h3>协调与参会</h3>
+    <p>拟邀　${names(r.invited,dept)}</p><p>已通知　${names(r.notified,dept)}</p>
+    ${held?`<p>实到科室　${names(r.attended,dept)}</p><p>实到人员　${names(r.people,doctor)}</p>`:''}</section>`}
+   ${r.doctors.map(d=>`<section class="consult-block"><h3>${esc(doctor(d.person))}</h3>
+    <p>返院　${esc(d.returned||'待核返院')}</p><p>科室报告　${esc(d.department_report||'待核')}　医务管理报告　${esc(d.office_report||'待核')}</p></section>`).join('')}
+   <section class="consult-block"><h3>资料归档</h3><p>${r.archived?'归档日期　'+esc(r.archived):'未登记归档日期'}</p>
+    ${r.missing.length?`<div class="consult-missing">材料待补<ul>${r.missing.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`:''}</section>
+   ${r.partners.map(p=>`<section class="consult-block">
+    <div class="consult-line"><h3>${esc(p.hospital)}</h3>${data.archive.available?action('attach','留存原档','',p.id):'本机缺少原档保护组件'}</div>
+    ${p.experts?`<p>来院医师　${esc(p.experts)}</p>`:''}
+    <p>${esc(p.method||'途径待核')} · ${esc(p.approval)}　${esc(p.reference)}</p>
+    <p>${out?'收到对方通报':'向对方通报'}　${esc(p.notice||'待核')}</p>
+    ${r.files.filter(f=>f.partner===p.id).reverse().map(f=>`<div class="consult-file">
+     <div class="consult-line"><strong>${esc(f.slot)} · ${esc(f.extension.slice(1).toUpperCase())}</strong>
+      <span class="row-actions">${/\.(pdf|png|jpe?g|webp|gif|txt)$/.test(f.extension)?action('preview','预览','link',f.id):''}${action('download','下载','link',f.id)}</span></div>
+     <span class="subtext">${esc(f.uploaded.slice(0,19).replace('T',' '))} 留存 · ${Math.ceil(f.size/1024)} KB</span>
+     ${f.access.length?`<details><summary>调阅记录（${f.access.length}）</summary>
+      ${f.access.map(a=>`<p>${esc(a.at.slice(0,19).replace('T',' '))} · ${esc(a.action)}</p>`).join('')}</details>`:''}</div>`).join('')}
+   </section>`).join('')}</div>`,r.id);
+ }
+ async function save(body){
+  if(busy)return;
+  busy=true;
+  const target=$('#utility'),form=target.querySelector('form');
+  let written=false;
+  try{
+   await keepUtilityOpen(async()=>{
+    form.inert=true;
+    const request={...body,revision:data.revision};
+    if(body.action==='upload'){
+     const input=form.elements.original.files[0];
+     request.name=input.name;request.file=await fileBase64(input);
+    }
+    const result=await api(path,request);
+    written=true;target.appDirty=false;
+    const next=await api(path+'?month='+encodeURIComponent(month));
+    if(workstationLocked||page!=='consultations'||!target.open)return;
+    setData(next);layout();detail(record(result.id));
+    toast(result.before_migration?'已完成首次备份并保存会诊':body.action==='upload'?'原档已加密留存':'会诊已保存');
+   });
+  }catch(error){
+   if(written&&!workstationLocked){
+    target.close();resetFilters();render();toast('保存已成功，请刷新核对最新记录。');
+   }else if(!workstationLocked)fail(error);
+  }finally{form.inert=false;busy=false;}
+ }
+ function attach(r,id){
+  const p=r.partners.find(v=>v.id===id);
+  const slots=['邀请证明',...(p.method?[p.method+'审批原档']:[]),'随附材料','联系凭证','审批截图'];
+  const initial=!data.archive.configured;
+  drawer('留存原档 · '+p.hospital,`<form id="consult-upload" autocomplete="off">
+   <p>审批截图和联系凭证只作补充。相同材料再次上传会保留旧版。</p>
+   ${pick('slot','材料类别',choices(slots))}
+   ${!p.method?'<p class="small">留存审批原档前，请先在会诊记录中选择纸质或钉钉。</p>':''}
+   ${text('original','选择文件（单个不超过 10 MB）','','file','required')}
+   ${initial?'<p class="consult-missing">首次留存请设置独立原档密码。以后调阅或换机恢复都需要它，请另行妥善保管。忘记后无法找回。</p>':''}
+   ${passwordField(initial?'设置独立原档密码（12 至 128 字）':'独立原档密码')}
+   ${initial?passwordField('再次输入原档密码','confirm'):''}
+   <div class="dialog-foot">${action('back','返回详情','quiet')}<button type="submit" class="primary">加密留存</button></div>
+   </form>`,r.id);
+  const node=$('#consult-upload');
+  node.onsubmit=e=>{
+   e.preventDefault();
+   if(busy)return;
+   const body={id:r.id,action:'upload',partner:id,slot:node.elements.slot.value,password:node.elements.password.value};
+   if(initial)body.confirm=node.elements.confirm.value;
+   node.elements.password.value='';if(initial)node.elements.confirm.value='';
+   save(body);
+  };
+ }
+ function passwordField(label,key='password'){
+  return text(key,label,'','password','autocomplete="new-password" required minlength="12" maxlength="128"');
+ }
+ function clearPreview(){
+  if(previewURL)URL.revokeObjectURL(previewURL);
+  previewURL='';
+  const area=$('#consult-preview-file');
+  if(area)area.replaceChildren();
+ }
+ function viewFile(r,id,mode){
+  const f=r.files.find(v=>v.id===id),down=mode==='download';
+  drawer((down?'下载':'预览')+' · '+f.slot,`<form id="consult-open" autocomplete="off">
+   <p>${esc(r.partners.find(p=>p.id===f.partner).hospital)} · ${esc(f.uploaded.slice(0,10))}</p>
+   ${down?'<p class="consult-missing">下载后文件为未加密原件，工作台锁屏不会清除已下载的副本。</p>':''}
+   ${passwordField('独立原档密码')}
+   <div id="consult-preview-file"></div>
+   <div class="dialog-foot">${action('back','返回详情','quiet')}<button type="submit" class="primary">${down?'下载原件':'打开预览'}</button></div>
+   </form>`,r.id);
+  const form=$('#consult-open'),area=$('#consult-preview-file');
+  form.elements.password.focus();
+  async function open(password,number){
+   if(busy)return;
+   busy=true;
+   form.inert=true;
+   clearPreview();$('#consult-error').replaceChildren();
+   try{
+    await keepUtilityOpen(async()=>{
+     const reply=await apiResponse(path+'/file',{id:r.id,file:id,mode,password,page:number});
+     if(!reply.ok)throw Error((await reply.json()).error||'原档调阅失败');
+     const mime=reply.headers.get('Content-Type')||'';
+     const pdf=!down&&mime.includes('application/json');
+     const payload=pdf?await reply.json():await reply.blob();
+     if(workstationLocked||!area.isConnected||!$('#utility').open)return;
+     if(down){
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(payload);
+      a.download=decodeURIComponent(reply.headers.get('Content-Disposition')?.split("filename*=UTF-8''")[1]||'原档'+f.extension);
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      area.textContent='已发起下载。';
+     }else{
+      if(pdf){
+       area.innerHTML=`<div class="consult-line"><button type="button" id="consult-prev" ${payload.page===1?'disabled':''}>上一页</button>
+        <span>第 ${payload.page} / ${payload.pages} 页</span><button type="button" id="consult-next" ${payload.page===payload.pages?'disabled':''}>下一页</button></div>`;
+       $('#consult-prev').onclick=()=>open(password,payload.page-1);
+       $('#consult-next').onclick=()=>open(password,payload.page+1);
+      }
+      if(mime.startsWith('text/')){
+       const pre=document.createElement('pre');pre.textContent=await payload.text();area.append(pre);
+      }else{
+       const img=document.createElement('img');img.alt=f.slot+'预览';
+       img.src=pdf?'data:image/png;base64,'+payload.png:(previewURL=URL.createObjectURL(payload));
+       area.append(img);
+      }
+     }
+     form.elements.password.closest('label').hidden=true;
+     form.elements.password.disabled=true;
+     form.querySelector('button[type=submit]').hidden=true;
+     const next=await api(path+'?month='+encodeURIComponent(month));
+     if(!workstationLocked&&area.isConnected&&page==='consultations'){
+      setData(next);layout();
+     }
+    });
+   }catch(error){
+    if(!workstationLocked){
+     form.elements.password.closest('label').hidden=false;
+     form.elements.password.disabled=false;
+     form.querySelector('button[type=submit]').hidden=false;
+     fail(error);
+    }
+   }
+   finally{form.inert=false;busy=false;}
+  }
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const password=form.elements.password.value;
+   form.elements.password.value='';$('#utility').appDirty=false;open(password,1);
+  };
+ }
+
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-consult],[data-consult-metric]');
+  if(!button||page!=='consultations'||busy||workstationLocked)return;
+  const current=button.closest('.consult-drawer');
+  if(!current)origin=button;
+  const key=button.dataset.consult,id=button.dataset.key;
+  if(button.dataset.consultMetric){
+   const next=metric===button.dataset.consultMetric?'':button.dataset.consultMetric;
+   resetFilters();metric=next;layout();
+   $(`[data-consult-metric="${button.dataset.consultMetric}"]`).focus();
+   return;
+  }
+  const r=current?record(current.dataset.event):null;
+  switch(key){
+   case 'new':edit();break;
+   case 'detail':detail(record(id));break;
+   case 'edit':edit(r);break;
+   case 'attach':attach(r,id);break;
+   case 'preview':case 'download':viewFile(r,id,key);break;
+   case 'report':report();break;
+   case 'export':exportReport();break;
+   case 'reset':resetFilters();layout();$('#consult-query').focus();break;
+   case 'reload':render();break;
+   case 'refresh':requestDialogDismiss($('#utility'));if(!$('#utility').open)render();break;
+   case 'back':
+    if(!$('#utility').appDirty||confirm('放弃未保存的修改并返回详情？'))detail(r);
+    break;
+  }
+ });
+ document.addEventListener('DOMContentLoaded',()=>$('#utility').addEventListener('close',()=>{
+  if(!$('.consult-drawer')||$('#utility').open)return;
+  clearPreview();$('#utility-content').replaceChildren();
+  // The native close event may arrive after the user has already moved on.
+  if(document.activeElement===document.body&&page==='consultations'){
+   if(origin?.isConnected)origin.focus();
+   else $('#consult-query')?.focus();
+  }
+  origin=null;
  }));
  return {render,clearSession};
 })();

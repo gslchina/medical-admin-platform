@@ -567,7 +567,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 let contactsUI;
 let schemas={},token='',state={data:{}},page='dashboard',query='',filter='',editorDirty=false,editEntity='',editId='',visibleRows=[],selected=new Set();
-const pages={office:['日常办公','▣','医务科本地工作站 · 督办事项、科室材料催收与日程联动。'],dashboard:['全院总览','◫','把科室、人员与床位信息连接在一起。'],departments:['科室管理','▦','查看临床、医技科室的人员、轮转、床位与联系方式。'],beds:['病区与床位','▤','按床号管理开放床位，让分配调整有据可查。'],rotations:['新员工轮转','⇄','从分段安排到正式定科，清晰掌握每个人的去向。'],contacts:['院内通讯录','☏','全院联系方式，一处维护，随时查找。'],data:['数据管理','⚙','先维护科室，再建立人员档案；集中管理资料和备份。']};
+const pages={consultations:['会诊管理','','院内多学科会诊、外请来院与本院外出'],office:['日常办公','▣','医务科本地工作站 · 督办事项、科室材料催收与日程联动。'],dashboard:['全院总览','◫','把科室、人员与床位信息连接在一起。'],departments:['科室管理','▦','查看临床、医技科室的人员、轮转、床位与联系方式。'],beds:['病区与床位','▤','按床号管理开放床位，让分配调整有据可查。'],rotations:['新员工轮转','⇄','从分段安排到正式定科，清晰掌握每个人的去向。'],contacts:['院内通讯录','☏','全院联系方式，一处维护，随时查找。'],data:['数据管理','⚙','先维护科室，再建立人员档案；集中管理资料和备份。']};
 function navigationIcon(key){const paths={office:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 11 1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/>',dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',departments:'<path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M8 7h1m6 0h1M8 11h1m6 0h1"/>',beds:'<path d="M3 21V5m18 16V11H3m0 6h18M7 11V7h4v4m2 0V7h5v4"/>',rotations:'<path d="M3 8h15l-4-4m7 12H6l4 4M3 8v6m18 2v-6"/>',contacts:'<path d="m7 3 3 5-3 3c1.5 3 3 4.5 6 6l3-3 5 3-1 4C10 23 1 14 3 4l4-1Z"/>',data:'<path d="m9 3-1 3-3 1-2 4 2 2v3l4 3h3l2 2 4-2 1-3 3-1v-5l-3-1-1-3-4-2-2 1H9Z"/><circle cx="12" cy="12" r="3"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[key]||paths.dashboard}</svg>`;}
 const UNASSIGNED='__unassigned__',MOBILE='__mobile__';
 let bedTab='beds',dataTab='departments',activityMode='',activityKind='',activityState='',statusFilter='',gradeFilter='',sortKey='',sortAsc=true;
@@ -706,26 +706,26 @@ function render(){
   renderedRoute=location.hash;
  }
  document.body.classList.toggle('personnel-layout',!!personnelTab);
- const section=personnelTab?'rotations':page;
+ const section=personnelTab?'rotations':page==='consultations'?'office':page;
  $('#nav').innerHTML=['dashboard','office','departments','beds','rotations','contacts','data'].map(k=>{
   const active=section===k;
   const link=`<a href="#${k}" class="${active?'active':''}" ${active?'aria-current="page"':''} ${k==='rotations'?'aria-label="人员管理 · 新员工轮转"':''}><span class="nav-icon">${navigationIcon(k)}</span>${pages[k][0]}</a>`;
   return k==='rotations'?`<div class="nav-personnel"><span>人员管理</span>${link}</div>`:link;
  }).join('');
  const officePage=page==='office',localDate=today(),backupPage=page==='data'&&dataTab==='backups';
- const currentOnly=officePage||backupPage||personnelTab==='training';
+ const currentOnly=officePage||backupPage||personnelTab==='training'||page==='consultations';
  $('.top-actions').classList.toggle('hidden',currentOnly);
  $('.date-label').textContent=page==='data'&&dataTab==='exchange'?'导出快照日期':'查看日期';
  $('#page-subtitle').textContent=officePage?'当前办公台账 · 今天 '+localDate:pages[page][2];
  $('#breadcrumb').textContent='工作空间 / '+pages[page][0];
- $('#footer-date').textContent=backupPage||personnelTab==='training'?'本机今天 '+localDate:'数据日期 '+(officePage?localDate:state.date);
+ $('#footer-date').textContent=backupPage||personnelTab==='training'||page==='consultations'?'本机今天 '+localDate:'数据日期 '+(officePage?localDate:state.date);
  if(rotationCurrent)$('#page-subtitle').textContent='按查看日期列出正在轮转的在职人员，每人一行。';
  const hist=state.date!==localDate;
  $('#historical').classList.toggle('hidden',currentOnly||!hist);
  $('#historical').textContent=!currentOnly&&hist?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:'';
  $('#actions').innerHTML='';
  showPlanNotice();
- if(personnelTab)renderPersonnel();else if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else if(page==='beds'&&bedSection==='workspace')renderWardWorkspace();else if(page==='beds'&&bedTab==='config'&&new URLSearchParams(bedConfigQuery).get('section')==='approved')renderApprovedBedsConfig();else renderList();
+ if(personnelTab)renderPersonnel();else if(page==='consultations')ConsultationUI.render();else if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else if(page==='beds'&&bedSection==='workspace')renderWardWorkspace();else if(page==='beds'&&bedTab==='config'&&new URLSearchParams(bedConfigQuery).get('section')==='approved')renderApprovedBedsConfig();else renderList();
 }
 function renderDashboard(){departmentWorkspace.render();}
 let planNoticeDay='';
@@ -1911,7 +1911,7 @@ async function restoreFile(file){return keepUtilityOpen(async()=>{
  if(!response.ok)throw Error(result.error||'备份恢复失败，请重试');return result;
 });}
 async function fileBase64(file,maxMB=10){return keepUtilityOpen(async()=>{if(file.size>maxMB*1024*1024)throw Error('文件不能超过 '+maxMB+' MB');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});});}
-const backupScope='包含人员、通讯录、全部历史、办公事项、附件原文和审计。请妥善保管，勿作为单项材料转发。';
+const backupScope='包含人员、通讯录、全部历史、办公事项、培训、会诊、附件和审计。仅会诊原档单独加密，整库备份请妥善保管。';
 async function downloadBackup(button){
  if(button.disabled)return;
  button.disabled=true;
@@ -1936,13 +1936,14 @@ async function loadBackups(){
 }
 function showRestore(){
  utility('恢复完整业务备份',`<p>先校验文件并备份当前业务库，再整库替换。无法只恢复某一天。登录密码保持不变。</p>
+   <p>会诊原档随备份恢复。调阅时请使用制作该备份时的独立原档密码，登录密码不能替代。</p>
    <label>选择完整业务备份 <input type="file" id="restore-file" accept=".sqlite3"></label>
    <button id="restore-confirm" class="danger">核对并恢复</button>`);
  const button=$('#restore-confirm');
  button.onclick=async()=>{
   const file=$('#restore-file').files[0];
   if(!file)return toast('请选择备份文件');
-  if(!confirm(`使用“${file.name}”恢复完整业务库？\n将先备份当前资料，再替换全部人员、通讯录、历史、办公事项、附件和审计。登录密码不变。`))return;
+  if(!confirm(`使用“${file.name}”恢复完整业务库？\n将先备份当前资料，再替换全部人员、通讯录、历史、办公事项、培训、会诊、附件和审计。登录密码不变，会诊原档请使用备份对应的原档密码。`))return;
   button.disabled=true;
   try{await restoreFile(file);location.reload();}
   catch(error){toast(error.message);button.disabled=false;}
@@ -2390,7 +2391,7 @@ function lockWorkstation() {
  ++refreshSequence;
  ++editorSequence;
  ++detailSequence;
- OfficeUI.clearSession();TrainingUI.clearSession();
+ OfficeUI.clearSession();TrainingUI.clearSession();ConsultationUI.clearSession();
  Object.assign(flowState,{mode:'person',term:'',department:'',range:'current'});
  $('#plan-alert')?.remove();
  schemas = {};

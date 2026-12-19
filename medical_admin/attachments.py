@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import re
+import secrets
 import uuid
 from datetime import date,datetime
 from pathlib import PurePosixPath
@@ -123,3 +124,173 @@ class Attachments:
    for row in source.execute('SELECT '+FIELDS+',content FROM office_files'):
     meta=dict(row);content=meta.pop('content');self.validate(meta,content,items,restoring=True)
     dest.execute('INSERT INTO office_files VALUES(?,?,?,?,?,?,?,?,?,?,?)',tuple(meta[k] for k in FIELDS.split(','))+(content,))
+
+
+class ConsultationArchive:
+    """Password-protected originals. Only ciphertext and a wrapped key go into SQLite."""
+    FIELDS = 'id,item,partner,slot,uploaded,extension,size'
+    SLOTS = ('邀请证明','纸质审批原档','钉钉审批原档','随附材料','联系凭证','审批截图')
+    FORMAT = b'consultation-v1'
+    ERROR = '原档密码不正确或资料校验失败'
+
+    @staticmethod
+    def available():
+        try:
+            from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+            return bool(AESGCM and hasattr(hashlib,'pbkdf2_hmac'))
+        except (ImportError,OSError):
+            return False
+
+    @staticmethod
+    def wrapped(c):
+        rows = c.execute('SELECT version,wrapped FROM consultation_key').fetchall()
+        if not rows:return None
+        if len(rows)!=1 or rows[0][0]!=1 or not isinstance(rows[0][1],bytes) or len(rows[0][1])!=76:
+            raise ValidationError('会诊原档密钥记录不完整')
+        return rows[0][1]
+
+    @classmethod
+    def _unlock(cls,c,body,*,initialize=False):
+        if not cls.available():raise ValidationError('本机缺少原档保护组件，不能保存或打开原档')
+        from cryptography.exceptions import InvalidTag
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        password = body.get('password')
+        if (not isinstance(password,str) or not 12<=len(password)<=128 or not password.strip()
+                or re.search(r'[\ud800-\udfff]',password)):
+            raise ValidationError('请输入 12 至 128 字的独立原档密码')
+        wrapped = cls.wrapped(c)
+        if not wrapped:
+            if not initialize or c.execute('SELECT 1 FROM consultation_files LIMIT 1').fetchone():
+                raise ValidationError('会诊原档缺少密钥记录')
+            if body.get('confirm')!=password:raise ValidationError('两次原档密码输入不一致')
+        salt = wrapped[:16] if wrapped else secrets.token_bytes(16)
+        kek = AESGCM(hashlib.pbkdf2_hmac('sha256',password.encode('utf-8'),salt,600_000,dklen=32))
+        if not wrapped:
+            nonce = secrets.token_bytes(12)
+            wrapped = salt+nonce+kek.encrypt(nonce,AESGCM.generate_key(bit_length=256),cls.FORMAT)
+            c.execute('INSERT INTO consultation_key(version,wrapped) VALUES(1,?)',(wrapped,))
+        try:
+            return AESGCM(kek.decrypt(wrapped[16:28],wrapped[28:],cls.FORMAT)),wrapped
+        except InvalidTag as error:
+            raise ValidationError(cls.ERROR) from error
+
+    @classmethod
+    def _associated(cls,meta):
+        return cls.FORMAT+json.dumps([meta[k] for k in cls.FIELDS.split(',')],separators=(',',':')).encode('utf-8')
+
+    @classmethod
+    def _check(cls,file,wrapped):
+        raw=file['content']
+        if (not wrapped or not isinstance(raw,bytes) or type(file['size']) is not int
+                or not 0<file['size']<=LIMIT or not file['size']+28<len(raw)<=file['size']+2048
+                or file['extension'] not in TYPES or file['slot'] not in cls.SLOTS
+                or hashlib.sha256(wrapped+cls._associated(file)+raw).hexdigest()!=file['digest']):
+            raise ValidationError('会诊原档不完整或校验失败')
+
+    @classmethod
+    def upload(cls,c,event,body,now):
+        if set(body)-{'action','id','partner','revision','slot','name','file','password','confirm'}:
+            raise ValidationError('请核对会诊原档字段')
+        hospital=next((p for p in event['partners'] if p['id']==body.get('partner')),None)
+        slot=body.get('slot')
+        if (not hospital or slot not in cls.SLOTS
+                or slot.endswith('审批原档') and slot!=hospital['method']+'审批原档'):
+            raise ValidationError('请核对会诊医院、审批途径和原档类别')
+        name=body.get('name','')
+        if not isinstance(name,str) or re.search(r'[\ud800-\udfff]',name):
+            raise ValidationError('原档文件名无效')
+        ext=PurePosixPath(name).suffix.lower()
+        try:raw=base64.b64decode(body.get('file',''),validate=True)
+        except (TypeError,ValueError):raise ValidationError('原档内容无效')
+        if not 0<len(raw)<=LIMIT or not classify_attachment(name,TYPES.get(ext,''),raw)[0]:
+            raise ValidationError('请核对文件名与类型，单个文件须非空且不超过 10 MB')
+        cipher,wrapped=cls._unlock(c,body,initialize=True)
+        meta=dict(id=str(uuid.uuid4()),item=event['id'],partner=hospital['id'],slot=slot,
+                  uploaded=now,extension=ext,size=len(raw))
+        # Bind the owner, material type and version to the encrypted original.
+        aad=cls._associated(meta)
+        nonce=secrets.token_bytes(12)
+        header=json.dumps([name,hashlib.sha256(raw).hexdigest()],ensure_ascii=False).encode('utf-8')
+        sealed=nonce+cipher.encrypt(nonce,header+b'\n'+raw,aad)
+        digest=hashlib.sha256(wrapped+aad+sealed).hexdigest()
+        c.execute('INSERT INTO consultation_files VALUES(?,?,?,?,?,?,?,?,?)',
+                  tuple(meta[k] for k in cls.FIELDS.split(','))+(digest,sealed))
+        c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
+                  (now,'会诊原档留存',json.dumps(dict(id=event['id'],file=meta['id']))))
+        return meta['id']
+
+    @classmethod
+    def open_file(cls,c,body,now):
+        if not isinstance(body,dict) or body.get('mode') not in ('preview','download'):
+            raise ValidationError('请选择预览或下载')
+        row=c.execute('SELECT * FROM consultation_files WHERE id=? AND item=?',
+                      (body.get('file'),body.get('id'))).fetchone()
+        if not row:raise ValidationError('找不到该会诊记录的原档')
+        cipher,wrapped=cls._unlock(c,body)
+        from cryptography.exceptions import InvalidTag
+        cls._check(row,wrapped)
+        sealed=row['content']
+        try:
+            clear=cipher.decrypt(sealed[:12],sealed[12:],cls._associated(row))
+            header,raw=clear.split(b'\n',1)
+            name,digest=json.loads(header)
+        except (InvalidTag,ValueError,TypeError) as error:
+            raise ValidationError(cls.ERROR) from error
+        mime=TYPES[row['extension']]
+        allowed,safe_mime,inline=classify_attachment(name,mime,raw)
+        if not allowed or len(raw)!=row['size'] or hashlib.sha256(raw).hexdigest()!=digest:
+            raise ValidationError('原档完整性校验失败')
+        preview=body['mode']=='preview'
+        if preview and not inline:raise ValidationError('该格式仅支持下载原件')
+        if preview and mime=='application/pdf':
+            result=(cls._pdf_page(raw,body.get('page',1)),'application/json; charset=utf-8',None)
+        else:
+            result=(raw,safe_mime,None if preview else name)
+        c.execute('INSERT INTO consultation_access VALUES(?,?,?,?)',
+                  (str(uuid.uuid4()),row['id'],now,'预览' if preview else '下载'))
+        return result
+
+    @staticmethod
+    def _pdf_page(raw, number):
+        # The app CSP disallows embedded PDF readers. Return one raster page, never a public URL.
+        from io import BytesIO
+        from contextlib import ExitStack
+        from math import isfinite
+        try:
+            import pypdfium2 as pdf
+            with ExitStack() as stack:
+                doc=pdf.PdfDocument(raw)
+                stack.callback(doc.close)
+                if type(number) is not int or not 1<=number<=len(doc):raise ValidationError('原档页码无效')
+                page=doc[number-1]
+                stack.callback(page.close)
+                size=page.get_size()
+                if not all(isfinite(v) and 1<=v<=14400 for v in size):raise ValidationError('原档页面尺寸无效')
+                bitmap=page.render(scale=min(2,2048/max(size)))
+                stack.callback(bitmap.close)
+                image=bitmap.to_pil()
+                stack.callback(image.close)
+                png=BytesIO()
+                image.save(png,format='PNG')
+                return dict(page=number,pages=len(doc),png=base64.b64encode(png.getvalue()).decode('ascii'))
+        except ValidationError:raise
+        except Exception as error:
+            raise ValidationError('无法预览此 PDF，请核对文件和本机预览组件，或下载原件') from error
+
+    @classmethod
+    def validate_stored(cls,c,events):
+        wrapped=cls.wrapped(c)
+        seen=set()
+        for f in c.execute('SELECT * FROM consultation_files'):
+            cls._check(f,wrapped)
+            event=events.get(f['item'])
+            if (not event or not any(p['id']==f['partner'] for p in event['partners'])
+                    or not isinstance(f['id'],str) or f['id'] in seen or not f['id']
+                    or datetime.fromisoformat(f['uploaded']).utcoffset() is None):
+                raise ValidationError('会诊原档标识、医院或时间无效')
+            seen.add(f['id'])
+        if bool(wrapped)!=bool(seen):raise ValidationError('会诊密钥与原档记录不一致')
+        for r in c.execute('SELECT file,accessed,action FROM consultation_access'):
+            if (r['file'] not in seen or r['action'] not in ('预览','下载')
+                    or datetime.fromisoformat(r['accessed']).utcoffset() is None):
+                raise ValidationError('会诊调阅记录无效')

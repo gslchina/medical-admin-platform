@@ -115,6 +115,70 @@ def restore_training(source, destination):
                             source.execute('SELECT ' + TRAINING_FIELDS + ',content FROM training_files ORDER BY rowid'))
 
 
+CONSULTATION_KEY = 'consultation_schema_version'
+CONSULTATION_VERSION = 1
+CONSULTATION_TABLES = {
+    'consultation_events': ('id TEXT PRIMARY KEY, payload TEXT NOT NULL'),
+    'consultation_key': ('version INTEGER PRIMARY KEY, wrapped BLOB NOT NULL'),
+    'consultation_files': ('id TEXT PRIMARY KEY, item TEXT NOT NULL, partner TEXT NOT NULL, slot TEXT NOT NULL, '
+                           'uploaded TEXT NOT NULL, extension TEXT NOT NULL, size INTEGER NOT NULL, '
+                           'digest TEXT NOT NULL, content BLOB NOT NULL'),
+    'consultation_access': ('id TEXT PRIMARY KEY, file TEXT NOT NULL, accessed TEXT NOT NULL, action TEXT NOT NULL'),
+}
+
+
+def consultation_version(connection):
+    entry = connection.execute('SELECT value FROM meta WHERE key=?', (CONSULTATION_KEY,)).fetchone()
+    if entry is not None and entry[0] != str(CONSULTATION_VERSION):
+        raise ValidationError('会诊数据版本不支持')
+    for table in CONSULTATION_TABLES:
+        if table_exists(connection, table):
+            if entry is None and connection.execute(f'SELECT 1 FROM {table} LIMIT 1').fetchone():
+                raise ValidationError('会诊资料缺少版本标记')
+        elif entry is not None:
+            raise ValidationError('会诊资料表不完整')
+    return CONSULTATION_VERSION if entry else None
+
+
+def create_consultations(connection):
+    for table, fields in CONSULTATION_TABLES.items():
+        connection.execute(f'CREATE TABLE IF NOT EXISTS {table}({fields})')
+    connection.execute('INSERT INTO meta VALUES(?,?)', (CONSULTATION_KEY, str(CONSULTATION_VERSION)))
+
+
+def start_consultations(store, revision, save_first, *, folder=None):
+    def prepare(connection, _when):
+        if store.revision(connection) != revision or consultation_version(connection) is not None:
+            raise Conflict('会诊台账已变化，请刷新后重试')
+        return {'events': 0, 'files': 0}
+
+    def write(connection, summary, when, backup):
+        store.check_backup(backup)
+        create_consultations(connection)
+        log_migration(connection, 'consultations', CONSULTATION_VERSION, when, summary)
+        return dict(save_first(connection), before_migration=backup.name)
+
+    return run_migration(store, 'consultations', prepare, write, folder=folder)
+
+
+def restore_consultations(source, destination):
+    version = consultation_version(source)
+    destination.execute('DELETE FROM meta WHERE key=?', (CONSULTATION_KEY,))
+    for table in CONSULTATION_TABLES:
+        if table_exists(destination, table):
+            destination.execute(f'DELETE FROM {table}')
+    if version is None:
+        return
+    create_consultations(destination)
+    for table, fields in CONSULTATION_TABLES.items():
+        # Project only columns of our own schema. Stream encrypted files one at a time.
+        columns = [field.split()[0] for field in fields.split(',')]
+        names = ','.join(columns)
+        params = ','.join('?' for _ in columns)
+        destination.executemany(f'INSERT INTO {table}({names}) VALUES({params})',
+                                source.execute(f'SELECT {names} FROM {table} ORDER BY rowid'))
+
+
 def database_identity(connection):
     schema = connection.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
     revision = connection.execute(
@@ -382,6 +446,8 @@ def read_migration_metadata(source):
     expected = set()
     if training_version(source) is not None:
         expected.add(('training', TRAINING_VERSION))
+    if consultation_version(source) is not None:
+        expected.add(('consultations', CONSULTATION_VERSION))
     if version is not None:
         expected.add(('office-schema', OFFICE_VERSION))
     if schema == '5':
@@ -410,6 +476,7 @@ def restore_migration_metadata(source, destination):
     version, workflow_version, dates, records = read_migration_metadata(source)
     _restore_work_item_dates(destination, workflow_version, dates)
     restore_training(source, destination)
+    restore_consultations(source, destination)
     destination.execute('DELETE FROM meta WHERE key=?', (OFFICE_KEY,))
     if version is not None:
         destination.execute('INSERT INTO meta VALUES(?,?)', (OFFICE_KEY, str(version)))

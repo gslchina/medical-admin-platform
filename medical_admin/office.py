@@ -991,3 +991,248 @@ class Training:
         c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
                   (now,'业务培训',json.dumps(dict(action=action,id=identifier,**saved))))
         return dict(id=identifier,revision=self.store.revision(c),**saved)
+
+
+class Consultations:
+    """One coordinated event, with invitations attached to the event rather than each case."""
+    KINDS = ('MDT','外请来院','本院外出')
+    DEFAULTS = dict(kind='MDT',department='',planned='',time='',location='',serial='',status='待确认',
+                    actual='',archived='',invited=[],notified=[],attended=[],people=[],cases=[],partners=[],doctors=[])
+    PARTNER = dict(hospital='',experts='',approval='待审批',method='',reference='',notice='')
+    DOCTOR = dict(person='',returned='',department_report='',office_report='')
+    _list = staticmethod(Training._list)
+    _date = staticmethod(Training._date)
+
+    def __init__(self, store):
+        self.store = store
+
+    @staticmethod
+    def _text(value, label, limit=100, required=False):
+        if (not isinstance(value,str) or value!=value.strip() or len(value)>limit or required and not value
+                or re.search(r'[\x00-\x1f\x7f\ud800-\udfff]',value)):
+            raise ValidationError(f'请核对{label}，最多 {limit} 字')
+
+    @staticmethod
+    def _stamp(value):
+        if not isinstance(value,str) or datetime.fromisoformat(value).utcoffset() is None:
+            raise ValidationError('会诊时间戳无效')
+
+    @staticmethod
+    def _entries(entries, label, fields, limit):
+        if (not isinstance(entries,list) or len(entries)>limit or
+                any(not isinstance(e,dict) or set(e)!=fields for e in entries)):
+            raise ValidationError(f'请核对{label}字段与条数')
+
+    @staticmethod
+    def _events(c):
+        if not table_exists(c,'consultation_events'):return {}
+        rows = {}
+        for key, payload in c.execute('SELECT id,payload FROM consultation_events ORDER BY rowid'):
+            row = json.loads(payload)
+            if not isinstance(row,dict) or key in rows or row.get('id')!=key:
+                raise ValidationError('会诊记录编号无效或重复')
+            rows[key]=row
+        return rows
+
+    @staticmethod
+    def _context(c):
+        return {key:{r[0] for r in c.execute('SELECT DISTINCT id FROM versions WHERE entity=?',(key,))}
+                for key in ('people','departments')}
+
+    def _validate(self, row, context):
+        if set(row)!=set(self.DEFAULTS)|{'id','created','updated','changes'}:
+            raise ValidationError('会诊资料字段不完整')
+        self._text(row['id'],'会诊编号',64,True)
+        for key in ('created','updated'):self._stamp(row[key])
+        if row['kind'] not in self.KINDS or row['status'] not in ('待确认','已举行','已取消'):
+            raise ValidationError('请核对会诊类型和举行情况')
+        if not isinstance(row['department'],str) or row['department'] not in context['departments']:
+            raise ValidationError('请选择本院申请或经办科室')
+        held = row['status']=='已举行'
+        self._date(row['planned'],'安排',True)
+        self._date(row['actual'],'实际举行',held)
+        self._date(row['archived'],'归档')
+        if row['time']!='' and (not isinstance(row['time'],str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',row['time'])):
+            raise ValidationError('会诊时刻无效')
+        self._text(row['location'],'会诊地点')
+        self._text(row['serial'],'经办编号',64)
+        self._entries(row['changes'],'改期记录',{'planned','time','changed'},1000)
+        for old in row['changes']:
+            self._date(old['planned'],'原安排',True)
+            self._stamp(old['changed'])
+            self._text(old['time'],'原时刻',5)
+        invited = self._list(row['invited'],'拟邀科室',context['departments'])
+        self._list(row['notified'],'已通知科室',invited)
+        self._list(row['attended'],'实到科室',context['departments'])
+        self._list(row['people'],'实到人员',context['people'])
+        if not held and (row['actual'] or row['attended'] or row['people']):
+            raise ValidationError('只有已举行的会诊可登记实际日期和实到名单')
+        if held and row['archived'] and row['archived']<row['actual']:
+            raise ValidationError('归档不能早于实际举行日期')
+        self._entries(row['cases'],'申请单',{'number','discussed'},500)
+        numbers = set()
+        for case in row['cases']:
+            self._text(case['number'],'申请单编号',64,True)
+            if case['number'] in numbers:raise ValidationError('同一场的申请单编号不能重复')
+            numbers.add(case['number'])
+            if type(case['discussed']) is not bool or case['discussed'] and not held:
+                raise ValidationError('请核对实际讨论情况')
+        if row['kind']!='MDT' and numbers:raise ValidationError('仅 MDT 逐例登记申请单')
+        if row['kind']=='MDT' and held and not any(v['discussed'] for v in row['cases']):
+            raise ValidationError('已举行的 MDT 请至少确认一张实际讨论的申请单')
+        self._entries(row['partners'],'会诊医院',set(self.PARTNER)|{'id'},50)
+        if row['kind']!='MDT' and not row['partners']:raise ValidationError('请填写对方医院')
+        hospitals, keys = set(), set()
+        for partner in row['partners']:
+            self._text(partner['id'],'院际记录编号',64,True)
+            self._text(partner['hospital'],'对方医院',100,True)
+            if partner['hospital'] in hospitals or partner['id'] in keys:
+                raise ValidationError('同一家医院在本场仅登记一次')
+            hospitals.add(partner['hospital'])
+            keys.add(partner['id'])
+            self._text(partner['experts'],'来院医师',200)
+            self._text(partner['reference'],'存放位置或流程编号',100)
+            if partner['method'] not in ('','纸质','钉钉') or partner['approval'] not in ('待审批','已通过','未通过'):
+                raise ValidationError('请核对审批途径及结果')
+            if partner['reference'] and not partner['method']:
+                raise ValidationError('请先选择审批途径')
+            self._date(partner['notice'],'通报')
+            if partner['notice'] and (not held or partner['notice']<row['actual']):
+                raise ValidationError('请核对会后通报日期')
+        self._entries(row['doctors'],'外出医师',set(self.DOCTOR),200)
+        if row['kind']=='本院外出':
+            if len(hospitals)!=1 or not row['doctors']:
+                raise ValidationError('外出会诊须选择一家邀请医院和派出医师')
+        elif row['doctors']:raise ValidationError('仅本院外出会诊可记返院报告')
+        self._list([d['person'] for d in row['doctors']],'外出医师',context['people'])
+        for doctor in row['doctors']:
+            returned = doctor['returned']
+            self._date(returned,'返院')
+            if returned and (not held or returned<row['actual']):raise ValidationError('请核对实际返院日期')
+            for field in ('department_report','office_report'):
+                report = doctor[field]
+                self._date(report,'报告')
+                if report and (not returned or report<returned):raise ValidationError('报告不能早于实际返院日期')
+
+    def read(self, month=''):
+        from .attachments import ConsultationArchive
+        from .metrics import consultation_month, consultation_status
+        from .migrations import consultation_version
+        today = self.store.timestamp()[:10]
+        month = month or today[:7]
+        if not isinstance(month,str) or iso(month+'-01')!=month+'-01':raise ValidationError('请选择有效月份')
+        with self.store.connect() as c:
+            c.execute('BEGIN')
+            enabled = bool(consultation_version(c))
+            data = self.store.snapshot(c,today,entities=('people','departments'))
+            staff = [dict(id=p['id'],name=p['name'],employee_no=p.get('employee_no',''),status=p['status'],
+                          category=p['category'],department=p.get('department','')) for p in data['people'].values()]
+            departments = [dict(id=d['id'],name=d['name'],status=d['status']) for d in data['departments'].values()]
+            files = {}
+            if enabled:
+                access = {}
+                for key,at,action in c.execute('SELECT file,accessed,action FROM consultation_access ORDER BY rowid DESC'):
+                    access.setdefault(key,[]).append(dict(at=at,action=action))
+                for f in c.execute('SELECT '+ConsultationArchive.FIELDS+' FROM consultation_files ORDER BY rowid'):
+                    files.setdefault(f['item'],[]).append(dict(f,access=access.get(f['id'],[])))
+            items = []
+            for row in self._events(c).values():
+                originals = files.get(row['id'],[])
+                items.append(dict(row,files=originals,**consultation_status(row,originals)))
+            items.sort(key=lambda row:(row['actual'] or row['planned'],row['time'],row['updated']),reverse=True)
+            return dict(items=items,revision=self.store.revision(c),today=today,enabled=enabled,people=staff,
+                        departments=departments,summary=consultation_month(items,month),
+                        archive=dict(available=ConsultationArchive.available(),
+                                     configured=bool(enabled and ConsultationArchive.wrapped(c))))
+
+    def validate_stored(self, c):
+        from .migrations import consultation_version
+        if not consultation_version(c):return
+        events = self._events(c)
+        context = self._context(c)
+        for event in events.values():self._validate(event,context)
+        from .attachments import ConsultationArchive
+        ConsultationArchive.validate_stored(c,events)
+
+    def file(self,body):
+        from .attachments import ConsultationArchive
+        from .migrations import consultation_version
+        with self.store.connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            if not consultation_version(c):raise ValidationError('未登记会诊原档')
+            return ConsultationArchive.open_file(c,body,self.store.timestamp())
+
+    def _prepare(self,c,body):
+        identifier, entry = body.get('id',''), body.get('entry')
+        if (not isinstance(identifier,str) or not isinstance(entry,dict) or not entry
+                or set(entry)-self.DEFAULTS.keys() or set(body)-{'action','revision','id','entry'}):
+            raise ValidationError('请核对会诊资料字段')
+        now = self.store.timestamp()
+        if identifier:
+            old = self._events(c).get(identifier)
+            if not old:raise ValidationError('找不到会诊记录，请刷新')
+            if entry.get('kind',old['kind'])!=old['kind']:raise ValidationError('不能改变会诊记录类型')
+        else:
+            old = dict(self.DEFAULTS,id='C-'+str(uuid.uuid4()),created=now,changes=[])
+        row = dict(old,**entry,updated=now)
+        if identifier and (row['planned'],row['time'])!=(old['planned'],old['time']):
+            row['changes'] = old['changes']+[dict(planned=old['planned'],time=old['time'],changed=now)]
+        if 'partners' in entry:
+            partners = {p['id']:p for p in old['partners']}
+            entries = entry['partners']
+            if not isinstance(entries,list):raise ValidationError('请核对医院列表')
+            row['partners'] = []
+            for e in entries:
+                if not isinstance(e,dict):raise ValidationError('请核对医院资料')
+                key = e.get('id','')
+                if not isinstance(key,str) or key and key not in partners:
+                    raise ValidationError('请核对医院所属场次')
+                row['partners'].append(dict(self.PARTNER|e,id=key or str(uuid.uuid4())))
+        if 'doctors' in entry:
+            if not isinstance(entry['doctors'],list) or any(not isinstance(d,dict) for d in entry['doctors']):
+                raise ValidationError('请核对外出医师')
+            row['doctors'] = [self.DOCTOR|d for d in entry['doctors']]
+        self._validate(row,self._context(c))
+        if row['doctors']:
+            day = row['actual'] or row['planned']
+            # Keep previous appointments readable after a transfer or retirement.
+            prior = {d['person'] for d in old['doctors']} if day==(old['actual'] or old['planned']) else set()
+            added = {d['person'] for d in row['doctors']}-prior
+            if added:
+                staff = self.store.snapshot(c,day,entities=('people',))['people']
+                if any(staff.get(person,{}).get('category')!='医生' for person in added):
+                    raise ValidationError('请选择会诊日期已建档的本院医师')
+        if identifier and 'partners' in entry:
+            bound = {r[0] for r in c.execute('SELECT DISTINCT partner FROM consultation_files WHERE item=?',(identifier,))}
+            current = {p['id']:p['hospital'] for p in row['partners']}
+            if any(current.get(k)!=partners[k]['hospital'] for k in bound):
+                raise ValidationError('已有原档的医院不能移除或换名，请保留原归属')
+        return row
+
+    def change(self, body, *, folder=None):
+        from .migrations import consultation_version, start_consultations
+        if not isinstance(body,dict) or type(body.get('revision')) is not int or body['revision']<0:
+            raise ValidationError('会诊修订号无效')
+        revision = body['revision']
+        with self.store.connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            if self.store.revision(c)!=revision:raise Conflict('会诊资料已变化，请刷新后重试')
+            enabled = consultation_version(c)
+            if body.get('action')=='upload':
+                from .attachments import ConsultationArchive
+                event = self._events(c).get(body.get('id')) if enabled else None
+                if not event:raise ValidationError('请先保存会诊记录')
+                key = ConsultationArchive.upload(c,event,body,self.store.timestamp())
+                return dict(id=event['id'],file=key,revision=self.store.revision(c))
+            if body.get('action')!='save':raise ValidationError('会诊操作无效')
+            event = self._prepare(c,body)
+
+            def save(conn):
+                conn.execute('''INSERT INTO consultation_events(id,payload) VALUES(?,?)
+                                ON CONFLICT(id) DO UPDATE SET payload=excluded.payload''',
+                             (event['id'],json.dumps(event,ensure_ascii=False)))
+                conn.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
+                             (event['updated'],'会诊登记',json.dumps(dict(id=event['id']))))
+                return dict(id=event['id'],revision=self.store.revision(conn))
+            if enabled:return save(c)
+        return start_consultations(self.store,revision,save,folder=folder)
