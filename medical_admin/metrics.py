@@ -252,3 +252,104 @@ def office_work_item_metrics(items, creation_dates, *, today, start, end, local_
         'period_notes': progress,
         'missing_creation_count': missing_creation_count,
     }
+
+
+def training_activity(item, start='', end=''):
+    """Department totals cover the whole period. Never apportion a partial return by day."""
+    department = item['kind'] == 'department'
+    overlap = department and (not start or item['start'] <= end and item['end'] >= start)
+    base = overlap and (not start or start <= item['start'] and item['end'] <= end)
+    events, visits = (item['events'], item['visits']) if base else (0, 0)
+    attendees, pending, planned, included = set(), [], [], []
+    complete = 0
+    for session in item['sessions']:
+        if not session['date']:
+            planned.append(session['id'])
+            continue
+        if start and not start <= session['date'] <= end:
+            continue
+        if session['coverage'] == '待核':
+            pending.append(session['id'])
+            continue
+        if not department or session['coverage'] == '未含':
+            events += 1
+            visits += session['count']
+        elif not base:
+            continue
+        included.append(session['id'])
+        attendees.update(session['people'])
+        if session['count'] == len(session['people']):
+            complete += 1
+    return dict(events=events, visits=visits, attendees=sorted(attendees), incomplete=events-complete,
+                planned=planned, pending=pending, included=included, partial=bool(overlap and not base))
+
+
+def training_metrics(item, files):
+    result = training_activity(item)
+    expected, attendees = set(item['expected']), set(result['attendees'])
+    covered = attendees & expected if expected else attendees
+    absent = expected - attendees
+    reviews = item['reviews']
+    current = {}
+    for attempt in item['attempts']:
+        key = (attempt['person'], attempt['subject'])
+        if key not in current or attempt['date'] >= current[key]['date']:
+            current[key] = attempt
+    untested, retake, subjects = set(), set(), []
+    for subject in item['subjects']:
+        group = dict(subject=subject, passed=[], retake=[], untested=[])
+        for person in sorted(covered):
+            if subject not in item['exceptions'].get(person, item['subjects']):
+                continue
+            score = current.get((person,subject))
+            if not score:
+                group['untested'].append(person)
+                untested.add(person)
+            elif score['result'] == '合格':
+                group['passed'].append(person)
+            else:
+                group['retake'].append(person)
+                retake.add(person)
+        subjects.append(group)
+    provided = {(f['session'], f['slot']) for f in files}
+    required = [('', slot) for slot in item['materials']]
+    required += [(s['id'], slot) for s in item['sessions'] if s['date'] for slot in item['session_materials']]
+    result.update(
+        covered=sorted(covered), guests=sorted(attendees-covered),
+        check=sorted(p for p in absent if not reviews.get(p)),
+        makeup=sorted(p for p in absent if reviews.get(p)=='需补训'),
+        leave=sorted(p for p in absent if reviews.get(p)=='请假'),
+        untested=sorted(untested), retake=sorted(retake), completed=sorted(covered-untested-retake),
+        subjects=subjects, missing=[dict(session=s,slot=k) for s,k in required if (s,k) not in provided],
+        report_pending=item['report_required'] and not item['reported'])
+    return result
+
+
+def training_period(items, start, end):
+    """Attendance uses event dates. Assessments use the last result per task/person/subject in the period."""
+    rows, partial, pending, subjects = [], [], [], {}
+    attendees = set()
+    for item in items:
+        stats = training_activity(item, start, end)
+        latest = {}
+        for attempt in item['attempts']:
+            if start <= attempt['date'] <= end:
+                key = (attempt['person'], attempt['subject'])
+                if key not in latest or latest[key]['date'] <= attempt['date']:
+                    latest[key] = attempt
+        if not (stats['events'] or stats['partial'] or stats['pending'] or latest
+                or item['kind']=='department' and start <= item['start'] <= item['end'] <= end):
+            continue
+        for (_,subject), attempt in latest.items():
+            counts = subjects.setdefault(subject, dict(subject=subject, passed=0, failed=0))
+            counts['passed' if attempt['result']=='合格' else 'failed'] += 1
+        if stats['partial']:
+            partial.append(item['id'])
+        pending.extend(stats['pending'])
+        attendees.update(stats['attendees'])
+        rows.append(dict(id=item['id'], title=item['title'], department=item['department'],
+                         issues=item['issues'], follow_up=item['follow_up'], **stats))
+    return dict(start=start, end=end, items=rows, attendees=sorted(attendees),
+                events=sum(r['events'] for r in rows), visits=sum(r['visits'] for r in rows),
+                incomplete=sum(r['incomplete'] for r in rows), subjects=list(subjects.values()),
+                pending=pending, partial=partial)

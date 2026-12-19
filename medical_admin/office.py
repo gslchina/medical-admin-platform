@@ -645,3 +645,349 @@ class Office:
 
   from .attachments import Attachments
   Attachments(self.store).restore_into(source,dest)
+
+
+class Training:
+    """Current-state training ledgers. A task owns its sessions and immutable result history."""
+    DEFAULTS = dict(kind='task', title='', department='', source='常规培训', owner='', period='', audience='',
+                    notice_id='', start='', end='', finished='', report_required=False, report_due='',
+                    reported='', issues='', follow_up='', report='', events=0, visits=0,
+                    expected=[], subjects=[], exceptions={}, materials=[], session_materials=[])
+    SESSION = dict(label='', planned='', date='', count=None, people=[], coverage='', makeup=False)
+    SOURCES = ('常规培训','周期培训','上级任务','领导交办','专科培训','业务学习','其他')
+
+    def __init__(self, store):
+        self.store = store
+
+    @staticmethod
+    def _text(value, label, limit=160, required=False):
+        if (not isinstance(value,str) or len(value)>limit or required and not value.strip()
+                or re.search(r'[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]',value)):
+            raise ValidationError(f'请核对{label}，最多 {limit} 字')
+        return value.strip()
+
+    @staticmethod
+    def _date(value, label, required=False):
+        if not required and value=='':return
+        if not value or iso(value)!=value:
+            raise ValidationError(f'请核对{label}日期')
+
+    @staticmethod
+    def _count(value, label):
+        if type(value) is not int or not 0 <= value <= 10000000:
+            raise ValidationError(f'{label}须为非负整数')
+
+    @staticmethod
+    def _list(values, label, options=None):
+        if (not isinstance(values,list) or any(not isinstance(v,str) or not v.strip() or v!=v.strip()
+                or (options is not None and v not in options) for v in values) or len(set(values))!=len(values)):
+            raise ValidationError(f'{label}存在重复、空白或无效记录')
+        return set(values)
+
+    @staticmethod
+    def _timestamp(value):
+        if not isinstance(value,str) or datetime.fromisoformat(value).utcoffset() is None:
+            raise ValidationError('培训保存时间无效或缺少时区')
+
+    def _validate(self, row, context):
+        if set(row) != set(self.DEFAULTS) | {'id','created','updated','sessions','reviews','attempts'}:
+            raise ValidationError('培训任务字段不完整')
+        if row['kind'] not in ('task','department') or row['source'] not in self.SOURCES:
+            raise ValidationError('请核对培训类别和来源')
+        self._text(row['id'],'任务编号',64,True)
+        self._text(row['title'],'培训主题',160,True)
+        self._timestamp(row['created'])
+        self._timestamp(row['updated'])
+        if row['department'] not in context['departments']:
+            raise ValidationError('请选择组织科室')
+        for key in ('owner','period','audience','notice_id','issues','follow_up','report'):
+            self._text(row[key],'任务信息',50000 if key=='report' else 2000)
+        aggregate = row['kind']=='department'
+        for key in ('start','end','finished','report_due','reported'):
+            self._date(row[key],'培训或报送',aggregate and key in ('start','end'))
+        if row['start'] and row['end'] and row['start']>row['end']:
+            raise ValidationError('结束日期不能早于开始日期')
+        if type(row['report_required']) is not bool or not row['report_required'] and (row['report_due'] or row['reported']):
+            raise ValidationError('请确认是否需要总结报送')
+        self._count(row['events'],'汇总场次')
+        self._count(row['visits'],'汇总人次')
+        if (not aggregate and row['events']) or (not row['events'] and row['visits']):
+            raise ValidationError('请核对科室汇总场次和人次')
+        expected = self._list(row['expected'],'应到名单',context['people'])
+        for key in ('subjects','materials','session_materials'):
+            names = self._list(row[key],'考核项目或材料名称')
+            if len(names)>30:raise ValidationError('考核或材料清单每类最多 30 项')
+            for name in names:self._text(name,'项目名称',60,True)
+        subjects = set(row['subjects'])
+        if not isinstance(row['exceptions'],dict) or not set(row['exceptions']) <= expected:
+            raise ValidationError('个别应考要求须对应应到名单中的人员')
+        for values in row['exceptions'].values():
+            self._list(values,'个人应考项目',subjects)
+        reviews = row['reviews']
+        if not isinstance(reviews,dict) or not set(reviews)<=expected or any(v not in ('请假','需补训') for v in reviews.values()):
+            raise ValidationError('请核对待补训或请假名单')
+        self._validate_sessions(row,context,expected)
+
+    def _validate_sessions(self, row, context, expected):
+        if not isinstance(row['sessions'],list) or not isinstance(row['attempts'],list):
+            raise ValidationError('培训场次或成绩无效')
+        seen, names, first = set(), set(), {}
+        aggregate = row['kind']=='department'
+        included_events = included_visits = 0
+        for session in row['sessions']:
+            if not isinstance(session,dict) or set(session)!=set(self.SESSION)|{'id'}:
+                raise ValidationError('场次资料无效')
+            sid = self._text(session['id'],'场次编号',64,True)
+            self._text(session['label'],'场次名称')
+            self._date(session['planned'],'计划')
+            self._date(session['date'],'实际培训',not session['planned'])
+            when = session['date'] or session['planned']
+            key = (when,session['label'].strip())
+            if sid in seen or key in names:
+                raise ValidationError('同一天已有该场次，请核对原记录或填写不同批次名称')
+            seen.add(sid)
+            names.add(key)
+            people = self._list(session['people'],'实到名单',context['people'])
+            self._count(session['count'],'实到人数')
+            if type(session['makeup']) is not bool or len(people)>session['count']:
+                raise ValidationError('实到人数不能少于已录名单人数')
+            if not session['date'] and session['count']:
+                raise ValidationError('填写实到人数前请先填写实际日期')
+            if aggregate:
+                if not row['start']<=when<=row['end'] or session['coverage'] not in ('已含','未含','待核'):
+                    raise ValidationError('请核对科室汇总期间和该场次是否已计入')
+                if session['coverage']=='已含' and session['date']:
+                    included_events += 1
+                    included_visits += session['count']
+            elif session['coverage']:
+                raise ValidationError('只有科室汇总需要核对是否已含')
+            if session['coverage']!='待核':
+                for person in people:
+                    first[person] = min(first.get(person,when),when)
+        if included_events>row['events'] or included_visits>row['visits'] or (
+                included_events==row['events'] and included_visits!=row['visits']):
+            raise ValidationError('已含明细与汇总场次或人次不符，请核对后保存')
+        for attempt in row['attempts']:
+            if not isinstance(attempt,dict) or set(attempt)!={'person','subject','result','score','date','created'}:
+                raise ValidationError('考核记录字段无效')
+            person = attempt['person']
+            self._timestamp(attempt['created'])
+            self._date(attempt['date'],'考核',True)
+            if (person not in first or expected and person not in expected or first[person]>attempt['date']
+                    or attempt['subject'] not in row['exceptions'].get(person,row['subjects'])):
+                raise ValidationError('请核对应考项目、参训名单和考核日期。已有成绩须保留对应场次与人员')
+            if attempt['result'] not in ('合格','未合格'):
+                raise ValidationError('请填写考核结果')
+            score = self._text(attempt['score'],'分数',20)
+            if score and not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?',score):
+                raise ValidationError('分数请填写非负数字，未评分可留空')
+
+    @staticmethod
+    def _tasks(c):
+        from .migrations import training_version
+        if not training_version(c):return {}
+        rows = {}
+        for identifier, payload in c.execute('SELECT id,payload FROM training_tasks ORDER BY rowid DESC'):
+            row = json.loads(payload)
+            if not isinstance(row,dict) or row.get('id')!=identifier or identifier in rows:
+                raise ValidationError('培训编号与存储记录不一致')
+            rows[identifier] = row
+        return rows
+
+    def read(self):
+        from .attachments import Attachments, TRAINING_FIELDS
+        from .metrics import training_metrics
+        from .migrations import training_version
+        with self.store.connect() as c:
+            c.execute('BEGIN')
+            enabled = bool(training_version(c))
+            today = self.store.timestamp()[:10]
+            context = self.store.snapshot(c,today,entities=('departments','people'))
+            people = [dict(id=r['id'], name=r['name'], employee_no=r.get('employee_no',''),status=r['status'],
+                           department=r.get('department',''),category=r.get('category',''))
+                      for r in context['people'].values()]
+            departments = [dict(id=r['id'],name=r['name'],status=r['status']) for r in context['departments'].values()]
+            tasks = self._tasks(c)
+            linked = {r['notice_id'] for r in tasks.values() if r['notice_id']}
+            notices = []
+            originals = {}
+            if linked:
+                for f in Attachments(self.store).rows(c):
+                    if f['item'] in linked:
+                        originals.setdefault(f['item'],[]).append({k:f[k] for k in ('id','name','reported')})
+            for row in Office(self.store).rows(c):
+                if row['kind']=='memos':continue
+                ref = dict(id=row['id'],title=row['title'])
+                if row['id'] in linked:
+                    owners,depts = work_links(row)
+                    ref.update(owners=sorted(owners),departments=sorted(depts),files=originals.get(row['id'],[]))
+                notices.append(ref)
+            files = []
+            grouped = {}
+            if enabled:
+                files = [dict(f) for f in c.execute('SELECT '+TRAINING_FIELDS+' FROM training_files ORDER BY rowid')]
+                for f in files:grouped.setdefault(f['item'],[]).append(f)
+            items = [dict(row,stats=training_metrics(row,grouped.get(row['id'],[]))) for row in tasks.values()]
+            return dict(items=items,files=files,departments=departments,people=people,notices=notices,
+                        sources=self.SOURCES,enabled=enabled,today=today,revision=self.store.revision(c))
+
+    def summary(self, start, end, department=''):
+        from .metrics import training_period
+        self._date(start,'开始',True)
+        self._date(end,'结束',True)
+        if start>end:raise ValidationError('结束日期不能早于开始日期')
+        with self.store.connect() as c:
+            c.execute('BEGIN')
+            rows = [r for r in self._tasks(c).values() if not department or r['department']==department]
+            return dict(training_period(rows,start,end),revision=self.store.revision(c))
+
+    def file(self, identifier):
+        from .migrations import training_version
+        with self.store.connect() as c:
+            if training_version(c):
+                file = c.execute('SELECT * FROM training_files WHERE id=?',(identifier,)).fetchone()
+                if file:return dict(file)
+        raise ValidationError('培训附件不存在')
+
+    def _check_material(self, task, session, slot):
+        self._text(slot,'资料类别',60,True)
+        if not isinstance(session,str) or session and not any(s['id']==session for s in task['sessions']):
+            raise ValidationError('培训资料所属场次不存在')
+
+    def _upload(self,c,task,body,now):
+        from .attachments import Attachments, TRAINING_FIELDS
+        slot, session = body.get('slot',''), body.get('session','')
+        self._check_material(task,session,slot)
+        meta,content = Attachments(self.store).prepare_upload(body,now,{task['id']:task})
+        meta.update(slot=slot,session=session)
+        c.execute('INSERT INTO training_files VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                  tuple(meta[k] for k in TRAINING_FIELDS.split(','))+(content,))
+        return meta['id']
+
+    @staticmethod
+    def _check_periods(rows):
+        groups = {}
+        for row in rows:
+            if row['kind']=='department':
+                groups.setdefault((row['department'],row['source']),[]).append((row['start'],row['end']))
+        for periods in groups.values():
+            periods.sort()
+            if any(previous[1]>=current[0] for previous,current in zip(periods,periods[1:])):
+                raise ValidationError('该科室同类汇总期间重叠，请核对原台账，避免重复累计')
+
+    def validate_stored(self,c,*,files=True):
+        from .attachments import Attachments,TRAINING_FIELDS
+        from .migrations import training_version
+        if not training_version(c):return
+        context = {key:{r[0] for r in c.execute('SELECT DISTINCT id FROM versions WHERE entity=?',(key,))}
+                   for key in ('people','departments')}
+        tasks = self._tasks(c)
+        for task in tasks.values():self._validate(task,context)
+        self._check_periods(tasks.values())
+        if not files:return
+        attachments = Attachments(self.store)
+        seen = set()
+        for row in c.execute('SELECT '+TRAINING_FIELDS+',content FROM training_files'):
+            meta = dict(row)
+            content = meta.pop('content')
+            self._text(meta['id'],'资料编号',64,True)
+            if meta['id'] in seen or meta['department']!='' or type(meta['size']) is not int:
+                raise ValidationError('培训资料编号、归属或大小无效')
+            seen.add(meta['id'])
+            self._timestamp(meta['uploaded'])
+            attachments.validate(meta,content,tasks)
+            self._check_material(tasks[meta['item']],meta['session'],meta['slot'])
+
+    def change(self, body, *, folder=None):
+        from .migrations import start_training, training_version
+        revision = body.get('revision')
+        if type(revision) is not int or revision<0:raise ValidationError('修订号无效')
+        with self.store.connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            if revision!=self.store.revision(c):raise Conflict('培训资料已变化，请刷新后重试')
+            if training_version(c):
+                return self._write(c,body)
+            if body.get('action')!='task' or body.get('id'):
+                raise ValidationError('请先建立培训任务或科室汇总')
+            self._write(c,body,preview=True)
+        return start_training(self.store,revision,lambda conn:self._write(conn,body),folder=folder)
+
+    def _session(self,row,entry):
+        if not isinstance(entry,dict):raise ValidationError('请核对场次资料')
+        sid = entry.get('id','')
+        if set(entry)-self.SESSION.keys()-{'id'} or not isinstance(sid,str):
+            raise ValidationError('请核对场次字段')
+        existing = next((s for s in row['sessions'] if s['id']==sid),None)
+        if sid and not existing:raise ValidationError('培训场次不存在')
+        session = dict(existing or self.SESSION)
+        session.update(entry)
+        if not sid:session['id'] = str(uuid.uuid4())
+        if not isinstance(session['people'],list):
+            raise ValidationError('请核对签到名单')
+        if session['count'] is None:
+            if session['date'] and not session['people']:raise ValidationError('请填写实到人数或签到名单')
+            session['count'] = len(session['people'])
+        if row['kind']=='department' and not session['coverage']:session['coverage']='待核'
+        if existing:existing.update(session)
+        else:row['sessions'].append(session)
+        return session['id']
+
+    def _write(self,c,body,preview=False):
+        action, identifier = body.get('action'), body.get('id','')
+        rows = self._tasks(c)
+        now = self.store.timestamp()
+        entry = body.get('entry',{})
+        if not isinstance(entry,dict) or not isinstance(identifier,str):
+            raise ValidationError('培训内容无效')
+        if not identifier and action=='task':
+            identifier = 'T-'+str(uuid.uuid4())
+            row = dict(self.DEFAULTS,id=identifier,created=now,updated=now,sessions=[],attempts=[],reviews={})
+        else:
+            row = rows.get(identifier)
+            if not row:raise ValidationError('培训任务不存在，请刷新')
+        saved = {}
+        if action=='task':
+            if not entry or set(entry)-self.DEFAULTS.keys() or identifier in rows and entry.get('kind',row['kind'])!=row['kind']:
+                raise ValidationError('请核对培训资料类型及字段')
+            if entry.get('notice_id') and entry['notice_id']!=row['notice_id']:
+                if not any(n['id']==entry['notice_id'] and n['kind']!='memos' for n in Office(self.store).rows(c)):
+                    raise ValidationError('关联的办公事项不存在')
+            row.update(entry)
+            if 'expected' in entry:
+                remaining=self._list(row['expected'],'应到名单')
+                row['reviews']={person:value for person,value in row['reviews'].items() if person in remaining}
+            if 'first_session' in body:
+                if identifier in rows or row['kind']!='task':
+                    raise ValidationError('只有新建培训任务时可以同时登记首场')
+                saved['session_id']=self._session(row,body['first_session'])
+        elif action=='session':
+            saved['session_id']=self._session(row,entry)
+        elif action=='assess':
+            attempts = body.get('attempts')
+            if not isinstance(attempts,list) or not attempts:raise ValidationError('请至少填写一项考核结果')
+            seen = set()
+            for attempt in attempts:
+                if not isinstance(attempt,dict) or 'created' in attempt:
+                    raise ValidationError('考核记录无效')
+                key = (attempt.get('person'),attempt.get('subject'))
+                if key in seen:raise ValidationError('同批存在重复的人员和考核项目')
+                seen.add(key)
+                row['attempts'].append(dict({'score':''},**attempt,created=now))
+        elif action=='review':
+            row['reviews']=body.get('reviews')
+        elif action=='upload':
+            saved['file_id']=self._upload(c,row,body,now)
+        else:
+            raise ValidationError('培训操作无效')
+        row['updated']=now
+        context = self.store.snapshot(c,now[:10],entities=('departments','people'))
+        self._validate(row,context)
+        rows[identifier]=row
+        self._check_periods(rows.values())
+        if preview:return
+        c.execute('''INSERT INTO training_tasks(id,payload) VALUES(?,?)
+                     ON CONFLICT(id) DO UPDATE SET payload=excluded.payload''',
+                  (identifier,json.dumps(row,ensure_ascii=False)))
+        c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',
+                  (now,'业务培训',json.dumps(dict(action=action,id=identifier,**saved))))
+        return dict(id=identifier,revision=self.store.revision(c),**saved)

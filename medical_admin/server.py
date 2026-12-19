@@ -20,7 +20,7 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 from .db import Store, ValidationError, Conflict
 from .attachments import Attachments, response_type
-from .office import Office, brief_docx
+from .office import Office, Training, brief_docx
 from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
@@ -256,8 +256,12 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/bootstrap':
                     return self.send(200, dict(schemas=SCHEMAS, token=self.server.token,
                                                session=self.session_deadlines(self.session())))
-                if path=='/api/office/file':
-                    file=Attachments(store).get(q.get('id',''))
+                if path=='/api/training':return self.send(200,Training(store).read())
+                if path=='/api/training/summary':
+                    return self.send(200,Training(store).summary(q.get('start'),q.get('end'),q.get('department','')))
+                if path in ('/api/office/file','/api/training/file'):
+                    key=q.get('id','')
+                    file=Training(store).file(key) if path=='/api/training/file' else Attachments(store).get(key)
                     mime,inline=response_type(file,q.get('view')=='1')
                     if inline:
                         return self.send(200,file['content'],mime)
@@ -432,7 +436,10 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/office' and body.get('action') in ('preview','import'):
                     return self.send(200,Office(store).change(body))
                 store.daily_backup(self.server.backups)
-                if path=='/api/office':
+                if path=='/api/training':
+                    if not isinstance(body,dict):raise ValidationError('培训请求无效')
+                    result=Training(store).change(body,folder=self.server.backups)
+                elif path=='/api/office':
                     result=Office(store).change(body)
                 elif path=='/api/save':
                     result=store.apply(body['changes'],body.get('revision'),body.get('reason','手动维护'),body.get('preview',False))

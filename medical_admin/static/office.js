@@ -457,10 +457,7 @@ const OfficeUI=(()=>{
     catch{if(workstationLocked||!host.isConnected)return;if(briefDraft===null)editBrief(text);$('#brief-editor')?.select();toast('请手动复制已选中的正文');}
    }else if(action==='md')download(name+'.md',text);
    else if(action==='docx'){
-    const reply=await apiResponse('/api/office/brief.docx',{text});
-    if(!reply.ok)throw Error((await reply.json()).error||'Word 导出失败');
-    const file=await reply.blob();
-    if(!workstationLocked)download(name+'.docx',file);
+    await word(name,text);
    }
   }
   output.onclick=e=>{
@@ -1048,5 +1045,535 @@ const OfficeUI=(()=>{
   attachmentContext=focusReturn=briefDraft=null;busy=uploading=false;
   term=owner=department=tag=focusMode=kpi=selectedDate=calendarMonth='';status='active';expanded.clear();notes.clear();checklistDrafts.clear();inlineFiles.clear();
  }
- return {render,importDialog,clearSession};
+ async function word(name,text){
+  const reply=await apiResponse('/api/office/brief.docx',{text});
+  if(!reply.ok)throw Error((await reply.json()).error||'Word 导出失败');
+  const file=await reply.blob();
+  if(!workstationLocked)download(name+'.docx',file);
+ }
+ return {render,importDialog,clearSession,fileTypes,word};
+})();
+
+/* Training uses its own dated sessions, independent of the medical snapshot and office totals. */
+const TrainingUI=(()=>{
+ let data=null,sequence=0,busy=false,returnFocus=null;
+ let people=new Map(),departments=new Map();
+ const byId=id=>data.items.find(item=>item.id===id);
+ const dept=id=>departments.get(id)?.name||'未找到科室';
+ const person=id=>{const r=people.get(id);return r?`${r.name} · ${r.employee_no}${['退休','离职'].includes(r.status)?' · '+r.status:''}`:'未找到人员';};
+ const options=(pairs,current)=>pairs.map(([value,text])=>`<option value="${esc(value)}" ${value===current?'selected':''}>${esc(text)}</option>`).join('');
+ const choices=(names,value)=>options(names.map(s=>[s,s]),value);
+ const departmentOptions=(current,all=false)=>options([['',all?'全部科室':'请选择组织科室'],...data.departments.filter(d=>all||d.status==='启用'||d.id===current).map(d=>[d.id,d.name+(d.status==='启用'?'':'（停用）')])],current);
+ const action=(key,text,id='',kind='')=>`<button type="button" class="${kind}" data-tr="${key}" data-key="${esc(id)}">${esc(text)}</button>`;
+ const listText=names=>names.join('、');
+ const split=text=>text.split(/[、,，\n]/).map(x=>x.trim()).filter(Boolean);
+ const times=s=>`${s.events} 场 · ${s.visits} 人次`;
+ const known=s=>!s.events?'暂无实到记录':!s.attendees.length&&s.incomplete?'未录个人名单（'+s.incomplete+' 场）':
+  `名单可核实 ${s.attendees.length} 人${s.incomplete?' · '+s.incomplete+' 场名单不全':''}`;
+ const dayText=value=>esc(value).replace(/\d{4}-\d{2}-\d{2}/g,date=>`<time>${date}</time>`);
+ const sortPerson=(a,b)=>person(a).localeCompare(person(b),'zh-CN',{numeric:true});
+ const heading=s=>s.label||s.date||s.planned;
+ const describe=s=>`${s.date||s.planned}${s.label?' · '+s.label:''}${s.makeup?' · 补训':''}`;
+ const filtered=(text,q)=>text.toLowerCase().includes(q.trim().toLowerCase());
+ const flags=r=>{
+  const s=r.stats,tags=[];
+  if(s.report_pending)tags.push(r.report_due&&r.report_due<data.today?'报送逾期':'待报送');
+  if(s.missing.length)tags.push('缺材料 '+s.missing.length);
+  if(s.pending.length)tags.push('归属待核 '+s.pending.length);
+  if(s.check.length)tags.push('签到待核 '+s.check.length);
+  if(s.makeup.length)tags.push('待补训 '+s.makeup.length);
+  if(s.untested.length)tags.push('未考 '+s.untested.length);
+  if(s.retake.length)tags.push('待补考 '+s.retake.length);
+  return tags;
+ };
+ function setData(next){
+  data=next;people=new Map(next.people.map(p=>[p.id,p]));departments=new Map(next.departments.map(d=>[d.id,d]));
+ }
+ function clearSession(){
+  ++sequence;data=returnFocus=null;people.clear();departments.clear();busy=false;
+ }
+ async function render(){
+  const version=++sequence;
+  $('#page-subtitle').textContent='按任务登记场次与考核，科室自办学习按期收台账。';
+  $('#content').innerHTML='<div id="training-home" aria-live="polite">正在读取培训台账…</div>';
+  const home=$('#training-home');
+  try{
+   const next=await api('/api/training');
+   if(version!==sequence||!home.isConnected)return;
+   setData(next);
+   $('#actions').innerHTML=action('period','期间总结')+action('department','登记科室汇总')+action('new','＋ 新建培训','','primary');
+   home.removeAttribute('aria-live');
+   home.innerHTML=`<section class="panel"><div class="toolbar training-filters">
+    <input type="search" class="search" id="training-query" aria-label="搜索主题、来源或承办人" placeholder="搜索主题、来源或承办人">
+    <select id="training-department" aria-label="组织科室">${departmentOptions('',true)}</select>
+    <select id="training-state" aria-label="台账范围">${choices(['全部记录','医务科组织','科室汇总','待跟进','待报送','待补考'],'全部记录')}</select>
+    <input id="training-person" type="search" aria-label="按姓名或工号查培训" placeholder="按姓名或工号查培训">
+    <span id="training-count" class="count" role="status"></span></div>
+    <div id="training-list"></div></section>`;
+   home.addEventListener('input',draw);
+   draw();
+  }catch(error){if(version===sequence&&home.isConnected)home.innerHTML=empty('暂时无法读取培训台账',error.message,action('reload','重试'));}
+ }
+ function draw(){
+  if(!$('#training-list'))return;
+  const q=$('#training-query').value,department=$('#training-department').value,stage=$('#training-state').value;
+  const term=$('#training-person').value.trim();
+  const rows=[];
+  for(const r of data.items){
+   if(department&&r.department!==department||!filtered([r.title,r.source,r.owner,r.period].join(' '),q))continue;
+   const s=r.stats,aggregate=r.kind==='department',tags=flags(r);
+   if(stage==='医务科组织'&&aggregate||stage==='科室汇总'&&!aggregate||stage==='待跟进'&&!tags.length||
+      stage==='待报送'&&!s.report_pending||stage==='待补考'&&!s.retake.length)continue;
+   const found=term?[...new Set([...r.expected,...r.sessions.flatMap(t=>t.people)])].filter(id=>filtered(person(id),term)):[];
+   if(term&&!found.length)continue;
+   const persons=found.map(id=>{
+    const dates=r.sessions.filter(t=>t.people.includes(id)).map(t=>t.date+(t.coverage==='待核'?'（归属待核）':''));
+    const status=s.retake.includes(id)?'待补考':s.untested.includes(id)?'未考':s.completed.includes(id)?'完成':s.guests.includes(id)?'旁听':r.reviews[id]||'待核';
+    return `<span class="subtext">${esc(person(id))} · ${dayText(dates.join('、')||'应到')} · <span class="training-status">${esc(status)}</span></span>`;
+   }).join('');
+   const range=aggregate?[r.start,r.end].join(' 至 '):r.finished?'完成于 '+r.finished:r.start||r.end?[r.start,r.end].filter(Boolean).join(' 至 '):r.sessions.map(t=>t.date||t.planned).sort().at(-1)||'日期待定';
+   rows.push(`<tr><td>${action('detail',r.title,r.id,'link')}<span class="subtext">${esc(dept(r.department))} · ${esc(r.source)}${r.owner?' · '+esc(r.owner):''}</span>${persons}</td>
+    <td>${aggregate?'科室汇总':r.finished?'已完成':s.events?'已开展':'待开展'}<span class="subtext">${dayText(range)}</span></td>
+    <td>${times(s)}<span class="subtext">${known(s)}</span></td>
+    <td><div class="row-actions">${tags.map(t=>badge(t,'amber')).join('')||'—'}</div></td>
+    <td><div class="row-actions">${action('session',aggregate?'补录明细':'登记场次',r.id,'small')}${action('detail','详情',r.id,'link')}</div></td></tr>`);
+  }
+  $('#training-count').textContent=rows.length+' 项';
+  $('#training-list').innerHTML=(term?'<p class="training-help">只检索已录姓名或工号的名单。仅有汇总或部分签到的场次，不能据此判断个人缺席。</p>':'')+
+   (rows.length?`<div class="table-wrap"><table class="training-table"><thead><tr><th>培训主题与科室</th><th>进度与日期</th><th>场次与实到</th><th>待跟进</th><th>操作</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:
+    data.items.length?empty('未找到匹配的培训','可清除筛选，或核对该场是否已录入名单。',action('reset','清除筛选')):
+     empty('还没有培训记录','医务科组织的培训可以先记一场。科室自办学习只需按期间录入汇总和台账。',action('new','新建培训')+' '+action('department','登记科室汇总')));
+ }
+ function drawer(title,content,id=''){
+  utility(title,`<div class="training-drawer" data-training-id="${esc(id)}">${content}<p id="training-error" role="alert"></p></div>`);
+  const dialog=$('#utility');
+  $('#utility-content').scrollTop=0;
+  const heading=$('#utility-title');
+  heading.tabIndex=-1;heading.focus({preventScroll:true});
+ }
+ function showError(error){
+  if(workstationLocked)return;
+  const box=$('#training-error');
+  if(!box||!$('#utility').open){toast(error.message);return;}
+  box.textContent=error.message;
+  box.scrollIntoView({block:'nearest'});
+ }
+ function detail(r){
+  const s=r.stats,summary=r.kind==='department',notice=data.notices.find(n=>n.id===r.notice_id);
+  const sessions=r.sessions.map(t=>`<li><div>${esc(describe(t))}<span class="subtext">${t.date?`实到 ${t.count} 人 · 名单 ${t.people.length} 人`:'待开展'}${t.coverage?' · 汇总'+esc(t.coverage):''}${t.planned&&t.date?' · 原计划 '+esc(t.planned):''}</span></div>
+   ${action('edit-session',t.date?'查看与修改':'登记实到',t.id,'link')}</li>`).join('');
+  const groups=[['待核',s.check],['请假',s.leave],['待补训',s.makeup],['旁听',s.guests],['未考',s.untested],['待补考',s.retake],['完成',s.completed]];
+  const missing=s.missing.map(m=>esc((m.session?heading(r.sessions.find(t=>t.id===m.session))+' · ':'')+m.slot));
+  const materialCount=data.files.filter(f=>f.item===r.id).length;
+  drawer(r.title,`<section id="training-detail">
+   <div class="row-actions">${action('edit','修改资料')}${action('copy','沿用到下期')}${action('report','撰写总结')}</div>
+   <p>${esc(dept(r.department))} · ${esc(r.source)} ${r.period?esc(r.period):''} ${r.owner?' · 承办人 '+esc(r.owner):''}</p>
+   ${r.audience?`<p>培训对象　${esc(r.audience)}</p>`:''}
+   ${notice?`<details class="training-fold"><summary>关联事项　${esc(notice.title)} · 附件 ${notice.files.length} 份</summary>
+    ${notice.owners.length?`<p>经办人　${notice.owners.map(id=>esc(person(id))).join('、')}</p>`:''}
+    ${notice.departments.length?`<p>配合科室　${notice.departments.map(id=>esc(dept(id))).join('、')}</p>`:''}
+    <ul class="training-lines">${notice.files.map(f=>`<li><div>${esc(f.name)} · ${esc(f.reported)}</div>
+     <a href="/api/office/file?id=${encodeURIComponent(f.id)}&amp;view=1" rel="noopener" target="_blank">调阅原件</a></li>`).join('')}</ul></details>`:
+    r.notice_id?'<p>原关联事项已移除</p>':''}
+   ${r.start||r.end?`<p>${summary?'汇总期间':'计划日期'}　${esc(r.start||'待定')} 至 ${esc(r.end||'待定')}</p>`:''}
+   ${r.finished?`<p>培训完成　${esc(r.finished)}</p>`:''}
+   ${r.report_required?`<p>总结报送　${s.report_pending?badge(r.report_due&&r.report_due<data.today?'报送逾期':'待报送','amber'):'已报送 '+esc(r.reported)} ${r.report_due?' · 期限 '+esc(r.report_due):''}</p>`:''}
+   <section class="training-section"><div class="training-line"><h3>${times(s)}</h3>${action('session',summary?'补录明细':'登记场次','','primary')}</div>
+   <p>${known(s)}</p>${summary?`<p class="small">原汇总 ${r.events} 场 · ${r.visits} 人次。仅追加明确未含的场次。${s.pending.length?'另有 '+s.pending.length+' 场归属待核。':''}</p>`:''}
+   <ul class="training-lines">${sessions||`<li>${summary?'暂未补录逐场明细':'还没有场次，可先登记计划日期。'}</li>`}</ul></section>
+   <section class="training-section"><div class="training-line"><h3>应到与考核</h3>${action('roster','核对应到名单')}</div>
+   <p>${r.expected.length?`应到 ${r.expected.length} 人 · 已匹配 ${s.covered.length} 人`:'未指定应到范围，按已录签到名单核对。'}</p>
+   <div class="training-groups">${groups.map(([label,ids])=>ids.length?`<details><summary>${label} ${ids.length}</summary><p>${[...ids].sort(sortPerson).map(p=>esc(person(p))).join('、')}</p></details>`:'').join('')}</div>
+   ${s.incomplete?'<p class="small">有场次名单不全，未匹配人员需核实后再安排补训。</p>':''}
+   ${s.subjects.map(g=>`<p>${esc(g.subject)}　合格 ${g.passed.length} · 未考 ${g.untested.length} · 待补考 ${g.retake.length}</p>`).join('')||'<p class="small">需要考核时，在“修改资料”中填写考核项目。</p>'}
+   <div class="row-actions">${r.expected.length?action('review','核实请假与补训'):''}${r.subjects.length&&s.covered.length?action('assess','成绩与补考'):''}</div></section>
+   <section class="training-section"><div class="training-line"><h3>培训资料 · ${materialCount} 份</h3>${action('files','归档与调阅')}</div>
+   ${missing.length?`<p>待补　${missing.join('、')}</p>`:''}</section></section>`,r.id);
+ }
+
+ const field=(name,label,value='',attrs='',type='text')=>`<label class="field"><span>${esc(label)}</span><input name="${name}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
+ const choose=(name,label,html,attrs='')=>`<label class="field"><span>${esc(label)}</span><select name="${name}" ${attrs}>${html}</select></label>`;
+ const area=(name,label,value='',rows=3,max=2000)=>`<label class="field"><span>${esc(label)}</span><textarea name="${name}" rows="${rows}" maxlength="${max}">${esc(value)}</textarea></label>`;
+ const dateInput=(name,label,value,required=false)=>field(name,label,value,required?'required':'','date');
+ const countInput=(name,label,value='',attrs='')=>field(name,label,value,'min="0" max="10000000" step="1" '+attrs,'number');
+ const check=(name,label,on)=>`<label class="training-check"><input type="checkbox" name="${name}" ${on?'checked':''}>${esc(label)}</label>`;
+ const back=()=>action('back','返回详情','','link');
+ function form(title,r,body,label,collect){
+  drawer(title,`<form id="training-form">
+   ${r?back():''}${body}
+   <div id="training-preview" hidden></div>
+   <div class="dialog-foot"><button type="button" class="quiet" data-close="utility">关闭</button><button class="primary" type="submit">${esc(label)}</button></div></form>`,r?.id||'');
+  const node=$('#training-form'),dialog=$('#utility'),preview=$('#training-preview');
+  node.oninput=e=>{if(!e.target.hasAttribute('data-tr-filter'))preview.hidden=true;};
+  node.addEventListener('invalid',event=>{for(let fold=event.target.closest('details');fold;fold=fold.parentElement.closest('details'))fold.open=true;},true);
+  node.onsubmit=async event=>{
+   event.preventDefault();
+   if(busy||workstationLocked)return;
+   busy=true;$('#training-error').textContent='';
+   const values=new FormData(node);
+   node.inert=true;
+   let written=false;
+   try{
+    const draft=await collect(Object.fromEntries(values),node);
+    if(!draft||!node.isConnected||workstationLocked)return;
+    const {proposal,...payload}=draft;
+    if(proposal&&event.submitter?.id!=='training-confirm'){
+     preview.hidden=false;
+     preview.innerHTML=`<h3>保存前核对</h3><p>${esc(proposal)}</p><button type="submit" id="training-confirm" class="primary">确认保存</button>`;
+     return;
+    }
+    const revision=data.revision;
+    const saved=await api('/api/training',{revision,id:r?.id||'',...payload});
+    written=true;
+    dialog.appDirty=false;
+    if(state.revision===revision)state.revision=saved.revision;
+    const next=await api('/api/training');
+    if(!node.isConnected||workstationLocked||!dialog.open)return;
+    setData(next);
+    draw();
+    const item=byId(saved.id);
+    if(payload.action==='upload')files(item,payload.session);
+    else detail(item);
+    toast(saved.before_migration?'已完成首次备份并保存培训记录':'培训记录已保存');
+   }catch(error){
+    if(written&&!workstationLocked){dialog.close();toast('已保存，刷新失败。请重新打开台账核对。');}
+    else showError(error);
+   }finally{
+    busy=false;node.inert=false;
+    if(node.isConnected&&!preview.hidden)$('#training-confirm')?.focus();
+   }
+  };
+  return node;
+ }
+ function taskForm(existing,kind='task',copy=false){
+  const r=copy?null:existing,base=existing||{},aggregate=(base.kind||kind)==='department';
+  const source=base.source||(aggregate?'业务学习':'常规培训');
+  const first=!r&&!aggregate;
+  const noticePairs=[['','不关联办公事项'],...data.notices.map(n=>[n.id,n.title])];
+  if(r?.notice_id&&!data.notices.some(n=>n.id===r.notice_id))noticePairs.push([r.notice_id,'原事项已移除']);
+  const range=`<div class="training-grid">${dateInput('start',aggregate?'统计开始':'计划开始',r?.start,aggregate)}${dateInput('end',aggregate?'统计结束':'计划结束',r?.end,aggregate)}</div>`;
+  const title=copy?'沿用到下期':r?'修改培训资料':aggregate?'登记科室汇总':'新建培训';
+  const node=form(title,r,`
+   ${copy?'<p class="training-help">沿用培训要求，重新核对日期和人员。原签到、成绩、总结及附件留在上期。</p>':''}
+   ${field('title',aggregate?'汇总主题':'培训主题',base.title||(aggregate?'科室业务学习':''),'required maxlength="160"')}
+   <div class="training-grid">${choose('department','组织科室',departmentOptions(base.department),'required')}
+   ${aggregate?choose('source','学习类别',choices(['专科培训','业务学习','其他'],source)):field('owner','承办人（可选）',base.owner,'maxlength="160"')}</div>
+   ${aggregate?range+`<div class="training-grid">${countInput('events','原汇总场次',r?.events,'required')}${countInput('visits','原汇总人次',r?.visits,'required')}</div><p class="small">按科室上报的原数录入。重点场次可在保存后补录，再核对是否已含。</p>`:''}
+   ${first?`<div class="training-grid">${dateInput('first_date','首场实际日期',data.today)}${countInput('first_count','首场实到人数','','placeholder="留空只建任务"')}</div>`:''}
+   <details class="training-fold" ${r?'open':''}><summary id="training-options">任务来源、考核项目与材料要求</summary>
+    <div class="training-grid">${aggregate?field('owner','承办人',base.owner):choose('source','任务来源',choices(data.sources,source))}${field('period','周期（可选）',base.period,'placeholder="例如每年夏季"')}</div>
+    ${aggregate?'':range}
+    ${field('audience','培训对象',base.audience)}
+    ${choose('notice_id','关联已有办公事项',options(noticePairs,r?.notice_id))}
+    ${field('subjects','考核项目（用顿号分隔）',listText(base.subjects||[]),'placeholder="心肺复苏、除颤"')}
+    <div class="training-grid">${field('materials','整项所需材料',listText(base.materials||(aggregate?['科室台账']:[])),'placeholder="通知、方案、课件"')}
+     ${field('session_materials','每场所需材料',listText(base.session_materials||[]),'placeholder="签到表、照片"')}</div>
+    <p class="small">材料名称用顿号分隔，只提示已列出的缺项。应到名单与个人应考项目在保存后核对。</p>
+    ${dateInput('finished','培训实际完成日',r?.finished)}
+    ${check('report_required','需要总结报送',base.report_required)}
+    <div class="training-grid" id="training-report-dates">${dateInput('report_due','报送期限',r?.report_due)}${dateInput('reported','实际报送日',r?.reported)}</div>
+   </details>
+   ${!data.enabled?'<p class="training-help">首次保存会先完整备份本机数据库，再启用培训台账。</p>':''}`,
+   data.enabled?'保存':'备份并保存',values=>{
+    const entry={kind:aggregate?'department':'task',title:values.title.trim(),department:values.department,
+     source:values.source,owner:values.owner,period:values.period,audience:values.audience,notice_id:values.notice_id,
+     start:values.start,end:values.end,finished:values.finished,report_required:!!values.report_required,
+     report_due:values.report_required?values.report_due:'',reported:values.report_required?values.reported:'',
+     subjects:split(values.subjects),materials:split(values.materials),session_materials:split(values.session_materials)};
+    if(aggregate)Object.assign(entry,{events:Number(values.events),visits:Number(values.visits)});
+    const body={action:'task',entry};
+    if(first&&values.first_count!=='')body.first_session={date:values.first_date,count:Number(values.first_count)};
+    return body;
+   });
+  const report=node.elements.report_required;
+  const toggle=()=>{$('#training-report-dates').hidden=!report.checked;};
+  report.onchange=toggle;toggle();
+  node.elements.title.focus();
+ }
+
+ function picker(r,initial,requirements=false){
+  const host=$('#training-picker');
+  const picked=new Set(initial),exceptions=new Map(Object.entries(r.exceptions));
+  host.innerHTML=`<div class="training-grid">
+   <input type="search" data-tr-filter placeholder="姓名或工号" aria-label="筛选人员">
+   <select data-tr-filter aria-label="按所属科室筛选">${departmentOptions('',true)}</select>
+  </div>
+  <div class="row-actions"><label class="training-check"><input type="checkbox" data-tr-filter>含退休、离职</label>
+   ${action('select-visible','全选筛选结果','','link')}${action('clear-visible','取消筛选结果','','link')}
+   <span class="count" role="status"></span></div>
+  <div class="training-picks"></div>`;
+  const [search,department,inactive]=host.querySelectorAll('[data-tr-filter]');
+  const list=host.querySelector('.training-picks'),message=host.querySelector('[role=status]');
+  let visible=[];
+  const status=()=>{message.textContent=`匹配 ${visible.length} 人 · 共选 ${picked.size} 人`;};
+  function drawPeople(){
+   visible=data.people.filter(p=>(inactive.checked||isEmployed(p)||picked.has(p.id))&&
+    (!department.value||department.value===p.department)&&filtered(person(p.id),search.value));
+   list.innerHTML=visible.map(p=>{
+    const enabled=picked.has(p.id);
+    const needs=exceptions.get(p.id)||r.subjects;
+    return `<div class="training-pick">
+     <label class="training-check"><input type="checkbox" data-person-id="${esc(p.id)}" ${enabled?'checked':''}>
+     <span>${esc(person(p.id))}<small>${esc(departments.get(p.department)?.name||'未定科')} · ${esc(p.category)}</small></span></label>
+     ${requirements&&r.subjects.length?`<div class="row-actions" ${enabled?'':'hidden'}>${r.subjects.map(s=>`<label class="training-check"><input type="checkbox" data-subject="${esc(s)}" ${needs.includes(s)?'checked':''}>${esc(s)}</label>`).join('')}</div>`:''}
+     </div>`;
+   }).join('')||'<p class="small">没有匹配的人员。请核对工号和筛选条件。</p>';
+   status();
+  }
+  for(const input of [search,department,inactive])input.oninput=drawPeople;
+  list.onchange=event=>{
+   const row=event.target.closest('.training-pick'),box=row.querySelector('[data-person-id]'),id=box.dataset.personId;
+   if(event.target===box){
+    if(box.checked)picked.add(id);else picked.delete(id);
+    const needs=row.querySelector('.row-actions');if(needs)needs.hidden=!box.checked;
+   }else exceptions.set(id,[...row.querySelectorAll('[data-subject]:checked')].map(n=>n.dataset.subject));
+   status();
+  };
+  for(const button of host.querySelectorAll('button'))button.onclick=()=>{
+   for(const p of visible)if(button.dataset.tr==='select-visible')picked.add(p.id);else picked.delete(p.id);
+   $('#utility').appDirty=true;$('#training-preview').hidden=true;drawPeople();
+  };
+  drawPeople();
+  return ()=>({ids:[...picked],exceptions:Object.fromEntries([...exceptions].filter(([id,names])=>picked.has(id)&&names.length!==r.subjects.length))});
+ }
+ function roster(r){
+  const preview=()=>{
+   const {ids,exceptions}=selection();
+   const remaining=new Set(ids);
+   const removed=r.expected.filter(id=>!remaining.has(id));
+   const target=ids.map(id=>person(id)+(exceptions[id]?'（'+(listText(exceptions[id])||'免考')+'）':''));
+   return {action:'task',entry:{expected:ids,exceptions},
+    proposal:`应到 ${ids.length} 人\n${target.join('、')||'不指定应到范围'}${removed.length?'\n移出名单并清除相应请假或补训标记　'+removed.map(person).join('、'):''}`};
+  };
+  form('核对应到名单',r,`<p>同一任务参加任一批次即可匹配应到。未指定时只统计实到。</p>
+   ${r.subjects.length?'<p class="small">勾选人员后，可逐人调整应考项目。取消全部项目表示该人只需参加培训。</p>':''}<div id="training-picker"></div>`,
+   '预览应到名单',preview);
+  const selection=picker(r,r.expected,true);
+ }
+ function sessionForm(r,entry){
+  const t=entry||{},aggregate=r.kind==='department';
+  const roster=t.people||[];
+  const count=roster.length&&t.count===roster.length||!t.date?'':t.count;
+  form(entry?'查看与修改场次':aggregate?'补录重点场次':'登记培训场次',r,`
+   <p>${esc(r.title)}${aggregate?' · '+esc(r.start)+' 至 '+esc(r.end):''}</p>
+   ${field('label','场次或批次（同日多场时区分）',t.label,'maxlength="160" placeholder="例如第 1 批 · 上午"')}
+   <div class="training-grid">${dateInput('planned','计划日期',t.planned)}${dateInput('date','实际日期',t.date??data.today)}
+   ${countInput('count','实到人数',count,'placeholder="留空按签到名单计算"')}${check('makeup','本场为补训',t.makeup)}</div>
+   <p class="small">只排计划时请留空实际日期及人数。名单不完整时，请填实到总人数。单独补考在“成绩与补考”登记。</p>
+   ${aggregate?choose('coverage','科室原汇总是否已含本场',options([['待核','待核 · 暂不追加'],['已含','已含 · 不重复计入'],['未含','未含 · 另计场次和人次']],t.coverage||'待核')):''}
+   <details class="training-fold" ${roster.length?'open':''}><summary id="training-signin">签到名单（可选）</summary><div id="training-picker"></div></details>`,
+   '核对并保存',v=>{
+    const {ids}=selection(),next={id:t.id||'',label:v.label.trim(),date:v.date,planned:v.planned,makeup:!!v.makeup,
+     coverage:v.coverage||'',count:v.count!==''?Number(v.count):ids.length||null,people:ids};
+    const body={action:'session',entry:next};
+    if(ids.length||roster.length){
+     const removed=roster.filter(id=>!ids.includes(id));
+     body.proposal=`${describe(next)}　实到 ${next.count||0} 人，名单 ${ids.length} 人\n${ids.map(person).join('、')}${removed.length?'\n移出名单　'+removed.map(person).join('、'):''}`;
+    }
+    return body;
+   });
+  const selection=picker(r,roster);
+ }
+ function reviews(r){
+  const absent=[...r.stats.check,...r.stats.leave,...r.stats.makeup];
+  form('核实请假与补训',r,`<p>先核实未匹配人员，补签或参加其他批次后自动从待跟进名单移出。</p>
+   ${absent.map((id,i)=>choose('review'+i,person(id),options([['','待核'],['请假','请假'],['需补训','需补训']],r.reviews[id]))).join('')||'<p>当前应到人员都已匹配。</p>'}`,
+   '核对并保存',v=>{
+    const updates=Object.fromEntries(absent.map((id,i)=>[id,v['review'+i]]).filter(([,value])=>value));
+    return {action:'review',reviews:updates,proposal:absent.map(id=>person(id)+' · '+(updates[id]||'待核')).join('\n')};
+   });
+ }
+ function assess(r){
+  const rows=[];
+  for(const item of r.stats.subjects)for(const [key,status] of [['retake','待补考'],['untested','未考'],['passed','已合格']]){
+   for(const id of [...item[key]].sort(sortPerson))rows.push({id,subject:item.subject,status});
+  }
+  if(!rows.length){toast('已签到人员没有应考项目。');return;}
+  const attempts=r.attempts.slice().reverse().map(a=>`<li><div>${esc(person(a.person))} · ${esc(a.subject)}
+   <span class="subtext">考核日 ${esc(a.date)} · 登记于 ${esc(a.created)}</span></div><span>${esc(a.result)} ${esc(a.score)}</span></li>`).join('');
+  const node=form('成绩与补考',r,`<p>只填本次结果。每次保存追加记录，同一项目以最近考核日期为准，同日取最后一次。单独补考不增加场次。</p>
+   ${dateInput('date','考核或补考日期',data.today,true)}
+   <div class="training-grade-filter">
+    <input type="search" aria-label="按人员筛选成绩" placeholder="姓名或工号" data-tr-filter>
+    <select aria-label="筛选项目" data-tr-filter>${options([['','全部项目'],...r.subjects.map(s=>[s,s])],'')}</select>
+    <select aria-label="筛选考核状态" data-tr-filter>${choices(['全部状态','未考','待补考','已合格'],'全部状态')}</select>
+   </div>
+   <div class="row-actions">${action('pass-visible','将筛选中未考者填为合格','','link')}<span role="status" id="training-entered" class="count"></span></div>
+   <div class="training-picks" id="training-grades">${rows.map(({id,subject,status})=>{
+    const label=esc(person(id)+' · '+subject);
+    return `<div class="training-grade"><div>${esc(person(id))}<span class="subtext">${esc(subject)} · ${status}</span></div>
+     <select data-result aria-label="${label} 考核结果">${options([['','暂不录入'],['合格','合格'],['未合格','未合格']],'')}</select>
+     <input data-score inputmode="decimal" maxlength="20" aria-label="${label} 分数" placeholder="分数可选"></div>`;
+   }).join('')}</div>
+   <details class="training-fold"><summary>考核与补考历史 · ${r.attempts.length} 条</summary>
+    <ul class="training-lines" id="training-attempts">${attempts||'<li>暂无记录</li>'}</ul></details>`,
+   '预览成绩',v=>{
+    const attempts=[];
+    for(const [i,line] of lines.entries()){
+     const result=line.querySelector('[data-result]').value,score=line.querySelector('[data-score]').value.trim();
+     if(!result&&score)throw Error(person(rows[i].id)+' · '+rows[i].subject+' 已填分数，请同时选择考核结果');
+     if(result)attempts.push({person:rows[i].id,subject:rows[i].subject,result,score,date:v.date});
+    }
+    if(!attempts.length)throw Error('请至少填写一项考核结果');
+    return {action:'assess',attempts,proposal:`${v.date}　共 ${attempts.length} 项，包含已填写后被筛选隐藏的结果。\n`+
+     attempts.map(x=>[person(x.person),x.subject,x.result,x.score].filter(Boolean).join(' · ')).join('\n')};
+   });
+  const lines=[...node.querySelectorAll('.training-grade')];
+  const [q,subject,status]=node.querySelectorAll('[data-tr-filter]');
+  const paint=()=>{
+   let count=0;
+   for(const [i,line] of lines.entries()){
+    const row=rows[i];
+    line.hidden=!filtered(person(row.id),q.value)||!!subject.value&&subject.value!==row.subject||status.value!=='全部状态'&&row.status!==status.value;
+    if(line.querySelector('[data-result]').value)count++;
+   }
+   $('#training-entered').textContent='已填 '+count+' 项';
+  };
+  node.addEventListener('input',paint);
+  node.querySelector('[data-tr="pass-visible"]').onclick=()=>{
+   for(const [i,line] of lines.entries())if(!line.hidden&&rows[i].status==='未考'&&!line.querySelector('[data-result]').value)line.querySelector('[data-result]').value='合格';
+   $('#utility').appDirty=true;$('#training-preview').hidden=true;paint();
+  };
+  paint();
+ }
+
+ function files(r,session=''){
+  const records=data.files.filter(f=>f.item===r.id),counts=new Map();
+  const list=records.map(f=>{
+   const label=f.session?describe(r.sessions.find(s=>s.id===f.session)):'整项资料';
+   const path='/api/training/file?id='+encodeURIComponent(f.id);
+   const key=JSON.stringify([f.session,f.slot,f.name]),version=(counts.get(key)||0)+1;counts.set(key,version);
+   return `<li data-training-file><div><strong>${esc(f.name)}</strong> · 第 ${version} 版
+    <span class="subtext">${esc(label)} · ${esc(f.slot)} · 收到 ${esc(f.reported)}</span>
+    <span class="subtext">${esc(f.uploaded)} · ${Math.ceil(f.size/1024)} KB ${esc(f.note)}</span></div>
+    <span class="row-actions"><a href="${path}&amp;view=1" target="_blank" rel="noopener">调阅</a>
+     <a href="${path}" download="${esc(f.name)}">下载</a></span></li>`;
+  }).reverse().join('');
+  const node=form('归档与调阅',r,`<p>同一份通知、方案或课件按整项保存。签到和照片可归到具体场次，同名资料保留各版。</p>
+   ${choose('session','资料归属',options([['','整项资料'],...r.sessions.map(s=>[s.id,describe(s)])],session))}
+   <div class="training-grid">${field('slot','资料类别','','list="training-slots" placeholder="例如通知、签到表" required maxlength="60"')}
+   <datalist id="training-slots"></datalist>${dateInput('reported','收到日期',data.today,true)}</div>
+   <div class="training-slot-hints small"></div>
+   <label class="field"><span>选择文件（每份不超过 10 MB）</span><input name="file" type="file" required accept="${OfficeUI.fileTypes}"></label>
+   ${field('note','版本说明（可选）','','maxlength="1000"')}
+   <ul class="training-lines">${list||'<li>暂无已归档资料</li>'}</ul>`,'归档文件',async v=>({
+    action:'upload',name:v.file.name,slot:v.slot.trim(),reported:v.reported,note:v.note,session:v.session,file:await fileBase64(v.file)
+   }));
+  const change=()=>{
+   const session=node.elements.session.value,required=session?r.session_materials:r.materials;
+   const names=[...new Set([...required,...(session?['签到表','照片','考核资料']:['通知','方案','课件','科室台账','总结','报送回执'])])];
+   $('#training-slots').innerHTML=options(names,'');
+   const missing=r.stats.missing.filter(m=>m.session===session).map(m=>m.slot);
+   node.querySelector('.training-slot-hints').textContent=missing.length?'待补　'+listText(missing):'';
+   node.elements.slot.value=missing[0]||'';
+  };
+  node.elements.session.onchange=change;change();
+ }
+ function taskText(r,issues,follow){
+  const s=r.stats;
+  return [r.title+' · 培训总结',dept(r.department)+' · '+r.source,r.audience?'培训对象　'+r.audience:'',
+   [r.start,r.end].filter(Boolean).join(' 至 '),times(s)+'，'+known(s)+'。',
+   ...(s.pending.length?['另有 '+s.pending.length+' 场需核对是否已含在科室汇总中。']:[]),
+   r.expected.length?`应到 ${r.expected.length} 人，已匹配 ${s.covered.length} 人，旁听 ${s.guests.length} 人，待核 ${s.check.length} 人，待补训 ${s.makeup.length} 人，请假 ${s.leave.length} 人。`:'',
+   ...s.subjects.map(g=>`${g.subject}　合格 ${g.passed.length} 人，未考 ${g.untested.length} 人，待补考 ${g.retake.length} 人。`),
+   r.subjects.length?`按个人要求完成 ${s.completed.length} 人。`:'',
+   s.missing.length?'待补材料　'+s.missing.map(m=>m.slot).join('、'):'',
+   '存在问题　'+issues,'后续安排　'+follow].filter(Boolean).join('\n');
+ }
+ function report(r){
+  const node=form('培训总结',r,`
+   ${area('issues','存在问题',r.issues,2)}${area('follow_up','后续安排',r.follow_up,2)}
+   <div class="row-actions">${action('regenerate','按当前台账重新生成')}${action('word','导出 Word')}</div>
+   <p class="small">保存后保留本次正文，台账变化后可重新生成。报送期限与实际报送日请在“修改资料”中登记。</p>
+   ${area('report','本地总结正文',r.report||taskText(r,r.issues,r.follow_up),12,50000)}`,'保存总结',
+   v=>({action:'task',entry:{report:v.report,issues:v.issues,follow_up:v.follow_up}}));
+  node.querySelector('[data-tr="regenerate"]').onclick=()=>{
+   const {report,issues,follow_up}=node.elements;
+   if(report.value&&report.value!==taskText(r,r.issues,r.follow_up)&&!confirm('重新生成将替换当前正文，是否继续？'))return;
+   report.value=taskText(r,issues.value,follow_up.value);$('#utility').appDirty=true;
+  };
+ }
+ function period(){
+  const department=$('#training-department').value;
+  drawer('期间培训总结',`<form id="training-period">
+   <div class="training-grid">${dateInput('start','开始日期',data.today.slice(0,8)+'01',true)}${dateInput('end','结束日期',data.today,true)}</div>
+   ${choose('department','组织科室',departmentOptions(department,true))}
+   ${action('generate','生成本地总结','','primary')}
+   <div id="training-period-draft"></div></form>`);
+  const node=$('#training-period'),draft=$('#training-period-draft');
+  let changed=false;
+  node.onsubmit=event=>event.preventDefault();
+  for(const control of node.querySelectorAll('input,select')){
+   control.setAttribute('data-tr-filter','');
+   control.oninput=()=>{draft.querySelector('[data-tr="word"]')?.setAttribute('disabled','');};
+  }
+  node.querySelector('[data-tr="generate"]').onclick=async()=>{
+   if(!node.reportValidity()||busy)return;
+   if(changed&&!confirm('重新生成将替换编辑的期间总结，是否继续？'))return;
+   busy=true;node.inert=true;$('#training-error').textContent='';
+   try{
+    const params=new URLSearchParams(new FormData(node)),d=params.get('department');
+    const s=await api('/api/training/summary?'+params);
+    if(!node.isConnected||workstationLocked)return;
+    if(data.revision!==s.revision)throw Error('培训资料已变化，请刷新台账后重新生成。');
+    const text=[(d?dept(d):'全院')+'培训总结',s.start+' 至 '+s.end,times(s)+'，'+known(s)+'。',
+     s.partial.length?'另有 '+s.partial.length+' 份科室汇总跨越统计边界，未拆入本期。':'',
+     s.pending.length?'另有 '+s.pending.length+' 场需核对是否已计入汇总，暂未叠加。':'',
+     '培训明细',...s.items.map(t=>dept(t.department)+' · '+t.title+'　'+times(t)+(t.partial?'（跨期汇总待核）':'')),
+     s.subjects.length?'考核情况（按考核日期，每项任务内取个人各项本期最后一次结果）':'',
+     ...s.subjects.map(g=>`${g.subject}　合格 ${g.passed} 人次，未合格 ${g.failed} 人次。`),
+     '存在问题',...s.items.filter(t=>t.issues).map(t=>t.title+'　'+t.issues),
+     '后续安排',...s.items.filter(t=>t.follow_up).map(t=>t.title+'　'+t.follow_up)].filter(Boolean).join('\n');
+    draft.innerHTML=`<label class="field"><span>期间总结（编辑后导出留存）</span><textarea rows="14" id="training-period-text">${esc(text)}</textarea></label>${action('word','导出 Word')}`;
+    draft.querySelector('textarea').oninput=()=>{changed=true;};
+    changed=false;$('#utility').appDirty=false;
+   }catch(error){showError(error);}finally{node.inert=false;busy=false;}
+  };
+ }
+ async function word(){
+  const text=$('#training-period-text')?.value??$('#training-form [name=report]').value;
+  busy=true;
+  try{await keepUtilityOpen(()=>OfficeUI.word('业务培训总结',text));}finally{busy=false;}
+ }
+ document.addEventListener('click',async event=>{
+  const b=event.target.closest('[data-tr]');
+  if(!b||busy||workstationLocked)return;
+  if(!b.closest('.training-drawer')&&personnelTab!=='training')return;
+  const taskId=b.closest('.training-drawer')?.dataset.trainingId||b.dataset.key;
+  const r=data&&byId(taskId);
+  if(!b.closest('#utility'))returnFocus=b;
+  try{
+   switch(b.dataset.tr){
+    case 'reload':go('people/training');break;
+    case 'reset':
+     for(const input of $$('.training-filters input'))input.value='';
+     for(const select of $$('.training-filters select'))select.selectedIndex=0;
+     draw();$('#training-query').focus();break;
+    case 'new':taskForm(null);break;
+    case 'department':taskForm(null,'department');break;
+    case 'detail':detail(r);break;
+    case 'back':
+     if(!$('#utility').appDirty||confirm('有未保存的内容，确定放弃？'))detail(r);
+     break;
+    case 'edit':taskForm(r);break;
+    case 'copy':taskForm(r,r.kind,true);break;
+    case 'session':sessionForm(r);break;
+    case 'edit-session':sessionForm(r,r.sessions.find(t=>t.id===b.dataset.key));break;
+    case 'roster':roster(r);break;
+    case 'assess':assess(r);break;
+    case 'review':reviews(r);break;
+    case 'files':files(r);break;
+    case 'report':report(r);break;
+    case 'period':period();break;
+    case 'word':await word();break;
+   }
+  }catch(error){showError(error);}
+ });
+ document.addEventListener('DOMContentLoaded',()=>$('#utility').addEventListener('close',()=>{
+  if(!$('.training-drawer'))return;
+  if(returnFocus?.isConnected)returnFocus.focus();
+  else if(personnelTab==='training')$('#training-query')?.focus();
+  returnFocus=null;
+ }));
+ return {render,clearSession};
 })();

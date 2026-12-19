@@ -11,6 +11,7 @@ from .db import ValidationError,Conflict,iso
 LIMIT=10*1024*1024
 TYPES={'.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.txt':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8','.doc':'application/msword','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.xls':'application/vnd.ms-excel','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.ppt':'application/vnd.ms-powerpoint','.pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','.zip':'application/zip','.7z':'application/x-7z-compressed','.rar':'application/vnd.rar'}
 FIELDS='id,item,department,name,note,reported,uploaded,mime,size,sha256'
+TRAINING_FIELDS=FIELDS+',session,slot'
 
 def classify_attachment(name,mime,content):
  """One upload/read/restore classification; legacy rejection becomes download only."""
@@ -73,6 +74,13 @@ class Attachments:
   row=items.get(meta['item'])
   if not row:raise ValidationError('请先保存办公事项，再上传附件')
   if meta['department'] and (row['kind']!='collections' or meta['department'] not in row.get('targets',[])):raise ValidationError('报送科室不在该专项名单中')
+ def prepare_upload(self,body,now,items):
+  try:content=base64.b64decode(body.get('file',''),validate=True)
+  except (ValueError,TypeError):raise ValidationError('附件内容无效')
+  name=body.get('name','');ext=PurePosixPath(name).suffix.lower() if isinstance(name,str) else ''
+  meta=dict(id=str(uuid.uuid4()),item=body.get('id'),department='',name=name,note=body.get('note',''),reported=body.get('reported',date.today().isoformat()),uploaded=now,mime=TYPES.get(ext,''),size=len(content),sha256=hashlib.sha256(content).hexdigest())
+  self.validate(meta,content,items)
+  return meta,content
  def change(self,body):
   from .office import Office
   action=body.get('action')
@@ -95,11 +103,7 @@ class Attachments:
       if not note['file_ids']:note.pop('file_ids')
       c.execute('UPDATE office_items SET payload=? WHERE id=?',(json.dumps(item,ensure_ascii=False),item['id']))
    else:
-    try:content=base64.b64decode(body.get('file',''),validate=True)
-    except (ValueError,TypeError):raise ValidationError('附件内容无效')
-    name=body.get('name','');ext=PurePosixPath(name).suffix.lower() if isinstance(name,str) else ''
-    meta=dict(id=str(uuid.uuid4()),item=body.get('id'),department='',name=name,note=body.get('note',''),reported=body.get('reported',date.today().isoformat()),uploaded=now,mime=TYPES.get(ext,''),size=len(content),sha256=hashlib.sha256(content).hexdigest())
-    self.validate(meta,content,items);self.create(c)
+    meta,content=self.prepare_upload(body,now,items);self.create(c)
     if 'note_index' in body:
      # Notes are append-only. Resolve the index in the same revision and transaction as the file.
      item=items[meta['item']]

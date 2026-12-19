@@ -528,6 +528,8 @@ class Store:
             if c.execute('SELECT 1 FROM versions WHERE seq>? LIMIT 1',(max(r['seq'] for r in rows),)).fetchone():
                 raise ValidationError('此批次之后已有维护记录，请使用历史版本纠错，避免覆盖后续工作')
             c.execute('DELETE FROM versions WHERE batch=?',(batch,))
+            from .office import Training
+            Training(self).validate_stored(c, files=False)
             schema_version = self.schema_version(c)
             for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
                 self.validate_state(self.snapshot(c,boundary[0]), boundary[0], schema_version)
@@ -591,6 +593,8 @@ class Store:
                         state[entity][identifier] = dict(record, id=identifier, effective=at, seq=seq)
                     self.validate_state(state, at, schema[0], preserve_inactive=not for_restore)
                 office_workflow_summary(check, restore_store=self)
+                from .office import Training
+                Training(self).validate_stored(check)
             except ValidationError:
                 raise
             except (KeyError, TypeError, ValueError, OverflowError, AttributeError) as error:

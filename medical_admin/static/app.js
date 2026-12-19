@@ -664,13 +664,32 @@ async function refresh(){
  if(state.date!==next.date){selected.clear();listPage=1;}
  state=next;render();if($('#utility').open&&$('#away-people')){const departmentId=$('#away-people').dataset.department,kind=$('[data-away-kind][aria-pressed="true"]')?.dataset.awayKind||'',focused=document.activeElement?.dataset.awayKind;showOffDuty(departmentId,kind);if(focused!==undefined)($$('[data-away-kind]').find(b=>b.dataset.awayKind===focused)||$('[data-away-kind]'))?.focus({preventScroll:true});}else if($('#utility').open&&$('#on-duty-rotation-list'))showOnDutyRotations();const d=$('#detail');if(d.open&&d.dataset.entity){if(find(d.dataset.entity,d.dataset.id))await detail(d.dataset.entity,d.dataset.id);else d.close();}}
 function go(k){const target=k==='people'?'data/people':k;if(location.hash==='#'+target)render();else location.hash=target;}
+let startupError='';
 function render(){
- if(!schemas.departments||!state.stats)return;
  const route=location.hash.slice(1).split('/');
  const [bedSection,bedConfigQuery]=route[1]?.split('?')||[];
  page=route[0]==='people'?'data':pages[route[0]]?route[0]:'dashboard';
  if(page==='beds')bedQuery=bedConfigQuery||'';else bedQuery='';
  rotationCurrent=page==='rotations'&&route[1]==='current';
+ if(page==='data'){
+  if(route[0]==='people')dataTab=['activities','flow','training'].includes(route[1])?route[1]:'people';
+  else dataTab=['people','departments','buildings','activities','exchange','backups'].includes(route[1])?route[1]:'departments';
+ }
+ personnelTab=page==='rotations'?'rotations':page==='data'&&['people','activities','flow','training'].includes(dataTab)?dataTab:'';
+ // Resolve the requested page even when the first snapshot is still in flight.
+ const title=rotationCurrent?'当前轮转人员':personnelTab==='training'?'业务培训':personnelTab?'人员管理':pages[page][0];
+ $('#page-title').textContent=title;
+ if(!schemas.departments||!state.stats||startupError){
+  $('#breadcrumb').textContent='工作空间 / '+title;
+  $('#page-subtitle').textContent='';
+  $('.top-actions').classList.add('hidden');
+  $('#actions').replaceChildren();
+  if(startupError){
+   $('#content').innerHTML=empty('连接本地服务失败',startupError,'<button type="button" data-retry-startup>重新加载</button>');
+   $('[data-retry-startup]').onclick=()=>location.reload();
+  }else $('#content').innerHTML='<p class="panel-body" role="status">正在读取本地资料…</p>';
+  return;
+ }
  document.body.classList.toggle('maintenance-layout',page==='data');
  document.body.classList.toggle('contacts-layout',page==='contacts');
  document.body.classList.toggle('dashboard-layout',page==='dashboard');
@@ -686,11 +705,6 @@ function render(){
   }
   renderedRoute=location.hash;
  }
- if(page==='data'){
-  if(route[0]==='people')dataTab=['activities','flow'].includes(route[1])?route[1]:'people';
-  else dataTab=['people','departments','buildings','activities','exchange','backups'].includes(route[1])?route[1]:'departments';
- }
- personnelTab=page==='rotations'?'rotations':page==='data'&&['people','activities','flow'].includes(dataTab)?dataTab:'';
  document.body.classList.toggle('personnel-layout',!!personnelTab);
  const section=personnelTab?'rotations':page;
  $('#nav').innerHTML=['dashboard','office','departments','beds','rotations','contacts','data'].map(k=>{
@@ -699,16 +713,16 @@ function render(){
   return k==='rotations'?`<div class="nav-personnel"><span>人员管理</span>${link}</div>`:link;
  }).join('');
  const officePage=page==='office',localDate=today(),backupPage=page==='data'&&dataTab==='backups';
- $('.top-actions').classList.toggle('hidden',officePage||backupPage);
+ const currentOnly=officePage||backupPage||personnelTab==='training';
+ $('.top-actions').classList.toggle('hidden',currentOnly);
  $('.date-label').textContent=page==='data'&&dataTab==='exchange'?'导出快照日期':'查看日期';
- $('#page-title').textContent=pages[page][0];
  $('#page-subtitle').textContent=officePage?'当前办公台账 · 今天 '+localDate:pages[page][2];
  $('#breadcrumb').textContent='工作空间 / '+pages[page][0];
- $('#footer-date').textContent=backupPage?'本机今天 '+localDate:'数据日期 '+(officePage?localDate:state.date);
- if(rotationCurrent){$('#page-title').textContent='当前轮转人员';$('#page-subtitle').textContent='按查看日期列出正在轮转的在职人员，每人一行。';}
+ $('#footer-date').textContent=backupPage||personnelTab==='training'?'本机今天 '+localDate:'数据日期 '+(officePage?localDate:state.date);
+ if(rotationCurrent)$('#page-subtitle').textContent='按查看日期列出正在轮转的在职人员，每人一行。';
  const hist=state.date!==localDate;
- $('#historical').classList.toggle('hidden',officePage||backupPage||!hist);
- $('#historical').textContent=!officePage&&!backupPage&&hist?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:'';
+ $('#historical').classList.toggle('hidden',currentOnly||!hist);
+ $('#historical').textContent=!currentOnly&&hist?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:'';
  $('#actions').innerHTML='';
  showPlanNotice();
  if(personnelTab)renderPersonnel();else if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else if(page==='beds'&&bedSection==='workspace')renderWardWorkspace();else if(page==='beds'&&bedTab==='config'&&new URLSearchParams(bedConfigQuery).get('section')==='approved')renderApprovedBedsConfig();else renderList();
@@ -1015,15 +1029,14 @@ function renderPersonnel(){
  const sections=[['people','全部人员','data/people'],['rotations','轮转与定科','rotations'],
   ['activities','人员安排','data/activities'],['flow','人员流向','people/flow']];
  const notes={people:'查看正式所属、当前科室、在职状态和完整经历。',activities:'登记院内跨科、外院进修、外派支援及返院。',rotations:'按阶段排科、检查衔接，核实后办理正式定科。',flow:'按查看日核对人员去向。正式所属与所在科室分开显示。'};
- if(!rotationCurrent){
-  $('#page-title').textContent='人员管理';
-  $('#page-subtitle').textContent=notes[personnelTab];
- }
- $('#breadcrumb').textContent='人员管理 / '+sections.find(([key])=>key===personnelTab)[1];
- if(personnelTab==='flow')renderPersonnelFlow();
+ if(!rotationCurrent)$('#page-subtitle').textContent=notes[personnelTab]||'';
+ const training=personnelTab==='training';
+ $('#breadcrumb').textContent='人员管理 / '+(training?'业务培训':sections.find(([key])=>key===personnelTab)[1]);
+ if(training)TrainingUI.render();
+ else if(personnelTab==='flow')renderPersonnelFlow();
  else renderList();
  const tabs=sections.map(([key,label,route])=>`<button type="button" data-personnel-tab="${key}" data-go="${route}" class="${key===personnelTab?'active':''}" aria-pressed="${key===personnelTab}">${label}</button>`).join('');
- $('#content').insertAdjacentHTML('afterbegin',`<nav aria-label="人员管理分区" class="tabs personnel-tabs">${tabs}</nav>`);
+ $('#content').insertAdjacentHTML('afterbegin',`<nav aria-label="人员管理分区" class="tabs personnel-tabs">${tabs}<a href="#people/training" ${training?'aria-current="page"':''}>业务培训</a></nav>`);
  if(['people','activities'].includes(personnelTab))showDataPicker();
 }
 const dataSections=[['buildings','楼幢维护'],['departments','科室维护'],['people','人员管理'],['activities','人员安排'],['exchange','导入导出'],['backups','备份恢复']];
@@ -2108,7 +2121,7 @@ document.addEventListener('click',event=>{
  }
 },true);
 for(const type of ['input','change'])document.addEventListener(type,event=>{
- if(event.target.closest('#utility')&&event.target.matches('input:not([type=month]),textarea,select'))$('#utility').appDirty=true;
+ if(event.target.closest('#utility')&&!event.target.hasAttribute('data-tr-filter')&&event.target.matches('input:not([type=month]),textarea,select'))$('#utility').appDirty=true;
 });
 window.addEventListener('beforeunload',e=>{if(!workstationLocked&&editorDirty){e.preventDefault();e.returnValue='';}});
 document.addEventListener('change',e=>{
@@ -2331,7 +2344,7 @@ function lockWorkstation() {
  ++refreshSequence;
  ++editorSequence;
  ++detailSequence;
- OfficeUI.clearSession();
+ OfficeUI.clearSession();TrainingUI.clearSession();
  Object.assign(flowState,{mode:'person',term:'',department:'',range:'current'});
  $('#plan-alert')?.remove();
  schemas = {};
@@ -2423,7 +2436,24 @@ window.addEventListener('focus', () => {
  else syncSession('status');
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) reviewSession(); });
-(async()=>{try{const {createContactsUI}=await import('/contacts.js');contactsUI=createContactsUI({esc,view:()=>state,search:q=>getSearchSession().search(q,{includeInactive:true}),draw:drawTable,detail,showDialog:showAppDialog,departmentLink:id=>ref('departments',id),searchText:contactSearchText,sort:()=>({key:sortKey,asc:sortAsc}),badge:statusBadge,empty,newButton:()=>buttonNew('contacts')});const b=await api('/api/bootstrap');schemas=b.schemas;schemas.people.fields.find(f=>f.key==='completed_date').label='正式定科日期';token=b.token;acceptSessionDeadline(b.session);await refresh();}catch(e){if(workstationLocked)return;$('#content').innerHTML=empty('连接本地服务失败',e.message);}})();
+async function startWorkspace(){
+ render();
+ try{
+  const [{createContactsUI},b]=await Promise.all([import('/contacts.js'),api('/api/bootstrap')]);
+  if(workstationLocked)return;
+  contactsUI=createContactsUI({esc,view:()=>state,search:q=>getSearchSession().search(q,{includeInactive:true}),draw:drawTable,detail,showDialog:showAppDialog,departmentLink:id=>ref('departments',id),searchText:contactSearchText,sort:()=>({key:sortKey,asc:sortAsc}),badge:statusBadge,empty,newButton:()=>buttonNew('contacts')});
+  schemas=b.schemas;
+  schemas.people.fields.find(f=>f.key==='completed_date').label='正式定科日期';
+  token=b.token;
+  acceptSessionDeadline(b.session);
+  await refresh();
+ }catch(error){
+  if(workstationLocked)return;
+  startupError=error.message||'请检查本地服务。';
+  render();
+ }
+}
+startWorkspace();
 
 // Native account disclosure: dismiss after choosing an action or moving outside it.
 document.addEventListener('click',event=>{const menu=$('.account-menu');if(menu&&(event.target.closest('.account-menu button')||!event.target.closest('.account-menu')))menu.open=false;});

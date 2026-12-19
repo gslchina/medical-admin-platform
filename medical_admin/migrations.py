@@ -53,6 +53,68 @@ def office_workflow_version(connection):
     return OFFICE_WORKFLOW_VERSION
 
 
+TRAINING_KEY = 'training_schema_version'
+TRAINING_VERSION = 1
+
+
+def training_version(connection):
+    entry = connection.execute('SELECT value FROM meta WHERE key=?', (TRAINING_KEY,)).fetchone()
+    if entry is not None and entry[0] != str(TRAINING_VERSION):
+        raise ValidationError('培训数据版本不支持，请使用可以识别此版本的程序')
+    for name in ('training_tasks', 'training_files'):
+        if table_exists(connection, name):
+            # Restoring a pre-training backup can leave empty, application-owned tables.
+            if entry is None and connection.execute(f'SELECT 1 FROM {name} LIMIT 1').fetchone():
+                raise ValidationError('培训数据缺少版本标记')
+        elif entry is not None:
+            raise ValidationError('培训数据表不完整')
+    return TRAINING_VERSION if entry else None
+
+
+def create_training_tables(connection):
+    connection.execute('''CREATE TABLE IF NOT EXISTS training_tasks(
+        id TEXT PRIMARY KEY, payload TEXT NOT NULL)''')
+    connection.execute('''CREATE TABLE IF NOT EXISTS training_files(
+        id TEXT PRIMARY KEY, item TEXT NOT NULL, department TEXT NOT NULL,
+        name TEXT NOT NULL, note TEXT NOT NULL, reported TEXT NOT NULL,
+        uploaded TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL,
+        sha256 TEXT NOT NULL, session TEXT NOT NULL, slot TEXT NOT NULL, content BLOB NOT NULL)''')
+
+
+def start_training(store, revision, save_first, *, folder=None):
+    """Only the first explicit save initializes storage. Roll it back with that save on error."""
+    def prepare(connection, _when):
+        if store.revision(connection) != revision or training_version(connection) is not None:
+            raise Conflict('资料已变化，请刷新培训台账后重试')
+        return {'tasks': 0, 'files': 0}
+
+    def write(connection, summary, when, backup):
+        store.check_backup(backup)
+        create_training_tables(connection)
+        connection.execute('INSERT INTO meta VALUES(?,?)', (TRAINING_KEY, str(TRAINING_VERSION)))
+        log_migration(connection, 'training', TRAINING_VERSION, when, summary)
+        return dict(save_first(connection), before_migration=backup.name)
+
+    return run_migration(store, 'training', prepare, write, folder=folder)
+
+
+def restore_training(source, destination):
+    version = training_version(source)
+    destination.execute('DELETE FROM meta WHERE key=?', (TRAINING_KEY,))
+    for table in ('training_files', 'training_tasks'):
+        if table_exists(destination, table):
+            destination.execute(f'DELETE FROM {table}')
+    if version is None:
+        return
+    create_training_tables(destination)
+    destination.execute('INSERT INTO meta VALUES(?,?)', (TRAINING_KEY, str(version)))
+    destination.executemany('INSERT INTO training_tasks VALUES(?,?)',
+                            source.execute('SELECT id,payload FROM training_tasks ORDER BY rowid'))
+    from .attachments import TRAINING_FIELDS
+    destination.executemany('INSERT INTO training_files VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                            source.execute('SELECT ' + TRAINING_FIELDS + ',content FROM training_files ORDER BY rowid'))
+
+
 def database_identity(connection):
     schema = connection.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
     revision = connection.execute(
@@ -318,6 +380,8 @@ def read_migration_metadata(source):
     schema, version, _, workflow_version = database_identity(source)
     dates = _work_item_dates(source, workflow_version)
     expected = set()
+    if training_version(source) is not None:
+        expected.add(('training', TRAINING_VERSION))
     if version is not None:
         expected.add(('office-schema', OFFICE_VERSION))
     if schema == '5':
@@ -345,6 +409,7 @@ def restore_migration_metadata(source, destination):
     """Copy recognized marker and log rows to tables owned by this application."""
     version, workflow_version, dates, records = read_migration_metadata(source)
     _restore_work_item_dates(destination, workflow_version, dates)
+    restore_training(source, destination)
     destination.execute('DELETE FROM meta WHERE key=?', (OFFICE_KEY,))
     if version is not None:
         destination.execute('INSERT INTO meta VALUES(?,?)', (OFFICE_KEY, str(version)))

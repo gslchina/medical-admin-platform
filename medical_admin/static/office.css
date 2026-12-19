@@ -1078,3 +1078,129 @@
     gap: var(--control-gap);
   }
 }
+
+/* Personnel entry and training ledger */
+.personnel-tabs > a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.personnel-tabs > a:hover { background: var(--color-bg-hover); }
+.personnel-tabs > a[aria-current] {
+  background: var(--color-bg-selected);
+  border-color: var(--color-primary-border);
+}
+.training-filters { flex-wrap: wrap; }
+.training-filters > * { min-width: 0; max-width: 100%; }
+.training-filters select { max-width: min(15rem,100%); }
+.training-table { width: 100%; table-layout: fixed; }
+.training-table th:first-child { width: 26%; }
+.training-table th:last-child { width: 18%; }
+.training-table :is(th,td,.link,.subtext,.badge), .training-drawer {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: var(--numeric-variant);
+}
+.training-table .link { text-align: start; }
+.training-table :is(time,.training-status) { white-space: nowrap; }
+.training-table .row-actions, .training-drawer .row-actions { align-items: center; flex-wrap: wrap; }
+.training-help, #training-preview:not([hidden]) {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-control);
+}
+#training-list .training-help { margin: var(--space-3) var(--space-4); }
+#utility:has(.training-drawer) {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(40rem,100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  border-radius: var(--radius-dialog) 0 0 var(--radius-dialog);
+}
+#utility[open]:has(.training-drawer) { display: flex; flex-direction: column; }
+#utility:has(.training-drawer) .dialog-head { min-height: 4rem; padding: var(--space-3) var(--space-5); }
+#utility:has(.training-drawer) .dialog-head h2 { max-height: 5rem; overflow: auto; overflow-wrap: anywhere; }
+#utility-content:has(.training-drawer) {
+  overflow: auto;
+  min-height: 0;
+  scroll-padding-block: var(--space-4) 6rem;
+}
+#utility-content .utility-body:has(.training-drawer) { padding: var(--space-4) var(--space-5); }
+.training-drawer .dialog-foot {
+  position: sticky;
+  bottom: calc(-1 * var(--space-4));
+  padding: var(--space-3) 0;
+  flex-wrap: wrap;
+}
+.training-grid:not([hidden]), .training-grade-filter, .training-grade:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: center;
+  gap: var(--space-3);
+}
+.training-drawer .field, .training-grid > *, .training-grade > * { min-width: 0; }
+.training-drawer .field :is(input,select,textarea) { display: block; margin-top: var(--space-1); width: 100%; }
+.training-drawer label.training-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  margin: 0;
+  cursor: pointer;
+}
+.training-check input[type=checkbox] { flex: none; width: var(--space-4); height: var(--space-4); }
+.training-section, .training-fold {
+  margin: var(--space-4) 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-divider);
+}
+.training-section h3, .training-lines, #training-preview h3 { margin: 0; }
+.training-line, .training-lines > li, .training-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+.training-lines { list-style: none; padding: 0; }
+.training-lines > li + li, .training-pick + .training-pick, .training-grade + .training-grade {
+  border-top: 1px solid var(--color-divider);
+}
+.training-lines > li > div, .training-pick > label { min-width: 0; flex: 1 1 12rem; }
+.training-lines a { display: inline-flex; min-height: var(--control-height); align-items: center; color: var(--color-primary); }
+.training-drawer summary { color: var(--color-primary); min-height: var(--control-height); cursor: pointer; padding-block: var(--space-2); }
+.training-groups { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.training-groups details[open] { flex-basis: 100%; }
+.training-picks {
+  padding-inline: var(--space-3);
+  max-height: min(42vh,28rem);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.training-pick small { display: block; color: var(--color-text-secondary); }
+.training-pick .row-actions[hidden] { display: none; }
+.training-grade-filter, .training-grade:not([hidden]) { grid-template-columns: minmax(0,1fr) minmax(0,8rem) minmax(0,7rem); }
+#training-preview p { white-space: pre-wrap; }
+#training-error { color: var(--color-danger-text); }
+#training-error:empty { display: none; }
+@media (max-width: 760px) {
+  .training-table { min-width: 44rem; }
+  .training-grid:not([hidden]), .training-grade-filter { grid-template-columns: minmax(0,1fr); gap: var(--space-1); }
+  .training-grade:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .training-grade > div { grid-column: 1 / -1; }
+  .training-filters > :is(input,select) { width: 100%; max-width: 100%; }
+}
