@@ -84,10 +84,14 @@ def medical_metrics(snapshot, at, bed_groups):
     }
 
     ids_by_bed_group = defaultdict(list)
+    by_ward = defaultdict(lambda: {'count': 0, 'registered_bed_ids': []})
     for bed in snapshot['beds']:
         ids_by_bed_group[bed['ward'], bed['department']].append(bed['id'])
+        by_ward[bed['ward']]['registered_bed_ids'].append(bed['id'])
     groups = [dict(group, bed_ids=ids_by_bed_group[group['ward'], group['department']])
               for group in bed_groups]
+    for group in groups:
+        by_ward[group['ward']]['count'] += group['count']
     departments = {row['id']: row for row in snapshot['departments']}
     enabled = [d for d in departments.values()
                if d['status'] == '启用' and is_business_department(d, departments)]
@@ -121,6 +125,7 @@ def medical_metrics(snapshot, at, bed_groups):
         'open': opened,
         'approved': sum(row['approved_beds'] for row in snapshot['settings']),
         'groups': groups,
+        'by_ward': dict(by_ward),
         'mobile': mobile,
         'other': {'count': max(0, opened['count'] - listed - mobile['count'])},
     }

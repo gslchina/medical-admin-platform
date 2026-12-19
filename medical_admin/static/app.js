@@ -547,8 +547,15 @@ const pages={office:['日常办公','▣','医务科本地工作站 · 督办事
 function navigationIcon(key){const paths={office:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 11 1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/>',dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',departments:'<path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M8 7h1m6 0h1M8 11h1m6 0h1"/>',beds:'<path d="M3 21V5m18 16V11H3m0 6h18M7 11V7h4v4m2 0V7h5v4"/>',rotations:'<path d="M3 8h15l-4-4m7 12H6l4 4M3 8v6m18 2v-6"/>',contacts:'<path d="m7 3 3 5-3 3c1.5 3 3 4.5 6 6l3-3 5 3-1 4C10 23 1 14 3 4l4-1Z"/>',data:'<path d="m9 3-1 3-3 1-2 4 2 2v3l4 3h3l2 2 4-2 1-3 3-1v-5l-3-1-1-3-4-2-2 1H9Z"/><circle cx="12" cy="12" r="3"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[key]||paths.dashboard}</svg>`;}
 const UNASSIGNED='__unassigned__',MOBILE='__mobile__';
 let bedTab='beds',dataTab='departments',activityMode='',activityKind='',activityState='',statusFilter='',gradeFilter='',sortKey='',sortAsc=true;
+let bedQuery='';
 let renderedRoute=null,rotationCurrent=false;
-const entity=()=>page==='beds'?bedTab:page==='data'?dataTab:rotationCurrent?'people':page;
+const entity=()=>page==='beds'?(bedTab==='config'?'buildings':bedTab):page==='data'?dataTab:rotationCurrent?'people':page;
+const bedLedgerLabels={wards:'病区管理',beds:'床位明细',allocations:'初始数量台账'};
+function isBedLedger(){return page==='beds'&&Object.hasOwn(bedLedgerLabels,bedTab)&&renderedRoute!=='#beds/workspace';}
+function usesBedDrawer(entity){
+ if(page==='beds'&&bedTab==='config')return entity==='buildings'||entity==='settings'||entity==='wards';
+ return isBedLedger()&&Object.hasOwn(bedLedgerLabels,entity);
+}
 let workstationLocked=false;
 const workstationRequests=new AbortController();
 function toast(msg){if(workstationLocked)return;$('#toast').textContent=msg;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),4000);}
@@ -573,6 +580,8 @@ function requestDialogDismiss(dialog){
  if(dialog.id==='editor'){clearEditorPreview();editorDirty=false;++editorSequence;}
  if(dialog.id==='detail')++detailSequence;
  dialog.appDirty=false;dialog.close();
+ if(dialog.id==='editor')restoreBedLedgerDetail(editorContext);
+ if(dialog.id==='detail')focusBedLedgerOpener(dialog);
 }
 async function keepUtilityOpen(work){
  const dialog=topAppDialog()?.id==='utility'?topAppDialog():null;
@@ -633,7 +642,9 @@ function go(k){const target=k==='people'?'data/people':k;if(location.hash==='#'+
 function render(){
  if(!schemas.departments||!state.stats)return;
  const route=location.hash.slice(1).split('/');
+ const [bedSection,bedConfigQuery]=route[1]?.split('?')||[];
  page=route[0]==='people'?'data':pages[route[0]]?route[0]:'dashboard';
+ if(page==='beds')bedQuery=bedConfigQuery||'';else bedQuery='';
  rotationCurrent=page==='rotations'&&route[1]==='current';
  document.body.classList.toggle('maintenance-layout',page==='data');
  document.body.classList.toggle('contacts-layout',page==='contacts');
@@ -644,7 +655,10 @@ function render(){
  if(renderedRoute!==location.hash){
   if(page==='data'&&route[1]==='people'&&['active','on-duty'].includes(route[2]))statusFilter='在职';
   if(page==='departments'&&route[1]==='active')statusFilter='启用';
-  if(page==='beds'){if(['beds','wards','allocations','summary'].includes(route[1]))bedTab=route[1];else if(bedTab==='summary')bedTab='beds';}
+  if(page==='beds'){
+   if(bedSection==='config')bedTab='config';
+   else bedTab=Object.hasOwn(bedLedgerLabels,bedSection)||bedSection==='summary'?bedSection:'beds';
+  }
   renderedRoute=location.hash;
  }
  if(page==='data')dataTab=route[0]==='people'?'people':(['people','departments','buildings','activities','exchange','backups'].includes(route[1])?route[1]:'departments');
@@ -660,7 +674,7 @@ function render(){
  $('#historical').classList.toggle('hidden',officePage||!hist);
  $('#historical').textContent=!officePage&&hist?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:'';
  $('#actions').innerHTML='';
- if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else renderList();
+ if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else if(page==='beds'&&bedSection==='workspace')renderWardWorkspace();else if(page==='beds'&&bedTab==='config'&&new URLSearchParams(bedConfigQuery).get('section')==='approved')renderApprovedBedsConfig();else renderList();
 }
 function renderDashboard(){departmentWorkspace.render();}
 
@@ -797,16 +811,229 @@ function renderData(){
  $('#data-section-picker').onchange=event=>go('data/'+event.target.value);
  if(dataTab==='departments')$('#content .data-tabs').insertAdjacentHTML('afterend','<div class="notice">保留临床、医技和职能科室的完整资料。临床、医技综合情况在“科室管理”查看；职能科室用于组织资料和通讯查询。</div>');
 }
-function listRows(k){let rows=k==='contacts'?resolvedContacts():items(k);const q=query.toLowerCase();return rows.filter(r=>{let vals=k==='contacts'?contactSearchText(r):Object.values(r).join(' ');for(const f of schemas[k].fields)if(f.kind==='ref')vals+=' '+name(f.options,r[f.key]);if(k==='people')vals+=' '+name('departments',r.current_department);if(k==='activities')return activityMatches(r,q);return (!(k==='departments'&&page==='departments')||(isBusinessDepartment(r)&&(!(location.hash==='#departments/active')||!r.parent)))&&(!(page==='data'&&location.hash==='#data/people/on-duty')||(isEmployed(r)&&!r.off_duty))&&(!rotationCurrent||(isEmployed(r)&&r.rotation_label==='轮转'))&&(!bedContext||page!=='beds'||(r.department===bedContext.department&&r.ward===bedContext.ward))&&(!statusFilter||(k==='people'&&statusFilter==='在职'?isEmployed(r):r.status===statusFilter))&&(!gradeFilter||gradeBucket(r.grade)===gradeFilter)&&(!q||(k==='contacts'?contactsUI.matches(r,q):vals.toLowerCase().includes(q)))&&(!filter||(k==='departments'?r.category===filter:k==='wards'?r.building===filter:k==='contacts'?(r.department?departmentContains(filter,r.department):(r.group||'其他')===filter):k==='beds'?r.ward===filter:((r.current_department||r.department||UNASSIGNED)===filter||departmentContains(filter,r.current_department||r.department))));});}
-function bedTabs(){return `<div class="tabs"><button data-tab="wards" class="${bedTab==='wards'?'active':''}">病区管理</button><button data-tab="beds" class="${bedTab==='beds'?'active':''}">床位明细</button><button data-tab="allocations" class="${bedTab==='allocations'?'active':''}">初始数量台账</button><button data-action="bed-summary" class="${bedTab==='summary'?'active':''}">分配汇总</button>${bedTab==='beds'?'<button data-action="generate-beds">批量建立床位</button>':''}</div>`;}
+function listRows(k){let rows=k==='contacts'?resolvedContacts():items(k);const q=query.toLowerCase();return rows.filter(r=>{let vals=k==='contacts'?contactSearchText(r):Object.values(r).join(' ');for(const f of schemas[k].fields)if(f.kind==='ref')vals+=' '+name(f.options,r[f.key]);if(k==='people')vals+=' '+name('departments',r.current_department);if(k==='activities')return activityMatches(r,q);return (!(k==='departments'&&page==='departments')||(isBusinessDepartment(r)&&(!(location.hash==='#departments/active')||!r.parent)))&&(!(page==='data'&&location.hash==='#data/people/on-duty')||(isEmployed(r)&&!r.off_duty))&&(!rotationCurrent||(isEmployed(r)&&r.rotation_label==='轮转'))&&(!bedContext||page!=='beds'||(r.ward===bedContext.ward&&(!bedContext.department||r.department===bedContext.department)))&&(!statusFilter||(k==='people'&&statusFilter==='在职'?isEmployed(r):r.status===statusFilter))&&(!gradeFilter||gradeBucket(r.grade)===gradeFilter)&&(!q||(k==='contacts'?contactsUI.matches(r,q):vals.toLowerCase().includes(q)))&&(!filter||(k==='departments'?r.category===filter:k==='wards'?r.building===filter:k==='contacts'?(r.department?departmentContains(filter,r.department):(r.group||'其他')===filter):k==='beds'?r.ward===filter:((r.current_department||r.department||UNASSIGNED)===filter||departmentContains(filter,r.current_department||r.department))));});}
+const wardWorkspace={building:'',ward:'',query:'',date:'',panel:''};
+const WARD_CHART_COLORS=[
+ 'var(--color-primary)',
+ 'color-mix(in srgb, var(--color-primary) 62%, var(--color-bg-card))',
+ 'var(--color-success)',
+ 'var(--color-text-zero)',
+ 'var(--color-warning)'
+];
+
+function wardLocation(ward){return /^\d+$/.test(ward.floor)?ward.floor+'层':ward.floor;}
+function wardStatus(ward){return ward.status==='停用'?badge('停用，不计入统计','gray'):statusBadge(ward);}
+
+function drawWardBedPreview(beds){
+ const query=wardWorkspace.query.trim().toLowerCase();
+ const rows=query?beds.filter(bed=>[bed.number,bed.room,name('departments',bed.department),departmentPath(bed.department)]
+  .some(value=>String(value??'').toLowerCase().includes(query))):beds;
+ visibleRows=rows;
+ const table=$('#ward-preview-rows');
+ if(!rows.length){
+  table.innerHTML=`<p class="ward-empty">${query?'没有匹配的床位':'暂无已登记床号'}</p>`;
+ }else{
+  table.innerHTML=`<table class="ward-record-table"><thead><tr><th scope="col">床号</th><th scope="col">房间</th><th scope="col">科室</th></tr></thead>
+   <tbody>${rows.map(bed=>`<tr>
+    <td>${esc(bed.number)}</td>
+    <td>${esc(bed.room||'—')}</td><td>${esc(name('departments',bed.department))}</td>
+   </tr>`).join('')}</tbody></table>`;
+ }
+ const count=$('#ward-preview-count');
+ if(count)count.textContent=`${rows.length} 条`;
+}
+
+function updateWardBulkAction(){
+ $('#ward-bulk')?.classList.toggle('hidden',!visibleRows.some(row=>selected.has(row.id)));
+}
+
+function renderWardLedger(ward,groups,registeredCount){
+ if(ward.count_mode==='数量台账'){
+  const rows=groups.map(group=>`<tr><td>${esc(name('departments',group.department))}</td>
+   <td class="ward-cell-number">${group.count}</td><td class="ward-cell-number">${group.detail}</td>
+   <td>${bedReconciliation(group)}</td></tr>`).join('');
+  return `<section class="panel ward-subpanel" aria-labelledby="ward-ledger-title">
+   <header class="ward-subpanel-head"><h3 id="ward-ledger-title">数量台账</h3></header>
+   ${rows?`<div class="table-wrap"><table class="ward-record-table"><thead><tr><th scope="col">科室</th><th scope="col" class="ward-cell-number">台账张数</th><th scope="col" class="ward-cell-number">已登记床号</th><th scope="col">核对情况</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="ward-empty">暂无纳入统计的数量记录</p>'}
+  </section>`;
+ }
+ return `<section class="panel ward-subpanel" aria-labelledby="ward-ledger-title">
+  <header class="ward-subpanel-head"><h3 id="ward-ledger-title"><span class="nav-icon">${navigationIcon('beds')}</span>床位明细</h3>
+   <input id="ward-bed-search" type="search" value="${esc(wardWorkspace.query)}" placeholder="搜索床号、房间或科室" aria-label="搜索本病区床位"></header>
+  <div id="ward-preview-rows" class="table-wrap"></div>
+  <div class="ward-ledger-foot"><small id="ward-preview-count" role="status"></small></div>
+ </section>`;
+}
+
+function renderWardAllocation(ward,groups,total){
+ const withRing=total>0&&groups.length<=WARD_CHART_COLORS.length;
+ return `<section class="panel ward-subpanel ward-allocation-panel" aria-labelledby="ward-allocation-title">
+  <header class="ward-subpanel-head"><h3 id="ward-allocation-title">本病区分配</h3></header>
+  ${total>0?`<div class="ward-allocation-body${withRing?' has-ring':''}">
+   ${withRing?`<div id="ward-allocation-ring" class="ward-allocation-ring" aria-hidden="true"><span><strong>${total}</strong><small>张</small></span></div>`:''}
+   <ul class="ward-allocation-legend" aria-label="开放床位共 ${total} 张">${groups.map(group=>`<li><span>${esc(find('departments',group.department)?departmentPath(group.department):group.department===MOBILE?'机动床位':'其他归属')}</span><b>${group.count} 张</b></li>`).join('')}</ul>
+  </div>`:'<p class="ward-empty">暂无开放床位</p>'}
+ </section>`;
+}
+
+function paintWardAllocation(groups,total){
+ const ring=$('#ward-allocation-ring');
+ if(!ring)return;
+ const legend=$$('.ward-allocation-legend li');
+ let end=0;
+ const segments=groups.map((group,index)=>{
+  const start=end;
+  end+=group.count;
+  const color=WARD_CHART_COLORS[index];
+  legend[index].style.setProperty('--ward-swatch',color);
+  return `${color} ${start/total*100}% ${end/total*100}%`;
+ });
+ ring.style.background=groups.length===1?WARD_CHART_COLORS[0]:`conic-gradient(${segments.join(', ')})`;
+}
+
+function renderWardWorkspace(){
+ bedTab='beds';
+ const byWard=state.medical_metrics?.beds?.by_ward;
+ if(!byWard){
+  visibleRows=[];
+  $('#content').innerHTML=bedViewSwitch()+'<section class="panel"><div class="panel-body" role="status"><h2>病区统计暂不可用</h2><p>数据服务尚未加载病区统计。重启本地服务后再查看。</p><button type="button" data-go="beds/beds">打开维护</button></div></section>';
+  return;
+ }
+ const buildings=items('buildings');
+ const buildingIds=new Map(buildings.map(building=>[building.name,building.id]));
+ const choices=new Map(buildings.map(building=>[building.id,building.name]));
+ const wards=items('wards').map(ward=>{
+  const building=ward.building_id||buildingIds.get(ward.building)||'legacy:'+ward.building;
+  if(!choices.has(building))choices.set(building,ward.building||'未登记楼幢');
+  return {ward,building};
+ });
+ if(!choices.has(wardWorkspace.building)){
+  wardWorkspace.building=(wards.find(row=>row.ward.status==='启用')||wards[0])?.building||choices.keys().next().value||'';
+ }
+ const listed=wards.filter(row=>row.building===wardWorkspace.building).map(row=>row.ward);
+ const ward=listed.find(row=>row.id===wardWorkspace.ward)||listed.find(row=>row.status==='启用')||listed[0];
+ if(wardWorkspace.ward!==(ward?.id||'')){
+  wardWorkspace.ward=ward?.id||'';
+  wardWorkspace.query='';
+  selected.clear();
+ }
+ if(wardWorkspace.date!==state.date){
+  wardWorkspace.date=state.date;
+  wardWorkspace.panel='';
+  selected.clear();
+ }
+ $('#page-subtitle').textContent='按楼幢查看病区、床位与科室分配。';
+ $('#actions').innerHTML=`<span class="ward-approved">全院核定 <strong>${state.stats.approved}</strong> 张</span>`;
+ if(wardWorkspace.panel==='hospital'){
+  $('#content').innerHTML=bedViewSwitch()+renderWardHospital();
+  visibleRows=[];
+  return;
+ }
+ const record=byWard[ward?.id];
+ const total=record?.count||0;
+ const registered=record?.registered_bed_ids||[];
+ const groups=ward?state.bed_summary.filter(group=>group.ward===ward.id):[];
+ const distribution=groups.filter(group=>group.count>0).sort((a,b)=>b.count-a.count);
+ $('#content').innerHTML=bedViewSwitch()+`<button type="button" data-ward-panel="hospital">全院对照</button><div class="ward-workspace">
+  <div class="ward-buildings" role="group" aria-label="楼幢">${[...choices].map(([id,label])=>`<button type="button" class="ward-building${id===wardWorkspace.building?' primary':''}" data-ward-building="${esc(id)}" aria-pressed="${id===wardWorkspace.building}" aria-controls="ward-directory ward-record"><span class="nav-icon">${navigationIcon('departments')}</span>${esc(label)}</button>`).join('')||'<p class="ward-empty">尚未登记楼幢。请打开维护登记。</p>'}</div>
+  <div class="ward-layout">
+   <section class="panel ward-directory" id="ward-directory" aria-labelledby="ward-directory-title">
+    <header class="ward-directory-head"><h2 id="ward-directory-title"><span class="nav-icon">${navigationIcon('departments')}</span>病区列表</h2><small>${listed.length} 个</small></header>
+    <div class="ward-directory-list">${listed.map(row=>`<button type="button" class="ward-directory-row" data-ward-select="${esc(row.id)}" aria-pressed="${row.id===wardWorkspace.ward}" aria-controls="ward-record">
+     <span class="ward-directory-copy"><span class="ward-directory-name"><strong>${esc(row.name)}</strong>${wardStatus(row)}</span>
+     <small>${esc(wardLocation(row)||'楼层未填写')} · ${esc(row.count_mode||'床位明细')}</small></span>
+     <span class="ward-directory-count"><b>${byWard[row.id]?.count||0}</b> 张</span>
+    </button>`).join('')||'<p class="ward-empty">当前楼幢暂无病区</p>'}</div>
+   </section>
+   <section id="ward-record" class="panel ward-record" aria-labelledby="ward-record-title">
+    ${ward?`<header class="ward-record-head">
+     <span class="ward-record-icon nav-icon">${navigationIcon('beds')}</span>
+     <div><h2 id="ward-record-title">${esc(ward.name)}</h2><p>${esc(ward.building||'楼幢未填写')} · ${esc(wardLocation(ward)||'楼层未填写')}</p></div>
+     <div class="ward-record-status">${wardStatus(ward)}</div>
+    </header>
+    <dl class="ward-metrics">
+     <div><dt>开放床位</dt><dd data-ward-open><strong>${total}</strong> <small>张</small></dd></div>
+     <div><dt>已登记床号</dt><dd data-ward-registered><strong>${registered.length}</strong> <small>个</small></dd></div>
+     <div><dt>统计依据</dt><dd class="ward-mode">${esc(ward.count_mode||'床位明细')}</dd></div>
+    </dl>
+    <div class="ward-record-grid">${renderWardLedger(ward,groups,registered.length)}${renderWardAllocation(ward,distribution,total)}</div>`:`<h2 id="ward-record-title">暂无病区</h2><p class="ward-empty">${choices.size?'可在当前楼幢新增病区。':'请先在楼幢与核定登记楼幢。'}</p>`}
+   </section>
+  </div>
+ </div>`;
+ visibleRows=[];
+ const search=$('#ward-bed-search');
+ if(search){
+  const ids=new Set(registered);
+  const beds=items('beds').filter(bed=>ids.has(bed.id)).sort((a,b)=>a.number.localeCompare(b.number,'zh-CN',{numeric:true}));
+  drawWardBedPreview(beds);
+  search.addEventListener('input',event=>{
+   wardWorkspace.query=event.target.value;
+   selected.clear();
+   drawWardBedPreview(beds);
+  });
+ }
+ paintWardAllocation(distribution,total);
+}
+
+function renderWardHospital(){
+ const rows=state.bed_summary.map(row=>`<tr><td>${esc(name('wards',row.ward))}</td><td>${esc(name('departments',row.department))}</td><td>${row.count} 张</td><td>${row.detail} 张</td><td>${bedReconciliation(row)}</td><td>${esc(row.mode)}</td></tr>`).join('');
+ return `<section id="ward-hospital" class="panel"><div class="panel-body">
+  <p class="summary-total">统计日期：${esc(state.date)} · 共 ${state.stats.beds} 张</p>
+  <button type="button" data-ward-panel="ward">返回本病区</button>
+  <div class="table-wrap"><table><thead><tr><th>病区</th><th>科室</th><th>开放床位</th><th>已登记床号</th><th>核对情况</th><th>统计依据</th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${rows?'':'<p>暂无床位分配 · 0 张</p>'}
+ </div></section>`;
+}
+function bedViewSwitch(){
+ const workspace=location.hash.startsWith('#beds/workspace');
+ const button=(label,route,pressed)=>`<button type="button" data-go="${route}" class="${pressed?'active':''}" aria-pressed="${pressed}">${label}</button>`;
+ return `<div class="tabs bed-view-switch" role="group" aria-label="病区与床位视图">${button('工作区','beds/workspace',workspace)}${button('维护','beds/beds',!workspace)}</div>`;
+}
+function bedTabs(){
+ const ledgers=Object.entries(bedLedgerLabels).map(([key,label])=>`<button type="button" data-tab="${key}" class="${bedTab===key?'active':''}" aria-pressed="${bedTab===key}">${label}</button>`).join('');
+ return `<div class="tabs" role="group" aria-label="维护分段">${ledgers}<button type="button" data-action="bed-summary" class="${bedTab==='summary'?'active':''}" aria-pressed="${bedTab==='summary'}">分配汇总</button><button type="button" data-go="beds/config?section=buildings" class="${bedTab==='config'?'active':''}" aria-pressed="${bedTab==='config'}">楼幢与核定</button></div>`;
+}
+function bedConfigTabs(section){
+ return `<div class="tabs" role="group" aria-label="配置分区">
+  <button type="button" data-go="beds/config?section=buildings" class="${section==='buildings'?'active':''}" aria-pressed="${section==='buildings'}">楼幢维护</button>
+  <button type="button" data-go="beds/config?section=approved" class="${section==='approved'?'active':''}" aria-pressed="${section==='approved'}">核定床位</button>
+ </div>`;
+}
+function renderApprovedBedsConfig(){
+ const setting=items('settings')[0];
+ $('#actions').innerHTML=setting?`<button type="button" class="primary" data-edit="settings" data-id="${esc(setting.id)}">维护核定床位</button>`:buttonNew('settings','设置核定床位');
+ $('#content').innerHTML=bedViewSwitch()+bedTabs()+bedConfigTabs('approved')+`<section id="bed-config-approved" class="panel">
+  <div class="panel-body">
+   <dl class="bed-config-metrics">
+    <div><dt>全院核定</dt><dd data-approved-beds>${setting?`<strong>${state.stats.approved}</strong> 张`:'未配置'}</dd></div>
+    <div><dt>全院开放</dt><dd data-open-beds><b>${state.stats.beds}</b> 张</dd></div>
+   </dl>
+   ${setting?`<div class="actions"><span class="small">生效日期 <time datetime="${esc(setting.effective)}">${esc(setting.effective)}</time></span><button type="button" class="quiet" data-detail="settings" data-id="${esc(setting.id)}">查看详情与历史</button></div>`:''}
+  </div>
+ </section>`;
+ $('#page-subtitle').textContent='维护全院核定。';
+}
 const LIST_PAGE_SIZE=200;
 let listPage=1;
 function renderList(){
+ const bedSubtitles={wards:'维护病区档案。',beds:'按床号维护开放床位。',allocations:'按病区和科室维护数量台账。',summary:'对照开放张数和已登记床号。',config:'维护楼幢。'};
+ const bedPlaceholders={wards:'搜索病区或别称',beds:'搜索床号、房间或科室',allocations:'搜索病区或科室'};
+ if(page==='beds'){
+  $('#page-subtitle').textContent=bedSubtitles[bedTab]||pages.beds[2];
+ }
  if(page==='beds'&&bedTab==='summary'){
   $('#actions').innerHTML=`<a class="export-link" href="/api/report?kind=beds&date=${state.date}">↓ 导出床位汇总 Excel</a>`;
-  $('#content').innerHTML=bedTabs()+`<section id="bed-summary" class="panel"><div class="panel-body">${bedSummaryContent()}</div></section>`;return;
+  $('#content').innerHTML=bedViewSwitch()+bedTabs()+`<section id="bed-summary" class="panel"><div class="panel-body">${bedSummaryContent()}</div></section>`;return;
  }
- const k=entity();if(page==='beds'&&bedContext&&!filter)filter=k==='beds'?bedContext.ward:bedContext.department;$('#actions').innerHTML=`<button data-action="export">↓ 导出 Excel</button><button data-import="${k}">↑ 导入</button>${buttonNew(k)}`;
+ const k=entity(),ledger=isBedLedger(),buildingConfig=page==='beds'&&bedTab==='config';
+ if(page==='beds'&&bedTab!=='config'&&bedTab!=='summary'&&!pendingBedContext){
+  const params=new URLSearchParams(bedQuery);
+  const ward=params.get('ward');
+  if(ward)bedContext={ward,department:params.get('department')||'',returnDepartment:params.get('return')||''};
+ }
+ if(ledger&&bedContext&&!filter)filter=k==='beds'?bedContext.ward:bedContext.department||'';
+ const secondary=ledger||buildingConfig?' class="quiet"':'';
+ $('#actions').innerHTML=`<button${secondary} data-action="export">↓ 导出 Excel</button><button${secondary} data-import="${k}">↑ 导入</button>${buttonNew(k)}`;
  if(rotationCurrent)$('#actions').innerHTML='<button data-action="export">↓ 导出当前名单</button><button data-go="rotations">查看全部轮转计划</button>';
  if(page==='data'&&['people','departments','activities'].includes(k)){
   $('#actions [data-import]')?.remove();$('#actions').insertAdjacentHTML('beforeend','<button class="quiet" data-go="data/exchange">导入导出</button>');
@@ -817,8 +1044,12 @@ function renderList(){
  const pagination=['people','beds'].includes(k)&&!rotationCurrent
   ?'<div id="list-pagination" class="row-actions hidden" role="group" aria-label="列表分页"><button type="button" class="quiet small" data-list-page="-1">上一页</button><span role="status" data-page-count></span><button type="button" class="quiet small" data-list-page="1">下一页</button></div>'
   :'';
- $('#content').innerHTML=(page==='beds'?bedTabs():'')+(rotationCurrent?`<div class="notice">当前轮转人员 · ${state.stats.rotating} 人 · 查看日期 ${state.date}。每人一行，只列在职且当前处于有效轮转阶段的人员；完整阶段安排请查看全部轮转计划。</div>`:'')+`<section class="panel"><div class="toolbar"><input id="search" class="search" placeholder="搜索${schemas[k].label}、名称或号码…" value="${esc(query)}" aria-label="搜索"><select id="filter" aria-label="分类筛选"><option value="">全部${k==='beds'?'病区':k==='departments'?'类别':['people','rotations','allocations'].includes(k)?'科室':'分组'}</option>${options.map(([v,t])=>`<option value="${esc(v)}" ${v===filter?'selected':''}>${esc(t)}</option>`).join('')}</select>${['people','beds'].includes(k)&&!rotationCurrent?'<button data-action="bulk">批量调科</button>':''}${k==='rotations'?'<button data-action="copy-rotations">复制轮转计划</button><button data-action="rotation-month">科室接收安排</button>':''}${['people','contacts','departments','wards','rotations'].includes(k)&&!rotationCurrent?`<select id="status-filter" aria-label="状态筛选"><option value="">全部状态</option>${(schemas[k].fields.find(f=>f.key==='status')?.options||[]).map(v=>`<option value="${esc(v)}" ${statusFilter===v?'selected':''}>${k==='people'&&v==='在职'?'在职（含退休返聘）':esc(v)}</option>`).join('')}</select>`:''}${k==='people'?`<select id="grade-filter" aria-label="职称筛选"><option value="">全部职称</option>${gradeLevels.map(v=>`<option ${gradeFilter===v?'selected':''}>${v}</option>`).join('')}</select>`:''}<span class="count" id="row-count"></span>${pagination}</div><div id="list-table"></div></section>`;
- if(page==='beds'&&bedContext)$('#list-table').insertAdjacentHTML('beforebegin',`<div class="notice">${esc(name('departments',bedContext.department))} · ${esc(name('wards',bedContext.ward))} <button class="quiet small" data-action="clear-bed-context">查看全部</button>${bedContext.returnDepartment?`<button class="quiet small" data-return-department="${esc(bedContext.returnDepartment)}">返回 ${esc(name('departments',bedContext.returnDepartment))}</button>`:''}</div>`);
+ const searchPlaceholder=page==='beds'&&bedPlaceholders[k]?bedPlaceholders[k]:`搜索${schemas[k].label}、名称或号码…`;
+ $('#content').innerHTML=(page==='beds'?bedViewSwitch()+bedTabs():'')+(buildingConfig?bedConfigTabs('buildings'):'')+(rotationCurrent?`<div class="notice">当前轮转人员 · ${state.stats.rotating} 人 · 查看日期 ${state.date}。每人一行，只列在职且当前处于有效轮转阶段的人员；完整阶段安排请查看全部轮转计划。</div>`:'')+`<section class="panel"><div class="toolbar"><input id="search" class="search" placeholder="${searchPlaceholder}" value="${esc(query)}" aria-label="搜索"><select id="filter" aria-label="分类筛选"><option value="">全部${k==='beds'?'病区':k==='departments'?'类别':['people','rotations','allocations'].includes(k)?'科室':'分组'}</option>${options.map(([v,t])=>`<option value="${esc(v)}" ${v===filter?'selected':''}>${esc(t)}</option>`).join('')}</select>${['people','beds'].includes(k)&&!rotationCurrent?'<button data-action="bulk">批量调科</button>':''}${k==='beds'?'<button type="button" class="quiet" data-action="generate-beds">批量建立床位</button>':''}${k==='rotations'?'<button data-action="copy-rotations">复制轮转计划</button><button data-action="rotation-month">科室接收安排</button>':''}${['people','contacts','departments','wards','rotations'].includes(k)&&!rotationCurrent?`<select id="status-filter" aria-label="状态筛选"><option value="">全部状态</option>${(schemas[k].fields.find(f=>f.key==='status')?.options||[]).map(v=>`<option value="${esc(v)}" ${statusFilter===v?'selected':''}>${k==='people'&&v==='在职'?'在职（含退休返聘）':esc(v)}</option>`).join('')}</select>`:''}${k==='people'?`<select id="grade-filter" aria-label="职称筛选"><option value="">全部职称</option>${gradeLevels.map(v=>`<option ${gradeFilter===v?'selected':''}>${v}</option>`).join('')}</select>`:''}<span class="count" id="row-count"></span>${pagination}</div><div id="list-table"></div></section>`;
+ if(page==='beds'&&bedContext){
+  const scope=[bedContext.department&&name('departments',bedContext.department),name('wards',bedContext.ward)].filter(Boolean).join(' · ');
+  $('#list-table').insertAdjacentHTML('beforebegin',`<div class="notice">${esc(scope)} <button class="quiet small" data-action="clear-bed-context">查看全部</button>${bedContext.returnDepartment?`<button class="quiet small" data-return-department="${esc(bedContext.returnDepartment)}">返回 ${esc(name('departments',bedContext.returnDepartment))}</button>`:''}</div>`);
+ }
  const related=departmentWorkspace.relatedPage();
  if(related&&!bedContext)$('#list-table').insertAdjacentHTML('beforebegin',`<div class="notice">来自科室管理 · ${esc(related.name)} <button class="quiet small" data-return-department="${esc(related.id)}">返回 ${esc(related.name)}</button></div>`);
  const drawFirstPage=()=>{listPage=1;drawTable();};
@@ -929,6 +1160,11 @@ function editorSavePayload(c){
  return {changes,revision:c.revision,reason:$('#editor [name=_reason]').value||'手动维护'};
 }
 
+function enabledBuildingWards(building,view){
+ if(!building)return [];
+ const uniqueName=view.data.buildings.filter(row=>row.name===building.name).length===1;
+ return view.data.wards.filter(ward=>ward.status==='启用'&&(ward.building_id?ward.building_id===building.id:uniqueName&&ward.building===building.name));
+}
 function renderEditorFields(initial,reason=''){
  const c=editorContext,k=c.entity,rows=key=>c.view.data[key]||[];
  $('#form-fields').innerHTML=editorFields(k,initial,c.view,c.compact,$('#person-more')?.open||false,c.personChange)+`<label class="field"><span>本次生效／基准日期 *</span><input type="date" name="_effective" value="${esc(c.effective)}" required><small>正在查看 ${esc(state.date)}；本次修改于所选日期生效。</small></label><label class="field"><span>修改原因</span><input name="_reason" value="${esc(reason)}" placeholder="如首次建档、调科、资料纠错"></label><div class="field full small">未来已有安排不会自动重写；历史记录保留。${k==='people'?'未定科请选择“未定科”，职务可留空。轮转换科请调整轮转计划。':''}${k==='activities'?'预计结束日包含当天；返回日期是已回岗的第一天。':''}</div>`;
@@ -939,6 +1175,19 @@ function renderEditorFields(initial,reason=''){
    floor.innerHTML='<option value="">请选择</option>'+values.map(v=>`<option value="${v}">${v}</option>`).join('');floor.value=values.includes(old)?old:'';
    editorDirty=true;clearEditorPreview();
   };
+ }
+ if(k==='buildings'){
+  const wards=enabledBuildingWards(c.row,c.view);
+  if(wards.length){
+   const status=$('#editor [name=status]');
+   const impact=document.createElement('div');
+   impact.className='notice field full building-disable-impact';
+   impact.innerHTML=`<strong>${esc(c.effective)} 仍有关联的启用病区</strong><ul>${wards.map(ward=>`<li>${c.effective===state.date?`<button type="button" class="link" data-blocking-ward="${esc(ward.id)}">${esc(ward.name)}</button>`:esc(ward.name)} · ${esc(ward.floor)}</li>`).join('')}</ul>`;
+   status.closest('label').after(impact);
+   const update=()=>{impact.classList.toggle('hidden',status.value!=='停用');};
+   status.addEventListener('change',update);
+   update();
+  }
  }
  if(['allocations','beds'].includes(k))$('#editor [name=department]').insertAdjacentHTML('beforeend',`<option value="${MOBILE}" ${initial.department===MOBILE?'selected':''}>机动床位</option>`);
  if(k==='people'&&c.id)$('#form-fields').insertAdjacentHTML('beforeend','<label class="field full leader-opt-in"><span><input type="checkbox" id="set-department-leader"> 同时设为所属科室负责人（需核对确认，可能替换原负责人）</span></label>');
@@ -980,25 +1229,46 @@ async function reloadEditorDate(effective,keepChoice){
   renderEditorFields(initial,reason);$('#form-error').textContent=editorMissingReferences(c,initial);$('#editor button[type=submit]').disabled=false;
  }catch(error){if(sequence===editorSequence&&editorContext===c){c.loading=true;$('#form-error').textContent=error.message;}}
 }
+function restoreBedLedgerDetail(context){
+ const origin=context?.ledgerDetail;
+ if(!origin||origin.route!==location.hash)return;
+ const dialog=$('#detail');
+ if(dialog.dataset.entity!==origin.entity||dialog.dataset.id!==origin.id)return;
+ showAppDialog(dialog);
+ if(origin.trigger?.isConnected)origin.trigger.focus({preventScroll:true});
+}
 async function openEditor(k,id=null,preset={},options={}){
  const sequence=++editorSequence,effective=preset._effective||today();
+ const ledgerRoute=usesBedDrawer(k)?location.hash:null;
+ const sourceDetail=$('#detail');
+ const ledgerDetail=ledgerRoute&&sourceDetail.open&&sourceDetail.classList.contains('bed-ledger-drawer')
+  ?{route:ledgerRoute,entity:sourceDetail.dataset.entity,id:sourceDetail.dataset.id,trigger:document.activeElement}:null;
+ const editor=$('#editor');
+ editor.classList.toggle('bed-ledger-drawer',Boolean(ledgerRoute));
  if(k==='contacts'){editorDirty=false;editorContext=null;}
  contactsUI.beginEditor(k);
  let loaded;try{loaded=await (k==='contacts'?contactsUI.withDeadline(loadEditorBaseline(k,id,effective)):loadEditorBaseline(k,id,effective));
+  if(k==='settings'&&ledgerRoute&&!id&&loaded.view.data.settings[0]){
+   loaded.row=loaded.view.data.settings[0];
+   id=loaded.row.id;
+   preset={...preset,name:loaded.row.name};
+  }
   if(id&&!loaded.row&&!options.correction)throw Error('该日期尚无此记录，请核对生效日期。');
  }catch(error){
   if(k==='contacts'&&sequence===editorSequence){contactsUI.editorError(error,()=>openEditor(k,id,preset,options));return;}
   throw error;
- }if(sequence!==editorSequence)return;
+ }if(sequence!==editorSequence||(ledgerRoute&&ledgerRoute!==location.hash))return;
  contactsUI.editorReady();
  editEntity=k;editId=id;editorDirty=false;
  const defaults={count_mode:'床位明细',status:k==='people'?'在职':['rotations','activities'].includes(k)?'有效':'启用',kind:k==='activities'?'请假':'个人',off_duty:'脱岗',category:k==='people'?'医生':'临床'};
- editorContext={entity:k,id,effective,view:loaded.view,row:loaded.row,baseline:loaded.row||{},revision:loaded.view.revision,correction:options.correction||null,advanced:preset._advanced,compact:k==='people'&&!!id&&!options.correction&&!options.full,personChange:k==='people'&&id&&!options.correction&&!options.full&&personChangeModes[options.personChange]?options.personChange:'',defaults,loading:false,fingerprint:''};
+ editorContext={entity:k,id,effective,view:loaded.view,row:loaded.row,baseline:loaded.row||{},revision:loaded.view.revision,correction:options.correction||null,advanced:preset._advanced,compact:k==='people'&&!!id&&!options.correction&&!options.full,personChange:k==='people'&&id&&!options.correction&&!options.full&&personChangeModes[options.personChange]?options.personChange:'',defaults,loading:false,fingerprint:'',ledgerRoute,ledgerDetail};
  $('#edit-title').textContent=editorContext.personChange?personChangeModes[editorContext.personChange].label+' · '+loaded.row.name:options.correction?'依据历史版本纠错':(id?'维护':'新增')+schemas[k].label;$('#form-error').textContent='';
  ensureEditorConfirmation();
  $('#form-fields').innerHTML='';
  renderEditorFields({...defaults,...editorContext.baseline,...(options.correction?.payload||{}),...preset},options.correction?'依据历史版本纠错':(editorContext.personChange?personChangeModes[editorContext.personChange].label:''));
- $('#editor button[type=submit]').disabled=false;showAppDialog($('#editor'));
+ $('#editor button[type=submit]').disabled=false;
+ if(ledgerDetail)sourceDetail.close();
+ showAppDialog(editor);
  if(editorContext.personChange)$('#editor [name="'+personChangeModes[editorContext.personChange].fields[0]+'"]').focus();
  if(options.correction)editorDirty=true;
 }
@@ -1023,7 +1293,17 @@ $('#edit-form').addEventListener('submit',async e=>{
    $('#edit-preview').hidden=false;c.fingerprint=fingerprint;$('#form-error').textContent='';showAppDialog($('#edit-confirm'));$('#edit-confirm-back').focus();return;
   }
   for(const button of $$('#edit-confirm button'))button.disabled=true;
-  const saved=await api('/api/save',payload);editorDirty=false;$('#edit-confirm').close();$('#editor').close();++editorSequence;await refresh();if(c.entity==='contacts')contactsUI.saved(saved.ids[0],!c.id);
+  const saved=await api('/api/save',payload);editorDirty=false;$('#edit-confirm').close();$('#editor').close();++editorSequence;
+  restoreBedLedgerDetail(c);
+  await refresh();
+  if(c.entity==='contacts')contactsUI.saved(saved.ids[0],!c.id);
+  if(c.ledgerRoute===location.hash){
+   const rowEdit=`[data-edit="${c.entity}"][data-id="${CSS.escape(saved.ids[0])}"]`;
+   const detailOpen=c.ledgerDetail&&$('#detail').open;
+   const activeLedger=detailOpen?$('#detail'):$('#list-table');
+   const fallback=detailOpen?$('#detail [data-close]'):$(`#actions [data-new="${c.entity}"], #actions [data-edit="${c.entity}"]`);
+   (activeLedger?.querySelector(rowEdit)||fallback)?.focus({preventScroll:true});
+  }
   if(c.entity==='departments'&&!$('#detail').open)$(`#workspace-department [data-edit="departments"][data-id="${CSS.escape(c.id)}"]`)?.focus({preventScroll:true});
   toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective);
  }catch(error){if(editorContext===c){clearEditorPreview();$('#form-error').textContent=error.message;}}finally{c.busy=false;if(editorContext===c){for(const button of $$('#edit-confirm button'))button.disabled=false;btn.disabled=c.loading;if(btn.textContent==='正在保存…'||btn.textContent==='正在核对…')btn.textContent=buttonLabel;}$('#edit-form').removeAttribute('aria-busy');}
@@ -1048,9 +1328,21 @@ function selectDepartmentTab(tab,resetScroll=true){
  for(const button of $$('#detail [data-department-tab]')){const active=button.dataset.departmentTab===departmentTab;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
  if(resetScroll)$('#detail').scrollTop=0;
 }
-function detailContext(){const d=$('#detail');return {entity:d.dataset.entity,id:d.dataset.id,date:d.dataset.date,scope:departmentScope,tab:departmentTab,scrollTop:d.scrollTop,expanded:[...d.querySelectorAll('details.detail-section[open]>summary')].map(s=>s.textContent)};}
+function focusBedLedgerOpener(dialog){
+ const origin=dialog.bedLedgerOpener;
+ dialog.bedLedgerOpener=null;
+ if(!origin||origin.route!==location.hash)return;
+ const {element}=origin;
+ if(element.isConnected){element.focus({preventScroll:true});return;}
+ const actionScope=origin.rowAction?'.row-actions ':'';
+ const detailSelector='[data-detail="'+CSS.escape(element.dataset.detail)+'"][data-id="'+CSS.escape(element.dataset.id)+'"]';
+ const container=origin.entity==='settings'?'#bed-config-approved ':'#list-table ';
+ ($(container+actionScope+detailSelector)||$('#search')||$('#actions [data-new], #actions [data-edit]'))?.focus({preventScroll:true});
+}
+function detailScrollArea(){const d=$('#detail');return d.classList.contains('bed-ledger-drawer')?$('#detail-content'):d;}
+function detailContext(){const d=$('#detail');return {entity:d.dataset.entity,id:d.dataset.id,date:d.dataset.date,scope:departmentScope,tab:departmentTab,scrollTop:detailScrollArea().scrollTop,expanded:[...d.querySelectorAll('details.detail-section[open]>summary')].map(s=>s.textContent)};}
 function updateDetailBack(){const back=$('#detail-back'),parent=detailTrail.at(-1);back.hidden=!parent;back.textContent=parent?'返回 '+name(parent.entity,parent.id):'返回上一级';}
-function restoreDetailContext(context){if(context.entity==='departments')selectDepartmentTab(context.tab,false);for(const summary of $$('#detail details.detail-section>summary'))summary.parentElement.open=context.expanded.includes(summary.textContent);$('#detail').scrollTop=context.scrollTop;}
+function restoreDetailContext(context){if(context.entity==='departments')selectDepartmentTab(context.tab,false);for(const summary of $$('#detail details.detail-section>summary'))summary.parentElement.open=context.expanded.includes(summary.textContent);detailScrollArea().scrollTop=context.scrollTop;}
 async function backDetail(){while(detailTrail.length){const parent=detailTrail.pop();if(parent.date===state.date&&find(parent.entity,parent.id)){await detail(parent.entity,parent.id,{restore:parent});return;}}++detailSequence;$('#detail').close();}
 function functionalDepartmentOverview(department){
  const contacts=resolvedContacts().filter(c=>departmentContains(department.id,c.department)&&c.status==='启用'&&(!c.person||isEmployed(find('people',c.person))));
@@ -1058,10 +1350,14 @@ function functionalDepartmentOverview(department){
  return `<p>查看日期：${esc(state.date)} · 职能科室</p><dl class="details">${schemas.departments.fields.filter(f=>keys.includes(f.key)).map(f=>`<div><dt>${esc(f.label)}</dt><dd>${f.kind==='ref'?ref(f.options,department[f.key]):esc(department[f.key]||'—')}</dd></div>`).join('')}</dl><h3 class="section-title">联系方式</h3><div class="panel-body">${contacts.map(c=>`<div class="activity"><div>${ref(c.person?'people':'contacts',c.person||c.id)}${contactPersonHTML(c)}<small>${esc(departmentPath(c.department))}</small><p class="phone">${esc(c.phone||'')}${c.short_phone?' · 短号 '+esc(c.short_phone):''}</p>${c.extra?`<p>${esc(c.extra)}</p>`:''}</div></div>`).join('')||'<p>尚未登记启用的联系方式，请在院内通讯录中关联本科室。</p>'}</div><div class="dialog-foot"><button data-edit="departments" data-id="${esc(department.id)}">维护科室资料</button><button data-action="functional-contacts">院内通讯录</button></div>`;
 }
 async function detail(k,id,options={}){
- const r=find(k,id);if(!r)return;contactsUI.beginDetail(k);const sequence=++detailSequence,d=$('#detail');
+ const r=find(k,id);if(!r)return;
+ const sequence=++detailSequence,d=$('#detail'),ledgerDrawer=usesBedDrawer(k);
+ const previousContext=d.open?detailContext():null;
+ contactsUI.beginDetail(k);
+ d.classList.toggle('bed-ledger-drawer',ledgerDrawer);
  const businessDepartment=k==='departments'&&isBusinessDepartment(r);
  const changed=d.dataset.entity!==k||d.dataset.id!==id;
- if(!d.open||d.dataset.date!==state.date)detailTrail=[];else if(changed&&!options.restore)detailTrail.push(detailContext());
+ if(!d.open||d.dataset.date!==state.date)detailTrail=[];else if(changed&&!options.restore)detailTrail.push(previousContext);
  if(changed){departmentScope='all';if(businessDepartment)departmentTab='people';}if(options.restore){departmentScope=options.restore.scope;departmentTab=options.restore.tab||'people';}
  if(businessDepartment&&['people','beds','contacts','archive'].includes(options.initialTab))departmentTab=options.initialTab;
  d.classList.toggle('department-workspace',businessDepartment);$('#department-navigation')?.remove();if(businessDepartment)d.querySelector('.dialog-head').insertAdjacentHTML('beforeend',departmentNavigation());
@@ -1072,7 +1368,15 @@ async function detail(k,id,options={}){
  if(businessDepartment)html+=`<section id="department-archive" data-department-panel="archive"><details class="detail-section"><summary>科室基本资料</summary>${fields}</details>`;
  if(k==='people')html+=rotationWarnings(r)+`<div class="section-title">轮转计划</div><div class="panel-body">${items('rotations').filter(x=>x.person===id).sort((a,b)=>a.start.localeCompare(b.start)).map(x=>`<div class="stage">${ref('departments',x.department)} ${badge(x.status)}<small>${x.start} 至 ${x.end}</small><button class="quiet" data-edit="rotations" data-id="${esc(x.id)}">调整阶段</button></div>`).join('')||'<p>暂无轮转安排</p>'}</div>`;
  if(k==='people')html+=`<div class="section-title">人员安排 · 当前安排与完整记录</div><div class="panel-body">${personActivityBadges(r)}${activityRows(id).map(activityCard).join('')||'<p>尚无记录</p>'}</div>`;
- html+=businessDepartment?'<details class="detail-section"><summary>生效历史与修改记录</summary><div id="record-history">读取中…</div></details></section>':'<div class="section-title">生效历史与修改记录</div><div id="record-history">读取中…</div>';$('#detail-content').innerHTML=html;if(businessDepartment)selectDepartmentTab(departmentTab,false);if(options.restore)restoreDetailContext(options.restore);else if(changed)d.scrollTop=0;if(!$('#detail').open)showAppDialog($('#detail'));
+ html+=businessDepartment?'<details class="detail-section"><summary>生效历史与修改记录</summary><div id="record-history">读取中…</div></details></section>':'<div class="section-title">生效历史与修改记录</div><div id="record-history">读取中…</div>';$('#detail-content').innerHTML=html;
+ if(ledgerDrawer)d.append($('#detail-content > .dialog-foot'));
+ if(businessDepartment)selectDepartmentTab(departmentTab,false);
+ if(options.restore)restoreDetailContext(options.restore);else if(changed)detailScrollArea().scrollTop=0;
+ if(!d.open){
+  const opener=ledgerDrawer?document.activeElement?.closest('#list-table [data-detail][data-id], #bed-config-approved [data-detail][data-id]'):null;
+  d.bedLedgerOpener=opener?{element:opener,entity:k,route:location.hash,rowAction:Boolean(opener.closest('.row-actions'))}:null;
+  showAppDialog(d);
+ }
  contactsUI.detailReady(k);
  const restored=options.restore?JSON.stringify(detailContext()):null;
  const renderHistory=history=>{const restoreUnchanged=restored!==null&&JSON.stringify(detailContext())===restored;$('#record-history').innerHTML=history.map(h=>`<details class="history-item"><summary>${h.effective} 生效 · ${esc(h.reason)} <span class="subtext">保存于 ${esc(h.created)}</span></summary>${schemas[k].fields.map(f=>`<p>${f.label}：${f.kind==='ref'?esc(name(f.options,h.payload[f.key])):esc(h.payload[f.key]||'—')}</p>`).join('')}<button class="quiet" data-revert="${k}" data-id="${esc(id)}" data-seq="${esc(h.seq)}">以此版本填写纠错</button> <button class="quiet danger" data-undo="${esc(h.batch)}">撤销此批次</button></details>`).join('');if(restoreUnchanged)restoreDetailContext(options.restore);};
@@ -1097,11 +1401,18 @@ async function restoreFile(file){return keepUtilityOpen(async()=>{
  if(!response.ok)throw Error(result.error||'备份恢复失败，请重试');return result;
 });}
 async function fileBase64(file,maxMB=10){return keepUtilityOpen(async()=>{if(file.size>maxMB*1024*1024)throw Error('文件不能超过 '+maxMB+' MB');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});});}
-function renderDataTools(){const setting=items('settings')[0];$('#content').innerHTML=`<div class="settings-grid"><section class="panel"><div class="panel-head"><h3>全院核定床位</h3></div><div class="panel-body"><h1>${state.stats.approved} <small>张</small></h1><p>核定床位作为规模参考，开放床位按明细独立统计。</p><button ${setting?`data-edit="settings" data-id="${esc(setting.id)}"`:'data-new="settings"'}>维护核定床位</button></div></section><section class="panel"><div class="panel-head"><h3>Excel 数据交换</h3></div><div class="panel-body"><button data-office="import">迁入旧办公站 JSON</button><p>首次建档可先维护科室与病区，再导入人员和床位；之后以手动维护为主。</p><div class="calendar-row">${['buildings','departments','people','wards','allocations','beds','rotations','contacts','activities'].map(k=>`<button data-import="${k}">${schemas[k].label}导入</button>`).join('')}</div></div></section><section class="panel"><div class="panel-head"><h3>备份与恢复</h3></div><div class="panel-body"><p>每天首次使用自动备份，保留最近 30 份每日备份。手动备份不会自动清理。</p><div class="actions"><button class="primary" data-action="backup">立即备份并下载</button><button data-action="restore">从备份恢复</button></div><div id="backup-list"></div></div></section><section class="panel"><div class="panel-head"><h3>本地工作空间</h3></div><div class="panel-body"><p>资料保存在当前运行方式对应的资料目录。迁移时使用完整业务备份，登录密码独立保存。Excel 导出不包含全部历史，不能代替备份。</p><div class="actions"><a href="/api/report?kind=departments&date=${state.date}">导出科室人员汇总</a><a href="/api/report?kind=beds&date=${state.date}">导出床位分配汇总</a></div><p>首次建档日期：${state.earliest||'尚未建档'}<br>当前数据版本：${state.revision}<br>日常运行不需要网络连接。</p></div></section></div>`;api('/api/backups').then(rows=>{if($('#backup-list'))$('#backup-list').innerHTML=rows.slice(0,8).map(r=>`<div class="activity"><a href="/api/backup/download?name=${encodeURIComponent(r.name)}">${esc(r.name)}</a><small>${Math.round(r.size/1024)} KB</small></div>`).join('');}).catch(e=>toast(e.message));}
+function renderDataTools(){$('#content').innerHTML=`<div class="settings-grid"><section class="panel"><div class="panel-head"><h3>全院核定床位</h3></div><div class="panel-body"><h1>${state.stats.approved} <small>张</small></h1><p>核定床位用于规模参考，与开放床位分别统计。</p><button type="button" data-go="beds/config?section=approved">维护核定床位</button></div></section><section class="panel"><div class="panel-head"><h3>Excel 数据交换</h3></div><div class="panel-body"><button data-office="import">迁入旧办公站 JSON</button><p>首次建档可先维护科室与病区，再导入人员和床位；之后以手动维护为主。</p><div class="calendar-row">${['buildings','departments','people','wards','allocations','beds','rotations','contacts','activities'].map(k=>`<button data-import="${k}">${schemas[k].label}导入</button>`).join('')}</div></div></section><section class="panel"><div class="panel-head"><h3>备份与恢复</h3></div><div class="panel-body"><p>每天首次使用自动备份，保留最近 30 份每日备份。手动备份不会自动清理。</p><div class="actions"><button class="primary" data-action="backup">立即备份并下载</button><button data-action="restore">从备份恢复</button></div><div id="backup-list"></div></div></section><section class="panel"><div class="panel-head"><h3>本地工作空间</h3></div><div class="panel-body"><p>资料保存在当前运行方式对应的资料目录。迁移时使用完整业务备份，登录密码独立保存。Excel 导出不包含全部历史，不能代替备份。</p><div class="actions"><a href="/api/report?kind=departments&date=${state.date}">导出科室人员汇总</a><a href="/api/report?kind=beds&date=${state.date}">导出床位分配汇总</a></div><p>首次建档日期：${state.earliest||'尚未建档'}<br>当前数据版本：${state.revision}<br>日常运行不需要网络连接。</p></div></section></div>`;api('/api/backups').then(rows=>{if($('#backup-list'))$('#backup-list').innerHTML=rows.slice(0,8).map(r=>`<div class="activity"><a href="/api/backup/download?name=${encodeURIComponent(r.name)}">${esc(r.name)}</a><small>${Math.round(r.size/1024)} KB</small></div>`).join('');}).catch(e=>toast(e.message));}
 function generateBeds(){utility('批量建立床位',`<p>按连续数字生成床号，同一楼幢内重复时整批拒绝。可分房间逐批创建。</p><label>床号前缀 <input id="bed-prefix" placeholder="例如 A-"></label><label>起始编号 <input id="bed-first" type="number" min="0" value="1"></label><label>数量（最多 500） <input id="bed-count" type="number" min="1" max="500" value="10"></label><label>数字位数 <input id="bed-width" type="number" min="1" max="8" value="3"></label><label>病区 ${selectHTML('wards','bed-ward')}</label><label>科室 ${selectHTML('departments','bed-dept')}</label><label>房间 <input id="bed-room"></label><label>生效日期 <input id="bed-date" type="date" value="${state.date}"></label><button class="primary" id="bed-generate">生成并保存</button>`);$('#bed-generate').onclick=async()=>{try{const n=Number($('#bed-count').value),first=Number($('#bed-first').value),width=Number($('#bed-width').value);if(!Number.isInteger(n)||n<1||n>500||!Number.isInteger(first)||first<0||width<1||width>8)throw Error('编号、数量或位数不正确');const changes=Array.from({length:n},(_,i)=>({entity:'beds',effective:$('#bed-date').value,data:{number:$('#bed-prefix').value+String(first+i).padStart(width,'0'),ward:$('#bed-ward').value,department:$('#bed-dept').value,room:$('#bed-room').value,notes:''}}));await api('/api/save',{changes,revision:state.revision,reason:'批量建立床位'});$('#utility').close();await refresh();toast('床位已建立');}catch(e){toast(e.message);}};}
 function copyRotations(){utility('复制轮转计划',`<p>复制一名人员的有效阶段给其他人员。默认保留原日期，可整体平移若干天；保存前检查时间冲突。</p><label>计划来源 ${selectHTML('people','copy-source')}</label><label>日期平移天数 <input id="copy-days" type="number" value="0"></label><label>目标人员（复选）</label><div class="checklist">${items('people').filter(p=>isEmployed(p)).map(p=>`<label><input type="checkbox" name="copy-target" value="${esc(p.id)}">${esc(p.employee_no+' '+p.name)}</label>`).join('')}</div><button id="copy-save" class="primary">复制并保存</button>`);$('#copy-save').onclick=async()=>{try{const source=$('#copy-source').value,days=Number($('#copy-days').value),targets=$$('[name="copy-target"]:checked').map(x=>x.value);if(!Number.isInteger(days)||!targets.length||targets.includes(source))throw Error('请选择不同的目标人员并填写整数天数');const stages=items('rotations').filter(r=>r.person===source&&r.status==='有效');if(!stages.length)throw Error('来源人员没有有效计划');const shift=d=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+days);return a.toISOString().slice(0,10);};const changes=targets.flatMap(id=>stages.map(r=>({entity:'rotations',effective:state.date,data:{...r,person:id,start:shift(r.start),end:shift(r.end)}})));await api('/api/save',{changes,revision:state.revision,reason:'复制轮转计划'});$('#utility').close();await refresh();toast('计划已复制；请检查各人员的轮转总期限');}catch(e){toast(e.message);}};}
 function rotationMonth(){utility('按月查看科室接收安排',`<p>按当前查看日期已登记的计划展示，阶段日期含起止当天。</p><label>月份 <input type="month" id="rotation-month" value="${state.date.slice(0,7)}"></label><div id="month-list"></div>`);const draw=()=>{const month=$('#rotation-month').value;if(!month)return;const start=month+'-01';const [y,m]=month.split('-').map(Number);const end=month+'-'+new Date(y,m,0).getDate();$('#month-list').innerHTML=items('departments').map(d=>{const stages=items('rotations').filter(r=>r.department===d.id&&r.status==='有效'&&r.start<=end&&r.end>=start);return stages.length?`<div class="section-title">${esc(d.name)} · ${new Set(stages.map(r=>r.person)).size} 人</div>${stages.map(r=>`<div class="stage">${ref('people',r.person)}<small>${r.start} 至 ${r.end}</small></div>`).join('')}`:'';}).join('')||'<p>本月暂无安排</p>';};$('#rotation-month').onchange=draw;draw();}
-function bedSummaryContent(){return `<p class="summary-total">统计日期：${state.date} · 共 ${state.stats.beds} 张</p><div class="notice">每个病区按“数量台账”或“床位明细”统计，两种口径不会相加。床位明细表只列已登记床号，数量可能少于开放床位；差额在下表说明。</div><div class="table-wrap"><table><thead><tr><th>病区</th><th>科室</th><th>开放床位</th><th>已登记床号</th><th>核对情况</th><th>统计依据</th><th>查看与维护</th></tr></thead><tbody>${state.bed_summary.map(r=>`<tr><td>${ref('wards',r.ward)}</td><td>${ref('departments',r.department)}</td><td>${r.count} 张</td><td>${r.detail} 张</td><td>${r.mode==='数量台账'&&r.count!==r.detail?(r.count>r.detail?'床号待补齐 '+(r.count-r.detail)+' 张':'明细多于台账 '+(r.detail-r.count)+' 张'):(r.mode==='数量台账'?'与台账一致':'按床号统计')}</td><td>${r.mode}</td><td><button class="quiet small" data-bed-maintain="${r.mode==='数量台账'?'allocations':'beds'}" data-department="${esc(r.department)}" data-ward="${esc(r.ward)}">${r.mode==='数量台账'?'查看数量台账':'查看床号明细'}</button></td></tr>`).join('')}</tbody></table></div>${state.bed_summary.length?'':'<p>暂无床位分配 · 0 张</p>'}`;}
+function bedReconciliation(group){
+ if(group.mode!=='数量台账')return '按床号统计';
+ const difference=group.count-group.detail;
+ if(difference>0)return `床号待补齐 ${difference} 张`;
+ if(difference<0)return `明细多于台账 ${-difference} 张`;
+ return '与台账一致';
+}
+function bedSummaryContent(){return `<p class="summary-total">统计日期：${state.date} · 共 ${state.stats.beds} 张</p><div class="notice">每个病区按“数量台账”或“床位明细”统计，两种口径不会相加。床位明细表只列已登记床号，数量可能少于开放床位；差额在下表说明。</div><div class="table-wrap"><table><thead><tr><th>病区</th><th>科室</th><th>开放床位</th><th>已登记床号</th><th>核对情况</th><th>统计依据</th><th>查看与维护</th></tr></thead><tbody>${state.bed_summary.map(r=>`<tr><td>${ref('wards',r.ward)}</td><td>${ref('departments',r.department)}</td><td>${r.count} 张</td><td>${r.detail} 张</td><td>${bedReconciliation(r)}</td><td>${r.mode}</td><td><button class="quiet small" data-bed-maintain="${r.mode==='数量台账'?'allocations':'beds'}" data-department="${esc(r.department)}" data-ward="${esc(r.ward)}">${r.mode==='数量台账'?'查看数量台账':'查看床号明细'}</button></td></tr>`).join('')}</tbody></table></div>${state.bed_summary.length?'':'<p>暂无床位分配 · 0 张</p>'}`;}
 function bedSummary(){go('beds/summary');}
 window.addEventListener('hashchange',()=>{
  bedContext=pendingBedContext;pendingBedContext=null;listPage=1;query='';filter=departmentWorkspace.relatedPage()?.filterDepartment||'';
@@ -1129,7 +1440,13 @@ for(const type of ['input','change'])document.addEventListener(type,event=>{
  if(event.target.closest('#utility')&&event.target.matches('input:not([type=month]),textarea,select'))$('#utility').appDirty=true;
 });
 window.addEventListener('beforeunload',e=>{if(!workstationLocked&&editorDirty){e.preventDefault();e.returnValue='';}});
-document.addEventListener('change',e=>{if(e.target.dataset.select)e.target.checked?selected.add(e.target.dataset.select):selected.delete(e.target.dataset.select);if(e.target.dataset.location){const t=$('[name="locations"]');const lines=new Set(t.value.split('\n').map(x=>x.trim()).filter(Boolean));e.target.checked?lines.add(e.target.dataset.location):lines.delete(e.target.dataset.location);t.value=[...lines].join('\n');editorDirty=true;}});
+document.addEventListener('change',e=>{
+ if(e.target.dataset.select){
+  e.target.checked?selected.add(e.target.dataset.select):selected.delete(e.target.dataset.select);
+  if(e.target.closest('#ward-preview-rows'))updateWardBulkAction();
+ }
+ if(e.target.dataset.location){const t=$('[name="locations"]');const lines=new Set(t.value.split('\n').map(x=>x.trim()).filter(Boolean));e.target.checked?lines.add(e.target.dataset.location):lines.delete(e.target.dataset.location);t.value=[...lines].join('\n');editorDirty=true;}
+});
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-go]');if(!b)return;try{
  if(b.hasAttribute('data-detail-back')){await backDetail();}
  else if(b.dataset.departmentTab){selectDepartmentTab(b.dataset.departmentTab);}
@@ -1137,18 +1454,42 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(b.dataset.memberScope){departmentScope=b.dataset.memberScope;$('#department-personnel').innerHTML=departmentMemberHTML($('#detail').dataset.id);for(const button of $$('[data-member-scope]'))button.classList.toggle('active',button.dataset.memberScope===departmentScope);}
  else if(b.dataset.returnDepartment){await departmentWorkspace.returnToDepartment(b.dataset.returnDepartment);}
  else if(b.dataset.workspaceRelated){departmentWorkspace.openRelated(b);}
+ else if(b.matches('[data-ward-building], [data-ward-select]')){
+  const building=b.hasAttribute('data-ward-building');
+  const attribute=building?'data-ward-building':'data-ward-select';
+  const key=building?'building':'ward',choice=b.getAttribute(attribute);
+  if(wardWorkspace[key]!==choice){
+   wardWorkspace[key]=choice;
+   wardWorkspace.query='';
+   selected.clear();
+   renderWardWorkspace();
+   $(`[${attribute}="${CSS.escape(choice)}"]`)?.focus({preventScroll:true});
+  }
+ }
+ else if(b.dataset.wardPanel){
+  wardWorkspace.panel=b.dataset.wardPanel==='hospital'?'hospital':'';
+  renderWardWorkspace();
+ }
  else if(b.dataset.bedMaintain){
   const {department,ward}=b.dataset;
   const returnDepartment=page==='departments'||($('#detail').open&&$('#detail').dataset.entity==='departments')?(b.dataset.returnScope||department):'';
   bedTab=b.dataset.bedMaintain;
-  const route='beds/'+bedTab;
+  const params=new URLSearchParams();
+  if(ward)params.set('ward',ward);
+  if(department)params.set('department',department);
+  if(returnDepartment)params.set('return',returnDepartment);
+  const route='beds/'+bedTab+(params.toString()?'?'+params.toString():'');
   if(b.closest('#workspace-pane'))departmentWorkspace.rememberRelatedPage(route,`[data-bed-maintain][data-ward="${CSS.escape(ward)}"][data-department="${CSS.escape(department)}"]`);
-  pendingBedContext={department,ward,returnDepartment};$('#detail').close();
-  if(location.hash==='#'+route){bedContext=pendingBedContext;pendingBedContext=null;listPage=1;query='';filter='';selected.clear();render();}else go(route);
+  pendingBedContext={ward,department,returnDepartment};$('#detail').close();
+  if(location.hash==='#'+route){bedContext={ward,department,returnDepartment};pendingBedContext=null;listPage=1;query='';filter='';selected.clear();render();}else go(route);
+ }
+ else if(b.dataset.blockingWard){
+  requestDialogDismiss($('#editor'));
+  if(!$('#editor').open)await detail('wards',b.dataset.blockingWard);
  }
  else if(b.dataset.close){requestDialogDismiss($('#'+b.dataset.close));}
  else if(b.dataset.return){await openEditor('activities',b.dataset.return,{returned:today(),_effective:today()});$('#edit-title').textContent='登记返回／提前结束';$('[name="_reason"]').value='登记实际返回';}
- else if(b.dataset.new){const preset={};if(bedContext&&['beds','allocations'].includes(b.dataset.new))Object.assign(preset,bedContext);if(b.dataset.person)preset.person=b.dataset.person;if(b.dataset.department)preset.department=b.dataset.department;if(b.dataset.new==='settings')preset.name='全院核定床位';await openEditor(b.dataset.new,null,preset);}
+ else if(b.dataset.new){const preset={};if(bedContext&&['beds','allocations'].includes(b.dataset.new))Object.assign(preset,bedContext);if(b.dataset.person)preset.person=b.dataset.person;if(b.dataset.department)preset.department=b.dataset.department;if(b.dataset.new==='wards'&&b.dataset.building)preset.building=b.dataset.building;if(b.dataset.new==='settings')preset.name='全院核定床位';await openEditor(b.dataset.new,null,preset);}
  else if(b.dataset.personChange){await openEditor('people',b.dataset.id,{}, {personChange:b.dataset.personChange});}
  else if(b.hasAttribute('data-review-leaders')){await reviewDepartmentLeaders();}
  else if(b.dataset.assignLeader){await openEditor('departments',b.dataset.assignLeader,{director:b.dataset.person});}
@@ -1162,7 +1503,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(b.dataset.import)importDialog(b.dataset.import);
  else if(b.dataset.sort){sortAsc=sortKey===b.dataset.sort?!sortAsc:true;sortKey=b.dataset.sort;listPage=1;drawTable();}
  else if(b.dataset.tab){bedTab=b.dataset.tab;bedContext=null;listPage=1;query='';filter='';statusFilter='';gradeFilter='';sortKey='';selected.clear();go('beds/'+bedTab);}
- else switch(b.dataset.action){case 'functional-contacts':$('#detail').close();query='';filter='';statusFilter='';go('contacts');break;case 'clear-bed-context':bedContext=null;listPage=1;query='';filter='';selected.clear();render();break;case 'refresh':await refresh();break;case 'export':{
+ else switch(b.dataset.action){case 'functional-contacts':$('#detail').close();query='';filter='';statusFilter='';go('contacts');break;case 'clear-bed-context':bedContext=null;listPage=1;query='';filter='';selected.clear();if(location.hash.includes('?'))go('beds/'+bedTab);else render();break;case 'refresh':await refresh();break;case 'export':{
   const k=entity(),date=state.date,ids=visibleRows.map(row=>row.id);
   if(rotationCurrent)await downloadExcel('/api/report',{kind:'rotating',date,ids},'汇总-'+date+'.xlsx');
   else await downloadExcel('/api/export',{entity:k,date,ids},schemas[k].label+'-'+date+'.xlsx');
