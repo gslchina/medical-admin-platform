@@ -11,6 +11,44 @@ from .migrations import (mark_office_version, office_legacy_summary, office_vers
 
 KINDS = ('tasks', 'docs', 'meetings', 'records', 'collab', 'collections')
 STATUSES = ('待处理', '进行中', '待反馈', '已完成')
+CHECKLIST_ACTIONS = ('checklist-add', 'checklist-set', 'checklist-delete')
+
+def normalize_checklist(entries):
+ if not isinstance(entries,list) or len(entries)>50:
+  raise ValidationError('子项清单须为数组，最多50项')
+ clean=[]
+ seen=set()
+ for entry in entries:
+  if not isinstance(entry,dict):raise ValidationError('子项格式无效')
+  key,text=entry.get('id'),entry.get('text')
+  done,at=entry.get('done'),entry.get('at')
+  if not isinstance(key,str) or not key.strip() or key in seen:raise ValidationError('子项编号缺失或重复')
+  if not isinstance(text,str) or not 1<=len(text.strip())<=120:raise ValidationError('子项文字须为1–120字')
+  if type(done) is not bool:raise ValidationError('子项完成状态须为布尔值')
+  try:
+   if not isinstance(at,str) or len(at)<=10:raise ValueError
+   datetime.fromisoformat(at)
+  except ValueError:raise ValidationError('子项操作时间无效') from None
+  seen.add(key)
+  clean.append(dict(id=key,text=text.strip(),done=done,at=at))
+ return clean
+
+def updated_checklist(row,body,now):
+ entries=row.get('checklist',[])
+ if not isinstance(entries,list):raise ValidationError('子项清单格式无效')
+ entries=entries.copy()
+ if body['action']=='checklist-add':
+  entries.append(dict(id=str(uuid.uuid4()),text=body.get('text'),done=False,at=now))
+ else:
+  key=body.get('sub_id')
+  if not isinstance(key,str) or not key.strip():raise ValidationError('子项编号无效')
+  for index,entry in enumerate(entries):
+   if isinstance(entry,dict) and entry.get('id')==key:
+    if body['action']=='checklist-delete':entries.pop(index)
+    else:entries[index]=dict(entry,done=body.get('done'),at=now)
+    break
+  else:raise ValidationError('子项不存在，请刷新')
+ return normalize_checklist(entries)
 
 class Office:
  def __init__(self, store):self.store=store
@@ -19,7 +57,7 @@ class Office:
   return [json.loads(r[0]) for r in c.execute('SELECT payload FROM office_items ORDER BY rowid')]
  def view(self,c,items):
   from .attachments import Attachments
-  return dict(items=items,files=Attachments(self.store).rows(c),revision=self.store.revision(c),
+  return dict(items=[item if 'checklist' in item else dict(item,checklist=[]) for item in items],files=Attachments(self.store).rows(c),revision=self.store.revision(c),
               completed_months={item['id']:self.completed_month(item.get('completed_at')) for item in items})
  def completed_month(self,value):
   if not value:return None
@@ -93,6 +131,7 @@ class Office:
    except (KeyError,ValueError,TypeError):raise ValidationError('备注时间无效')
    clean.append(dict(text=note['text'],at=note['at']))
   out['notes']=clean
+  out['checklist']=normalize_checklist(row.get('checklist',[]))
   if not include_receipts:return out
   targets=row.get('targets',[])
   if not isinstance(targets,list) or len(targets)>1000 or any(not isinstance(t,str) or t not in departments for t in targets) or len(set(targets))!=len(targets):raise ValidationError('请核对专项应报科室名单')
@@ -310,7 +349,7 @@ class Office:
    raise ValidationError('请核对启用的配合科室')
   if item.get('targets') or item.get('received'):
    raise ValidationError('新建事项不支持科室收件')
-  return self.normalize(dict(fields,kind='tasks',status='待处理',priority=priority),
+  return self.normalize(dict(fields,kind='tasks',status='待处理',priority=priority,checklist=item.get('checklist',[])),
                         departments,include_receipts=False)
 
  @staticmethod
@@ -344,12 +383,18 @@ class Office:
    revision=self.store.revision(c)
    if body.get('revision')!=revision:raise Conflict('数据已变化，请刷新后重试')
    now=self.store.timestamp()
-   department_date=now[:10] if action=='work-save' else date.today().isoformat()
-   departments=self.store.snapshot(c,department_date)['departments']
+   if action not in CHECKLIST_ACTIONS:
+    department_date=now[:10] if action=='work-save' else date.today().isoformat()
+    departments=self.store.snapshot(c,department_date)['departments']
    rows=self.rows(c);lookup={r['id']:r for r in rows}
    work_item_version = office_workflow_version(c)
    created_id = deleted_id = None
-   if action=='note':
+   if action in CHECKLIST_ACTIONS:
+    identifier=body.get('id')
+    if not isinstance(identifier,str) or identifier not in lookup:raise ValidationError('记录不存在，请刷新')
+    row=lookup[identifier]
+    row['checklist']=updated_checklist(row,body,now)
+   elif action=='note':
     previous=lookup.get(body.get('id'))
     if not previous:raise ValidationError('记录不存在，请刷新')
     row=self.normalize(previous,departments,include_receipts=False)
@@ -389,10 +434,15 @@ class Office:
    if action in ('note','save'):
     for field in ('targets','received'):
      if field in previous:row[field]=previous[field]
+    if previous:
+     if 'checklist' in previous:row['checklist']=previous['checklist']
+     else:row.pop('checklist',None)
     lookup[row['id']]=row;rows=list(lookup.values())
    c.execute('CREATE TABLE IF NOT EXISTS office_items(id TEXT PRIMARY KEY,payload TEXT NOT NULL)')
    if action=='work-save':
     c.execute('INSERT INTO office_items VALUES(?,?)',(created_id,json.dumps(row,ensure_ascii=False)))
+   elif action in CHECKLIST_ACTIONS:
+    c.execute('UPDATE office_items SET payload=? WHERE id=?',(json.dumps(row,ensure_ascii=False),row['id']))
    else:
     self.validate(rows)
     c.execute('DELETE FROM office_items')
@@ -418,7 +468,7 @@ class Office:
              if table_exists(source, 'office_items') else ())
   else:
    for row,prior in zip(rows,original):
-    for field in ('targets','received'):
+    for field in ('targets','received','checklist'):
      if field not in prior:row.pop(field)
    stored = [(row['id'],json.dumps(row,ensure_ascii=False)) for row in rows]
   dest.execute('CREATE TABLE IF NOT EXISTS office_items(id TEXT PRIMARY KEY,payload TEXT NOT NULL)')

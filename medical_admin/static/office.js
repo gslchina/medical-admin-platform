@@ -9,6 +9,7 @@ const OfficeUI=(()=>{
  const tabs=[['home','工作台账'],['calendar','完整日程历'],['brief','工作汇总与简报']];
  const stages=[['active','在办'],['all','全部'],['done','已办结']];
  const itemStatuses=['待处理','进行中','待反馈','已完成'];
+ const statusBadges=new Map([['进行中','blue'],['待反馈','amber'],['已完成','']]);
  const priorities=['高','中','低'];
  const kpiCards=[
   ['pending','待办推进中','office'],
@@ -23,7 +24,7 @@ const OfficeUI=(()=>{
  let data={items:[],files:[],revision:0,kpis:{}},officeView={data:{departments:[],people:[]}};
  let tab='home',term='',owner='',department='',status='active',kpi='',selectedDate='',calendarMonth='';
  let attachmentContext=null,focusReturn=null,busy=false,uploading=false,sequence=0;
- const expanded=new Set(),notes=new Map(),inlineFiles=new Map();
+ const expanded=new Set(),notes=new Map(),checklistDrafts=new Map(),inlineFiles=new Map();
  const all=()=>data.items;
  const findItem=id=>all().find(row=>row.id===id);
  const departments=()=>officeView.data.departments||[];
@@ -31,6 +32,7 @@ const OfficeUI=(()=>{
  const options=(choices,value)=>choices.map(([id,label])=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(label)}</option>`).join('');
  const isDone=row=>row.status==='已完成';
  const isDated=row=>typeof row.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row.date);
+ const overdue=(row,at=today())=>!isDone(row)&&isDated(row)&&row.date<at;
  const fileRows=id=>(data.files||[]).filter(file=>file.item===id)
   .sort((a,b)=>b.uploaded.localeCompare(a.uploaded)||b.id.localeCompare(a.id));
  const fileLink=(file,view=false)=>'/api/office/file?id='+encodeURIComponent(file.id)+(view?'&view=1':'');
@@ -67,10 +69,10 @@ const OfficeUI=(()=>{
   const ownerNames=[...new Set(all().map(row=>row.owner).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
   const deptChoices=new Map(departments().map(dep=>[dep.id,dep.name]));
   for(const row of all())if(!row.department&&row.dept)deptChoices.set('name:'+row.dept,row.dept);
-  const filters=`<div class="office-filters"><div class="office-status-switch" role="group" aria-label="事项状态">${stages.map(([key,label])=>`<button type="button" class="quiet" data-office-status="${key}" aria-pressed="${status===key}">${label}</button>`).join('')}</div><div class="toolbar"><input id="office-search" class="search" aria-label="搜索工作事项" placeholder="搜索标题、经办人、科室、备注或附件" value="${esc(term)}"><select id="office-owner" aria-label="按经办人筛选"><option value="">全部经办人</option>${options(ownerNames.map(name=>[name,name]),owner)}</select><select id="office-department" aria-label="按科室筛选"><option value="">全部科室</option>${options([...deptChoices],department)}</select></div><div id="office-list-filter" class="office-list-filter"></div></div>`;
+  const filters=`<div class="office-filters"><div class="office-status-switch" role="group" aria-label="事项状态">${stages.map(([key,label])=>`<button type="button" class="quiet" data-office-status="${key}" aria-pressed="${status===key}">${label}</button>`).join('')}</div><div class="toolbar"><input id="office-search" class="search" aria-label="搜索工作事项" placeholder="搜索标题、经办人、科室、子项、备注或附件" value="${esc(term)}"><select id="office-owner" aria-label="按经办人筛选"><option value="">全部经办人</option>${options(ownerNames.map(name=>[name,name]),owner)}</select><select id="office-department" aria-label="按科室筛选"><option value="">全部科室</option>${options([...deptChoices],department)}</select></div><div id="office-list-filter" class="office-list-filter"></div></div>`;
   const calendar=`<section class="panel office-calendar-card">${head(tab==='calendar'?'完整日程历':'联动日历与日程')}<div id="office-calendar"></div></section>`;
   const ledger=`<section class="panel office-left" aria-label="统一工作台账">${head('统一工作台账')}${filters}<div id="office-list"></div></section>`;
-  const content=tab==='brief'?`<section class="panel office-brief">${head('工作汇总与简报')}<p>期间汇总与简报功能将在第三阶段开放。</p></section>`:tab==='calendar'?`${kpiHTML()}<div class="office-calendar-full">${calendar}</div>`:`${kpiHTML()}<div class="office-grid">${ledger}${calendar}</div>`;
+  const content=tab==='brief'?'<section id="office-report" aria-label="工作汇总与简报"></section>':tab==='calendar'?`${kpiHTML()}<div class="office-calendar-full">${calendar}</div>`:`${kpiHTML()}<div class="office-grid">${ledger}${calendar}</div>`;
   $('#content').innerHTML=`<div id="office-workspace"><nav class="tabs office-tabs" aria-label="日常办公分区">${tabs.map(([id,label])=>`<button type="button" data-office-tab="${id}" class="${tab===id?'active':''}" aria-pressed="${tab===id}">${label}</button>`).join('')}</nav><div class="office-tab-content">${content}</div></div>`;
   const search=$('#office-search');
   if(search){
@@ -81,6 +83,7 @@ const OfficeUI=(()=>{
    drawLedger();
   }
   if($('#office-calendar'))drawCalendar();
+  if(tab==='brief')initReport(ownerNames);
  }
 
  function attachmentRows(files,includeDelete=false){
@@ -89,7 +92,8 @@ const OfficeUI=(()=>{
  function detailsHTML(row,files){
   const attachmentId=esc(row.id),history=row.notes||[];
   const fields=row.kind==='records'&&row.metric?`<p>${esc(row.metric)} · ${esc(row.value)} ${esc(row.unit)}</p>`:'';
-  return `<div class="office-task-body"><div class="row-actions"><button type="button" class="link" data-office-edit="${attachmentId}">详情／编辑</button><button type="button" class="link" data-office-export="${attachmentId}">导出正文</button><button type="button" class="quiet small" data-office-toggle="${attachmentId}">${isDone(row)?'重新打开':'标记办结'}</button></div><p class="office-content">${esc(row.content||'暂无背景说明')}</p>${fields}<ol class="office-timeline">${history.map(note=>`<li><time>${esc(note.at.replace('T',' '))}</time><p>${esc(note.text)}</p></li>`).join('')||'<li>暂无推进备注</li>'}</ol><form class="office-note-form" data-office-note="${attachmentId}"><label class="field"><span>推进备注</span><textarea name="note" rows="2" maxlength="2000" required>${esc(notes.get(row.id)||'')}</textarea></label><button class="primary" type="submit">追加备注</button><span role="status"></span></form><section class="office-inline-attachments"><div class="office-inline-head"><h4>附件与版本</h4><button type="button" class="link" data-office-files="${attachmentId}">管理附件 (${files.length})</button></div><div>${attachmentRows(files)}</div><form class="office-inline-upload" data-upload-item="${attachmentId}"><label class="field"><span>追加附件版本</span><input type="file" name="files" multiple accept="${fileTypes}" required></label><div class="office-file-metadata"></div><button type="submit" class="quiet">上传并归档</button><p role="status"></p></form></section></div>`;
+  return `<div class="office-task-body"><div class="row-actions"><button type="button" class="link" data-office-edit="${attachmentId}">详情／编辑</button><button type="button" class="link" data-office-export="${attachmentId}">导出正文</button><button type="button" class="quiet small" data-office-toggle="${attachmentId}">${isDone(row)?'重新打开':'标记办结'}</button></div><p class="office-content">${esc(row.content||'暂无背景说明')}</p>${fields}
+   <section class="office-checklist" aria-label="子项清单"></section><ol class="office-timeline">${history.map(note=>`<li><time>${esc(note.at.replace('T',' '))}</time><p>${esc(note.text)}</p></li>`).join('')||'<li>暂无推进备注</li>'}</ol><form class="office-note-form" data-office-note="${attachmentId}"><label class="field"><span>推进备注</span><textarea name="note" rows="2" maxlength="2000" required>${esc(notes.get(row.id)||'')}</textarea></label><button class="primary" type="submit">追加备注</button><span role="status"></span></form><section class="office-inline-attachments"><div class="office-inline-head"><h4>附件与版本</h4><button type="button" class="link" data-office-files="${attachmentId}">管理附件 (${files.length})</button></div><div>${attachmentRows(files)}</div><form class="office-inline-upload" data-upload-item="${attachmentId}"><label class="field"><span>追加附件版本</span><input type="file" name="files" multiple accept="${fileTypes}" required></label><div class="office-file-metadata"></div><button type="submit" class="quiet">上传并归档</button><p role="status"></p></form></section></div>`;
  }
  function drawLedger(){
   const list=$('#office-list');if(!list)return;
@@ -107,24 +111,36 @@ const OfficeUI=(()=>{
    if(department&&!involved.includes(department)&&'name:'+row.dept!==department)return false;
    if(!lookup)return true;
    return [row.title,row.content,row.owner,row.dept,...involved.map(deptName),
-    ...(row.notes||[]).map(note=>note.text),...(fileCache.get(row.id)||[]).map(file=>file.name)].join(' ').toLowerCase().includes(lookup);
+    ...(row.notes||[]).map(note=>note.text),...(row.checklist||[]).map(item=>item.text),
+    ...(fileCache.get(row.id)||[]).map(file=>file.name)].join(' ').toLowerCase().includes(lookup);
   };
-  const overdue=row=>!isDone(row)&&isDated(row)&&row.date<today();
   const rows=all().filter(matches).sort((a,b)=>Number(overdue(b))-Number(overdue(a))||
    priorities.indexOf(a.priority)-priorities.indexOf(b.priority)||String(a.date||'').localeCompare(String(b.date||'')));
   list.innerHTML=rows.map(row=>{
-   const files=fileCache.get(row.id)||[],open=expanded.has(row.id);
-   return `<article class="office-task" data-office-item="${esc(row.id)}" ${open?'open':''}><details class="office-task-detail" ${open?'open':''}><summary><span class="office-task-title">${esc(row.title)}<small>${esc(row.dept||'')}</small></span><span class="badge gray">${esc(row.owner||'未指定经办人')}</span><time class="${overdue(row)?'office-overdue':''}">${esc(row.date||'暂无日期')}</time><span class="office-row-status">${esc(row.status)}</span><span class="office-attachment-count" aria-label="${files.length} 份附件">📎 ${files.length}</span></summary>${detailsHTML(row,files)}</details></article>`;
+   const files=fileCache.get(row.id)||[],open=expanded.has(row.id),checklist=row.checklist||[];
+   const finished=checklist.filter(item=>item.done).length;
+   const priority=esc(row.priority||''),late=overdue(row);
+   return `<article class="office-task" data-office-item="${esc(row.id)}" data-priority="${priority}" ${open?'open':''}><details class="office-task-detail" ${open?'open':''}><summary>
+    <span class="office-task-title">${esc(row.title)}<span class="office-task-meta">${priority?`<span>${priority}优先级</span>`:''}<small>${esc(row.dept||'')}</small><data class="office-checklist-progress" value="${finished}/${checklist.length}">子项 ${finished} / ${checklist.length}</data></span></span>
+    <span class="office-owner">${esc(row.owner||'未指定经办人')}</span>
+    <time class="${late?'office-overdue':''}" ${row.date?`datetime="${esc(row.date)}"`:''}>${esc(row.date||'暂无日期')}${late?'<span class="office-due-caption">已逾期</span>':''}</time>
+    <span class="office-row-status badge ${statusBadges.get(row.status)??'gray'}">${esc(row.status)}</span>
+    <span class="office-attachment-count" aria-label="${files.length} 份附件">📎 ${files.length}</span>
+   </summary>${detailsHTML(row,files)}</details></article>`;
   }).join('')||'<p class="office-empty">暂无匹配的工作事项</p>';
   const indicators=$('#office-list-filter');
   indicators.innerHTML=selectedDate||kpi?`<span>${esc(selectedDate||kpiCards.find(([key])=>key===kpi)?.[1])}</span><button type="button" class="link" data-office="clear-scope">清除范围</button>`:'';
   for(const details of list.querySelectorAll('.office-task-detail')){
+   const article=details.closest('.office-task'),id=article.dataset.officeItem;
+   const checklist=details.querySelector('.office-checklist');
+   if(details.open)mountChecklist(checklist,findItem(id));
    details.ontoggle=()=>{
     if(!details.isConnected||workstationLocked)return;
-    const article=details.closest('.office-task');
-    const id=article.dataset.officeItem;
     article.toggleAttribute('open',details.open);
-    if(details.open)expanded.add(id);else expanded.delete(id);
+    if(details.open){
+     expanded.add(id);
+     if(!checklist.firstElementChild)mountChecklist(checklist,findItem(id));
+    }else expanded.delete(id);
    };
    const note=details.querySelector('.office-note-form');
    note.elements.note.oninput=()=>{if(note.elements.note.value)notes.set(note.dataset.officeNote,note.elements.note.value);else notes.delete(note.dataset.officeNote);};
@@ -141,6 +157,23 @@ const OfficeUI=(()=>{
   for(const button of $$('[data-office-kpi]'))button.setAttribute('aria-pressed',button.dataset.officeKpi===kpi);
  }
 
+ function calendarDay(day,events,current,full){
+  const number=Number(day.slice(-2)),isToday=day===current;
+  const lateCount=full?events.filter(row=>overdue(row,current)).length:0;
+  const dots=[...new Set(events.map(category))].map(type=>`<i class="${type}-dot"></i>`).join('');
+  let content=`${number}<span class="office-dots" aria-hidden="true">${dots}</span>`;
+  if(full){
+   const lines=events.slice(0,2).map(row=>{
+    const type=category(row),late=overdue(row,current);
+    return `<span class="office-day-event ${type}${late?' late':''}" title="${esc(row.title)}"><i class="${type}-dot"></i>${late?'逾期 · ':type==='meeting'?'会议 · ':''}${esc(row.title)}</span>`;
+   }).join('');
+   content=`<span class="office-day-top"><span class="office-day-number">${number}</span>${isToday?'<small>今天</small>':''}</span>
+    <span class="office-day-lines" aria-hidden="true">${lines}${events.length>2?`<small>另有 ${events.length-2} 项</small>`:''}</span>
+    ${events.length?`<span class="office-day-count${lateCount?' late':''}" aria-hidden="true">${events.length}项</span>`:''}`;
+  }
+  return `<button type="button" class="office-day ${isToday?'today':''} ${day===selectedDate?'selected':''}" data-office-day="${day}" aria-pressed="${day===selectedDate}" ${isToday?'aria-current="date"':''} aria-label="${day}，${events.length}项节点${lateCount?'，其中'+lateCount+'项逾期':''}">${content}</button>`;
+ }
+
  function drawCalendar(){
   const current=today();
   if(!calendarMonth)calendarMonth=current.slice(0,7);
@@ -152,10 +185,150 @@ const OfficeUI=(()=>{
    byDay.get(row.date).push(row);
   }
   const upcoming=selectedDate?(byDay.get(selectedDate)||[]):[...byDay].filter(([day])=>day>=current&&day<=officeDateShift(current,6)).sort(([a],[b])=>a.localeCompare(b)).flatMap(([,rows])=>rows);
-  $('#office-calendar').innerHTML=`<div class="office-month-head"><button type="button" class="quiet" data-office-month="-1" aria-label="上个月">‹</button><strong>${year}年${monthIndex}月</strong><button type="button" class="quiet" data-office-month="1" aria-label="下个月">›</button></div><div class="office-calendar-grid">${['一','二','三','四','五','六','日'].map(day=>`<span class="office-weekday">${day}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(offset)}${Array.from({length:total},(_,index)=>{
-   const day=calendarMonth+'-'+String(index+1).padStart(2,'0'),events=byDay.get(day)||[],types=[...new Set(events.map(category))];
-   return `<button type="button" class="office-day ${day===current?'today':''} ${day===selectedDate?'selected':''}" data-office-day="${day}" aria-pressed="${day===selectedDate}" aria-label="${day}，${events.length}项节点">${index+1}<span class="office-dots" aria-hidden="true">${types.map(type=>`<i class="${type}-dot"></i>`).join('')}</span></button>`;
-  }).join('')}</div><p class="office-calendar-key"><i class="task-dot"></i>事项 <i class="meeting-dot"></i>会议</p><div class="office-agenda-head"><h4>${selectedDate||'近期 7 天'}</h4><button type="button" class="link" data-office="recent">返回近期 7 天</button></div><div class="office-agenda">${upcoming.map(row=>`<button type="button" class="link" data-office-edit="${esc(row.id)}" data-from-agenda="true" aria-label="${esc(row.date.slice(5)+' · '+categoryNames[category(row)]+' · '+row.title)}"><time>${esc(row.date.slice(5))}</time><i class="${category(row)}-dot" aria-hidden="true"></i><span>${esc(row.title)}</span></button>`).join('')||'<p class="small">该范围暂无安排</p>'}</div>`;
+  const full=tab==='calendar',blank='<span class="office-day-blank" aria-hidden="true"></span>';
+  const prev='<button type="button" class="quiet" data-office-month="-1" aria-label="上个月">‹</button>',next='<button type="button" class="quiet" data-office-month="1" aria-label="下个月">›</button>';
+  const monthTitle=`<strong>${year}年${monthIndex}月</strong>`;
+  const days=Array.from({length:total},(_,index)=>{
+   const day=calendarMonth+'-'+String(index+1).padStart(2,'0');
+   return calendarDay(day,byDay.get(day)||[],current,full);
+  }).join('');
+  const month=`<div class="office-month-head">${full?`${monthTitle}<div class="row-actions">${prev}${next}</div>`:prev+monthTitle+next}</div>
+   <div class="office-calendar-grid">${['一','二','三','四','五','六','日'].map(day=>`<span class="office-weekday">${day}</span>`).join('')}${blank.repeat(offset)}${days}${full?blank.repeat((7-(offset+total)%7)%7):''}</div>
+   <p class="office-calendar-key"><i class="task-dot"></i>事项 <i class="meeting-dot"></i>会议</p>`;
+  const agenda=`<div class="office-agenda-head"><h4>${selectedDate||'近期 7 天'}</h4><button type="button" class="link" data-office="recent">返回近期 7 天</button></div>
+   <div class="office-agenda">${upcoming.map(row=>{
+    const type=category(row),label=categoryNames[type],late=overdue(row,current);
+    const name=full?`<span class="office-agenda-entry"><strong>${esc(row.title)}</strong><small>${label} · ${esc(row.owner||'未指定经办人')} · <span${late?' class="office-agenda-late"':''}>${late?'已逾期':esc(row.status)}</span></small></span>`:`<span>${esc(row.title)}</span>`;
+    return `<button type="button" class="link" data-office-edit="${esc(row.id)}" data-from-agenda="true" aria-label="${esc(row.date.slice(5)+' · '+label+' · '+row.title)}"><time datetime="${esc(row.date)}">${esc(row.date.slice(5))}</time><i class="${type}-dot" aria-hidden="true"></i>${name}</button>`;
+   }).join('')||'<p class="small">该范围暂无安排</p>'}</div>`;
+  $('#office-calendar').innerHTML=full?`<div class="office-month-view">${month}</div><section class="office-agenda-panel" aria-label="日程清单">${agenda}</section>`:month+agenda;
+ }
+
+ function reportPeriod(preset){
+  const [year,month]=today().split('-').map(Number),index=month-1;
+  const periods={month:[index,1],last:[index-1,1],quarter:[index-index%3,3],year:[0,12]};
+  const [first,length]=periods[preset];
+  const monthStart=i=>new Date(Date.UTC(year,i,1,12)).toISOString().slice(0,10);
+  return [monthStart(first),officeDateShift(monthStart(first+length),-1)];
+ }
+
+ function reportIndicators({started,completed,on_time_rate:onTime,response_rate:response}){
+  const percent=rate=>rate==null?'—':String(Math.round(rate*1000)/10);
+  return [
+   {key:'started',label:'立项总数',value:started.count,unit:'项',hint:'按立项日期',ids:started.ids},
+   {key:'completed',label:'已办结数',value:completed.count,unit:'项',hint:'按有效办结日期',ids:completed.ids},
+   {key:'onTime',label:'按期办结率',value:percent(onTime.rate),unit:onTime.rate==null?'':'%',hint:onTime.rate==null?'暂无可核对的办结事项':`${onTime.on_time_ids.length} / ${onTime.eligible_ids.length} 项按期`,ids:onTime.eligible_ids},
+   {key:'response',label:'多科室催收平均响应率',value:percent(response.rate),unit:response.rate==null?'':'%',hint:response.rate==null?'期间无多科室催收事项':`${response.collections.length} 项催收，按事项平均`,ids:response.collections.map(row=>row.id)}
+  ];
+ }
+
+ function periodNote(row,start,end){
+  let latest=-Infinity,text='';
+  for(const note of row.notes||[]){
+   const when=new Date(note.at?.length===10?note.at+'T12:00:00':note.at);
+   if(!Number.isFinite(+when)||+when<latest)continue;
+   const day=`${when.getFullYear()}-${String(when.getMonth()+1).padStart(2,'0')}-${String(when.getDate()).padStart(2,'0')}`;
+   if(day>=start&&day<=end){latest=+when;text=note.text;}
+  }
+  return text;
+ }
+
+ function initReport(ownerNames){
+  const host=$('#office-report');
+  host.innerHTML=`<section class="panel">${head('工作汇总与简报')}<form class="office-report-filters">
+   <label class="field"><span>统计期间</span><select name="period"><option value="month">本月</option><option value="last">上月</option><option value="quarter">本季度</option><option value="year">本年度</option><option value="custom">自定义</option></select></label>
+   <label class="field"><span>经办人</span><select name="owner"><option value="">全部经办人</option>${options(ownerNames.map(name=>[name,name]),'')}</select></label>
+   <div class="office-report-dates" hidden><label class="field"><span>开始日期</span><input type="date" name="start"></label><label class="field"><span>结束日期</span><input type="date" name="end"></label></div>
+   <span class="office-report-range"></span></form></section><div class="office-report-results"></div>`;
+  const form=host.querySelector('form'),fields=form.elements,output=host.querySelector('.office-report-results');
+  let request=0,snapshot=null,metrics=[],active='',selected=new Set();
+  const visibleRows=()=>{
+   if(!active)return snapshot.items;
+   const ids=new Set(metrics.find(m=>m.key===active).ids);
+   return snapshot.items.filter(row=>ids.has(row.id));
+  };
+  function updateSelection(){
+   const shown=visibleRows(),allBox=output.querySelector('[data-report-all]'),checked=shown.filter(row=>selected.has(row.id)).length;
+   allBox.disabled=!shown.length;allBox.checked=!!shown.length&&checked===shown.length;allBox.indeterminate=checked>0&&checked<shown.length;
+   output.querySelector('.office-report-selected').textContent=`已选 ${selected.size} 项`;
+  }
+  function drawDetails(){
+   const shown=visibleRows(),metric=metrics.find(m=>m.key===active),ind=snapshot.indicators;
+   output.querySelector('.office-report-scope').textContent=`${metric?metric.label:'全部明细'} · ${shown.length} 项`;
+   output.querySelector('[data-report-clear]').hidden=!metric;
+   for(const b of output.querySelectorAll('[data-report-metric]'))b.setAttribute('aria-pressed',String(b.dataset.reportMetric===active));
+   const receipts=new Map(ind.response_rate.collections.map(r=>[r.id,r])),onTime=new Set(ind.on_time_rate.on_time_ids);
+   output.querySelector('.office-report-list').innerHTML=shown.map(row=>{
+    const receipt=receipts.get(row.id);
+    const fact=active==='onTime'?(onTime.has(row.id)?'按期办结':'逾期办结'):receipt?`已收 ${receipt.received} / ${receipt.expected} 个科室`:'';
+    return `<label class="office-report-row"><input type="checkbox" data-report-item="${esc(row.id)}" ${selected.has(row.id)?'checked':''}><span><strong>${esc(row.title)}</strong><small>${esc(row.owner||'未指定经办人')} · ${esc(row.date||'暂无日期')}${fact?' · '+esc(fact):''}</small></span><span class="office-row-status badge ${statusBadges.get(row.status)??'gray'}">${esc(row.status)}</span></label>`;
+   }).join('')||'<p class="office-empty">此范围没有匹配事项。</p>';
+   updateSelection();
+  }
+  function drawDraft(){
+   const draft=output.querySelector('.office-report-draft'),weekly=output.querySelector('[data-report-template]').value==='week';
+   const rows=snapshot.items.filter(row=>selected.has(row.id)),{start,end,owner}=fields;
+   if(!rows.length){draft.innerHTML=`<p class="office-empty">${snapshot.items.length?'勾选期间明细中的事项后，这里会显示本地简报样稿。':'所选期间没有可用于简报的事项。'}</p>`;return;}
+   const [started,done,onTime,response]=metrics;
+   const {eligible_ids,on_time_ids}=snapshot.indicators.on_time_rate;
+   const timeliness=eligible_ids.length?`${eligible_ids.length} 项可核对时限，其中 ${on_time_ids.length} 项按期办结（${onTime.value}%）。`:'期间暂无可核对办结时限的事项。';
+   const responseText=response.unit?`多科室催收平均响应率为 ${response.value}%。`:'期间无多科室催收事项。';
+   const facts=`本期立项 ${started.value} 项，办结 ${done.value} 项。${timeliness}${responseText}`;
+   function section(label,items){
+    if(!items.length)return '';
+    const lines=items.map(row=>{
+     const note=weekly?'':periodNote(row,start.value,end.value);
+     const detail=weekly?[row.owner||'未指定经办人',row.date,overdue(row)?'已逾期':row.status].filter(Boolean).join(' · '):row.status;
+     return `<li><strong>${esc(row.title)}</strong><span>${esc(detail)}</span>${note?`<p>${esc(note)}</p>`:''}</li>`;
+    }).join('');
+    return `<h5>${label}</h5><ul>${lines}</ul>`;
+   }
+   const open=section(weekly?'会上跟进':'在办事项进展',rows.filter(row=>!isDone(row))),closed=section('已办结事项',rows.filter(isDone));
+   draft.innerHTML=`<header><h4>${weekly?'科务会周会通报':'医务科月度工作总结'}</h4><p>${esc(start.value)} 至 ${esc(end.value)} · ${esc(owner.value||'全部经办人')}</p></header><h5>期间概况</h5><p>${esc(facts)}</p>${weekly?open+closed:closed+open}`;
+  }
+  function draw(){
+   output.innerHTML=`<div class="office-report-metrics" aria-label="期间指标">${metrics.map(m=>`<button type="button" class="panel office-report-metric" data-report-metric="${m.key}" aria-pressed="false"><span>${esc(m.label)}</span><strong>${esc(m.value)}<small>${esc(m.unit)}</small></strong><small>${esc(m.hint)}</small></button>`).join('')}</div>
+    ${snapshot.missing_creation_count?`<p class="office-report-missing">${esc(snapshot.missing_creation_count)} 项历史记录缺少立项时间，未纳入立项总数。</p>`:''}
+    <div class="office-report-columns"><section class="panel">${head('期间明细','<span class="office-report-scope"></span>')}<div class="office-report-list-head"><label><input type="checkbox" data-report-all> 全选当前明细</label><button type="button" class="link" data-report-clear hidden>查看全部明细</button></div><div class="office-report-list"></div></section>
+     <section class="panel">${head('本地简报样稿','<span class="office-report-selected" aria-live="polite"></span>')}<label class="office-report-template">模板 <select data-report-template><option value="month">月度工作总结</option><option value="week">科务会周会通报</option></select></label><article class="office-report-draft"></article></section></div>`;
+   drawDetails();drawDraft();
+  }
+  async function load(){
+   const ticket=++request,custom=fields.period.value==='custom';
+   if(!custom)[fields.start.value,fields.end.value]=reportPeriod(fields.period.value);
+   form.querySelector('.office-report-dates').hidden=!custom;
+   const start=fields.start.value,end=fields.end.value;
+   form.querySelector('.office-report-range').textContent=custom?'':`${start} 至 ${end}`;
+   snapshot=null;active='';selected.clear();
+   if(!start||!end||start>end){output.innerHTML='<p class="office-empty" role="status">请填写完整日期，结束日期应不早于开始日期。</p>';return;}
+   output.innerHTML='<p class="office-empty" role="status">正在读取期间汇总…</p>';
+   const params=new URLSearchParams({start,end});if(fields.owner.value)params.set('owner',fields.owner.value);
+   try{
+    const result=await api(officePath+'/summary?'+params);
+    if(ticket!==request||!host.isConnected||workstationLocked)return;
+    snapshot=result;metrics=reportIndicators(result.indicators);selected=new Set(result.detail_ids);draw();
+   }catch(error){if(ticket===request&&host.isConnected&&!workstationLocked)output.innerHTML=`<p class="office-empty" role="alert">${esc(error.message)} <button type="button" class="link" data-report-retry>重试</button></p>`;}
+  }
+  form.onchange=load;form.onsubmit=e=>{e.preventDefault();load();};
+  output.onclick=e=>{
+   if(e.target.closest('[data-report-retry]')){load();return;}
+   const button=e.target.closest('[data-report-metric],[data-report-clear]');if(!button||!snapshot)return;
+   active=active===button.dataset.reportMetric?'':button.dataset.reportMetric||'';drawDetails();
+   if(button.hasAttribute('data-report-clear'))output.querySelector('[data-report-all]').focus();
+  };
+  output.onchange=e=>{
+   if(!snapshot)return;
+   const input=e.target;
+   if(input.hasAttribute('data-report-all')){
+    for(const row of visibleRows())if(input.checked)selected.add(row.id);else selected.delete(row.id);
+    drawDetails();
+   }else if(input.hasAttribute('data-report-item')){
+    if(input.checked)selected.add(input.dataset.reportItem);else selected.delete(input.dataset.reportItem);
+    updateSelection();
+   }
+   drawDraft();
+  };
+  load();
  }
 
  function configureFiles(form,prefix){
@@ -230,6 +403,44 @@ const OfficeUI=(()=>{
   }
  }
  const controls= root=>[...root.querySelectorAll('button,input,textarea,select')];
+
+ function mountChecklist(section,row){
+  const id=row.id,entries=row.checklist||[],full=entries.length>=50;
+  const lines=entries.map(item=>`<li><label><input type="checkbox" data-check-done="${esc(item.id)}" ${item.done?'checked':''}><span>${esc(item.text)}</span></label><button type="button" class="link" data-check-remove="${esc(item.id)}" aria-label="删除子项 ${esc(item.text)}">删除</button></li>`).join('');
+  section.innerHTML=`<div class="office-inline-head"><h4>子项清单</h4></div>
+   ${lines?`<ul>${lines}</ul>`:'<p class="small">暂无子项</p>'}
+   <form><input type="text" name="text" required aria-label="子项内容" placeholder="${full?'已达 50 项上限':'输入子项内容（最多 120 字）'}" value="${esc(checklistDrafts.get(id)||'')}" ${full?'disabled':''}><button type="submit" class="quiet" ${full?'disabled':''}>添加子项</button></form><p class="small" role="status"></p>`;
+  const form=section.querySelector('form'),field=form.elements.text,report=section.querySelector('[role="status"]');
+  field.oninput=()=>{if(field.value)checklistDrafts.set(id,field.value);else checklistDrafts.delete(id);};
+  async function save(action,values,box=null){
+   if(busy||uploading){if(box)box.checked=!values.done;return;}
+   busy=true;report.textContent='';
+   try{
+    await controlled(controls(section),()=>post({action,id,...values}));
+    if(action==='checklist-add')checklistDrafts.delete(id);
+    if(workstationLocked||page!=='office'||tab!=='home')return;
+    const returnFocus=section.isConnected;
+    drawLedger();
+    if(returnFocus){
+     const current=$('#office-list [data-office-item="'+CSS.escape(id)+'"] .office-checklist');
+     const toggled=box&&current?.querySelector('[data-check-done="'+CSS.escape(values.sub_id)+'"]');
+     (toggled||current?.querySelector('[name="text"]:enabled')||current?.querySelector('[data-check-done]')||$('#office-search'))?.focus();
+    }
+   }catch(error){
+    if(box)box.checked=!values.done;
+    if(!workstationLocked)report.textContent=error.message;
+   }finally{busy=false;}
+  }
+  form.onsubmit=event=>{event.preventDefault();save('checklist-add',{text:field.value});};
+  section.onchange=event=>{
+   const box=event.target;
+   if(box.hasAttribute('data-check-done'))save('checklist-set',{sub_id:box.dataset.checkDone,done:box.checked},box);
+  };
+  section.onclick=event=>{
+   const button=event.target.closest('[data-check-remove]');
+   if(button)save('checklist-delete',{sub_id:button.dataset.checkRemove});
+  };
+ }
 
  async function saveNote(event){
   event.preventDefault();if(busy||uploading)return;
@@ -426,6 +637,23 @@ const OfficeUI=(()=>{
   const dialog=$('#utility');
   return !dialog?.open||!dialog.appDirty||confirm('有未保存的办公内容，确认放弃？');
  }
+ function confirmCompletion(unchecked,trigger){
+  const dialog=$('#utility');
+  const list=unchecked.map(item=>`<li>${esc(item.text)}</li>`).join('');
+  focusReturn=trigger;
+  dialog.returnValue='';
+  utility('办结提醒',`<form class="office-completion-reminder" method="dialog">
+   <p>还有 ${unchecked.length} 个子项未勾选。</p>
+   <ul class="checklist" aria-label="未勾选子项" tabindex="0">${list}</ul>
+   <div class="row-actions">
+    <button type="submit" class="quiet" value="cancel" autofocus>取消</button>
+    <button type="submit" class="primary" value="complete">仍然办结</button>
+   </div>
+  </form>`);
+  return new Promise(resolve=>{
+   dialog.addEventListener('close',()=>resolve(dialog.returnValue==='complete'),{once:true});
+  });
+ }
  async function changed(body,after){
   if(busy||uploading)return;
   busy=true;
@@ -502,7 +730,13 @@ const OfficeUI=(()=>{
    }
    if(b.dataset.officeToggle){
     const row=findItem(b.dataset.officeToggle);
-    if(row)await changed({action:'save',item:{...row,status:isDone(row)?'待处理':'已完成'}});
+    if(!row)return;
+    const reopening=isDone(row);
+    if(!reopening){
+     const unchecked=(row.checklist||[]).filter(item=>item.done===false);
+     if(unchecked.length&&!(await confirmCompletion(unchecked,b)))return;
+    }
+    await changed({action:'save',item:{...row,status:reopening?'待处理':'已完成'}});
     return;
    }
    if(b.dataset.officeExport){
@@ -514,7 +748,7 @@ const OfficeUI=(()=>{
     if(confirm('确认删除此办公事项？关联事项将保留并解除来源关联。')){
      await changed({action:'delete',id:b.dataset.officeDelete},()=>{
       const dialog=$('#utility');dialog.appDirty=false;dialog.close();
-      expanded.delete(b.dataset.officeDelete);notes.delete(b.dataset.officeDelete);inlineFiles.delete(b.dataset.officeDelete);
+     expanded.delete(b.dataset.officeDelete);notes.delete(b.dataset.officeDelete);checklistDrafts.delete(b.dataset.officeDelete);inlineFiles.delete(b.dataset.officeDelete);
      });
      toast('办公事项已删除');
     }
@@ -543,7 +777,7 @@ const OfficeUI=(()=>{
   }
  },true);
  window.addEventListener('beforeunload',event=>{
-  if(!workstationLocked&&(busy||uploading||notes.size||inlineFiles.size||$('#utility')?.open&&$('#utility').appDirty)){
+  if(!workstationLocked&&(busy||uploading||notes.size||checklistDrafts.size||inlineFiles.size||$('#utility')?.open&&$('#utility').appDirty)){
    event.preventDefault();event.returnValue='';
   }
  });
@@ -555,7 +789,7 @@ const OfficeUI=(()=>{
   ++sequence;data={items:[],files:[],revision:0,kpis:{}};
   officeView={data:{departments:[],people:[]}};
   attachmentContext=focusReturn=null;busy=uploading=false;
-  term=owner=department=kpi=selectedDate=calendarMonth='';status='active';expanded.clear();notes.clear();inlineFiles.clear();
+  term=owner=department=kpi=selectedDate=calendarMonth='';status='active';expanded.clear();notes.clear();checklistDrafts.clear();inlineFiles.clear();
  }
  return {render,importDialog,clearSession};
 })();
