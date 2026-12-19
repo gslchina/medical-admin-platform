@@ -1,9 +1,10 @@
 import io
+import json
 from datetime import date, datetime
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from .schema import SCHEMAS, UNASSIGNED, MOBILE, is_business_department
-from .db import ValidationError
+from .db import ValidationError, iso
 from .metrics import GRADE_LEVELS, medical_metrics
 
 MAX_ROWS=5000
@@ -58,6 +59,93 @@ def workbook(entity, rows, state, at, template=False):
                 col=get_column_letter(i);dv.add(f'{col}2:{col}{MAX_ROWS+1}')
     stream=io.BytesIO();wb.save(stream);return stream.getvalue()
 
+def _preview_ref(state, kind, value):
+    if not value:
+        return ''
+    if kind=='departments' and value in (UNASSIGNED,MOBILE):
+        return '未定科' if value==UNASSIGNED else '机动床位'
+    target=state[kind].get(value)
+    if not target:
+        return value
+    if kind=='people':
+        return f"工号 {target['employee_no']} · {target['name']}"
+    return target['name']
+
+def _preview_name(entity, data, state):
+    if entity=='people':
+        return f"工号 {data['employee_no']} · {data['name']}"
+    if entity=='beds':
+        return f"{_preview_ref(state,'wards',data['ward'])} · 床号 {data['number']}"
+    if entity=='allocations':
+        return f"{_preview_ref(state,'wards',data['ward'])} · {_preview_ref(state,'departments',data['department'])}"
+    if data.get('person'):
+        person=_preview_ref(state,'people',data['person'])
+        if entity=='contacts':
+            return person if data['name']==state['people'][data['person']]['name'] else f"{data['name']} · 关联{person}"
+        detail=data.get('kind') or _preview_ref(state,'departments',data['department'])
+        return f"{person} · {detail} · {data['start']}"
+    return data['name']
+
+def _preview_diffs(entity, old, data, state):
+    diffs=[]
+    for field in SCHEMAS[entity]['fields']:
+        key=field['key']
+        before,after=(old or {}).get(key,''),data[key]
+        if before==after:continue
+        if field['kind']=='ref':
+            before=_preview_ref(state,field['options'],before)
+            after=_preview_ref(state,field['options'],after)
+        diffs.append(dict(entity=entity,field=key,before=before,after=after))
+    return diffs
+
+def _check_new_contacts(store, state, at, sources, errors):
+    if not sources:return
+    # A new link persists into later snapshots. Only the last revision per contact and day counts.
+    future={}
+    with store.connect() as c:
+        for day,payload in c.execute("""
+            SELECT effective,payload FROM versions WHERE seq IN (
+                SELECT MAX(seq) FROM versions WHERE entity='contacts' AND effective>?
+                GROUP BY id,effective
+            ) ORDER BY effective
+        """,(iso(at),)):
+            pid=json.loads(payload).get('person')
+            if pid in sources:future.setdefault(pid,day)
+    for pid,entries in sources.items():
+        if len(entries)==1 and pid not in future:continue
+        number=state['people'][pid]['employee_no']
+        rows=entries[0]['row']
+        if len(entries)>1:
+            rows='、'.join(str(item['row']) for item in entries)
+            errors.append(dict(row=rows,message=f"工号 {number} 重复新增联系人，请将该工号的资料合并到一行后重新预检"))
+        if pid in future:
+            errors.append(dict(row=rows,message=f"工号 {number} 在 {future[pid]} 已有联系人，提前新增会重复建档，请核对生效日期"))
+        for item in entries:item['status']='冲突'
+
+def _linked_phone_changes(store, state, at, sources, changes, errors):
+    # Compare all supplied values, including an explicit copy of the old number.
+    for pid,fields in sources.items():
+        person=state['people'][pid]
+        data=dict(person)
+        for key,entries in fields.items():
+            values={value for value,item in entries}
+            if len(values)>1:
+                rows='、'.join(str(item['row']) for value,item in entries)
+                label='主号' if key=='phone' else '分机'
+                errors.append(dict(row=rows,message=f"工号 {person['employee_no']} 的{label}不一致，请核对后重新预检"))
+                for value,item in entries:
+                    item['status']='冲突'
+                    item.setdefault('conflicts',[]).append(f"{label}填入 {value}")
+                continue
+            data[key]=entries[0][0]
+        if data==person:continue
+        data=store.normalize('people',data)
+        changes.append(dict(entity='people',id=pid,effective=at,data=data))
+        for diff in _preview_diffs('people',person,data,state):
+            for value,item in fields.get(diff['field'],[]):
+                item['diffs'].append(diff)
+                if item['status']=='无变化':item['status']='更新'
+
 def preview(store, entity, raw, at, sheet=None):
     import zipfile
     try:
@@ -84,17 +172,18 @@ def preview(store, entity, raw, at, sheet=None):
         if not any(columns): raise ValidationError('未识别表头，请下载模板后填写，表头须位于第一行')
         s=store.current(at)
         key={'people':'employee_no','departments':'name','wards':'name','beds':'number','contacts':'name','settings':'name','buildings':'name'}.get(entity)
-        changes=[];errors=[];items=[];person_changes={};activity_seen={}
+        changes=[];errors=[];items=[];phone_sources={};new_contacts={};activity_seen={}
         for n,values in enumerate(source,2):
-            if all(v is None for v in values):continue
+            if all(v is None or (isinstance(v,str) and not v.strip()) for v in values):continue
             try:
-                incoming={}
+                incoming={};phones={}
                 for f,v in zip(columns,values):
                     if not f or v is None or v=='':continue
                     if isinstance(v,str) and v.startswith('='):raise ValidationError('请将公式转换为值再导入')
                     if isinstance(v,(datetime,date)):v=v.date().isoformat() if isinstance(v,datetime) else v.isoformat()
                     if isinstance(v,float) and v.is_integer():v=int(v)
                     v=str(v).strip()
+                    if not v:continue
                     if f['kind']=='ref':
                         if entity=='people' and f['key']=='department' and v=='未定科':
                             incoming[f['key']]=UNASSIGNED;continue
@@ -120,12 +209,7 @@ def preview(store, entity, raw, at, sheet=None):
                     matches=[r for r in s[entity].values() if r['ward']==incoming.get('ward') and r['department']==incoming.get('department')]
                 elif entity=='contacts' and incoming.get('person'):
                     person_id=incoming['person']
-                    person=s['people'][person_id]
                     phones={k:incoming.pop(k) for k in ('phone','short_phone') if k in incoming}
-                    if any(person[k]!=v for k,v in phones.items()):
-                        existing_person=person_changes.get(person_id,dict(person))
-                        existing_person.update(phones)
-                        person_changes[person_id]=existing_person
                     matches=[r for r in s[entity].values() if r.get('person')==person_id]
                 elif entity=='contacts':
                     matches=[r for r in s[entity].values() if r.get('name')==incoming.get('name') and (not incoming.get('department') or r.get('department')==incoming['department'])]
@@ -136,18 +220,28 @@ def preview(store, entity, raw, at, sheet=None):
                 data={f['key']:old.get(f['key'],'') for f in fields} if old else {}
                 data.update(incoming)
                 data=store.normalize(entity,data)
-                identical=old and all(old.get(f['key'],'')==data[f['key']] for f in fields)
+                diffs=_preview_diffs(entity,old,data,s)
+                identical=old and not diffs
                 if entity=='activities':
                     if old and not identical:raise ValidationError('同一人员、类型和开始日期存在不同记录，请在界面核对并手动维护，避免重复或覆盖')
                     activity_seen[activity_key]=data
                 if not identical:changes.append(dict(entity=entity,id=old['id'] if old else None,effective=at,data=data))
-                items.append(dict(row=n,status='无变化' if identical else ('更新' if old else '新增'),name=data.get('name') or data.get('number') or str(n)))
-            except ValidationError as e:errors.append(dict(row=n,message=str(e)))
-        changes.extend(dict(entity='people',id=pid,effective=at,data=store.normalize('people',data)) for pid,data in person_changes.items())
+                item=dict(row=n,status='无变化' if identical else ('更新' if old else '新增'),
+                          name=_preview_name(entity,data,s),diffs=diffs)
+                items.append(item)
+                if entity=='contacts' and old is None and data['person']:
+                    new_contacts.setdefault(data['person'],[]).append(item)
+                for key_name,value in phones.items():
+                    phone_sources.setdefault(data['person'],{}).setdefault(key_name,[]).append((value,item))
+            except ValidationError as e:
+                errors.append(dict(row=n,message=str(e)))
+                items.append(dict(row=n,status='错误',name='',diffs=[]))
+        _check_new_contacts(store,s,at,new_contacts,errors)
+        _linked_phone_changes(store,s,at,phone_sources,changes,errors)
         if changes and not errors:
             try:store.apply(changes,dry_run=True)
             except ValidationError as e:errors.append(dict(row='整批',message=str(e)))
-        return dict(changes=changes,items=items,errors=errors,sheets=wb.sheetnames)
+        return dict(changes=[] if errors else changes,items=items,errors=errors,sheet=ws.title,sheets=wb.sheetnames)
     finally:wb.close()
 
 def report(view, kind, ids=None):

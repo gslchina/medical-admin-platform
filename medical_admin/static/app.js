@@ -1389,8 +1389,108 @@ function selectHTML(k,id,required=true){return `<select id="${esc(id)}" ${requir
 async function bulk(){const k=entity();const ids=[...selected].filter(id=>visibleRows.some(r=>r.id===id));if(!ids.length)return toast('请先勾选需要调整的记录');utility('批量调科',`<p>已选择 ${ids.length} 条${schemas[k].label}记录。保存前请确认目标科室和生效日期。</p><label>目标科室 ${selectHTML('departments','bulk-dept')}</label><label>生效日期 <input type="date" id="bulk-date" value="${today()}"></label><label>调整原因 <input id="bulk-reason"></label><div id="bulk-preview"></div><button class="primary" id="bulk-save">预检查并保存</button>`);
  $('#bulk-save').onclick=async()=>{try{const dept=$('#bulk-dept').value;if(!dept)throw Error('请选择目标科室');const effective=$('#bulk-date').value,view=await api('/api/state?date='+encodeURIComponent(effective));const changes=ids.map(id=>{const r=(view.data[k]||[]).find(r=>r.id===id);if(!r)throw Error('部分记录在该日期尚不存在，请核对生效日期');if(k==='people'&&r.rotation_label)throw Error('轮转人员请在轮转模块调整');return {entity:k,id,effective,data:{...r,department:dept}};});await api('/api/save',{changes,revision:view.revision,preview:true});if(!confirm(`将 ${ids.length} 条记录调至 ${name('departments',dept)}，生效日期 ${effective}。确认保存？`))return;await api('/api/save',{changes,revision:view.revision,reason:$('#bulk-reason').value||'批量调科'});$('#utility').close();selected.clear();await refresh();toast('批量调整完成');}catch(e){toast(e.message);}};
 }
-function importDialog(k){utility('导入'+schemas[k].label,`<p>使用标准模板，第一行为表头。工号、床号及电话号码按文本填写。空白值不覆盖已有信息。</p><a href="/api/export?entity=${k}&template=1&date=${state.date}">↓ 下载 Excel 模板</a><label>数据基准／生效日期 <input type="date" id="import-date" value="${state.date}"></label><label>工作表名称（留空取第一张） <input id="import-sheet"></label><label>选择 .xlsx 文件 <input id="import-file" type="file" accept=".xlsx"></label><button class="primary" id="import-preview">预检查</button><div id="import-result"></div>`);
- $('#import-preview').onclick=async()=>{try{const file=$('#import-file').files[0];if(!file)throw Error('请选择文件');const raw=await fileBase64(file);const p=await api('/api/import/preview',{entity:k,file:raw,date:$('#import-date').value,sheet:$('#import-sheet').value||null});$('#import-result').innerHTML=`<div class="notice">识别 ${p.items.length} 条；待保存 ${p.changes.length} 条；错误 ${p.errors.length} 条。</div>${p.errors.map(e=>`<p class="danger">第 ${esc(e.row)} 行：${esc(e.message)}</p>`).join('')}<div class="checklist">${p.items.map(r=>`<div>${r.row} · ${esc(r.name)} ${badge(r.status)}</div>`).join('')}</div>${!p.errors.length&&p.changes.length?'<button class="primary" id="import-commit">确认导入</button>':''}`;if($('#import-commit'))$('#import-commit').onclick=async()=>{try{await api('/api/save',{changes:p.changes,revision:p.revision,reason:'Excel 导入：'+file.name});$('#utility').close();await refresh();toast('导入完成');}catch(e){toast(e.message);}};}catch(e){toast(e.message);}};
+function importDialog(k){
+ utility('导入'+schemas[k].label,`<p>使用标准模板，第一行为表头。工号、床号及电话号码按文本填写。空白值不覆盖已有信息。</p>
+  <a href="/api/export?entity=${esc(k)}&template=1&date=${esc(state.date)}">↓ 下载 Excel 模板</a>
+  <div class="actions">
+   <label>数据基准／生效日期 <input type="date" id="import-date" value="${esc(state.date)}"></label>
+   <label>工作表名称（留空取第一张） <input id="import-sheet"></label>
+  </div>
+  <label>选择 .xlsx 文件 <input id="import-file" type="file" accept=".xlsx"></label>
+  <button type="button" class="primary" id="import-preview">预检查</button>
+  <div id="import-result" class="contact-line"></div>`);
+ const dialog=$('#utility'),output=$('#import-result'),check=$('#import-preview');
+ const source=$('#import-file'),sheet=$('#import-sheet'),date=$('#import-date');
+ const inputs=[source,sheet,date];
+ let sequence=0,saving=false;
+ const active=()=>dialog.open&&output.isConnected&&!workstationLocked;
+ function invalidate(){
+  ++sequence;
+  output.replaceChildren();
+ }
+ function showError(message){
+  output.innerHTML=`<p class="danger contact-line" role="alert">${esc(message)}</p>`;
+ }
+ for(const input of inputs){
+  input.oninput=input.onchange=invalidate;
+ }
+ dialog.addEventListener('close',invalidate,{once:true});
+ check.onclick=async()=>{
+  if(saving)return;
+  invalidate();
+  const attempt=sequence,file=source.files[0],tab=sheet.value,at=date.value;
+  if(!file)return showError('请选择文件');
+  if(!at)return showError('请选择生效日期');
+  // A new selection may have the same filename, or an older request may finish last.
+  function current(){
+   if(attempt!==sequence||!active())return false;
+   if(file===source.files[0]&&tab===sheet.value&&at===date.value)return true;
+   invalidate();
+   showError('导入资料已变化，请重新预检。');
+   return false;
+  }
+  output.textContent='正在预检…';
+  try{
+   const raw=await fileBase64(file);
+   if(!current())return;
+   const p=await api('/api/import/preview',{entity:k,file:raw,date:at,sheet:tab||null});
+   if(!current())return;
+   if(!Number.isSafeInteger(p.revision)||p.revision<0)return showError('未取得数据版本，请重新预检。');
+   output.innerHTML=importPreviewHTML(k,p,file.name,at);
+   const confirmButton=output.querySelector('#import-commit');
+   if(!confirmButton)return;
+   confirmButton.onclick=async()=>{
+    if(saving||!current())return;
+    ++sequence;
+    saving=true;
+    for(const control of [...inputs,check,confirmButton])control.disabled=true;
+    confirmButton.textContent='正在保存…';
+    try{
+     const saved=await api('/api/save',{changes:p.changes,revision:p.revision,reason:'Excel 导入：'+file.name});
+     if(!Number.isSafeInteger(saved?.revision)||!Array.isArray(saved.ids)||saved.ids.length!==p.changes.length){
+      throw Error('未收到完整操作结果');
+     }
+    }catch(e){
+     if(active()){
+      if(e.status===409)showError('资料已变化，请刷新后重新预检。');
+      else if(e.status&&e.status<500)showError(e.message);
+      else showError('未收到完整保存结果，请先刷新核对是否已导入，避免重复提交。');
+     }
+     return;
+    }finally{
+     saving=false;
+     for(const control of [...inputs,check])control.disabled=false;
+    }
+    if(!active())return;
+    dialog.close();
+    try{await refresh();toast('导入完成');}
+    catch{toast('已导入，但页面刷新失败。请重新加载页面核对。');}
+   };
+  }catch(e){if(current())showError(e.message);}
+ };
+}
+function importPreviewHTML(k,p,filename,at){
+ const errors=p.errors.map(e=>`<div class="danger contact-line">${e.row==='整批'?'整批':`第 ${esc(e.row)} 行`} · ${esc(e.message)}</div>`);
+ const count=p.changes.length;
+ const people=p.changes.filter(c=>c.entity==='people').length;
+ const totals=k==='contacts'&&count?`（联系人 ${count-people} 条，人员档案 ${people} 条）`:'';
+ const summary=errors.length?`发现 ${errors.length} 处错误，请修正后整批重新预检`:`待保存 ${count} 条${totals}`;
+ function describe({entity,field,before,after}){
+  const target=entity==='people'?'人员档案':entity==='contacts'?'联系人':schemas[entity].label;
+  const label=field==='short_phone'?'分机':schemas[entity].fields.find(f=>f.key===field).label;
+  const value=v=>v===''?'（空）':esc(v);
+  return `<div>${esc(target)} · ${esc(label)}　${value(before)} → <strong>${value(after)}</strong></div>`;
+ }
+ const lines=p.items.filter(r=>r.status!=='错误').map(r=>`<div class="contact-line">
+  第 ${esc(r.row)} 行 · <strong>${esc(r.name)}</strong>${badge(r.status,r.status==='冲突'?'amber':r.status==='无变化'?'gray':'')}
+  ${(r.conflicts||[]).map(message=>`<div class="danger">${esc(message)}</div>`).join('')}
+  ${r.diffs.map(describe).join('')}</div>`);
+ return `<div class="notice" role="status">
+  <strong>${esc(schemas[k].label)} · ${esc(filename)}</strong>
+  <div>工作表　${esc(p.sheet)}　·　${esc(at)} 生效</div>
+  <div>识别 ${p.items.length} 行　·　${summary}</div></div>
+  ${errors.length||lines.length?`<div class="checklist" tabindex="0" aria-label="预检明细">${errors.join('')}${lines.join('')}</div>`:''}
+  ${!errors.length&&count?'<p class="actions"><button type="button" class="primary" id="import-commit">确认导入</button></p>':''}`;
 }
 async function restoreFile(file){return keepUtilityOpen(async()=>{
  if(workstationLocked)throw Error('请重新登录');
