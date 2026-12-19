@@ -19,6 +19,7 @@ function registeredGradeCount(counts){
 // Home directory, inline department view and quick contacts share the dated API projection.
 const departmentWorkspace=(()=>{
  let selectedDepartment='',tab='beds',scope='all',directoryQuery='',contactQuery='',globalQuery='',renderSequence=0;
+ let relatedPosition=null,returnPosition=null;
  const enabledDepartments=()=>items('departments').filter(d=>d.status==='启用'&&isBusinessDepartment(d));
  const expandedOverview=new Set();
  let cockpitMode='staff',cockpitSelected='',cockpitSorted=true,cockpitCategory='';
@@ -30,7 +31,7 @@ const departmentWorkspace=(()=>{
  const activeContacts=()=>resolvedContacts().filter(c=>c.status==='启用'&&(c.phone||c.short_phone||c.extra)&&(!c.person||isEmployed(find('people',c.person))));
  const sortContacts=rows=>rows.sort((a,b)=>Number(Boolean(a.department))-Number(Boolean(b.department))||[a.group||viewName('departments',a.department),a.name].join(' ').localeCompare([b.group||viewName('departments',b.department),b.name].join(' '),'zh-CN'));
  function directoryItem(d,child=false){
-  return `<button type="button" data-workspace-department="${esc(d.id)}" class="workspace-directory-item ${child?'is-child ':''}${d.id===selectedDepartment?'active':''}" aria-pressed="${d.id===selectedDepartment}"><span><strong>${esc(d.name)}</strong><small>${d.people_count} 人 · ${d.bed_count} 张床位${d.child_department_count?' · 含下级':''}</small></span></button>`;
+   return `<button type="button" data-workspace-department="${esc(d.id)}" class="workspace-directory-item ${child?'is-child ':''}${d.id===selectedDepartment?'active':''}" aria-pressed="${d.id===selectedDepartment}"><span><strong>${esc(d.name)}</strong><small>${d.people_count} 人 · ${d.bed_count} 张床${d.child_department_count?' · <span class="workspace-directory-scope">含下级</span>':''}</small></span></button>`;
  }
  function directoryHTML(){
   const all=enabledDepartments(),q=directoryQuery.toLowerCase(),matches=d=>[d.name,d.aliases,d.category].join(' ').toLowerCase().includes(q);
@@ -43,6 +44,14 @@ const departmentWorkspace=(()=>{
  }
  function directoryPicker(rows){return rows.filter(d=>!d.parent).map(root=>`<optgroup label="${esc(root.name)}"><option value="${esc(root.id)}" ${selectedDepartment===root.id?'selected':''}>${esc(root.name)}（一级汇总）</option>${rows.filter(d=>d.parent===root.id).map(d=>`<option value="${esc(d.id)}" ${selectedDepartment===d.id?'selected':''}>　${esc(d.name)}（二级）</option>`).join('')}</optgroup>`).join('');}
  document.addEventListener('click',event=>{
+   const compactToggle=event.target.closest('[data-workspace-directory-toggle]');
+   if(compactToggle){
+    const open=compactToggle.getAttribute('aria-expanded')!=='true';
+    compactToggle.setAttribute('aria-expanded',String(open));
+    compactToggle.textContent=open?'收起目录':'展开目录';
+    $('#department-directory-body').classList.toggle('is-expanded',open);
+    return;
+   }
   const b=event.target.closest('[data-directory-toggle]');if(!b)return;
   expandedDirectory=expandedDirectory===b.dataset.directoryToggle?'':b.dataset.directoryToggle;
   if(directoryQuery){directoryQuery='';$('#department-search').value='';}
@@ -172,7 +181,7 @@ const departmentWorkspace=(()=>{
  }
  function cockpitDutyCompositionHTML(){
   const people=state.medical_metrics?.people;
-  if(!people)return '';
+  if(!people)return {html:'',description:''};
   const {count,ids}=people.on_duty;
   const onDutyIds=new Set(ids);
   const groups=count?[
@@ -180,15 +189,22 @@ const departmentWorkspace=(()=>{
    ['technician','医技',people.technicians],
   ].map(([category,label,selection])=>{
    const onDutyCount=selection.ids.filter(id=>onDutyIds.has(id)).length;
-   return {category,label,share:onDutyCount/count*100};
+   const share=onDutyCount/count*100;
+   return {category,share,text:`${label} ${share.toFixed(1)}%`};
   }):[];
-  return `<figure class="composition-duty-chart">
-   <figcaption>在岗人员构成</figcaption>
-   <div class="composition-duty-track" aria-hidden="true">
-    ${groups.map(({share})=>`<span data-bar-width="${share}"></span>`).join('')}
-   </div>
-   ${groups.length?groups.map(({category,label,share})=>`<span class="composition-duty-${category}">${label} ${share.toFixed(1)}%</span>`).join(''):'<span class="composition-duty-empty">暂无在岗人员</span>'}
-  </figure>`;
+  const title=`在岗人员构成 · ${count} 人`;
+  const empty='暂无在岗人员';
+  const summary=groups.length?groups.map(({text})=>text).join('，'):empty;
+  return {
+   description:`${title}，${summary}`,
+   html:`<figure class="composition-duty-chart">
+    <figcaption>${title}</figcaption>
+    <div class="composition-duty-track" aria-hidden="true">
+     ${groups.map(({share})=>`<span data-bar-width="${share}"></span>`).join('')}
+    </div>
+    ${groups.length?groups.map(({category,text})=>`<span class="composition-duty-${category}">${text}</span>`).join(''):`<span class="composition-duty-empty">${empty}</span>`}
+   </figure>`
+  };
  }
  function cockpitSelectionHTML(){
   const d=enabledDepartments().find(d=>d.id===cockpitSelected);
@@ -199,26 +215,36 @@ const departmentWorkspace=(()=>{
   const s=state.stats,total=s.doctors+s.technicians,ratio=total?s.doctors/total*100:0;
   const mix=[['医生',s.doctors,`${ratio.toFixed(1)}%`],['医技',s.technicians,`${(total?100-ratio:0).toFixed(1)}%`]];
   const description=mix.map(([label,count,share])=>`${label} ${count} 人，占 ${share}`).join('；');
+  const duty=cockpitDutyCompositionHTML();
+  const summary=[`在职及返聘人员总数 ${s.people} 人`,duty.description].filter(Boolean).join('；');
   return `<div class="composition-card">
-   <header class="composition-header dashboard-card-header"><h3>人员构成</h3></header>
-   <div class="composition-bar" role="group" aria-label="${esc(description)}" aria-description="在职及返聘人员总数 ${s.people} 人">
+   <header class="composition-header dashboard-card-header">
+    <h3>人员构成</h3>
+    <button type="button" class="quiet composition-rehired" data-cockpit-rehired>其中退休返聘 <strong>${s.rehired||0}</strong> 人 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="${esc(description)}" aria-description="${esc(summary)}">
     <div class="composition-ring${total?'':' is-empty'}" data-composition-share="${ratio}" aria-hidden="true">
      <div class="composition-total">${dashboardCount(s.people,'人')}</div>
     </div>
     <div class="composition-values" aria-hidden="true">${mix.map(([label,count,share])=>`
-     <span>
-      <span class="composition-label">${label}</span>
+     <span class="composition-stat">
       <span class="composition-readout">
+       <span class="composition-label"><span class="composition-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg></span>${label}</span>
        <span class="composition-headcount"><strong>${count}</strong></span>
-       <span class="composition-percentage">${share}</span>
+       <span class="composition-mini-ring">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+         <circle class="composition-mini-track" cx="24" cy="24" r="23"/>
+         <circle class="composition-mini-progress" cx="24" cy="24" r="23" pathLength="100" stroke-dasharray="${share.slice(0,-1)} 100" transform="rotate(-90 24 24)"/>
+        </svg>
+        <span class="composition-percentage">${share}</span>
+       </span>
       </span>
      </span>`).join('')}</div>
     <div class="composition-portraits">
      <img src="/personnel-portraits.png" width="1774" height="887" decoding="async" alt="">
-     <button type="button" class="quiet composition-rehired" data-cockpit-rehired>其中退休返聘 <strong>${s.rehired||0}</strong> 人 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
+    ${duty.html}
    </div>
-   ${cockpitDutyCompositionHTML()}
   </div>`;
 
  }
@@ -289,28 +315,60 @@ const departmentWorkspace=(()=>{
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.classList.contains('cockpit-menu-open')){document.body.classList.remove('cockpit-menu-open');const trigger=$('[data-cockpit-menu]');trigger?.setAttribute('aria-expanded','false');trigger?.focus();}});
  document.addEventListener('change',event=>{if(event.target.id==='cockpit-category'){cockpitCategory=event.target.value;const visible=cockpitRows();if(!visible.some(d=>d.id===cockpitSelected))cockpitSelected='';renderCockpit(true);}});
- function peopleHTML(d){
-  const rows=departmentMembers(d.id,scope),grades=gradeCounts(rows);
+ const workspacePersonLabels={all:'当前科室人员',on_duty:'目前在岗',off_duty:'其中脱岗'};
+ function peopleHTML(d,selection){
+   const ids=new Set(selection.ids),rows=items('people').filter(p=>ids.has(p.id)),grades=gradeCounts(rows);
   const elsewhere=items('people').filter(p=>isEmployed(p)&&departmentContains(d.id,p.department)&&!departmentContains(d.id,p.current_department));
-  return `<div class="workspace-section-heading"><div><h3>科室人员${d.child_department_count?` · 直属 ${d.direct_people_count} 人`:""}</h3><p>在岗指当前科室人员扣除已登记脱岗，不代表当天考勤。</p></div><button class="quiet small" data-new="people" data-department="${esc(d.id)}">＋ 新增人员</button></div><div class="grade-summary">${Object.entries(grades).map(([g,n])=>`<span>${g} <strong>${n}</strong></span>`).join('')}</div><div id="workspace-members">${rows.map(p=>`<div class="activity member-record"><div>${ref('people',p.id)} <span class="small">${esc(p.title||p.grade||'职称待补充')} · ${esc(p.position)}</span> ${p.status==='退休返聘'?badge('退休返聘'):''} ${p.rotation_label?badge(p.rotation_label,'amber'):''} ${personActivityBadges(p)}</div><button class="quiet small" data-edit="people" data-id="${esc(p.id)}">维护人员</button></div>`).join('')||'<p class="workspace-empty">该范围暂无人员</p>'}</div>${elsewhere.length?`<details class="workspace-elsewhere"><summary>正式归属本科、当前在其他科室 · ${elsewhere.length} 人</summary>${elsewhere.map(p=>`<p>${ref('people',p.id)} 当前在 ${ref('departments',p.current_department)}</p>`).join('')}</details>`:''}`;
+   return `<div class="workspace-section-heading"><div><h3>${workspacePersonLabels[scope]} · ${selection.count} 人</h3><p>在岗按脱岗登记统计。</p></div><button class="quiet small" data-workspace-related="people">＋ 新增人员</button></div><div class="grade-summary">${Object.entries(grades).map(([g,n])=>`<span>${g} <strong>${n}</strong></span>`).join('')}</div><div id="workspace-members">${rows.map(p=>`<div class="activity member-record"><div>${ref('people',p.id)} <span class="small">${esc(p.title||p.grade||'职称待补充')} · ${esc(p.position)}</span> ${p.status==='退休返聘'?badge('退休返聘'):''} ${p.rotation_label?badge(p.rotation_label,'amber'):''} ${personActivityBadges(p)}</div><button class="quiet small" data-workspace-related="people" data-id="${esc(p.id)}">在人员档案维护</button></div>`).join('')||'<p class="workspace-empty">该范围暂无人员</p>'}</div>${elsewhere.length?`<details class="workspace-elsewhere"><summary>正式归属本科、当前在其他科室 · ${elsewhere.length} 人</summary>${elsewhere.map(p=>`<p>${ref('people',p.id)} 当前在 ${ref('departments',p.current_department)}</p>`).join('')}</details>`:''}`;
  }
- function bedsHTML(d){
-  return `<div class="workspace-section-heading"><div><h3>开放床位分布</h3><p>按病区统计依据汇总，数量台账与床号明细不相加。</p></div><strong id="workspace-bed-total">${d.bed_count} 张</strong></div>${departmentBedGroups(d.id).map(g=>`<section class="workspace-ward"><div class="workspace-ward-heading"><div>${ref('wards',g.ward.id)} <strong>${g.count} 张</strong><p>床位归属：${esc(departmentPath(g.department))} · ${esc(g.ward.building)} / ${esc(g.ward.floor)} · ${esc(g.mode)} · 已录床号 ${g.detail} 张</p></div><button class="quiet small" data-bed-maintain="${g.mode==='数量台账'?'allocations':'beds'}" data-ward="${esc(g.ward.id)}" data-department="${esc(g.department)}" data-return-scope="${esc(d.id)}">调整分配</button></div>${g.mode==='数量台账'&&g.count!==g.detail?`<p class="notice small">${g.count>g.detail?'床号待补齐 '+(g.count-g.detail)+' 张':'明细多于数量台账 '+(g.detail-g.count)+' 张，请核对'}；开放床位仍按数量台账统计。</p>`:''}<div class="calendar-row workspace-bed-numbers">${g.beds.map(b=>`<span class="bed-number">${ref('beds',b.id)}<small>${esc(b.room)}</small></span>`).join('')||'<p class="workspace-empty">尚未录入具体床号</p>'}</div></section>`).join('')||'<p class="workspace-empty">暂无床位分配 · 0 张</p>'}`;
+ function bedsHTML(d,selection){
+   const groups=departmentBedGroups(d.id,state,selection.group_keys);
+   return `<div class="workspace-section-heading"><h3>开放床位分布</h3><strong id="workspace-bed-total">${selection.count} 张</strong></div>${groups.map(g=>{
+    const quantityMode=g.mode==='数量台账';
+    const difference=g.count-g.detail;
+    const reconciliation=quantityMode&&difference?badge(difference>0?`床号待补齐 ${difference} 张`:`明细多于数量台账 ${-difference} 张`,'amber'):'';
+    return `<section class="workspace-ward">
+     <div class="workspace-ward-heading">
+      <div class="workspace-ward-main">
+       <div class="workspace-ward-title">${ref('wards',g.ward.id)} <strong>${g.count} 张</strong> ${badge(g.mode,'gray')} ${reconciliation}</div>
+       <p>床位归属：${esc(departmentPath(g.department))} · ${esc(g.ward.building)} / ${esc(g.ward.floor)}</p>
+      </div>
+      <button class="quiet small" data-bed-maintain="${quantityMode?'allocations':'beds'}" data-ward="${esc(g.ward.id)}" data-department="${esc(g.department)}" data-return-scope="${esc(d.id)}">调整分配</button>
+     </div>
+     <details class="workspace-ward-details"${g.beds.length?' data-has-beds':''}>
+      <summary>床号明细 <small>已录 ${g.detail} 张</small></summary>
+      <div class="calendar-row workspace-bed-numbers">${g.beds.map(b=>`<span class="bed-number">${ref('beds',b.id)}<small>${esc(b.room)}</small></span>`).join('')||'<p class="workspace-empty">尚未录入具体床号</p>'}</div>
+     </details>
+    </section>`;
+   }).join('')||'<p class="workspace-empty">暂无床位分配 · 0 张</p>'}`;
  }
- function paneHTML(d){
-  if(tab==='people')return peopleHTML(d);
-  if(tab==='beds')return bedsHTML(d);
+ const workspaceLocations=d=>[...(d.inpatient_locations||[]),d.locations].filter(Boolean).join('；')||'尚未填写';
+ function paneHTML(d,personSelections,bedSelection){
+   if(tab==='people')return peopleHTML(d,personSelections[scope]);
+   if(tab==='beds')return bedsHTML(d,bedSelection);
   if(tab==='contacts'){
    const rows=sortContacts(activeContacts().filter(c=>departmentContains(d.id,c.department)));
-   return `<div class="workspace-section-heading"><div><h3>科室联系方式</h3><p>人员电话与档案联动，公用号码在院内通讯录维护。</p></div><button class="quiet small" data-go="contacts">院内通讯录</button></div>${rows.map(contactHTML).join('')||'<p class="workspace-empty">暂无启用的联系方式。</p>'}`;
+    return `<div class="workspace-section-heading"><h3>科室联系方式</h3><button class="quiet small" data-workspace-related="contacts">在院内通讯录打开</button></div>${rows.map(contactHTML).join('')||'<p class="workspace-empty">暂无启用的联系方式。</p>'}`;
   }
-  return `<div class="workspace-section-heading"><h3>科室资料与历史</h3></div><dl class="workspace-basic"><div><dt>类别</dt><dd>${esc(d.category)}</dd></div><div><dt>负责人</dt><dd>${ref('people',d.director)}</dd></div><div><dt>位置</dt><dd>${esc([...(d.inpatient_locations||[]),d.locations].filter(Boolean).join('；')||'尚未填写')}</dd></div><div><dt>备注</dt><dd>${esc(d.notes||'—')}</dd></div></dl><p class="small">完整生效历史、修改记录及历史纠错沿用档案详情。</p><button data-workspace-history>打开资料与历史</button>`;
+   return `<div class="workspace-section-heading"><h3>科室资料与历史</h3><button class="quiet small" data-workspace-history>打开资料与历史</button></div><dl class="workspace-basic"><div><dt>类别</dt><dd>${esc(d.category)}</dd></div><div><dt>负责人</dt><dd>${ref('people',d.director)}</dd></div><div><dt>位置</dt><dd>${esc(workspaceLocations(d))}</dd></div><div><dt>备注</dt><dd>${esc(d.notes||'—')}</dd></div></dl>`;
  }
  function selectedHTML(){
   const d=department();
   if(!d)return `<section class="panel"><div class="panel-body">${empty('暂无启用科室','本日期尚无启用科室。可切换查看日期，或先到数据管理维护科室。','<button data-go="data/departments">维护科室</button>')}</div></section>`;
-  const director=find('people',d.director);
-  return `<header class="workspace-department-heading"><div><div class="workspace-department-title"><h2 id="workspace-title">${esc(d.name)}</h2>${badge(d.category)}</div><p>${d.child_department_count?`含下级汇总 · 直属 ${d.direct_people_count} 人`:d.parent?`二级科室 · ${esc(departmentPath(d.id))}`:'本科室'}</p><p>${departmentLeaderHTML(d)}</p><p>查看日期 ${state.date} · 当前轮转 ${d.rotation_count} 人 · 到期待处理 ${d.pending_rotation_count} 人</p></div><div class="actions"><button class="quiet" data-review-leaders>负责人核对</button><button data-edit="departments" data-id="${esc(d.id)}">维护资料</button></div></header><div class="workspace-member-summary">${[['all','当前科室人员',d.people_count],['on_duty','目前在岗',d.on_duty_count],['off_duty','其中脱岗',d.off_duty_count]].map(([key,label,n])=>`<button data-workspace-scope="${key}" aria-pressed="${tab==='people'&&scope===key}"><span>${label}</span><strong>${n}<small> 人</small></strong></button>`).join('')}<button data-workspace-tab="beds" aria-pressed="${tab==='beds'}"><span>开放床位</span><strong>${d.bed_count}<small> 张</small></strong></button></div><nav class="workspace-tabs" aria-label="科室资料分区">${[['people','人员概况'],['beds','病区与床位'],['contacts','联系方式'],['archive','资料与历史']].map(([key,label])=>`<button data-workspace-tab="${key}" aria-pressed="${tab===key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</nav><section class="panel workspace-pane"><div id="workspace-pane" class="panel-body">${paneHTML(d)}</div></section>`;
+   const metrics=state.medical_metrics.departments.by_id[d.id];
+   const personSelections={all:metrics.members,on_duty:metrics.on_duty,off_duty:metrics.off_duty};
+   const hierarchy=d.parent?`二级科室 · 上级 ${esc(name('departments',d.parent))}`:d.child_department_count?`一级科室 · 含下级汇总 · 直属 ${metrics.direct_members.count} 人`:'一级科室';
+   return `<section class="panel workspace-department-card" aria-labelledby="workspace-title">
+    <header class="workspace-department-heading">
+     <div class="workspace-department-title"><h2 id="workspace-title">${esc(d.name)}</h2>${badge(d.category)}</div>
+     <button class="small" data-edit="departments" data-id="${esc(d.id)}">维护资料</button>
+     <div class="workspace-department-facts"><p>${departmentLeaderHTML(d)}</p><p>位置：${esc(workspaceLocations(d))}</p></div>
+     <div class="workspace-department-context"><span>${hierarchy}</span><span>查看日期 <time datetime="${esc(state.date)}">${esc(state.date)}</time></span><span>当前轮转 ${metrics.rotating.count} 人</span><span>到期待处理 ${metrics.pending_rotation.count} 人</span></div>
+    </header>
+    <div class="workspace-member-summary" role="group" aria-label="科室统计，打开明细">${Object.entries(workspacePersonLabels).map(([key,label])=>`<button data-workspace-scope="${key}" aria-controls="workspace-pane" aria-pressed="${tab==='people'&&scope===key}"><span>${label}</span><strong>${personSelections[key].count}<small> 人</small></strong></button>`).join('')}<button data-workspace-tab="beds" aria-controls="workspace-pane" aria-pressed="${tab==='beds'}"><span>开放床位</span><strong>${metrics.beds.count}<small> 张</small></strong></button></div>
+    <nav class="workspace-tabs" aria-label="科室资料分区">${[['people','人员概况'],['beds','病区与床位'],['contacts','联系方式'],['archive','资料与历史']].map(([key,label])=>`<button data-workspace-tab="${key}" aria-controls="workspace-pane" aria-pressed="${tab===key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</nav>
+    <div id="workspace-pane" class="panel-body workspace-pane">${paneHTML(d,personSelections,metrics.beds)}</div>
+   </section>`;
  }
  function renderSelected(focusSelector){
   $('#workspace-department').innerHTML=selectedHTML();
@@ -319,9 +377,29 @@ const departmentWorkspace=(()=>{
   if(focusSelector)$(focusSelector)?.focus({preventScroll:true});
  }
  function renderDepartments(){
-  const rows=enabledDepartments();if(!rows.some(d=>d.id===selectedDepartment))selectedDepartment=rows.find(d=>!d.parent)?.id||'';if(expandedDirectory===null)expandedDirectory=rows.find(d=>d.id===selectedDepartment)?.parent||selectedDepartment;
+   const rows=enabledDepartments();
+   if(!rows.some(d=>d.id===selectedDepartment)){
+    selectedDepartment=rows.find(d=>!d.parent)?.id||'';
+    expandedDirectory=null;
+    scope='all';
+   }
+   if(expandedDirectory===null)expandedDirectory=rows.find(d=>d.id===selectedDepartment)?.parent||selectedDepartment;
   $('#actions').innerHTML='';
-  $('#content').innerHTML=`<div class="workspace-layout"><aside id="department-directory" class="workspace-directory panel"><div class="workspace-directory-heading"><h2>科室目录</h2><span>${rows.filter(d=>!d.parent).length} 个一级 · ${rows.filter(d=>d.parent).length} 个二级</span></div><p class="workspace-directory-note">选择科室，直接查看完整情况</p><label class="workspace-directory-search"><span class="sr-only">搜索科室目录</span><input id="department-search" placeholder="搜索科室名称或别名" value="${esc(directoryQuery)}"></label><label class="workspace-mobile-picker"><span>选择科室</span><select id="department-picker">${directoryPicker(rows)}</select></label><div id="department-directory-list">${directoryHTML()}</div><div class="workspace-directory-footer"><button class="quiet small" data-go="departments/list">全部科室列表</button><button class="quiet small" data-go="data/departments">维护科室</button></div></aside><div class="workspace-main"><div class="workspace-answer-columns"><div id="workspace-department" aria-live="polite">${selectedHTML()}</div></div><details class="panel workspace-recent"><summary>近期维护</summary><div class="panel-body" id="recent">正在读取…</div></details></div></div>`;
+   $('#content').innerHTML=`<div class="workspace-layout">
+    <aside id="department-directory" class="workspace-directory panel">
+     <div class="workspace-directory-heading"><h2>科室目录</h2><span>${rows.filter(d=>!d.parent).length} 个一级 · ${rows.filter(d=>d.parent).length} 个二级</span></div>
+     <div class="workspace-directory-compact">
+      <label class="workspace-mobile-picker"><span class="sr-only">选择科室</span><select id="department-picker">${directoryPicker(rows)}</select></label>
+      <button type="button" class="quiet small" data-workspace-directory-toggle aria-expanded="false" aria-controls="department-directory-body">展开目录</button>
+     </div>
+     <div id="department-directory-body" class="workspace-directory-body">
+      <label class="workspace-directory-search"><span class="sr-only">搜索科室目录</span><input id="department-search" placeholder="搜索科室名称或别名" value="${esc(directoryQuery)}"></label>
+      <div id="department-directory-list">${directoryHTML()}</div>
+      <div class="workspace-directory-footer"><button class="quiet small" data-go="departments/list">全部科室列表</button><button class="quiet small" data-go="data/departments">维护科室</button></div>
+     </div>
+    </aside>
+    <div class="workspace-main"><div id="workspace-department" aria-live="polite">${selectedHTML()}</div><div class="workspace-recent"><details class="panel"><summary>全院近期维护</summary><div class="panel-body" id="recent">正在读取…</div></details><button class="quiet small" data-review-leaders>负责人核对</button></div></div>
+   </div>`;
 
   const sequence=++renderSequence,at=state.date;
   api('/api/history').then(history=>{
@@ -359,7 +437,15 @@ const departmentWorkspace=(()=>{
   const b=event.target.closest('[data-workspace-department],[data-workspace-tab],[data-workspace-scope],[data-workspace-history]');if(!b)return;
   try{
    if(b.dataset.workspaceDepartment){selectedDepartment=b.dataset.workspaceDepartment;expandedDirectory=find('departments',selectedDepartment)?.parent||selectedDepartment;scope='all';$('#department-directory-list').innerHTML=directoryHTML();renderSelected();$$('[data-workspace-department]').find(node=>node.dataset.workspaceDepartment===selectedDepartment)?.focus();}
-   else if(b.dataset.workspaceTab){tab=b.dataset.workspaceTab;renderSelected(`.workspace-tabs [data-workspace-tab="${tab}"]`);}
+    else if(b.dataset.workspaceTab){
+     tab=b.dataset.workspaceTab;
+     const group=b.closest('.workspace-member-summary')?'.workspace-member-summary':'.workspace-tabs';
+     renderSelected(`${group} [data-workspace-tab="${tab}"]`);
+     if(tab==='beds'){
+      const firstWard=$('#workspace-pane .workspace-ward-details[data-has-beds]');
+      if(firstWard)firstWard.open=true;
+     }
+    }
    else if(b.dataset.workspaceScope){scope=b.dataset.workspaceScope;tab='people';renderSelected(`[data-workspace-scope="${scope}"]`);}
    else if(b.hasAttribute('data-workspace-history'))await detail('departments',selectedDepartment,{initialTab:'archive'});
   }catch(e){toast(e.message);}
@@ -400,7 +486,52 @@ const departmentWorkspace=(()=>{
  window.visualViewport?.addEventListener('scroll',sizeSearchResults);
  document.addEventListener('change',event=>{if(event.target.id==='department-picker'){selectedDepartment=event.target.value;expandedDirectory=find('departments',selectedDepartment)?.parent||selectedDepartment;scope='all';$('#department-directory-list').innerHTML=directoryHTML();renderSelected();}});
  function openDepartment(id){selectedDepartment=id;expandedDirectory=find('departments',id)?.parent||id;tab='beds';scope='all';go('departments');}
- return {render,renderDepartments,openDepartment};
+ function rememberRelatedPage(route,focus,filterDepartment='',personEditor=null){
+   relatedPosition={route:'#'+route,id:selectedDepartment,name:name('departments',selectedDepartment),date:state.date,
+    focus,filterDepartment,personEditor,scrollTop:window.scrollY,directoryTop:$('#department-directory-list').scrollTop};
+ }
+ function openRelated(button){
+   const kind=button.dataset.workspaceRelated,isPeople=kind==='people',route=isPeople?'data/people':'contacts';
+   const id=button.dataset.id||'';
+   const focus=`[data-workspace-related="${kind}"]${id?`[data-id="${CSS.escape(id)}"]`:':not([data-id])'}`;
+   rememberRelatedPage(route,focus,selectedDepartment,isPeople?{id}:null);
+   go(route);
+ }
+ function relatedPage(){return relatedPosition?.route===location.hash?relatedPosition:null;}
+ async function returnToDepartment(id){
+   const origin=relatedPage();
+   if(origin?.id!==id){openDepartment(id);return;}
+   if(origin.date!==state.date){
+    $('#asof').value=origin.date;
+    await refresh();
+    if(relatedPage()!==origin||state.date!==origin.date)return;
+   }
+   returnPosition=origin;
+   go('departments');
+ }
+ function afterNavigation(){
+   const related=relatedPage(),position=returnPosition;
+   if(!related)relatedPosition=null;
+   returnPosition=null;
+   if(position&&$('#workspace-department')){
+    $('#department-directory-list').scrollTop=position.directoryTop;
+    window.scrollTo(0,position.scrollTop);
+    const trigger=$(`#workspace-department ${position.focus}`);
+    (trigger||$('#main-content')).focus({preventScroll:true});
+    return;
+   }
+   if(!document.querySelector('dialog[open]'))$('#main-content').focus({preventScroll:true});
+   if(!related)return;
+   window.scrollTo(0,0);
+   if(page==='contacts')$('[data-contact-kind=""][aria-pressed="false"]')?.click();
+   if(related.personEditor){
+    const {id}=related.personEditor;
+    related.personEditor=null;
+    $('[data-return-department]')?.focus({preventScroll:true});
+    openEditor('people',id||null,id?{}:{department:related.id}).catch(error=>toast(error.message));
+   }
+ }
+ return {render,renderDepartments,openRelated,rememberRelatedPage,relatedPage,returnToDepartment,afterNavigation};
 })();
 
 // Existing application and business workflows.
@@ -611,7 +742,7 @@ async function reviewDepartmentLeaders(){
    const payload={changes,revision:view.revision,reason:'核对后建立科室负责人关联（保留人员实际职务）'},fingerprint=JSON.stringify(payload);
    if(approved!==fingerprint){
     await api('/api/save',{...payload,preview:true});approved=fingerprint;
-    status.textContent=`将建立 ${changes.length} 项关联：`+changes.map(c=>`${c.data.name} → ${view.data.people.find(p=>p.id===c.data.director).name}`).join('；');
+    status.textContent=`将建立 ${changes.length} 项关联，生效日期 ${at}：`+changes.map(c=>`${c.data.name} → ${view.data.people.find(p=>p.id===c.data.director).name}`).join('；');
     button.textContent='确认保存所选负责人';return;
    }
    await api('/api/save',payload);$('#utility').close();await refresh();toast('负责人关联已保存，原职务保持不变');
@@ -688,6 +819,8 @@ function renderList(){
   :'';
  $('#content').innerHTML=(page==='beds'?bedTabs():'')+(rotationCurrent?`<div class="notice">当前轮转人员 · ${state.stats.rotating} 人 · 查看日期 ${state.date}。每人一行，只列在职且当前处于有效轮转阶段的人员；完整阶段安排请查看全部轮转计划。</div>`:'')+`<section class="panel"><div class="toolbar"><input id="search" class="search" placeholder="搜索${schemas[k].label}、名称或号码…" value="${esc(query)}" aria-label="搜索"><select id="filter" aria-label="分类筛选"><option value="">全部${k==='beds'?'病区':k==='departments'?'类别':['people','rotations','allocations'].includes(k)?'科室':'分组'}</option>${options.map(([v,t])=>`<option value="${esc(v)}" ${v===filter?'selected':''}>${esc(t)}</option>`).join('')}</select>${['people','beds'].includes(k)&&!rotationCurrent?'<button data-action="bulk">批量调科</button>':''}${k==='rotations'?'<button data-action="copy-rotations">复制轮转计划</button><button data-action="rotation-month">科室接收安排</button>':''}${['people','contacts','departments','wards','rotations'].includes(k)&&!rotationCurrent?`<select id="status-filter" aria-label="状态筛选"><option value="">全部状态</option>${(schemas[k].fields.find(f=>f.key==='status')?.options||[]).map(v=>`<option value="${esc(v)}" ${statusFilter===v?'selected':''}>${k==='people'&&v==='在职'?'在职（含退休返聘）':esc(v)}</option>`).join('')}</select>`:''}${k==='people'?`<select id="grade-filter" aria-label="职称筛选"><option value="">全部职称</option>${gradeLevels.map(v=>`<option ${gradeFilter===v?'selected':''}>${v}</option>`).join('')}</select>`:''}<span class="count" id="row-count"></span>${pagination}</div><div id="list-table"></div></section>`;
  if(page==='beds'&&bedContext)$('#list-table').insertAdjacentHTML('beforebegin',`<div class="notice">${esc(name('departments',bedContext.department))} · ${esc(name('wards',bedContext.ward))} <button class="quiet small" data-action="clear-bed-context">查看全部</button>${bedContext.returnDepartment?`<button class="quiet small" data-return-department="${esc(bedContext.returnDepartment)}">返回 ${esc(name('departments',bedContext.returnDepartment))}</button>`:''}</div>`);
+ const related=departmentWorkspace.relatedPage();
+ if(related&&!bedContext)$('#list-table').insertAdjacentHTML('beforebegin',`<div class="notice">来自科室管理 · ${esc(related.name)} <button class="quiet small" data-return-department="${esc(related.id)}">返回 ${esc(related.name)}</button></div>`);
  const drawFirstPage=()=>{listPage=1;drawTable();};
  if($('#status-filter'))$('#status-filter').onchange=e=>{statusFilter=e.target.value;drawFirstPage();};
  if($('#grade-filter'))$('#grade-filter').onchange=e=>{gradeFilter=e.target.value;drawFirstPage();};
@@ -890,12 +1023,18 @@ $('#edit-form').addEventListener('submit',async e=>{
    $('#edit-preview').hidden=false;c.fingerprint=fingerprint;$('#form-error').textContent='';showAppDialog($('#edit-confirm'));$('#edit-confirm-back').focus();return;
   }
   for(const button of $$('#edit-confirm button'))button.disabled=true;
-  const saved=await api('/api/save',payload);editorDirty=false;$('#edit-confirm').close();$('#editor').close();++editorSequence;await refresh();if(c.entity==='contacts')contactsUI.saved(saved.ids[0],!c.id);toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective);
+  const saved=await api('/api/save',payload);editorDirty=false;$('#edit-confirm').close();$('#editor').close();++editorSequence;await refresh();if(c.entity==='contacts')contactsUI.saved(saved.ids[0],!c.id);
+  if(c.entity==='departments'&&!$('#detail').open)$(`#workspace-department [data-edit="departments"][data-id="${CSS.escape(c.id)}"]`)?.focus({preventScroll:true});
+  toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective);
  }catch(error){if(editorContext===c){clearEditorPreview();$('#form-error').textContent=error.message;}}finally{c.busy=false;if(editorContext===c){for(const button of $$('#edit-confirm button'))button.disabled=false;btn.disabled=c.loading;if(btn.textContent==='正在保存…'||btn.textContent==='正在核对…')btn.textContent=buttonLabel;}$('#edit-form').removeAttribute('aria-busy');}
 });
 let departmentScope='all',departmentTab='people',bedContext=null,pendingBedContext=null,detailSequence=0,detailTrail=[];
 const departmentMembers=(departmentId,scope='all',view=state)=>(view.data.people||[]).filter(p=>isEmployed(p)&&departmentContains(departmentId,p.current_department,view)&&(scope==='all'||(scope==='off_duty'?p.off_duty:!p.off_duty)));
-function departmentBedGroups(departmentId,view=state){return view.bed_summary.filter(g=>departmentContains(departmentId,g.department,view)).map(g=>({...g,ward:(view.data.wards||[]).find(w=>w.id===g.ward),beds:(view.data.beds||[]).filter(b=>b.ward===g.ward&&b.department===g.department)}));}
+function departmentBedGroups(departmentId,view=state,groupKeys=null){
+ const keys=groupKeys&&new Set(groupKeys.map(key=>JSON.stringify(key)));
+ return view.bed_summary.filter(g=>keys?keys.has(JSON.stringify([g.ward,g.department])):departmentContains(departmentId,g.department,view))
+  .map(g=>({...g,ward:(view.data.wards||[]).find(w=>w.id===g.ward),beds:(view.data.beds||[]).filter(b=>b.ward===g.ward&&b.department===g.department)}));
+}
 function departmentMemberHTML(id){const rows=departmentMembers(id,departmentScope),counts=gradeCounts(rows);return `<div id="department-grades" class="grade-summary">${Object.entries(counts).map(([g,n])=>`<span data-grade="${g}">${g} <strong>${n}</strong></span>`).join('')}</div><div id="department-members">${rows.map(p=>`<div class="activity member-record"><div>${ref('people',p.id)} <span class="small">${esc(p.title||p.grade||'职称待补充')} · ${esc(p.position)}</span> ${p.status==='退休返聘'?badge('退休返聘'):''} ${p.rotation_label?badge(p.rotation_label,'amber'):''} ${personActivityBadges(p)}</div><button class="quiet small" data-edit="people" data-id="${esc(p.id)}">维护人员</button></div>`).join('')||'<p class="small">该范围暂无人员</p>'}</div>`;}
 function departmentOverview(r){
  const contacts=resolvedContacts().filter(c=>departmentContains(r.id,c.department)&&c.status==='启用'),director=find('people',r.director),groups=departmentBedGroups(r.id);
@@ -964,7 +1103,10 @@ function copyRotations(){utility('复制轮转计划',`<p>复制一名人员的�
 function rotationMonth(){utility('按月查看科室接收安排',`<p>按当前查看日期已登记的计划展示，阶段日期含起止当天。</p><label>月份 <input type="month" id="rotation-month" value="${state.date.slice(0,7)}"></label><div id="month-list"></div>`);const draw=()=>{const month=$('#rotation-month').value;if(!month)return;const start=month+'-01';const [y,m]=month.split('-').map(Number);const end=month+'-'+new Date(y,m,0).getDate();$('#month-list').innerHTML=items('departments').map(d=>{const stages=items('rotations').filter(r=>r.department===d.id&&r.status==='有效'&&r.start<=end&&r.end>=start);return stages.length?`<div class="section-title">${esc(d.name)} · ${new Set(stages.map(r=>r.person)).size} 人</div>${stages.map(r=>`<div class="stage">${ref('people',r.person)}<small>${r.start} 至 ${r.end}</small></div>`).join('')}`:'';}).join('')||'<p>本月暂无安排</p>';};$('#rotation-month').onchange=draw;draw();}
 function bedSummaryContent(){return `<p class="summary-total">统计日期：${state.date} · 共 ${state.stats.beds} 张</p><div class="notice">每个病区按“数量台账”或“床位明细”统计，两种口径不会相加。床位明细表只列已登记床号，数量可能少于开放床位；差额在下表说明。</div><div class="table-wrap"><table><thead><tr><th>病区</th><th>科室</th><th>开放床位</th><th>已登记床号</th><th>核对情况</th><th>统计依据</th><th>查看与维护</th></tr></thead><tbody>${state.bed_summary.map(r=>`<tr><td>${ref('wards',r.ward)}</td><td>${ref('departments',r.department)}</td><td>${r.count} 张</td><td>${r.detail} 张</td><td>${r.mode==='数量台账'&&r.count!==r.detail?(r.count>r.detail?'床号待补齐 '+(r.count-r.detail)+' 张':'明细多于台账 '+(r.detail-r.count)+' 张'):(r.mode==='数量台账'?'与台账一致':'按床号统计')}</td><td>${r.mode}</td><td><button class="quiet small" data-bed-maintain="${r.mode==='数量台账'?'allocations':'beds'}" data-department="${esc(r.department)}" data-ward="${esc(r.ward)}">${r.mode==='数量台账'?'查看数量台账':'查看床号明细'}</button></td></tr>`).join('')}</tbody></table></div>${state.bed_summary.length?'':'<p>暂无床位分配 · 0 张</p>'}`;}
 function bedSummary(){go('beds/summary');}
-window.addEventListener('hashchange',()=>{bedContext=pendingBedContext;pendingBedContext=null;listPage=1;query='';filter='';statusFilter='';gradeFilter='';sortKey='';selected.clear();render();if(!document.querySelector('dialog[open]'))$('#main-content').focus({preventScroll:true});});
+window.addEventListener('hashchange',()=>{
+ bedContext=pendingBedContext;pendingBedContext=null;listPage=1;query='';filter=departmentWorkspace.relatedPage()?.filterDepartment||'';
+ statusFilter='';gradeFilter='';sortKey='';selected.clear();render();departmentWorkspace.afterNavigation();
+});
 $('#asof').value=today();$('#asof').addEventListener('change',()=>refresh().catch(e=>toast(e.message)));$('#today').onclick=()=>{$('#asof').value=today();refresh().catch(e=>toast(e.message));};
 let backdropPress=null;
 const outsideDialog=(dialog,event)=>{const r=dialog.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;};
@@ -993,8 +1135,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(b.dataset.departmentTab){selectDepartmentTab(b.dataset.departmentTab);}
  else if(b.dataset.departmentJump){selectDepartmentTab('beds');}
  else if(b.dataset.memberScope){departmentScope=b.dataset.memberScope;$('#department-personnel').innerHTML=departmentMemberHTML($('#detail').dataset.id);for(const button of $$('[data-member-scope]'))button.classList.toggle('active',button.dataset.memberScope===departmentScope);}
- else if(b.dataset.returnDepartment){bedContext=null;filter='';departmentWorkspace.openDepartment(b.dataset.returnDepartment);}
- else if(b.dataset.bedMaintain){const returnDepartment=page==='departments'||($('#detail').open&&$('#detail').dataset.entity==='departments')?(b.dataset.returnScope||b.dataset.department):'';bedTab=b.dataset.bedMaintain;pendingBedContext={department:b.dataset.department,ward:b.dataset.ward,returnDepartment};$('#detail').close();if(location.hash==='#beds/'+bedTab){bedContext=pendingBedContext;pendingBedContext=null;listPage=1;query='';filter='';selected.clear();render();}else go('beds/'+bedTab);}
+ else if(b.dataset.returnDepartment){await departmentWorkspace.returnToDepartment(b.dataset.returnDepartment);}
+ else if(b.dataset.workspaceRelated){departmentWorkspace.openRelated(b);}
+ else if(b.dataset.bedMaintain){
+  const {department,ward}=b.dataset;
+  const returnDepartment=page==='departments'||($('#detail').open&&$('#detail').dataset.entity==='departments')?(b.dataset.returnScope||department):'';
+  bedTab=b.dataset.bedMaintain;
+  const route='beds/'+bedTab;
+  if(b.closest('#workspace-pane'))departmentWorkspace.rememberRelatedPage(route,`[data-bed-maintain][data-ward="${CSS.escape(ward)}"][data-department="${CSS.escape(department)}"]`);
+  pendingBedContext={department,ward,returnDepartment};$('#detail').close();
+  if(location.hash==='#'+route){bedContext=pendingBedContext;pendingBedContext=null;listPage=1;query='';filter='';selected.clear();render();}else go(route);
+ }
  else if(b.dataset.close){requestDialogDismiss($('#'+b.dataset.close));}
  else if(b.dataset.return){await openEditor('activities',b.dataset.return,{returned:today(),_effective:today()});$('#edit-title').textContent='登记返回／提前结束';$('[name="_reason"]').value='登记实际返回';}
  else if(b.dataset.new){const preset={};if(bedContext&&['beds','allocations'].includes(b.dataset.new))Object.assign(preset,bedContext);if(b.dataset.person)preset.person=b.dataset.person;if(b.dataset.department)preset.department=b.dataset.department;if(b.dataset.new==='settings')preset.name='全院核定床位';await openEditor(b.dataset.new,null,preset);}
