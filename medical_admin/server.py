@@ -20,7 +20,7 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 from .db import Store, ValidationError, Conflict
 from .attachments import Attachments, response_type
-from .office import Office
+from .office import Office, brief_docx
 from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
@@ -266,7 +266,8 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/office/work-items':
                     return self.send(200,Office(store).work_items())
                 if path=='/api/office/work-items/summary':
-                    summary=Office(store).work_item_summary(q.get('start'),q.get('end'),owner=q.get('owner'))
+                    summary=Office(store).work_item_summary(q.get('start'),q.get('end'),owner=q.get('owner'),
+                                                            person=q.get('person'),department=q.get('department'),tag=q.get('tag'))
                     return self.send(200,summary)
                 if path=='/api/office':return self.send(200,Office(store).read())
                 if path=='/api/state':return self.send(200,store.view(at))
@@ -384,6 +385,11 @@ class Handler(BaseHTTPRequestHandler):
                     if body != {}:
                         raise ValidationError('活动请求体须为空对象')
                     return self.send(200, self.acknowledge_activity())
+                if path=='/api/office/brief.docx':
+                    if not isinstance(body,dict):raise ValidationError('导出参数无效')
+                    return self.send(200,brief_docx(body.get('text')),
+                                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                     '医务工作简报.docx')
                 if path in ('/api/report','/api/export'):
                     if not isinstance(body,dict):
                         raise ValidationError('导出参数无效')

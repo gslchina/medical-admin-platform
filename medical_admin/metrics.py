@@ -172,12 +172,14 @@ def office_work_item_metrics(items, creation_dates, *, today, start, end, local_
 
     unique_items = {}
     for item in items:
-        unique_items.setdefault(item['id'], item)
+        if item.get('kind') != 'memos':
+            unique_items.setdefault(item['id'], item)
 
     week_start = today - timedelta(days=today.weekday())
     pending, due_this_week, overdue, completed_this_month = [], [], [], []
     started, completed, eligible, on_time, collections = [], [], [], [], []
     missing_creation_count = 0
+    progress = {}
 
     for item_id, item in unique_items.items():
         if owner is not None and (item.get('owner') or '') != owner:
@@ -188,6 +190,11 @@ def office_work_item_metrics(items, creation_dates, *, today, start, end, local_
             missing_creation_count += 1
         elif start <= creation_date <= end:
             started.append(item_id)
+
+        for index, note in enumerate(item.get('notes') or []):
+            day = _office_local_date(note.get('at'), local_time)
+            if day is not None and start <= day <= end:
+                progress.setdefault(item_id, []).append(index)
 
         due_date = _office_due_date(item.get('date'))
         raw_targets = item.get('targets')
@@ -222,6 +229,7 @@ def office_work_item_metrics(items, creation_dates, *, today, start, end, local_
     response_rate = None
     if collections:
         response_rate = sum(row['received'] / row['expected'] for row in collections) / len(collections)
+    base_ids = set(started) | set(completed) | {row['id'] for row in collections}
     return {
         'kpis': {
             'pending': selection(pending),
@@ -239,6 +247,8 @@ def office_work_item_metrics(items, creation_dates, *, today, start, end, local_
             },
             'response_rate': {'rate': response_rate, 'collections': collections},
         },
-        'detail_ids': sorted(set(started) | set(completed) | {row['id'] for row in collections}),
+        'detail_ids': sorted(base_ids | set(progress)),
+        'progress_only_ids': sorted(set(progress) - base_ids),
+        'period_notes': progress,
         'missing_creation_count': missing_creation_count,
     }

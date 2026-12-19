@@ -1,6 +1,7 @@
 """Local attachment bytes and metadata share the complete SQLite backup."""
 import base64
 import hashlib
+import json
 import re
 import uuid
 from datetime import date,datetime
@@ -84,15 +85,29 @@ class Attachments:
    items={r['id']:r for r in office.rows(c)}
    now=self.store.timestamp()
    if action=='file-delete':
-    file_id=body.get('file_id');row=c.execute('SELECT id FROM office_files WHERE id=?',(file_id,)).fetchone() if self.exists(c) else None
+    file_id=body.get('file_id');row=c.execute('SELECT item FROM office_files WHERE id=?',(file_id,)).fetchone() if self.exists(c) else None
     if not row:raise ValidationError('附件不存在或已删除')
     c.execute('DELETE FROM office_files WHERE id=?',(file_id,))
+    item=items.get(row['item'],{})
+    for note in item.get('notes',[]):
+     if file_id in note.get('file_ids',[]):
+      note['file_ids'].remove(file_id)
+      if not note['file_ids']:note.pop('file_ids')
+      c.execute('UPDATE office_items SET payload=? WHERE id=?',(json.dumps(item,ensure_ascii=False),item['id']))
    else:
     try:content=base64.b64decode(body.get('file',''),validate=True)
     except (ValueError,TypeError):raise ValidationError('附件内容无效')
     name=body.get('name','');ext=PurePosixPath(name).suffix.lower() if isinstance(name,str) else ''
     meta=dict(id=str(uuid.uuid4()),item=body.get('id'),department='',name=name,note=body.get('note',''),reported=body.get('reported',date.today().isoformat()),uploaded=now,mime=TYPES.get(ext,''),size=len(content),sha256=hashlib.sha256(content).hexdigest())
     self.validate(meta,content,items);self.create(c)
+    if 'note_index' in body:
+     # Notes are append-only. Resolve the index in the same revision and transaction as the file.
+     item=items[meta['item']]
+     index=body['note_index']
+     if type(index) is not int or not 0<=index<len(item.get('notes',[])):
+      raise ValidationError('请重新选择本事项中的记录')
+     item['notes'][index].setdefault('file_ids',[]).append(meta['id'])
+     c.execute('UPDATE office_items SET payload=? WHERE id=?',(json.dumps(item,ensure_ascii=False),item['id']))
     c.execute('INSERT INTO office_files VALUES(?,?,?,?,?,?,?,?,?,?,?)',tuple(meta[k] for k in FIELDS.split(','))+(content,))
    c.execute('INSERT INTO audit(created,action,detail) VALUES(?,?,?)',(now,'办公附件',body['action']))
    return office.view(c,office.rows(c))

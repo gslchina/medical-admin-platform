@@ -1,4 +1,14 @@
 /* Office uses the shared medical-blue tokens and controls. */
+.office-backup + [data-office="new"] { align-self: flex-start; }
+.office-backup {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.office-backup small {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
 #office-workspace {
   display: flex;
   flex-direction: column;
@@ -246,7 +256,7 @@
 .office-task-detail > summary {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 7rem) 11ch 4.5em 4ch;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 7rem) 8rem 4.5em 4ch;
   align-items: center;
   justify-items: end;
   gap: var(--space-2) var(--space-3);
@@ -360,7 +370,59 @@
   padding: var(--space-3) var(--space-5) var(--space-4);
 }
 
-.office-task-body > .row-actions { flex-wrap: wrap; }
+.office-task-detail > .row-actions {
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-5) 0;
+}
+
+.office-dates small {
+  display: block;
+  white-space: nowrap;
+  margin-block-start: var(--space-1);
+  font-size: var(--font-size-caption);
+  color: var(--color-primary);
+  font-variant-numeric: var(--numeric-variant);
+}
+
+.office-task-meta b, .office-timeline strong { color: var(--color-primary); }
+.office-origin summary, .office-team summary, .office-report-notes summary {
+  color: var(--color-primary);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.office-team fieldset {
+  min-width: 0;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.office-team fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  max-height: 14rem;
+  gap: var(--space-2);
+  overflow-y: auto;
+}
+
+.office-team label, .office-tick, .office-report-notes label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.office-team input[type="checkbox"], .office-tick input[type="checkbox"] {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
 
 .office-content {
   margin: 0;
@@ -388,7 +450,16 @@
 .office-checklist li label { flex: 1; min-width: 0; min-height: var(--control-height); overflow-wrap: anywhere; cursor: pointer; }
 .office-checklist input[type="checkbox"] { flex: none; width: var(--space-4); height: var(--space-4); min-height: 0; margin: 0; accent-color: var(--color-primary); }
 .office-checklist input:checked + span { text-decoration: line-through; color: var(--color-text-secondary); }
-.office-checklist form { flex-wrap: wrap; }
+.office-checklist form, .office-checklist li { flex-wrap: wrap; }
+.office-checklist li small { max-width: 100%; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.office-assignment:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--control-gap);
+}
+.office-assignment select { min-width: 0; max-width: 100%; }
 .office-checklist input[type="text"] { flex: 1 1 12rem; min-width: 0; }
 .office-checklist [role="status"]:empty { display: none; }
 
@@ -424,7 +495,8 @@
   gap: var(--control-gap);
 }
 
-.office-note-form label { flex: 1 1 12rem; }
+.office-note-form > .field { flex-basis: 100%; min-width: 0; }
+.office-note-form .toolbar { gap: var(--control-gap); padding: 0; border: 0; }
 .office-note-form textarea { width: 100%; }
 
 .office-empty {
@@ -432,6 +504,17 @@
   padding: var(--space-5);
   color: var(--color-text-secondary);
 }
+
+.office-missed {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-bg-subtle);
+  border-radius: var(--radius-sm);
+}
+.office-missed h4 { margin: 0; }
+.office-missed button { white-space: normal; text-align: start; overflow-wrap: anywhere; }
 
 .office-month-head,
 .office-agenda-head {
@@ -705,6 +788,25 @@
   cursor: pointer;
 }
 .office-report-row:hover { background: var(--color-bg-subtle); }
+.office-report-notes {
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--font-size-caption);
+}
+.office-report-notes label { margin-block-start: var(--space-2); align-items: start; }
+.office-report-notes input { flex: none; }
+.office-report-tip {
+  margin: var(--space-3) var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}
+.office-brief-tools { padding-inline: var(--space-5); gap: var(--space-2); }
+#brief-editor {
+  width: 100%;
+  min-width: 0;
+  margin-block-start: var(--space-3);
+  line-height: var(--line-height-body);
+  resize: vertical;
+}
 .office-report-row strong, .office-report-row small { display: block; overflow-wrap: anywhere; }
 .office-report-row strong { font-weight: var(--font-weight-semibold); }
 .office-report-row small { margin-block-start: var(--space-1); color: var(--color-text-secondary); font-size: var(--font-size-caption); }
@@ -838,6 +940,7 @@
 
 .office-inline-upload input,
 .office-file-metadata input,
+.office-file-metadata select,
 .office-upload-meta input {
   width: 100%;
   min-width: 0;
@@ -949,7 +1052,7 @@
   #office-workspace .office-card-head { flex-wrap: wrap; }
 
   .office-task-detail > summary {
-    grid-template-columns: minmax(0, 1fr) 11ch;
+    grid-template-columns: minmax(0, 1fr) 8rem;
     gap: var(--space-1) var(--space-2);
     padding-inline: var(--space-5) var(--space-3);
   }
