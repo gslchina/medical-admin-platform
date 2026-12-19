@@ -38,6 +38,7 @@ def add_months(value, months):
 class Store:
     def __init__(self, path, *, clock=None, offset=None):
         self._clock = clock
+        self._checked_backups = {}
         self._offset = offset
         self.rotate_building_migration_confirmation()
         self.path = Path(path)
@@ -194,7 +195,7 @@ class Store:
         except ValueError:
             return False
 
-    def validate_state(self, state, at, schema_version='4'):
+    def validate_state(self, state, at, schema_version='4', *, preserve_inactive=False):
         for entity, key in [('buildings','name'),('departments','name'),('people','employee_no'),('wards','name'),('beds','number')]:
             seen = set()
             for row in state[entity].values():
@@ -218,7 +219,7 @@ class Store:
             if building:
                 if not self.valid_ward_floor(ward['floor'], building['floors']):
                     raise ValidationError('病区楼层超出所选楼幢范围')
-                if ward['status']=='启用' and building['status']!='启用':
+                if not preserve_inactive and ward['status']=='启用' and building['status']!='启用':
                     raise ValidationError('楼幢仍有关联的启用病区，不能停用')
         allocation_keys = set()
         for row in state['allocations'].values():
@@ -241,7 +242,9 @@ class Store:
                         active_link = row.get('status') not in ('取消','停用','离职','退休')
                         if entity == 'rotations' and row['end'] < at:
                             active_link = False
-                        if active_link and target.get('status') == '停用':
+                        if entity == 'activities' and field['key'] == 'host_department' and row.get('returned') and row['returned'] <= at:
+                            active_link = False
+                        if active_link and not preserve_inactive and target.get('status') == '停用':
                             raise ValidationError(f'{at}：{field["label"]}已停用，请先处理关联记录')
         for department in state['departments'].values():
             parent_id = department.get('parent', '')
@@ -397,6 +400,35 @@ class Store:
             people.append(p)
         return people
 
+    @staticmethod
+    def contact_directory(data):
+        """Derive phone availability at the view date without editing the stored setting."""
+        people = {row['id']: row for row in data['people']}
+        linked = {row['person'] for row in data['contacts'] if row.get('person')}
+        rows = list(data['contacts'])
+        rows.extend(dict(id=p['id'], person=p['id'], kind='个人', status='启用', _person=True)
+                    for p in people.values() if p['id'] not in linked and (p['phone'] or p['short_phone']))
+        result = []
+        for entry in rows:
+            row = dict(entry)
+            person = people.get(row.get('person'))
+            if person:
+                row.update(name=person['name'], phone=person['phone'], short_phone=person['short_phone'],
+                           department=person['current_department'])
+            reason = ''
+            if row['status'] != '启用':
+                reason = '联系人已停用'
+            elif row.get('person') and not person:
+                reason = '未找到关联人员'
+            elif person and not is_employed(person):
+                reason = '人员已'+person['status']
+            elif not (row.get('phone') or row.get('short_phone') or row.get('extra')):
+                reason = '未登记号码'
+            row.update(configured_status=row['status'], status='停用' if reason else '启用',
+                       unavailable_reason=reason)
+            result.append(row)
+        return result
+
     def view(self, at):
         with self.connect() as c:
             c.execute('BEGIN')
@@ -456,7 +488,8 @@ class Store:
                      pending=staff['pending']['count'], off_duty=staff['off_duty']['count'],
                      returning=plans['returning']['count'], overdue=plans['overdue']['count'])
         return dict(data=data, revision=rev, earliest=earliest, date=at,
-                    bed_summary=allocations, stats=stats, medical_metrics=projection)
+                    bed_summary=allocations, stats=stats, medical_metrics=projection,
+                    contact_directory=self.contact_directory(data))
     @staticmethod
     def activity_status(activity, at):
         if activity['status']=='取消': return '已取消'
@@ -517,14 +550,92 @@ class Store:
                         buildings_by_date[effective] = self.snapshot(c, effective)['buildings']
                     row['payload'] = self._display_ward(row['payload'], buildings_by_date[effective])
             return history
+    def check_backup(self, path, *, for_restore=False):
+        """Archive existing inactive links intact. Replacing live records still requires active links."""
+        from itertools import groupby
+        from .migrations import office_workflow_summary, read_migration_metadata, read_sequences
+        if path.is_symlink() or not path.is_file() or not path.stat().st_size:
+            raise ValidationError('备份文件为空或无效')
+        with sqlite3.connect(path.resolve().as_uri()+'?mode=ro&immutable=1', uri=True,
+                             factory=ClosingConnection) as check:
+            if check.execute('PRAGMA integrity_check').fetchone() != ('ok',):
+                raise ValidationError('备份文件损坏')
+            if check.execute("SELECT 1 FROM sqlite_master WHERE type IN ('trigger','view')").fetchone():
+                raise ValidationError('备份包含不支持的对象')
+            tables = {r[0] for r in check.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if not {'meta','versions','audit'}.issubset(tables):
+                raise ValidationError('备份不完整')
+            schema = check.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
+            if schema not in (('1',),('2',),('3',),('4',),('5',)):
+                raise ValidationError('备份版本不支持')
+            check.execute('SELECT seq,entity,id,effective,payload,created,reason,batch FROM versions LIMIT 0')
+            check.execute('SELECT seq,created,action,detail FROM audit LIMIT 0')
+            check.row_factory = sqlite3.Row
+            read_migration_metadata(check)
+            read_sequences(check)
+            # Replay the last version of each record on each effective date in one pass.
+            state = {entity: {} for entity in SCHEMAS}
+            versions = check.execute('SELECT entity,id,effective,seq,payload FROM versions ORDER BY effective,seq')
+            try:
+                for at, rows in groupby(versions, key=lambda row: row['effective']):
+                    if iso(at) != at:
+                        raise ValidationError('备份的生效日期无效')
+                    for entity, identifier, _, seq, payload in rows:
+                        record = json.loads(payload)
+                        if entity not in state or not isinstance(record, dict) or not identifier:
+                            raise ValidationError('备份的历史记录不完整')
+                        state[entity][identifier] = dict(record, id=identifier, effective=at, seq=seq)
+                    self.validate_state(state, at, schema[0], preserve_inactive=not for_restore)
+                office_workflow_summary(check, restore_store=self)
+            except ValidationError:
+                raise
+            except (KeyError, TypeError, ValueError, OverflowError, AttributeError) as error:
+                raise ValidationError('备份的历史或办公记录格式无效') from error
+            finally:
+                # A partially consumed cursor can keep the temporary file locked on Windows.
+                versions.close()
+
+    def valid_backup(self, path, *, replacing=False):
+        # Recheck after replacement or modification, not on every save of the same day.
+        try:
+            stat = path.lstat()
+            key = (stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+            if self._checked_backups.get(path) != key:
+                self.check_backup(path)
+                self._checked_backups[path] = key
+            return True
+        except (OSError, sqlite3.DatabaseError, ValidationError) as error:
+            self._checked_backups.pop(path, None)
+            # An inaccessible file may still be today's only good snapshot.
+            if replacing and not isinstance(error, (FileNotFoundError, ValidationError)):
+                if isinstance(error, OSError) or getattr(error, 'sqlite_errorcode', 0) & 255 not in (
+                        sqlite3.SQLITE_ERROR, sqlite3.SQLITE_NOTADB, sqlite3.SQLITE_CORRUPT):
+                    raise
+            return False
+
     def backup(self, folder, name=None):
         folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
         target=folder/(name or ('manual-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite3'))
-        with self.connect() as source, sqlite3.connect(target, factory=ClosingConnection) as dest:
-            source.backup(dest)
+        temporary=folder/('.backup-'+uuid.uuid4().hex+'.part')
+        with temporary.open('xb'):
+            pass
+        try:
+            with self.connect() as source, sqlite3.connect(temporary, factory=ClosingConnection) as dest:
+                source.backup(dest)
+            self.check_backup(temporary)
+            temporary.replace(target)
+        finally:
+            temporary.unlink(missing_ok=True)
         return target
+
     def daily_backup(self, folder):
         folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
-        name='daily-'+date.today().isoformat()+'.sqlite3'
-        if not (folder/name).exists(): self.backup(folder,name)
-        for old in sorted(folder.glob('daily-*.sqlite3'))[:-30]: old.unlink()
+        target=folder/('daily-'+date.today().isoformat()+'.sqlite3')
+        if not self.valid_backup(target, replacing=True):
+            self.backup(folder,target.name)
+        daily=sorted(folder.glob('daily-????-??-??.sqlite3'),reverse=True)
+        if len(daily)>30:
+            valid=[p for p in daily if self.valid_backup(p)]
+            for old in valid[30:]:
+                old.unlink()
+                self._checked_backups.pop(old,None)

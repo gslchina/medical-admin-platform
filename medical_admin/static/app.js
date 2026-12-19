@@ -28,7 +28,7 @@ const departmentWorkspace=(()=>{
  const cockpitGradeTotal=d=>registeredGradeCount(gradeCounts(departmentMembers(d.id,'all')));
  let expandedDirectory=null;
  const department=()=>enabledDepartments().find(d=>d.id===selectedDepartment);
- const activeContacts=()=>resolvedContacts().filter(c=>c.status==='启用'&&(c.phone||c.short_phone||c.extra)&&(!c.person||isEmployed(find('people',c.person))));
+ const activeContacts=()=>resolvedContacts().filter(c=>c.status==='启用');
  const sortContacts=rows=>rows.sort((a,b)=>Number(Boolean(a.department))-Number(Boolean(b.department))||[a.group||viewName('departments',a.department),a.name].join(' ').localeCompare([b.group||viewName('departments',b.department),b.name].join(' '),'zh-CN'));
  function directoryItem(d,child=false){
    return `<button type="button" data-workspace-department="${esc(d.id)}" class="workspace-directory-item ${child?'is-child ':''}${d.id===selectedDepartment?'active':''}" aria-pressed="${d.id===selectedDepartment}"><span><strong>${esc(d.name)}</strong><small>${d.people_count} 人 · ${d.bed_count} 张床${d.child_department_count?' · <span class="workspace-directory-scope">含下级</span>':''}</small></span></button>`;
@@ -679,7 +679,7 @@ function render(){
 function renderDashboard(){departmentWorkspace.render();}
 
 const columns={buildings:[['楼幢','name'],['别称','aliases'],['楼层数','floors'],['状态','status']],departments:[['科室','name'],['类别','category'],['负责人','director'],['位置','locations'],['人数','people_count'],['开放床位','bed_count'],['状态','status']],people:[['工号','employee_no'],['姓名','name'],['类别','category'],['当前科室','current_department'],['职称','title'],['职务','position'],['状态／安排','status']],activities:[['人员','person'],['类型','kind'],['事项及去向','destination'],['开始','start'],['预计结束','end'],['实际返回','returned'],['脱岗','off_duty'],['当前状态','current_status']],allocations:[['病区','ward'],['科室','department'],['开放床位','count']],wards:[['病区','name'],['别称','aliases'],['楼幢','building'],['楼层','floor'],['统计依据','count_mode'],['状态','status']],beds:[['床号','number'],['楼幢','building'],['楼层','floor'],['病区','ward'],['房间','room'],['科室','department']],rotations:[['人员','person'],['轮转科室','department'],['开始','start'],['结束','end'],['状态','status']],contacts:[['名称','name'],['联系人','contact_name'],['类型','kind'],['科室／部门','department'],['电话','phone'],['短号','short_phone'],['状态','status']]};
-function resolvedContacts(view=state){const data=view.data,people=data.people||[],contacts=data.contacts||[],linked=new Set(contacts.filter(c=>c.person).map(c=>c.person));return [...contacts.map(c=>{const p=people.find(p=>p.id===c.person);return p?{...c,name:p.name,phone:p.phone,short_phone:p.short_phone,department:p.current_department}:c;}),...people.filter(p=>!linked.has(p.id)&&(p.phone||p.short_phone)).map(p=>({id:p.id,name:p.name,kind:'个人',person:p.id,department:p.current_department,phone:p.phone,short_phone:p.short_phone,status:isEmployed(p)?'启用':'停用',_person:true}))];}
+function resolvedContacts(view=state){return view.contact_directory;}
 function viewName(k,id,view=state){if(id===UNASSIGNED)return '未定科';const r=(view.data[k]||[]).find(r=>r.id===id);return r?.name||r?.number||'';}
 function departmentChain(id,view=state){const chain=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const row=(view.data.departments||[]).find(d=>d.id===id);if(!row)break;chain.unshift(row);id=row.parent;}return chain;}
 function departmentPath(id,view=state){return departmentChain(id,view).map(d=>d.name).join(' / ');}

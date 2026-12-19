@@ -468,10 +468,15 @@ class Office:
    response=self.view(c,rows)
    if action=='work-save':response['item_id']=created_id
    return response
+ def validate_restore_items(self,connection,items):
+  departments=self.store.snapshot(connection,date.today().isoformat(),entities=('departments',))['departments']
+  rows=[self.normalize(row,departments) for row in items]
+  self.validate(rows)
+  return rows
+
  def restore_into(self,source,dest):
-  departments=self.store.snapshot(dest,date.today().isoformat())['departments']
   original=self.rows(source)
-  rows=[self.normalize(row,departments) for row in original];self.validate(rows)
+  rows=self.validate_restore_items(dest,original)
   if office_workflow_version(source):
    # Validate with the existing rules and restore the original stored payloads.
    office_workflow_summary(source)

@@ -18,11 +18,11 @@ from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
-from .db import Store, ValidationError, Conflict, ClosingConnection
+from .db import Store, ValidationError, Conflict
 from .attachments import Attachments, response_type
 from .office import Office
 from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
-from .schema import is_employed, SCHEMAS
+from .schema import SCHEMAS
 from .excel import workbook, preview, report
 from .auth import Auth, LoginRequired, RateLimited, COOKIE, IDLE_SECONDS, MAX_SESSION_SECONDS
 
@@ -271,14 +271,21 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/office':return self.send(200,Office(store).read())
                 if path=='/api/state':return self.send(200,store.view(at))
                 if path=='/api/history':return self.send(200,store.history(q.get('entity'),q.get('id')))
-                if path=='/api/backups':return self.send(200,[dict(name=p.name,size=p.stat().st_size) for p in sorted(self.server.backups.glob('*.sqlite3'),reverse=True)])
+                if path=='/api/backups':
+                    rows=[]
+                    for p in sorted(self.server.backups.glob('*.sqlite3'),reverse=True):
+                        if p.is_file() and not p.is_symlink():
+                            rows.append(dict(name=p.name,size=p.stat().st_size,valid=store.valid_backup(p)))
+                    return self.send(200,rows)
                 if path in ('/api/report','/api/export'):
                     ids=q['ids'].split(',') if 'ids' in q else None
                     return self.send_excel(path,q,ids)
                 if path=='/api/backup/download':
                     name=q['name']
                     if Path(name).name!=name or not name.endswith('.sqlite3'):raise ValidationError('备份名称无效')
-                    return self.send(200,(self.server.backups/name).read_bytes(),'application/octet-stream',name)
+                    file=self.server.backups/name
+                    if not store.valid_backup(file):raise ValidationError('备份未通过校验，请重新备份')
+                    return self.send(200,file.read_bytes(),'application/octet-stream',name)
                 files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/office.js':'office.js','/office.css':'office.css','/app.js':'app.js', '/contacts.js': 'contacts.js', '/contacts.css': 'contacts.css', '/styleguide.html': 'styleguide.html', '/styleguide.js': 'styleguide.js', '/styleguide.css': 'styleguide.css','/search.js':'search.js','/pinyin-pro.js':'pinyin-pro.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css','/images/login-hero.png':'images/login-hero.png','/personnel-portraits.png':'personnel-portraits.png'}
                 if path in files:
                     name=files[path];mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8','png':'image/png'}[name.rsplit('.',1)[1]]
@@ -300,10 +307,7 @@ class Handler(BaseHTTPRequestHandler):
             rows=view['data'][entity]
             template=options.get('template')=='1'
             if entity=='contacts' and not template:
-                people={p['id']:p for p in view['data']['people']}
-                linked={c['person'] for c in rows if c['person']}
-                rows=[dict(c,name=people[c['person']]['name'],department=people[c['person']]['current_department'],phone=people[c['person']]['phone'],short_phone=people[c['person']]['short_phone']) if c['person'] else c for c in rows]
-                rows += [dict(id=p['id'],name=p['name'],kind='个人',person=p['id'],department=p['current_department'],phone=p['phone'],short_phone=p['short_phone'],status='启用' if is_employed(p) else '停用') for p in people.values() if p['id'] not in linked and (p['phone'] or p['short_phone'])]
+                rows=view['contact_directory']
             if ids is not None:
                 selected=set(ids)
                 rows=[row for row in rows if row['id'] in selected]
@@ -313,19 +317,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def restore_database(self,temp):
         store=self.server.store
-        with sqlite3.connect(temp.resolve().as_uri()+'?mode=ro',uri=True,factory=ClosingConnection) as check:
-            if check.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise ValidationError('备份文件损坏')
-            if check.execute("SELECT value FROM meta WHERE key='schema'").fetchone() not in (('1',),('2',),('3',),('4',),('5',)):raise ValidationError('备份版本不支持')
-            expected={'meta','versions','audit'}
-            tables={r[0] for r in check.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            if not expected.issubset(tables):raise ValidationError('备份不完整')
-            # Do not restore executable SQLite triggers or views.
-            if check.execute("SELECT 1 FROM sqlite_master WHERE type IN ('trigger','view')").fetchone():raise ValidationError('备份包含不支持的对象')
+        store.check_backup(temp, for_restore=True)
         candidate=Store(temp)
         with candidate.connect() as c:
             physical_version=candidate.schema_version(c)
-            for at, in c.execute('SELECT DISTINCT effective FROM versions'):
-                candidate.validate_state(candidate.snapshot(c,at),at,physical_version)
         saved=store.backup(self.server.backups)
         # Copy only known data into our own schema, never arbitrary SQLite schema.
         with candidate.connect() as source,store.connect() as dest:

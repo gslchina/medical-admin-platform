@@ -14,6 +14,9 @@ def building_key(ward):
 
 def workbook(entity, rows, state, at, template=False):
     fields=SCHEMAS[entity]['fields']
+    if entity=='contacts' and not template:
+        fields=[dict(f,key='configured_status',label='联系人原设置') if f['key']=='status' else f for f in fields]
+        fields+=[dict(key='status',label='查看日状态',kind='text'),dict(key='unavailable_reason',label='不可用原因',kind='text')]
     wb=Workbook(); ws=wb.active; ws.title=SCHEMAS[entity]['label']
     ws.append([f['label'] for f in fields])
     for row in ([] if template else rows):
@@ -42,6 +45,9 @@ def workbook(entity, rows, state, at, template=False):
     guide=wb.create_sheet('填写说明')
     guide.append(['数据日期',at]); guide.append(['说明','一行一条记录；工号、床号、电话号码请按文本填写。空白默认不覆盖已有值。'])
     for f in fields:
+        if entity=='contacts' and not template and f['key'] in ('status','unavailable_reason'):
+            guide.append([f['label'],'按查看日计算，导入时忽略'])
+            continue
         tip='必填' if f['required'] else '选填'
         if f['kind']=='ref':tip+='；填写工号' if f['options']=='people' else '；填写正式名称'
         if entity=='people' and f['key']=='department':tip+='；未定科人员明确填写“未定科”，其余科室须先建立'
@@ -165,7 +171,9 @@ def preview(store, entity, raw, at, sheet=None):
         if entity=='people':
             by_label['定科／所属科室']=next(f for f in fields if f['key']=='department')
             by_label['具体职称']=next(f for f in fields if f['key']=='title')
-        if entity=='contacts':by_label['联系人／电话名称']=next(f for f in fields if f['key']=='name')
+        if entity=='contacts':
+            by_label['联系人／电话名称']=by_label['电话名称／个人姓名']
+            by_label['联系人原设置']=by_label['状态']
         columns=[by_label.get(str(h).strip()) for h in heads]
         known=[f['key'] for f in columns if f]
         if len(set(known))!=len(known):raise ValidationError('存在重复表头，请每个字段只保留一列')

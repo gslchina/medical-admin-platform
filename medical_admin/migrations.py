@@ -179,8 +179,8 @@ def migrate_office(store, revision, *, folder=None, preview=False):
     return dict(version=OFFICE_VERSION, revision=revision)
 
 
-def office_workflow_summary(connection):
-    """Validate identities and attachment bytes without applying current form rules."""
+def office_workflow_summary(connection, *, restore_store=None):
+    """Check stored identities and bytes. Only complete copies need full restore validation."""
     items = {}
     if table_exists(connection, 'office_items'):
         for identifier, payload in connection.execute('SELECT id,payload FROM office_items'):
@@ -193,10 +193,18 @@ def office_workflow_summary(connection):
                 raise ValidationError('办公事项编号与存储记录不一致')
             items[identifier] = item
 
-    file_ids = set()
+    fields = 'id,item,department,size,sha256'
+    if restore_store is not None:
+        from .attachments import Attachments, FIELDS
+        from .office import Office
+        Office(restore_store).validate_restore_items(connection, items.values())
+        files = Attachments(restore_store)
+        fields = FIELDS
+    file_ids = {}
     if table_exists(connection, 'office_files'):
-        for file_id, item_id, department, size, digest, content in connection.execute(
-                'SELECT id,item,department,size,sha256,content FROM office_files'):
+        for entry in connection.execute('SELECT ' + fields + ',content FROM office_files'):
+            file_id, item_id, department = entry[:3]
+            size, digest, content = entry[-3:]
             if not isinstance(file_id, str) or not file_id or file_id in file_ids:
                 raise ValidationError('办公附件编号与存储记录不一致')
             if not isinstance(item_id, str) or item_id not in items or not isinstance(department, str):
@@ -206,10 +214,24 @@ def office_workflow_summary(connection):
             if department and (item.get('kind') != 'collections'
                                or not isinstance(targets, list) or department not in targets):
                 raise ValidationError('办公附件的科室不在对应事项名单中')
-            if (not isinstance(content, bytes) or type(size) is not int or size != len(content)
-                    or sha256(content).hexdigest() != digest):
+            if restore_store is not None:
+                files.validate(dict(entry), content, items, restoring=True)
+            elif (not isinstance(content, bytes) or type(size) is not int or size != len(content)
+                  or sha256(content).hexdigest() != digest):
                 raise ValidationError('办公附件字节或摘要不一致')
-            file_ids.add(file_id)
+            file_ids[file_id] = item_id
+    linked = set()
+    for identifier, item in items.items():
+        notes = item.get('notes')
+        for note in notes if isinstance(notes, list) else ():
+            if not isinstance(note, dict) or 'file_ids' not in note:
+                continue
+            if not isinstance(note['file_ids'], list):
+                raise ValidationError('进展附件列表无效')
+            for key in note['file_ids']:
+                if not isinstance(key, str) or file_ids.get(key) != identifier or key in linked:
+                    raise ValidationError('进展附件缺失、重复或不属于本事项')
+                linked.add(key)
     return dict(checked=len(items), files=len(file_ids))
 
 
@@ -291,8 +313,8 @@ def _restore_work_item_dates(destination, workflow_version, entries):
         destination.executemany('INSERT INTO office_work_item_dates VALUES(?,?)', entries)
 
 
-def restore_migration_metadata(source, destination):
-    """Copy recognized marker and log rows to tables owned by this application."""
+def read_migration_metadata(source):
+    """Check markers and logs before either publishing or restoring a copy."""
     schema, version, _, workflow_version = database_identity(source)
     dates = _work_item_dates(source, workflow_version)
     expected = set()
@@ -307,6 +329,21 @@ def restore_migration_metadata(source, destination):
         records = source.execute('SELECT seq,kind,version,created,detail FROM migration_log ORDER BY seq').fetchall()
     if {(row['kind'], row['version']) for row in records} != expected or len(records) != len(expected):
         raise ValidationError('备份的数据版本与迁移记录不一致')
+    for row in records:
+        try:
+            created = datetime.fromisoformat(row['created'])
+            summary = json.loads(row['detail'])
+        except (TypeError, ValueError) as error:
+            raise ValidationError('备份的迁移记录格式无效') from error
+        if (created.utcoffset() is None or not isinstance(summary, dict)
+                or any(type(count) is not int or count < 0 for count in summary.values())):
+            raise ValidationError('备份的迁移记录格式无效')
+    return version, workflow_version, dates, records
+
+
+def restore_migration_metadata(source, destination):
+    """Copy recognized marker and log rows to tables owned by this application."""
+    version, workflow_version, dates, records = read_migration_metadata(source)
     _restore_work_item_dates(destination, workflow_version, dates)
     destination.execute('DELETE FROM meta WHERE key=?', (OFFICE_KEY,))
     if version is not None:
@@ -318,28 +355,26 @@ def restore_migration_metadata(source, destination):
 
     destination.execute(LOG_SQL)
     destination.execute('DELETE FROM migration_log')
-    for row in records:
-        try:
-            created = datetime.fromisoformat(row['created'])
-            summary = json.loads(row['detail'])
-        except (TypeError, ValueError) as error:
-            raise ValidationError('备份的迁移记录格式无效') from error
-        if (created.utcoffset() is None or not isinstance(summary, dict)
-                or any(type(count) is not int or count < 0 for count in summary.values())):
-            raise ValidationError('备份的迁移记录格式无效')
-        destination.execute('INSERT INTO migration_log VALUES(?,?,?,?,?)', tuple(row))
+    destination.executemany('INSERT INTO migration_log VALUES(?,?,?,?,?)', records)
 
 
-def restore_sequences(source, destination):
-    """Restore the counters that determine medical history and the revision."""
+def read_sequences(source):
+    positions = {}
     for table in ('versions', 'audit'):
         records = source.execute('SELECT seq FROM sqlite_sequence WHERE name=?', (table,)).fetchall()
         maximum = source.execute(f'SELECT COALESCE(MAX(seq),0) FROM {table}').fetchone()[0]
         high_water = records[0][0] if records else 0
-        if len(records) > 1 or type(high_water) is not int or high_water < maximum:
+        if len(records) > 1 or type(high_water) is not int or type(maximum) is not int or high_water < maximum:
             raise ValidationError('备份的历史序号无效')
+        positions[table] = high_water if records else None
+    return positions
+
+
+def restore_sequences(source, destination):
+    """Restore the counters that determine medical history and the revision."""
+    for table, high_water in read_sequences(source).items():
         destination.execute('DELETE FROM sqlite_sequence WHERE name=?', (table,))
-        if records:
+        if high_water is not None:
             destination.execute('INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)', (table, high_water))
 
 
