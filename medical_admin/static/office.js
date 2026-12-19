@@ -20,14 +20,14 @@ const OfficeUI=(()=>{
  const kinds={tasks:'督办',docs:'文稿',meetings:'会议',records:'数据记录',collab:'协同',collections:'材料催收'};
  const fileTypes='.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.zip,.7z,.rar';
  const fileLimit=10*1024*1024;
- const officePath='/api/office/work-items';
- let data={items:[],files:[],revision:0,kpis:{}},officeView={data:{departments:[],people:[]}};
+ const officePath='/api/office/work-items',contextPath='/api/office/context';
+ let data={items:[],files:[],revision:0,kpis:{}},officeContext={departments:[],owners:[]};
  let tab='home',term='',owner='',department='',status='active',kpi='',selectedDate='',calendarMonth='';
  let attachmentContext=null,focusReturn=null,busy=false,uploading=false,sequence=0;
  const expanded=new Set(),notes=new Map(),checklistDrafts=new Map(),inlineFiles=new Map();
  const all=()=>data.items;
  const findItem=id=>all().find(row=>row.id===id);
- const departments=()=>officeView.data.departments||[];
+ const departments=()=>officeContext.departments;
  const deptName=id=>departments().find(dep=>dep.id===id)?.name||'原科室';
  const options=(choices,value)=>choices.map(([id,label])=>`<option value="${esc(id)}" ${id===value?'selected':''}>${esc(label)}</option>`).join('');
  const isDone=row=>row.status==='已完成';
@@ -50,9 +50,9 @@ const OfficeUI=(()=>{
   $('#actions').innerHTML='<button data-office="backup">导出备份</button><button class="primary" data-office="new">+ 新建工作事项</button>';
   $('#content').innerHTML='<section class="panel"><div class="panel-body" role="status">正在读取办公事项…</div></section>';
   try{
-   const [next,view]=await Promise.all([api(officePath),api('/api/state?date='+today())]);
+   const [next,context]=await Promise.all([api(officePath),api(contextPath)]);
    if(version!==sequence||page!=='office')return;
-   data=next;officeView=view;layout();
+   data=next;officeContext=context;layout();
   }catch(error){
    if(version===sequence&&page==='office')$('#content').innerHTML=empty('读取办公事项失败',error.message,'<button data-office="reload">重试</button>');
   }
@@ -386,6 +386,8 @@ const OfficeUI=(()=>{
  async function post(body,path='/api/office',revision=data.revision){
   const result=await api(path,{...body,revision});
   data={...data,...result};
+  // An office-only write can advance an equally current medical snapshot.
+  if(state.revision===revision&&Number.isSafeInteger(result.revision))state.revision=result.revision;
   return result;
  }
  async function refresh(syncMedical=false){
@@ -415,20 +417,35 @@ const OfficeUI=(()=>{
   async function save(action,values,box=null){
    if(busy||uploading){if(box)box.checked=!values.done;return;}
    busy=true;report.textContent='';
-   try{
-    await controlled(controls(section),()=>post({action,id,...values}));
-    if(action==='checklist-add')checklistDrafts.delete(id);
-    if(workstationLocked||page!=='office'||tab!=='home')return;
+   const redraw=message=>{
     const returnFocus=section.isConnected;
     drawLedger();
+    const current=$('#office-list [data-office-item="'+CSS.escape(id)+'"] .office-checklist');
+    if(message){
+     if(current)current.querySelector('[role="status"]').textContent=message;
+     else toast(message);
+    }
     if(returnFocus){
-     const current=$('#office-list [data-office-item="'+CSS.escape(id)+'"] .office-checklist');
      const toggled=box&&current?.querySelector('[data-check-done="'+CSS.escape(values.sub_id)+'"]');
      (toggled||current?.querySelector('[name="text"]:enabled')||current?.querySelector('[data-check-done]')||$('#office-search'))?.focus();
     }
+   };
+   try{
+    await controlled(controls(section),()=>post({action,id,...values}));
+    if(action==='checklist-add')checklistDrafts.delete(id);
+    if(!workstationLocked&&page==='office'&&tab==='home')redraw();
    }catch(error){
     if(box)box.checked=!values.done;
-    if(!workstationLocked)report.textContent=error.message;
+    if(workstationLocked||page!=='office'||tab!=='home')return;
+    if(error.status===409){
+     try{
+      await refresh();
+     }catch(readError){
+      if(!workstationLocked)report.textContent=error.message+' '+readError.message;
+      return;
+     }
+     if(!workstationLocked&&page==='office'&&tab==='home')redraw('数据已变化，已读取最新记录，请核对后重试。');
+    }else report.textContent=error.message;
    }finally{busy=false;}
   }
   form.onsubmit=event=>{event.preventDefault();save('checklist-add',{text:field.value});};
@@ -488,7 +505,7 @@ const OfficeUI=(()=>{
   focusReturn=document.activeElement;
   const active=departments().filter(dep=>dep.status==='启用');
   const names=[...new Set([...all().map(item=>item.owner),
-   ...(officeView.data.people||[]).filter(person=>isEmployed(person)&&deptName(person.current_department||person.department)==='医务科').map(person=>person.name)
+   ...officeContext.owners
   ].filter(Boolean))];
   const selectedName=row?.dept||(row?.department?deptName(row.department):'');
   const statusField=row?`<label class="field"><span>状态</span><select name="status">${options(itemStatuses.map(value=>[value,value]),row.status)}</select></label>`:'';
@@ -591,7 +608,7 @@ const OfficeUI=(()=>{
   }
  }
  async function importDialog(){
-  try{data=await api('/api/office');officeView=await api('/api/state?date='+today());}catch(e){toast(e.message);return;}
+  try{data=await api('/api/office');officeContext=await api(contextPath);}catch(e){toast(e.message);return;}
   utility('迁入旧工作台记录','<div class="utility-body"><p>选择旧站“设置 → 导出备份”的 JSON 文件。相同编号、相同内容会跳过；内容冲突会拦截，保留当前记录。JSON只迁办公记录，附件请使用完整SQLite备份恢复。</p><label>JSON 备份文件<input id="office-import-file" type="file" accept=".json,application/json"></label><button id="office-import-preview">预览迁入</button><div id="office-import-result" role="status"></div></div>');
   const input=$('#office-import-file'),button=$('#office-import-preview'),output=$('#office-import-result');
   const summary=r=>`<p>来源：旧办公 JSON（v1）。新增 ${esc(r.added)} 项，跳过 ${esc(r.skipped)} 项，冲突 ${esc(r.conflicts)} 项，待匹配 ${esc(r.pending)} 项。JSON 不含附件。${r.imported_at?'迁入时间：'+esc(r.imported_at)+'。':''}</p>`;
@@ -787,7 +804,7 @@ const OfficeUI=(()=>{
  });});
  function clearSession(){
   ++sequence;data={items:[],files:[],revision:0,kpis:{}};
-  officeView={data:{departments:[],people:[]}};
+  officeContext={departments:[],owners:[]};
   attachmentContext=focusReturn=null;busy=uploading=false;
   term=owner=department=kpi=selectedDate=calendarMonth='';status='active';expanded.clear();notes.clear();checklistDrafts.clear();inlineFiles.clear();
  }

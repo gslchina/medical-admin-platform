@@ -1,5 +1,6 @@
 import calendar
 from .metrics import medical_metrics
+from collections import Counter
 import json
 import secrets
 import sqlite3
@@ -106,10 +107,15 @@ class Store:
 
     def revision(self, c):
         return c.execute("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='audit'),0)").fetchone()[0]
-    def snapshot(self, c, at):
+    def snapshot(self, c, at, *, entities=None):
         at = iso(at)
-        out = {k: {} for k in SCHEMAS}
-        rows = c.execute('SELECT * FROM versions WHERE effective<=? ORDER BY effective,seq', (at,))
+        out = {k: {} for k in (SCHEMAS if entities is None else entities)}
+        sql = 'SELECT * FROM versions WHERE effective<=?'
+        parameters = (at,)
+        if entities is not None:
+            sql += ' AND entity IN (' + ','.join('?' for _ in entities) + ')'
+            parameters += tuple(entities)
+        rows = c.execute(sql + ' ORDER BY effective,seq', parameters)
         for row in rows:
             data = json.loads(row['payload'])
             out[row['entity']][row['id']] = dict(data, id=row['id'], effective=row['effective'], seq=row['seq'])
@@ -362,20 +368,21 @@ class Store:
             raise
         finally:
             c.close()
-    def view(self, at):
-        with self.connect() as c:
-            c.execute('BEGIN')
-            s = self._display_snapshot(c, at)
-            rev = self.revision(c)
-            earliest = c.execute('SELECT MIN(effective) FROM versions').fetchone()[0]
+    @staticmethod
+    def people_with_placements(snapshot, at):
         people = []
-        rotations = list(s['rotations'].values())
-        for raw in s['people'].values():
+        rotations = {}
+        for stage in snapshot['rotations'].values():
+            if stage['status']=='有效':
+                rotations.setdefault(stage['person'],[]).append(stage)
+        for stages in rotations.values():
+            stages.sort(key=lambda stage:stage['start'])
+        for raw in snapshot['people'].values():
             p = dict(raw)
             p['current_department'] = '' if p['department'] == UNASSIGNED else p['department']
             p['rotation_label'] = ''
             if not p['completed_date'] or at < p['completed_date']:
-                stages = sorted([r for r in rotations if r['person']==p['id'] and r['status']=='有效'],key=lambda r:r['start'])
+                stages = rotations.get(p['id'],())
                 active = next((r for r in stages if r['start']<=at<=r['end']),None)
                 if active and is_employed(p):
                     p['current_department'] = active['department']
@@ -388,6 +395,15 @@ class Store:
                         p['rotation_label'] = '到期待处理'
                     else: p['rotation_label']='待安排'
             people.append(p)
+        return people
+
+    def view(self, at):
+        with self.connect() as c:
+            c.execute('BEGIN')
+            s = self._display_snapshot(c, at)
+            rev = self.revision(c)
+            earliest = c.execute('SELECT MIN(effective) FROM versions').fetchone()[0]
+        people = self.people_with_placements(s, at)
         # Expected end is inclusive. Return day is the first day back on duty.
         activities = list(s['activities'].values())
         for activity in activities:
@@ -448,17 +464,22 @@ class Store:
         if at<activity['start']: return '待开始'
         return '到期未确认' if at>activity['end'] else '进行中'
     def bed_summary(self, state, *, enabled_only=False):
+        details=Counter((row['ward'],row['department']) for row in state['beds'].values())
+        quantities=Counter()
+        for row in state['allocations'].values():
+            quantities[row['ward'],row['department']]+=row['count']
+        department_ids=[dept['id'] for dept in state['departments'].values()]+[MOBILE]
         out=[]
         for ward in state['wards'].values():
             if enabled_only and ward.get('status') != '启用':
                 continue
             mode=ward.get('count_mode','床位明细')
-            for dept in [*state['departments'].values(), {'id':MOBILE}]:
-                detail=sum(b['ward']==ward['id'] and b['department']==dept['id'] for b in state['beds'].values())
-                quantity=sum(b['count'] for b in state['allocations'].values() if b['ward']==ward['id'] and b['department']==dept['id'])
-                count=quantity if mode=='数量台账' else detail
-                if count or detail or quantity:
-                    out.append(dict(ward=ward['id'],department=dept['id'],count=count,detail=detail,quantity=quantity,mode=mode))
+            for department in department_ids:
+                key=(ward['id'],department)
+                detail,quantity=details[key],quantities[key]
+                if detail or quantity:
+                    count=quantity if mode=='数量台账' else detail
+                    out.append(dict(ward=ward['id'],department=department,count=count,detail=detail,quantity=quantity,mode=mode))
         return out
     def undo_batch(self, batch, revision):
         c=self.connect()

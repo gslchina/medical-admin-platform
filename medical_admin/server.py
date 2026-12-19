@@ -262,6 +262,7 @@ class Handler(BaseHTTPRequestHandler):
                     if inline:
                         return self.send(200,file['content'],mime)
                     return self.send(200,file['content'],mime,file['name'])
+                if path=='/api/office/context':return self.send(200,Office(store).context())
                 if path=='/api/office/work-items':
                     return self.send(200,Office(store).work_items())
                 if path=='/api/office/work-items/summary':
@@ -271,19 +272,9 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/state':return self.send(200,store.view(at))
                 if path=='/api/history':return self.send(200,store.history(q.get('entity'),q.get('id')))
                 if path=='/api/backups':return self.send(200,[dict(name=p.name,size=p.stat().st_size) for p in sorted(self.server.backups.glob('*.sqlite3'),reverse=True)])
-                if path=='/api/report':
+                if path in ('/api/report','/api/export'):
                     ids=q['ids'].split(',') if 'ids' in q else None
-                    return self.send(200,report(store.view(at),q.get('kind','departments'),ids),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','汇总-'+at+'.xlsx')
-                if path=='/api/export':
-                    entity=q['entity'];view=store.view(at);rows=view['data'][entity]
-                    if entity=='contacts' and q.get('template')!='1':
-                        people={p['id']:p for p in view['data']['people']}
-                        linked={c['person'] for c in rows if c['person']}
-                        rows=[dict(c,name=people[c['person']]['name'],department=people[c['person']]['current_department'],phone=people[c['person']]['phone'],short_phone=people[c['person']]['short_phone']) if c['person'] else c for c in rows]
-                        rows += [dict(id=p['id'],name=p['name'],kind='个人',person=p['id'],department=p['current_department'],phone=p['phone'],short_phone=p['short_phone'],status='启用' if is_employed(p) else '停用') for p in people.values() if p['id'] not in linked and (p['phone'] or p['short_phone'])]
-                    if q.get('ids') is not None:rows=[r for r in rows if r['id'] in q['ids'].split(',')]
-                    raw=workbook(entity,rows,view['data'],at,q.get('template')=='1')
-                    return self.send(200,raw,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',SCHEMAS[entity]['label']+'-'+at+'.xlsx')
+                    return self.send_excel(path,q,ids)
                 if path=='/api/backup/download':
                     name=q['name']
                     if Path(name).name!=name or not name.endswith('.sqlite3'):raise ValidationError('备份名称无效')
@@ -297,6 +288,29 @@ class Handler(BaseHTTPRequestHandler):
         except (ValidationError,KeyError,FileNotFoundError) as e:self.send(400,dict(error=str(e)))
         except ClientDisconnected:raise
         except Exception:self.send(500,dict(error='读取失败，请重试并检查本地文件权限'))
+
+    def send_excel(self,path,options,ids):
+        at=options.get('date',date.today().isoformat())
+        view=self.server.store.view(at)
+        if path=='/api/report':
+            raw=report(view,options.get('kind','departments'),ids)
+            filename='汇总-'+at+'.xlsx'
+        else:
+            entity=options['entity']
+            rows=view['data'][entity]
+            template=options.get('template')=='1'
+            if entity=='contacts' and not template:
+                people={p['id']:p for p in view['data']['people']}
+                linked={c['person'] for c in rows if c['person']}
+                rows=[dict(c,name=people[c['person']]['name'],department=people[c['person']]['current_department'],phone=people[c['person']]['phone'],short_phone=people[c['person']]['short_phone']) if c['person'] else c for c in rows]
+                rows += [dict(id=p['id'],name=p['name'],kind='个人',person=p['id'],department=p['current_department'],phone=p['phone'],short_phone=p['short_phone'],status='启用' if is_employed(p) else '停用') for p in people.values() if p['id'] not in linked and (p['phone'] or p['short_phone'])]
+            if ids is not None:
+                selected=set(ids)
+                rows=[row for row in rows if row['id'] in selected]
+            raw=workbook(entity,rows,view['data'],at,template)
+            filename=SCHEMAS[entity]['label']+'-'+at+'.xlsx'
+        return self.send(200,raw,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',filename)
+
     def restore_database(self,temp):
         store=self.server.store
         with sqlite3.connect(temp.resolve().as_uri()+'?mode=ro',uri=True,factory=ClosingConnection) as check:
@@ -375,6 +389,13 @@ class Handler(BaseHTTPRequestHandler):
                     if body != {}:
                         raise ValidationError('活动请求体须为空对象')
                     return self.send(200, self.acknowledge_activity())
+                if path in ('/api/report','/api/export'):
+                    if not isinstance(body,dict):
+                        raise ValidationError('导出参数无效')
+                    ids=body.get('ids')
+                    if ids is not None and (not isinstance(ids,list) or not all(isinstance(i,str) for i in ids)):
+                        raise ValidationError('导出记录编号无效')
+                    return self.send_excel(path,body,ids)
                 auth=self.server.auth
                 if path=='/api/auth/setup':
                     session=auth.setup(body.get('password'))

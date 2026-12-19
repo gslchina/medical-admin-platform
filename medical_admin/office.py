@@ -6,6 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from .db import ValidationError, Conflict, iso
 from .metrics import office_work_item_metrics
+from .schema import is_employed
 from .migrations import (mark_office_version, office_legacy_summary, office_version,
                          office_workflow_summary, office_workflow_version, run_migration, table_exists)
 
@@ -72,6 +73,16 @@ class Office:
    c.execute('BEGIN')
    office_version(c)
    return self.view(c,self.rows(c))
+ def context(self):
+  at=self.store.local_now().date().isoformat()
+  with self.store.connect() as c:
+   c.execute('BEGIN')
+   snapshot=self.store.snapshot(c,at,entities=('departments','people','rotations'))
+  departments=snapshot['departments']
+  office_ids={dep['id'] for dep in departments.values() if dep['name']=='医务科'}
+  owners=[p['name'] for p in self.store.people_with_placements(snapshot,at)
+          if is_employed(p) and (p['current_department'] or p['department']) in office_ids]
+  return dict(departments=list(departments.values()),owners=owners)
  def work_items(self):
   with self.store.connect() as c:
    c.execute('BEGIN')
