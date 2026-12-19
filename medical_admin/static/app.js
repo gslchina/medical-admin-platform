@@ -697,7 +697,7 @@ function render(){
  if(page!=='dashboard'&&$('#quick-contacts-dialog')?.open)$('#quick-contacts-dialog').close();
  document.body.classList.toggle('department-layout',page==='departments'&&route[1]!=='list'&&route[1]!=='active');
  if(renderedRoute!==location.hash){
-  if(page==='data'&&route[1]==='people'&&['active','on-duty'].includes(route[2]))statusFilter='在职';
+  if(page==='data'&&route[1]==='people'&&['active','on-duty'].includes(route[2]))statusFilter=route[2]==='on-duty'?'目前在岗':'在职';
   if(page==='departments'&&['active','list'].includes(route[1]))statusFilter='启用';
   if(page==='beds'){
    if(bedSection==='config')bedTab='config';
@@ -902,7 +902,24 @@ function personSummary(p){
   ${badge(p.status)} ${badge('正式所属 · '+(departmentPath(p.department)||'未定科'),'gray')}
   ${badge('当前科室 · '+(departmentPath(p.current_department)||'待安排'),'blue')}
   ${isEmployed(p)?badge(duty,p.off_duty?'amber':''):''}</div>
+  ${['离职','退休'].includes(p.status)?'<p id="person-status-since"></p>':''}
   <p class="small">查看日 ${esc(state.date)}。轮转按当前有效阶段显示，院内培训和外派单列去向。</p></section>`;
+}
+function showDepartureDate(history,status,at){
+ const label=$('#person-status-since');
+ if(!label)return;
+ // History is newest first. Only the final save on each effective day is replayed.
+ let since='',previous='';
+ for(const h of history){
+  if(h.effective>at||h.effective===previous)continue;
+  previous=h.effective;
+  if(h.payload.status!==status){
+   if(since)label.textContent=status+'状态生效日 '+since;
+   return;
+  }
+  since=h.effective;
+ }
+ if(since)label.textContent='首条档案已为'+status+'（'+since+'）';
 }
 function journeyHTML(person){
  const stages=items('rotations').filter(r=>r.person===person.id&&r.status==='有效');
@@ -1053,7 +1070,13 @@ function renderData(){
  showDataPicker();
  if(dataTab==='departments')$('#content .data-tabs').insertAdjacentHTML('afterend','<div class="notice">科室维护包含临床、医技、职能和停用科室。全院统计以启用的业务科室为准。</div>');
 }
-function listRows(k){let rows=k==='contacts'?resolvedContacts():items(k);const q=query.toLowerCase();return rows.filter(r=>{let vals=k==='contacts'?contactSearchText(r):Object.values(r).join(' ');for(const f of schemas[k].fields)if(f.kind==='ref')vals+=' '+name(f.options,r[f.key]);if(k==='people')vals+=' '+name('departments',r.current_department);if(k==='activities')return activityMatches(r,q);return (!(k==='departments'&&page==='departments')||(isBusinessDepartment(r)&&(!(location.hash==='#departments/active')||!r.parent)))&&(!(page==='data'&&location.hash==='#data/people/on-duty')||(isEmployed(r)&&!r.off_duty))&&(!rotationCurrent||(isEmployed(r)&&r.rotation_label==='轮转'))&&(!bedContext||page!=='beds'||(r.ward===bedContext.ward&&(!bedContext.department||r.department===bedContext.department)))&&(!statusFilter||(k==='people'&&statusFilter==='在职'?isEmployed(r):r.status===statusFilter))&&(!gradeFilter||gradeBucket(r.grade)===gradeFilter)&&(!q||(k==='contacts'?contactsUI.matches(r,q):vals.toLowerCase().includes(q)))&&(!filter||(k==='departments'?r.category===filter:k==='wards'?r.building===filter:k==='contacts'?(r.department?departmentContains(filter,r.department):(r.group||'其他')===filter):k==='beds'?r.ward===filter:((r.current_department||r.department||UNASSIGNED)===filter||departmentContains(filter,r.current_department||r.department))));});}
+function matchesListStatus(k,row){
+ if(!statusFilter)return true;
+ if(k==='people'&&statusFilter==='目前在岗')return isEmployed(row)&&!row.off_duty;
+ if(k==='people'&&statusFilter==='在职')return isEmployed(row);
+ return row.status===statusFilter;
+}
+function listRows(k){let rows=k==='contacts'?resolvedContacts():items(k);const q=query.toLowerCase();return rows.filter(r=>{let vals=k==='contacts'?contactSearchText(r):Object.values(r).join(' ');for(const f of schemas[k].fields)if(f.kind==='ref')vals+=' '+name(f.options,r[f.key]);if(k==='people')vals+=' '+name('departments',r.current_department);if(k==='activities')return activityMatches(r,q);return (!(k==='departments'&&page==='departments')||(isBusinessDepartment(r)&&(!(location.hash==='#departments/active')||!r.parent)))&&(!rotationCurrent||(isEmployed(r)&&r.rotation_label==='轮转'))&&(!bedContext||page!=='beds'||(r.ward===bedContext.ward&&(!bedContext.department||r.department===bedContext.department)))&&matchesListStatus(k,r)&&(!gradeFilter||gradeBucket(r.grade)===gradeFilter)&&(!q||(k==='contacts'?contactsUI.matches(r,q):vals.toLowerCase().includes(q)))&&(!filter||(k==='departments'?r.category===filter:k==='wards'?r.building===filter:k==='contacts'?(r.department?departmentContains(filter,r.department):(r.group||'其他')===filter):k==='beds'?r.ward===filter:((r.current_department||r.department||UNASSIGNED)===filter||departmentContains(filter,r.current_department||r.department))));});}
 const wardWorkspace={building:'',ward:'',query:'',date:'',panel:''};
 const WARD_CHART_COLORS=[
  'var(--color-primary)',
@@ -1310,7 +1333,7 @@ function renderList(){
   ?'<div id="list-pagination" class="row-actions hidden" role="group" aria-label="列表分页"><button type="button" class="quiet small" data-list-page="-1">上一页</button><span role="status" data-page-count></span><button type="button" class="quiet small" data-list-page="1">下一页</button></div>'
   :'';
  const searchPlaceholder=page==='beds'&&bedPlaceholders[k]?bedPlaceholders[k]:`搜索${schemas[k].label}、名称或号码…`;
- $('#content').innerHTML=(page==='beds'?bedViewSwitch()+bedTabs():'')+(buildingConfig?bedConfigTabs('buildings'):'')+(rotationCurrent?`<div class="notice">当前轮转人员 · ${state.stats.rotating} 人 · 查看日期 ${state.date}。每人一行，只列在职且当前处于有效轮转阶段的人员；完整阶段安排请查看全部轮转计划。</div>`:'')+`<section class="panel"><div class="toolbar"><input id="search" class="search" placeholder="${searchPlaceholder}" value="${esc(query)}" aria-label="搜索"><select id="filter" aria-label="分类筛选"><option value="">全部${k==='beds'?'病区':k==='departments'?'类别':['people','rotations','allocations','activities'].includes(k)?'科室':'分组'}</option>${options.map(([v,t])=>`<option value="${esc(v)}" ${v===filter?'selected':''}>${esc(t)}</option>`).join('')}</select>${['people','beds'].includes(k)&&!rotationCurrent?'<button data-action="bulk">批量调科</button>':''}${k==='beds'?'<button type="button" class="quiet" data-action="generate-beds">批量建立床位</button>':''}${k==='rotations'?'<button data-action="copy-rotations">复制轮转计划</button><button data-action="rotation-month">科室接收安排</button>':''}${['people','contacts','departments','wards','rotations'].includes(k)&&!rotationCurrent?`<select id="status-filter" aria-label="状态筛选"><option value="">全部状态</option>${(schemas[k].fields.find(f=>f.key==='status')?.options||[]).map(v=>`<option value="${esc(v)}" ${statusFilter===v?'selected':''}>${k==='people'&&v==='在职'?'在职（含退休返聘）':esc(v)}</option>`).join('')}</select>`:''}${k==='people'?`<select id="grade-filter" aria-label="职称筛选"><option value="">全部职称</option>${gradeLevels.map(v=>`<option ${gradeFilter===v?'selected':''}>${v}</option>`).join('')}</select>`:''}<span class="count" id="row-count"></span>${pagination}</div>
+ $('#content').innerHTML=(page==='beds'?bedViewSwitch()+bedTabs():'')+(buildingConfig?bedConfigTabs('buildings'):'')+(rotationCurrent?`<div class="notice">当前轮转人员 · ${state.stats.rotating} 人 · 查看日期 ${state.date}。每人一行，只列在职且当前处于有效轮转阶段的人员；完整阶段安排请查看全部轮转计划。</div>`:'')+`<section class="panel"><div class="toolbar"><input id="search" class="search" placeholder="${searchPlaceholder}" value="${esc(query)}" aria-label="搜索"><select id="filter" aria-label="分类筛选"><option value="">全部${k==='beds'?'病区':k==='departments'?'类别':['people','rotations','allocations','activities'].includes(k)?'科室':'分组'}</option>${options.map(([v,t])=>`<option value="${esc(v)}" ${v===filter?'selected':''}>${esc(t)}</option>`).join('')}</select>${['people','beds'].includes(k)&&!rotationCurrent?'<button data-action="bulk">批量调科</button>':''}${k==='beds'?'<button type="button" class="quiet" data-action="generate-beds">批量建立床位</button>':''}${k==='rotations'?'<button data-action="copy-rotations">复制轮转计划</button><button data-action="rotation-month">科室接收安排</button>':''}${['people','contacts','departments','wards','rotations'].includes(k)&&!rotationCurrent?`<select id="status-filter" aria-label="状态筛选"><option value="">全部状态</option>${k==='people'?`<option value="目前在岗" ${statusFilter==='目前在岗'?'selected':''}>目前在岗</option>`:''}${(schemas[k].fields.find(f=>f.key==='status')?.options||[]).map(v=>`<option value="${esc(v)}" ${statusFilter===v?'selected':''}>${k==='people'&&v==='在职'?'在职（含退休返聘）':esc(v)}</option>`).join('')}</select>`:''}${k==='people'?`<select id="grade-filter" aria-label="职称筛选"><option value="">全部职称</option>${gradeLevels.map(v=>`<option ${gradeFilter===v?'selected':''}>${v}</option>`).join('')}</select>`:''}<span class="count" id="row-count"></span>${pagination}</div>
  ${pagination?'<div class="selection-tools"><span role="status" id="selection-count"></span><button class="link small" type="button" id="select-results"></button><button class="link small" type="button" id="clear-selection">清空选择</button></div>':''}
  <div id="list-table"></div></section>`;
  if(ledger){
@@ -1323,7 +1346,21 @@ function renderList(){
  const related=departmentWorkspace.relatedPage();
  if(related&&!bedContext)$('#list-table').insertAdjacentHTML('beforebegin',`<div class="notice">来自科室管理 · ${esc(related.name)} <button class="quiet small" data-return-department="${esc(related.id)}">返回 ${esc(related.name)}</button></div>`);
  const drawFirstPage=()=>{listPage=1;drawTable();};
- if($('#status-filter'))$('#status-filter').onchange=e=>{statusFilter=e.target.value;drawFirstPage();};
+ if($('#status-filter'))$('#status-filter').onchange=e=>{
+  statusFilter=e.target.value;
+  if(k==='people'&&['#data/people/on-duty','#data/people/active'].includes(location.hash)){
+   history.replaceState(history.state,'','#data/people');
+   renderedRoute=location.hash;
+  }
+  drawFirstPage();
+ };
+ if(k==='people')$('#list-table').addEventListener('click',event=>{
+  if(!event.target.closest('[data-find-all-people]'))return;
+  filter=gradeFilter=$('#filter').value=$('#grade-filter').value='';
+  $('#status-filter').value='';
+  $('#status-filter').dispatchEvent(new Event('change'));
+  $('#search').focus();
+ });
  if($('#grade-filter'))$('#grade-filter').onchange=e=>{gradeFilter=e.target.value;drawFirstPage();};
  $('#search').addEventListener('input',e=>{query=e.target.value;drawFirstPage();});
  $('#filter').addEventListener('change',e=>{filter=e.target.value;selected.clear();drawFirstPage();});
@@ -1392,6 +1429,11 @@ function drawTable(){const focusedSort=document.activeElement?.dataset.sort;cons
  }
  const displayColumns=k==='departments'&&page==='data'?[['科室名称','name'],['上级科室','parent'],['类别','category'],['状态','status']]:columns[k];
  if(!visibleRows.length&&rotationCurrent){$('#list-table').innerHTML=empty('暂无匹配的当前轮转人员','可以调整筛选或查看其他日期；完整安排请进入全部轮转计划。');return;}
+ if(!visibleRows.length&&k==='people'&&(query||filter||gradeFilter||statusFilter)){
+  const limited=filter||gradeFilter||statusFilter;
+  $('#list-table').innerHTML=empty('没有匹配的记录',limited?'可保留搜索内容，取消科室、状态和职称限制，查找退休、离职等人员。':'请核对姓名、工号和查看日期。档案从生效当天起可查。',limited?'<button type="button" data-find-all-people>在全部人员中查找</button>':'');
+  syncTableSelection();return;
+ }
  if(!visibleRows.length){syncTableSelection();$('#list-table').innerHTML=empty(query||filter?'没有匹配的记录':'还没有'+schemas[k].label+'资料','可以手动新增，或下载模板填写后导入。',buttonNew(k));return;}
  $('#list-table').innerHTML=`<div class="table-wrap"><table ${personnelTab?`data-personnel-table="${k}"`:''}><thead><tr>${['beds','people'].includes(k)&&!rotationCurrent?'<th><label class="select-hit"><input type="checkbox" id="select-all" aria-label="选择本页" title="选择本页"></label></th>':''}${displayColumns.map(([h,key])=>`<th data-column="${key}" ${sortKey===key?`aria-sort="${sortAsc?'ascending':'descending'}"`:''}><button class="quiet small" data-sort="${key}">${h}${sortKey===key?(sortAsc?' ↑':' ↓'):''}</button></th>`).join('')}<th>操作</th></tr></thead><tbody>${displayedRows.map(r=>`<tr>${['beds','people'].includes(k)&&!rotationCurrent?`<td><label class="select-hit"><input type="checkbox" class="selection" data-select="${esc(r.id)}" ${selected.has(r.id)?'checked':''} aria-label="选择 ${esc(r.name||r.number)}"></label></td>`:''}${displayColumns.map(([,key])=>`<td data-column="${key}">${cell(k,r,key)}</td>`).join('')}<td><div class="row-actions"><button class="link" data-detail="${r._person?'people':k}" data-id="${esc(r.id)}">详情</button><button class="quiet small" data-edit="${r._person?'people':k}" data-id="${esc(r.id)}">编辑</button></div></td></tr>`).join('')}</tbody></table></div>`;
  if(focusedSort)$$('[data-sort]').find(b=>b.dataset.sort===focusedSort)?.focus({preventScroll:true});
@@ -1629,7 +1671,8 @@ $('#edit-form').addEventListener('submit',async e=>{
    (activeLedger?.querySelector(rowEdit)||fallback)?.focus({preventScroll:true});
   }
   if(c.entity==='departments'&&!$('#detail').open)$(`#workspace-department [data-edit="departments"][data-id="${CSS.escape(c.id)}"]`)?.focus({preventScroll:true});
-  toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective);
+  const archived=c.entity==='people'&&data.status!==c.baseline.status&&['退休','离职'].includes(data.status);
+  toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective+(archived?'。可在人员管理的“全部人员”按工号查档。':''));
  }catch(error){if(editorContext===c){clearEditorPreview();$('#form-error').textContent=error.message;}}finally{c.busy=false;if(editorContext===c){for(const button of $$('#edit-confirm button'))button.disabled=false;btn.disabled=c.loading;if(btn.textContent==='正在保存…'||btn.textContent==='正在核对…')btn.textContent=buttonLabel;}$('#edit-form').removeAttribute('aria-busy');}
 });
 let departmentScope='all',departmentTab='people',bedContext=null,pendingBedContext=null,detailSequence=0,detailTrail=[];
@@ -1707,7 +1750,10 @@ async function detail(k,id,options={}){
  }
  contactsUI.detailReady(k);
  const restored=options.restore?JSON.stringify(detailContext()):null;
- const renderHistory=history=>{const restoreUnchanged=restored!==null&&JSON.stringify(detailContext())===restored;$('#record-history').innerHTML=history.map(h=>`<details class="history-item"><summary>${h.effective} 生效 · ${esc(h.reason)} <span class="subtext">保存于 ${esc(h.created)}</span></summary>${schemas[k].fields.map(f=>`<p>${f.label}：${f.kind==='ref'?esc(name(f.options,h.payload[f.key])):esc(h.payload[f.key]||'—')}</p>`).join('')}<button class="quiet" data-revert="${k}" data-id="${esc(id)}" data-seq="${esc(h.seq)}">以此版本填写纠错</button> <button class="quiet danger" data-undo="${esc(h.batch)}">撤销此批次</button></details>`).join('');if(restoreUnchanged)restoreDetailContext(options.restore);};
+ const renderHistory=history=>{
+  const restoreUnchanged=restored!==null&&JSON.stringify(detailContext())===restored;
+  if(k==='people')showDepartureDate(history,r.status,state.date);
+  $('#record-history').innerHTML=history.map(h=>`<details class="history-item"><summary>${h.effective} 生效 · ${k==='people'&&h.payload.status?esc(h.payload.status)+' · ':''}${esc(h.reason)} <span class="subtext">保存于 ${esc(h.created)}</span></summary>${schemas[k].fields.map(f=>`<p>${f.label}：${f.kind==='ref'?esc(name(f.options,h.payload[f.key])):esc(h.payload[f.key]||'—')}</p>`).join('')}<button class="quiet" data-revert="${k}" data-id="${esc(id)}" data-seq="${esc(h.seq)}">以此版本填写纠错</button> <button class="quiet danger" data-undo="${esc(h.batch)}">撤销此批次</button></details>`).join('');if(restoreUnchanged)restoreDetailContext(options.restore);};
  if(k==='contacts'){await contactsUI.loadHistory($('#record-history'),()=>api(`/api/history?entity=${encodeURIComponent(k)}&id=${encodeURIComponent(id)}`),renderHistory,()=>sequence===detailSequence&&d.open);return;}
  try{const history=await api(`/api/history?entity=${encodeURIComponent(k)}&id=${encodeURIComponent(id)}`);if(sequence!==detailSequence)return;renderHistory(history);}catch(e){toast(e.message);}
 }
