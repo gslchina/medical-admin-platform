@@ -75,7 +75,19 @@ def medical_metrics(snapshot, at, bed_groups):
         'pending': personnel(p for p in live if p['rotation_label'] and p['rotation_label'] != '轮转'),
         'grades': grade_selections(live),
     }
+    notice_end = (date.fromisoformat(at) + timedelta(days=7)).isoformat()
+    reasons = defaultdict(dict)
+    for person in live:
+        if person['id'] in returning_ids and person['return_expected'] <= notice_end:
+            reasons[person['id']]['returning'] = person['return_expected']
+    for row in ending:
+        if row['end'] <= notice_end:
+            reasons[row['person']]['rotation_ending'] = row['end']
+    for row in detached:
+        if row['current_status'] == '到期未确认':
+            reasons[row['person']].setdefault('overdue', []).append(row['id'])
     plans = {
+        'reminders': dict(selection(reasons), reasons=dict(reasons), end=notice_end),
         'returning': activities([row for row in detached if row['person'] in returning_ids]),
         'overdue': activities([row for row in detached if row['current_status'] == '到期未确认']),
         'rotation_ending': dict(selection(row['person'] for row in ending),

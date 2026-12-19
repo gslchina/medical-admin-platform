@@ -182,6 +182,10 @@ class Store:
         if entity == 'rotations' and out['end'] < out['start']:
             raise ValidationError('轮转结束日期不能早于开始日期')
         if entity == 'activities':
+            if out['host_department'] and out['kind'] != '培训':
+                raise ValidationError('院内接收科室仅用于培训，请核对类型')
+            if out['support_task'] and out['kind'] != '外派':
+                raise ValidationError('支援任务仅用于外派，请核对类型')
             if out['end'] < out['start']:
                 raise ValidationError('预计结束日期不能早于开始日期')
             if out['returned'] and out['returned'] < out['start']:
