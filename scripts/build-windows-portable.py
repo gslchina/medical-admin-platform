@@ -9,6 +9,7 @@ import base64
 import csv
 from hashlib import sha256
 import io
+import ntpath
 import shutil
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import struct
@@ -17,7 +18,10 @@ import tarfile
 import tempfile
 import zipfile
 
-from package_guide import GUIDE_FILES
+if __name__ == '__main__' and not __package__:
+    from package_guide import GUIDE_FILES
+else:
+    from scripts.package_guide import GUIDE_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_SHA256 = '8fe9f8c25a2a43875d454b3547e2206f4338c85252a6209e3807836c2d2b1c2e'
@@ -32,12 +36,18 @@ def check(condition, message):
         raise ValueError(message)
 
 
+def reserved_segment(part):
+    if hasattr(ntpath, 'isreserved'):
+        return ntpath.isreserved(part)
+    return PureWindowsPath(part).is_reserved()  # Python 3.12
+
+
 def safe_path(name):
     path = PurePosixPath(name)
     check(not path.is_absolute() and '\\' not in name and ':' not in name
           and path.as_posix() == name and path.parts
           and all(p not in ('.', '..') and p.rstrip(' .') == p and
-                  not PureWindowsPath(p).is_reserved() for p in path.parts), name)
+                  not reserved_segment(p) for p in path.parts), name)
     return path
 
 

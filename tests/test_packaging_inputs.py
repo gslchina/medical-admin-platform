@@ -1,8 +1,11 @@
 """Offline build input checks with synthetic bytes only."""
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+import re
 import tempfile
 import unittest
+
+from scripts.package_guide import stage_guide
 
 script=Path(__file__).resolve().parents[1]/'scripts/build-windows-portable.py'
 spec=spec_from_file_location('portable_packaging',script)
@@ -46,3 +49,22 @@ class WindowsStaging(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'new ZIP'):
                 packaging.build(runtime,root,output)
             self.assertEqual(output.read_bytes(),b'previous candidate')
+
+    def test_offline_guide_includes_local_links_and_preserves_existing_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / '试用 说明'
+            stage_guide(folder)
+            expected = {Path(p).relative_to('docs') for p in packaging.GUIDE_FILES}
+            self.assertEqual({p.relative_to(folder) for p in folder.rglob('*') if p.is_file()}, expected)
+            guide = folder / '使用说明.md'
+            text = guide.read_text(encoding='utf-8')
+            for url in re.findall(r'\]\(([^)]+)\)', text):
+                if url.startswith('#'):
+                    self.assertIn('## ' + url[1:], text)
+                else:
+                    self.assertIn(Path(url), expected)
+                    self.assertTrue((folder / url).is_file())
+            guide.write_text('已存在的试用说明', encoding='utf-8')
+            with self.assertRaises(FileExistsError):
+                stage_guide(folder)
+            self.assertEqual(guide.read_text(encoding='utf-8'), '已存在的试用说明')
