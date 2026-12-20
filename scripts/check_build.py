@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +13,9 @@ def main():
     env = os.environ.copy()
     # Some test_*.py cases actually drive Chrome. Use the installed browser.
     if sys.platform == 'darwin':
+        # The protected Git fixtures compare resolved files to the temporary
+        # root. macOS normally exposes /private/var through the /var symlink.
+        env['TMPDIR'] = str(Path(tempfile.gettempdir()).resolve())
         env.setdefault('CHROMIUM_PATH', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
     elif sys.platform == 'win32':
         program_files = Path(os.environ.get('ProgramFiles', r'C:\Program Files'))
