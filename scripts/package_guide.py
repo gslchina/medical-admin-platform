@@ -1,5 +1,6 @@
 """Stage only the offline instructions and the synthetic figures they reference."""
 import argparse
+import copy
 from pathlib import Path
 import shutil
 import subprocess
@@ -74,10 +75,17 @@ def mac_trial(app, output):
         archive = Path(folder) / 'trial.zip'
         subprocess.run(['ditto', '-c', '-k', '--sequesterRsrc', '--keepParent', trial, archive],
                        check=True)
-        with ZipFile(archive) as bundle:
-            if bundle.testzip() is not None:
+        # ditto stores UTF-8 names without always setting the language encoding
+        # flag. Preserve Apple metadata, Unix modes and symlink contents.
+        labeled = Path(folder) / 'utf8.zip'
+        with ZipFile(archive, metadata_encoding='utf-8') as source, ZipFile(labeled, 'x') as dest:
+            names = source.namelist()
+            for item in source.infolist():
+                dest.writestr(copy.copy(item), source.read(item))
+        with ZipFile(labeled) as bundle:
+            if bundle.namelist() != names or bundle.testzip() is not None:
                 raise ValueError('Failed archive validation')
-        with archive.open('rb') as source, output.open('xb') as dest:
+        with labeled.open('rb') as source, output.open('xb') as dest:
             shutil.copyfileobj(source, dest)
 
 
