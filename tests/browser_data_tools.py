@@ -102,3 +102,23 @@ class DataTools(unittest.TestCase):
         for link in ('office','data'):
             p.locator(f'#nav [href="#{link}"]').click()
             expect(p.locator('.backup-warning')).to_contain_text('超过 3 天')
+
+    def test_cancelling_restore_explains_technology_scope_before_upload(self):
+        self.start('backups')
+        p=self.page
+        expect(p.locator('#content')).to_contain_text('医疗技术与授权')
+        p.locator('[data-action=restore]').click()
+        p.locator('#restore-file').set_input_files(dict(name='合成技术副本.sqlite3',
+            mimeType='application/octet-stream',buffer=b'test-only'))
+        requests=[]
+        prompts=[]
+        before=self.store.history()
+        p.on('request',lambda req:requests.append(req.url) if req.url.endswith('/api/restore') else None)
+        p.once('dialog',lambda dialog:(prompts.append(dialog.message),dialog.dismiss()))
+        p.locator('#restore-confirm').click()
+        expect(p.locator('#restore-confirm')).to_be_enabled()
+        self.assertEqual(len(prompts),1)
+        for name in ('医疗技术与授权','备份当前','替换全部','病区与床位','原档密码'):
+            self.assertIn(name,prompts[0])
+        self.assertEqual(requests,[])
+        self.assertEqual(before,self.store.history())

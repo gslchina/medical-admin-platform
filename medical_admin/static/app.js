@@ -2346,7 +2346,8 @@ async function restoreFile(file){return keepUtilityOpen(async()=>{
  if(!response.ok)throw Error(result.error||'备份恢复失败，请重试');return result;
 });}
 async function fileBase64(file,maxMB=10){return keepUtilityOpen(async()=>{if(file.size>maxMB*1024*1024)throw Error('文件不能超过 '+maxMB+' MB');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});});}
-const backupScope='包含人员、通讯录、全部历史、办公事项、培训、会诊、附件和审计。仅会诊原档单独加密，整库备份请妥善保管。';
+const backupContents='人员、科室、病区与床位、通讯录、全部历史、办公事项、培训、会诊、医疗技术与授权、附件和审计';
+const backupScope=`包含${backupContents}。仅会诊原档单独加密，整库备份请妥善保管。`;
 async function backupReminder(container){
  if(!container||workstationLocked)return;
  const list=document.createElement('div');
@@ -2394,7 +2395,7 @@ function showRestore(){
  button.onclick=async()=>{
   const file=$('#restore-file').files[0];
   if(!file)return toast('请选择备份文件');
-  if(!confirm(`使用“${file.name}”恢复完整业务库？\n将先备份当前资料，再替换全部人员、通讯录、历史、办公事项、培训、会诊、附件和审计。登录密码不变，会诊原档请使用备份对应的原档密码。`))return;
+  if(!confirm(`使用“${file.name}”恢复完整业务库？\n将先备份当前资料，再替换全部业务资料，包括${backupContents}。登录密码不变，会诊原档请使用备份对应的原档密码。`))return;
   button.disabled=true;
   try{await restoreFile(file);location.reload();}
   catch(error){toast(error.message);button.disabled=false;}
