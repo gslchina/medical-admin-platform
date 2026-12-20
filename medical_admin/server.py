@@ -64,6 +64,12 @@ def cleanup_stream_restore(path):
 
 def sweep_stale_restores(store):
     # Direct children only; never traverse backups or follow symbolic links.
+    # A case-insensitive volume can return a different spelling for the open DB.
+    try:
+        active = store.path.stat()
+    except OSError:
+        LOGGER.warning('Restore temporary sweep skipped: database identity unavailable')
+        return
     cutoff=time.time()-60
     removed=failed=0
     for path in store.path.parent.iterdir():
@@ -71,6 +77,7 @@ def sweep_stale_restores(store):
         try:
             info=path.lstat()
             if (not stat.S_ISREG(info.st_mode) or info.st_mtime>=cutoff
+                or os.path.samestat(info, active)
                 or getattr(info,'st_file_attributes',0)&getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0)):
                 continue
             path.unlink();removed+=1
