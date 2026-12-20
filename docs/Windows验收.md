@@ -2,6 +2,8 @@
 
 ## 2026-12-20 试用候选
 
+下表对应[首版交付记录](phase4/integrated/实施与验收.md)中的便携 ZIP。该文件早于 `982ee70` 的恢复暂存清理修复。用当前 `main` 构建的新产物需按自己的提交号和摘要核对，不能套用首版的摘要或验收结论。
+
 | 检查 | 结果 |
 |---|---|
 | 便携 ZIP | 已构建。含 Windows x64 Python 3.12.12、项目依赖、启动和自检脚本、离线说明。两次独立构建内容一致。 |
@@ -52,4 +54,4 @@ python3.12 -B scripts/build-windows-portable.py \
 
 原生版在 Windows 构建机运行 `./scripts/build-windows.ps1`，临时环境需安装构建与测试依赖，复用已有 Chrome。完整 Git 历史须含 `baseline-before-overhaul` 标签。通过后输出 `dist/MedicalAdmin-Windows-x64.zip`，保留整个文件夹并运行 `MedicalAdmin.exe`。原生版使用常规端口和程序旁的 `data/`，注意隔离环境。
 
-Windows 构建工作流已配置获取完整历史。本次没有推送、触发远端构建或上传产物。即使远端 Windows Server 构建通过，两种桌面系统仍需分别验收。
+[Windows 构建工作流](../.github/workflows/windows-build.yml)在推送到 `main`、推送以 `v` 开头的标签或手动启动时运行。工作流取完整历史，在 Windows Server 2022 上运行后端测试和原生程序自检。成功后可在对应的 GitHub Actions 运行记录中找到 `MedicalAdmin-Windows-x64` 构建产物。Windows 10 和 11 桌面操作仍按上面的清单分别验收。
