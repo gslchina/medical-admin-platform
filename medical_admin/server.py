@@ -286,6 +286,9 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/office':return self.send(200,Office(store).read())
                 if path=='/api/state':return self.send(200,store.view(at))
                 if path=='/api/history':return self.send(200,store.history(q.get('entity'),q.get('id')))
+                if path=='/api/audit':
+                    return self.send(200,store.audit_page(mode=q.get('mode','history'),before=q.get('before',''),
+                                                          entity=q.get('entity','')))
                 if path=='/api/backups':
                     return self.send(200,self.server.backup_manager.listing())
                 if path=='/api/backup/status':

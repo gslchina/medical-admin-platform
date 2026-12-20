@@ -541,6 +541,52 @@ class Store:
             c.rollback();raise
         finally:c.close()
         return {'ok':True}
+    def audit_page(self, *, mode='history', before='', entity=''):
+        """Page stable sequence numbers. Never return raw audit payloads or attachment names."""
+        if mode not in ('history','audit') or entity and entity not in SCHEMAS:
+            raise ValidationError('请核对历史资料类型')
+        if before and (not before.isascii() or not before.isdecimal() or len(before)>18):
+            raise ValidationError('历史分页无效')
+        conditions, args = [], []
+        if before:
+            conditions.append('seq<?')
+            args.append(int(before))
+        if mode=='history' and entity:
+            conditions.append('entity=?')
+            args.append(entity)
+        source = 'seq,entity,id,effective,payload,created,reason FROM versions' if mode=='history' else 'seq,created,action,detail FROM audit'
+        where = ' WHERE '+' AND '.join(conditions) if conditions else ''
+        with self.connect() as c:
+            c.execute('BEGIN')
+            rows=c.execute('SELECT '+source+where+' ORDER BY seq DESC LIMIT 51',args).fetchall()
+            result=[]
+            for row in rows[:50]:
+                item=dict(row)
+                if mode=='history':
+                    payload=json.loads(item.pop('payload'))
+                    item['title']=next((str(payload[k]) for k in ('name','number','title','label','kind') if payload.get(k)),'')
+                else:
+                    try:
+                        info=json.loads(item.pop('detail'))
+                    except (TypeError,ValueError):
+                        info={}
+                    if not isinstance(info,dict):
+                        info={}
+                    if info.get('source')=='legacy-office-json-v1':
+                        item['summary']='旧办公 JSON · '+'、'.join(label+str(info[k]) for k,label in (
+                            ('added','新增'),('skipped','跳过'),('conflicts','冲突'),('pending','待匹配'))
+                            if type(info.get(k)) is int)
+                    elif item['action']=='保存' and type(info.get('count')) is int:
+                        item['summary']=str(info['count'])+' 条医疗版本'
+                    else:
+                        item['summary']={'save':'保存记录','work-save':'新增工作事项','memo-save':'新增备忘',
+                             'delete':'删除记录','upload':'留存资料','file-delete':'移除资料','note':'追加进展',
+                             'task':'培训任务','assess':'登记成绩','session':'登记场次','catalog':'技术目录',
+                             'project':'分科开展','evaluation':'跟踪评价','achievement':'成果申报',
+                             'authorization':'逐项授权'}.get(str(info.get('action','')),'')
+                result.append(item)
+            return dict(items=result,more=len(rows)>50,revision=self.revision(c))
+
     def history(self, entity=None, record_id=None):
         with self.connect() as c:
             c.execute('BEGIN')

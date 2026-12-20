@@ -325,8 +325,8 @@ class Office:
    if len({key for key,_ in pairs})!=len(pairs):
     raise ValidationError('收件科室不能合并到同一个科室')
    row['received']=dict(pairs)
-  if 'targets' in mapping and isinstance(row['targets'],list) and isinstance(row.get('received'),dict):
-   if any(key not in row['targets'] for key in row['received']):
+  if isinstance(row.get('targets',[]),list) and isinstance(row.get('received'),dict):
+   if any(key not in row.get('targets',[]) for key in row['received']):
     raise ValidationError('已有收件时间，请明确映射其科室')
   if row.get('kind')=='memos' or not row.get('date'):raise ValidationError('旧办公记录请核对原模块和日期')
   normalized=self.normalize(row,departments)
