@@ -12,8 +12,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Business tests failed.' }
 $StaticAssets = & $BuildPython tools/package_static.py
 if ($LASTEXITCODE -ne 0) { throw 'Static asset staging failed.' }
-& $BuildPython -m PyInstaller --noconfirm --clean --windowed --name MedicalAdmin --add-data "$StaticAssets;medical_admin/static" launcher.py
+& $BuildPython -m PyInstaller --noconfirm --clean --windowed --name MedicalAdmin --add-data "$StaticAssets;medical_admin/static" --collect-all pypdfium2_raw launcher.py
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed.' }
+& $BuildPython scripts/packaged_smoke.py dist/MedicalAdmin/MedicalAdmin.exe
+if ($LASTEXITCODE -ne 0) { throw 'Packaged service validation failed.' }
 Copy-Item 'docs/使用说明.md' 'dist/MedicalAdmin/使用说明.md'
 Compress-Archive -Path 'dist/MedicalAdmin' -DestinationPath 'dist/MedicalAdmin-Windows-x64.zip' -Force
 Write-Host 'Built dist/MedicalAdmin-Windows-x64.zip. Extract before running MedicalAdmin.exe.'
