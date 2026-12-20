@@ -1,0 +1,382 @@
+{
+  "date": "2026-12-20",
+  "platform": "macOS 26.2 arm64",
+  "python": "3.12.12",
+  "syntheticOnly": true,
+  "otherDevices": false,
+  "command": "DEPARTMENT_SCREENSHOTS=optional-departments python -B tools/run_phase0.py --suite all",
+  "context": {
+    "gitCoreAutocrlf": "true",
+    "initialTmpdir": "inherited",
+    "finalTmpdir": "physical path in child environment"
+  },
+  "firstRun": {
+    "source": "4ce2dea404e23e9e1739b0da24535111c0f39121",
+    "start": "2026-12-20T07:13:58Z",
+    "end": "2026-12-20T07:22:05Z",
+    "exitCode": 1,
+    "rawReportSha256": "dcaa77563dd882452a2d1db91f99ea18c3b1d19159e9e812ab4a4d5bf4803953",
+    "backend": {
+      "count": 323,
+      "passed": 321,
+      "failures": [
+        "test_office_stage2_protection.OfficeStage2Protection.test_only_the_reviewed_transition_is_accepted"
+      ],
+      "errors": [],
+      "skipped": [
+        [
+          "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+          "Windows case-insensitive file identity"
+        ]
+      ]
+    },
+    "browser": {
+      "count": 314,
+      "passed": 314,
+      "failures": [],
+      "errors": [],
+      "skipped": []
+    },
+    "node": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "smokeExitCode": 0,
+    "classification": {
+      "knownFailures": {},
+      "expectedFailures": [],
+      "unregisteredFailures": [
+        "test_office_stage2_protection.OfficeStage2Protection.test_only_the_reviewed_transition_is_accepted"
+      ],
+      "unexpectedSuccesses": [],
+      "missingRegisteredTests": []
+    },
+    "diagnostics": [
+      {
+        "test": "test_office_stage2_protection.OfficeStage2Protection.test_only_the_reviewed_transition_is_accepted",
+        "passed": false
+      }
+    ],
+    "protection": {
+      "mode": "phase1A-phase2-phase1C-source-scope",
+      "trackedPrivatePaths": [],
+      "screenshots": 40
+    },
+    "csp": {
+      "steps": 55,
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 3,
+      "exitCode": 0
+    },
+    "screenshots": {
+      "exitCode": 0,
+      "captured": 40,
+      "pageErrors": []
+    },
+    "totalPassed": 650
+  },
+  "finalRun": {
+    "source": "c06926b1516a2d9b80cb956d188339bc4123fae8",
+    "start": "2026-12-20T07:25:12Z",
+    "end": "2026-12-20T07:33:17Z",
+    "exitCode": 0,
+    "rawReportSha256": "bae7a5ce873a82ad95d0274de31ba1cfc7fd3d75398bba252b1af955682fb4dc",
+    "backend": {
+      "count": 327,
+      "passed": 326,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        [
+          "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+          "Windows case-insensitive file identity"
+        ]
+      ]
+    },
+    "browser": {
+      "count": 314,
+      "passed": 314,
+      "failures": [],
+      "errors": [],
+      "skipped": []
+    },
+    "node": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "smokeExitCode": 0,
+    "classification": {
+      "knownFailures": {},
+      "expectedFailures": [],
+      "unregisteredFailures": [],
+      "unexpectedSuccesses": [],
+      "missingRegisteredTests": []
+    },
+    "diagnostics": [],
+    "protection": {
+      "mode": "phase1A-phase2-phase1C-source-scope",
+      "trackedPrivatePaths": [],
+      "screenshots": 40
+    },
+    "csp": {
+      "steps": 55,
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 3,
+      "exitCode": 0
+    },
+    "screenshots": {
+      "exitCode": 0,
+      "captured": 40,
+      "pageErrors": []
+    },
+    "totalPassed": 655
+  },
+  "buildPreflight": {
+    "exitCode": 0,
+    "backend": {
+      "count": 327,
+      "passed": 326,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        [
+          "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+          "Windows case-insensitive file identity"
+        ]
+      ]
+    },
+    "rawReportSha256": "b730cbd62279cddc824c132a30bd173ef3abdb362381a9a53280a37b4f3acc13"
+  },
+  "testsAdded": {
+    "initialFailures": [
+      "test_another_name_for_the_open_file_is_not_an_orphan",
+      "test_case_variants_depend_on_file_identity_not_spelling",
+      "test_unknown_active_file_identity_skips_the_sweep",
+      "test_resolves_sandbox_root_without_changing_parent_or_test_command"
+    ],
+    "focusedRerun": {
+      "passed": 12,
+      "skipped": 1
+    }
+  },
+  "package": {
+    "file": "医务工作台-macOS-arm64-试用-复验版.zip",
+    "bytes": 23269140,
+    "sha256": "9a136b9b9b87b0436da3135ec3c0acf156d914614a0d38ba78ceb4d8f39de501",
+    "priorSha256": "0bd750c12c91172f6fc5b801153d9fe4787274bd88336d88cc8beb368a65067d",
+    "zipEntries": 359,
+    "crcOk": true,
+    "signature": "ad-hoc",
+    "notarized": false,
+    "internalSymlinks": 41,
+    "matchingStaticFiles": 18,
+    "matchingGuideFiles": 4,
+    "launcherChecks": [
+      "launcher executable with correct shebang",
+      "zip round-trip code signature valid",
+      "all bundled symlinks remain within app",
+      "unexpected arguments rejected before creation",
+      "unrelated process on trial port leaves directory untouched",
+      "linked trial directory rejected",
+      "read-only trial location rejected before write",
+      "duplicate launch refused and first service still ready",
+      "port released"
+    ],
+    "startupCleanup": [
+      "active alias and control are eligible by age",
+      "active alias present and refers to same file",
+      "control expired file removed",
+      "fresh file retained",
+      "record from prior launch survived",
+      "trial stopped"
+    ],
+    "freshSmoke": true,
+    "upgradeSmokeFrom": "d12984555cd672a26e6e3ed7f7c3655bb5c0e37d",
+    "sameMacRestore": {
+      "runs": [
+        "prior to prior",
+        "prior to new",
+        "new to new"
+      ],
+      "checksPerRun": [
+        "fresh source package with independent setup",
+        "source backup excludes local credentials, settings and PDF plaintext",
+        "complete backup via download and synthetic external copy",
+        "fresh target and no initial external configuration",
+        "invalid input leaves target unchanged",
+        "receiver retained a downloadable restore point",
+        "target login survived restart and source settings did not transfer",
+        "same names, leading zeros and dated phone history",
+        "office relations to training, consultation and ward persisted",
+        "one catalog entry in two departments",
+        "five authorization history boundaries remained consistent",
+        "archive rejects login password and opens with independent password",
+        "rollback to previous target state",
+        "rollback is reversible, archive bytes recovered again",
+        "source still opens independently with its own settings",
+        "both trial instances released port"
+      ]
+    }
+  },
+  "chrome": {
+    "version": "159.0.8154.110",
+    "viewport": [
+      1440,
+      900
+    ],
+    "rounds": 2,
+    "routeChecks": 20,
+    "loginMismatchRejected": true,
+    "shutdownFromPage": true,
+    "pageExternalRequests": 0,
+    "scriptErrors": 0
+  },
+  "webkit": {
+    "engine": "macOS WKWebView",
+    "routes": [
+      "全院总览",
+      "日常办公",
+      "人员管理",
+      "业务培训",
+      "会诊管理",
+      "医疗技术管理",
+      "科室管理",
+      "病区与床位",
+      "院内通讯录",
+      "数据管理"
+    ],
+    "checksPerPackage": 80,
+    "emptyStatePerPackage": 1,
+    "layoutsPerPackage": 8,
+    "historicalDate": "2026-11-16",
+    "metrics": [
+      3,
+      2,
+      1,
+      4,
+      2
+    ],
+    "onReturnDate": "2026-11-21",
+    "onReturnMetrics": [
+      3,
+      3,
+      0,
+      4,
+      2
+    ],
+    "uniqueSelection": true,
+    "externalResources": 0,
+    "horizontalOverflow": 0,
+    "scriptErrors": 0,
+    "matchingMeasurements": true,
+    "screenshots": [
+      {
+        "file": "dashboard-1920-1.png",
+        "viewport": [
+          1920,
+          1080
+        ],
+        "zoomPercent": 100,
+        "contentWidth": 1920,
+        "firstSha256": "e90fed8857d863344ea574436e696f99e86a34bfddd328b2137362dce934df4b",
+        "retestSha256": "e90fed8857d863344ea574436e696f99e86a34bfddd328b2137362dce934df4b"
+      },
+      {
+        "file": "dashboard-1920-2.png",
+        "viewport": [
+          1920,
+          1080
+        ],
+        "zoomPercent": 200,
+        "contentWidth": 960,
+        "firstSha256": "19a02f67583a5ae8fe5bdd44622e45d03418ec02c85a5da5ead6dd575a7c5843",
+        "retestSha256": "19a02f67583a5ae8fe5bdd44622e45d03418ec02c85a5da5ead6dd575a7c5843"
+      },
+      {
+        "file": "dashboard-1440-1.png",
+        "viewport": [
+          1440,
+          900
+        ],
+        "zoomPercent": 100,
+        "contentWidth": 1440,
+        "firstSha256": "83595cad43f33b5dd9d06f0c6584b7b96bd71d0ecb4d17e1b2373fa965d8eff8",
+        "retestSha256": "83595cad43f33b5dd9d06f0c6584b7b96bd71d0ecb4d17e1b2373fa965d8eff8"
+      },
+      {
+        "file": "dashboard-1440-2.png",
+        "viewport": [
+          1440,
+          900
+        ],
+        "zoomPercent": 200,
+        "contentWidth": 720,
+        "firstSha256": "a34630dc2030532feb0f3e10f54888e7b87fb87a30da4f791910333998053e6c",
+        "retestSha256": "a34630dc2030532feb0f3e10f54888e7b87fb87a30da4f791910333998053e6c"
+      },
+      {
+        "file": "dashboard-1280-1.png",
+        "viewport": [
+          1280,
+          720
+        ],
+        "zoomPercent": 100,
+        "contentWidth": 1280,
+        "firstSha256": "0e59ae0b0f70dd7710d8a07f27a799721f3cb781be1fcf09e5834b06554ad51c",
+        "retestSha256": "0e59ae0b0f70dd7710d8a07f27a799721f3cb781be1fcf09e5834b06554ad51c"
+      },
+      {
+        "file": "dashboard-1280-2.png",
+        "viewport": [
+          1280,
+          720
+        ],
+        "zoomPercent": 200,
+        "contentWidth": 640,
+        "firstSha256": "0522ee7a9c4e77c38e304582f17a960cf69c4a5c228059689a219c5b622618a1",
+        "retestSha256": "0522ee7a9c4e77c38e304582f17a960cf69c4a5c228059689a219c5b622618a1"
+      },
+      {
+        "file": "dashboard-1024-1.png",
+        "viewport": [
+          1024,
+          768
+        ],
+        "zoomPercent": 100,
+        "contentWidth": 1024,
+        "firstSha256": "dcb55b02db611ebc9d901c5d788ba86030b019afba430ac46a1820679a821314",
+        "retestSha256": "dcb55b02db611ebc9d901c5d788ba86030b019afba430ac46a1820679a821314"
+      },
+      {
+        "file": "dashboard-1024-2.png",
+        "viewport": [
+          1024,
+          768
+        ],
+        "zoomPercent": 200,
+        "contentWidth": 512,
+        "firstSha256": "6c8f89223b18f54c85ba13296b694a914e66142e5976dd5ba08f7fb53429c926",
+        "retestSha256": "6c8f89223b18f54c85ba13296b694a914e66142e5976dd5ba08f7fb53429c926"
+      },
+      {
+        "file": "empty.png",
+        "viewport": [
+          1440,
+          900
+        ],
+        "zoomPercent": 100,
+        "contentWidth": 1440,
+        "firstSha256": "ecf33f373612c666f32abc556a4a2e14276f61897cec8cf95413788f45002dfc",
+        "retestSha256": "ecf33f373612c666f32abc556a4a2e14276f61897cec8cf95413788f45002dfc"
+      }
+    ]
+  }
+}

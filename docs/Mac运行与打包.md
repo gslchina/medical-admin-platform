@@ -29,7 +29,7 @@
 
 ## 构建与验证
 
-本轮在 macOS 26.2 arm64、Python 3.12.12 及已有 Chrome 下构建，已从解压包验证首次启动、重复启动、十入口、中文与空格路径、旧版合成库升级、Excel 实际导入、会诊 PDF 预览与字节恢复、重启和退出。详见[整体验收](phase4/integrated/实施与验收.md)。其他 macOS 版本、Intel Mac、访达双击及跨机下载后的系统放行仍未验证。2026 年 11 月的旧候选包记录仅用于追溯。
+本轮在 macOS 26.2 arm64、Python 3.12.12 及已有 Chrome 下构建。首版见[整体验收](phase4/integrated/实施与验收.md)。请优先使用[复验版](phase4/integrated/Mac复验.md)，它修复了启动清理对当前库别名的识别。新版已从独立解压目录验证首次启动、重复启动、十入口、中文与空格路径、旧版合成库升级、Excel 实际导入、会诊 PDF 预览与字节恢复、重启和退出。其他 macOS 版本、Intel Mac、访达双击及跨机下载后的系统放行仍未验证。
 
 构建需要包含 `baseline-before-overhaul` 标签和受保护提交的完整 Git 历史。使用 Apple 芯片原生 Python 3.12，设置 `CHROMIUM_PATH` 指向已安装的 Chrome。下面的示例使用已经备妥的独立构建环境，含项目依赖、PyInstaller 6.22.3 与 Playwright 1.66.1。
 
@@ -44,4 +44,18 @@ bash scripts/build-macos.sh --use-existing-env
 
 脚本在打包前运行受保护的后端套件，使用临时合成库。之后生成常规应用及 ZIP，检查签名并启动包内程序自检。第二条命令再加入独立试用入口、操作说明及合成示例图，目标 ZIP 须为新文件。默认输出在 `dist/`，可用上例指定项目外目录。省略 `--use-existing-env` 会临时建环境并联网安装构建依赖，先确认安装范围。
 
-全量验收还需 Node。使用 `python -B tools/run_phase0.py --suite all`，单跑浏览器冒烟使用 `python -B tools/run_phase0.py --smoke-only`。普通验收输出到 `tools/.cache/phase0/`，不更新已提交基线。
+## 单独运行全量验收
+
+全量验收还需 Node。沿用上面的 Python 与 Chrome 环境，在仓库根目录执行。下例适用于本次检出，仓库已设置 `core.autocrlf=true`，当前终端未另传 `GIT_CONFIG_*`。括号内的变量只在这次验收中生效。
+
+```bash
+(
+  set -eu
+  TMPDIR="$(cd -P -- "${TMPDIR:-/tmp}" && pwd -P)"
+  GIT_CONFIG_VALUE_0="$(git config --get core.autocrlf)"
+  export TMPDIR GIT_CONFIG_VALUE_0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf
+  DEPARTMENT_SCREENSHOTS=optional-departments "$PYTHON" -B tools/run_phase0.py --suite all
+)
+```
+
+macOS 的临时目录可能经由 `/var` 指向 `/private/var`。使用实际路径可让临时 Git 仓库和其中文件都按同一路径检查。构建脚本已为后端预检处理这个差异。单跑浏览器冒烟用 `"$PYTHON" -B tools/run_phase0.py --smoke-only`。普通验收写入 `tools/.cache/phase0/`，不更新已提交基线。

@@ -1,0 +1,20 @@
+Chrome 159.0.8154.110
+PASS duplicate launch refused
+PASS mismatch caught and still on setup form
+PASS first login
+PASS 科室 Excel preview and import
+PASS 人员 Excel preview and import
+PASS two departments under one technology, pending ethics after technical review
+PASS visible roster, all-hospital total 1, two projects, marker absent
+PASS complete backup downloaded
+PASS second catalog entry after backup
+PASS cancel sends no restore request, scope is explicit
+PASS visible roster, all-hospital total 1, two projects, marker absent
+PASS one confirmed restore, persisted marker removed, both projects retained
+PASS shutdown from page releases port
+PASS duplicate launch refused
+PASS restart and login
+PASS visible roster, all-hospital total 1, two projects, marker absent
+PASS restored entries after restarting trial with the same local password
+PASS shutdown from page releases port
+PASS no external page requests, HTTP or JS errors

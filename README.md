@@ -145,13 +145,15 @@ python -m medical_admin.server --no-browser --data-dir /path/to/isolated-synthet
 | Apple 芯片 Mac | `启动试用.command`，资料在 `TrialData/` | 已从 ZIP 解压验证首次启动、升级、重启、十入口、Excel 及原档恢复。仅本地签名，未公证。切勿直接打开试用包内部应用，它会使用常规资料目录。 |
 | Windows x64 | 先 `合成自检.cmd`，通过后运行 `启动医务工作台.cmd`，资料在 `data/` | 便携包已构建，核对了清单、运行时架构和静态资源。Windows 10、11 均待实机测试。 |
 
-- [Mac 试用、资料位置与构建](docs/Mac运行与打包.md)说明如何生成常规 `MedicalAdmin.app` 并另附试用入口。
+- Apple 芯片 Mac 请用[复验版](docs/phase4/integrated/Mac复验.md)的校验值核对 ZIP。新版修复启动时可能误清理当前库别名的问题。操作步骤见[Mac 试用、资料位置与构建](docs/Mac运行与打包.md)。
 - [Windows 验收与构建](docs/Windows验收.md)区分便携包和 Windows 构建机生成的原生 `MedicalAdmin.exe`。完整保留各自的文件夹。
 - 构建和全量测试需要完整 Git 历史、保护标签和已有 Chrome。工作流只在相应事件发生时执行，当前本地试用包没有发布。
 
 ## 验证
 
 使用已备好项目依赖、Playwright 与 Node 的测试环境。`CHROMIUM_PATH` 应指向现有浏览器。运行器在临时合成库中测试，在 `tools/.cache/phase0/` 保存结果。验收口径、平台跳过项和复验过程见[本轮记录](docs/phase4/integrated/实施与验收.md)。
+
+在 Mac 上跑全量时，请用[Mac 全量验收命令](docs/Mac运行与打包.md#单独运行全量验收)，让临时仓库和文件检查使用同一条实际路径。
 
 ```bash
 python -B tools/run_phase0.py --suite all
