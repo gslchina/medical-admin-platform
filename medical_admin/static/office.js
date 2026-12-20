@@ -1027,7 +1027,7 @@ const OfficeUI=(()=>{
   }catch(error){if(!workstationLocked)toast(error.message);}
  });
  document.addEventListener('click',event=>{
-  if(page==='office'&&event.target.closest('#nav a,.consult-entry')&&!canLeave()){
+  if(page==='office'&&event.target.closest('#sidebar a,.consult-entry,[data-cockpit-go-contacts]')&&!canLeave()){
    event.preventDefault();event.stopImmediatePropagation();
   }
  },true);

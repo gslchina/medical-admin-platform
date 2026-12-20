@@ -15,7 +15,8 @@ class ConsultationBrowser(unittest.TestCase):
     def enter(self):
         self.page.locator('#nav a[href="#office"]').click()
         expect(self.page.locator('#office-workspace')).to_be_visible()
-        self.page.locator('a[href="#consultations"]').click(timeout=1500)
+        self.page.locator('#office-workspace a[href="#consultations"]').click(timeout=1500)
+        expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('会诊管理')
         expect(self.page.locator('#page-title')).to_have_text('会诊管理')
         expect(self.page.locator('#consult-list')).to_be_visible()
         expect(self.page.locator('.top-actions')).not_to_be_visible()

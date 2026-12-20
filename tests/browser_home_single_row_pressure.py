@@ -18,7 +18,7 @@ class HomeSingleRowPressure(unittest.TestCase):
         for width in (1920, 1440, 1280, 1024, 390):
             self.page.set_viewport_size(dict(width=width, height=1050))
             measurement = root.evaluate('''grid => {
-                const insetSelectors = ['.grade-name', '.bed-resource-table th', '.cockpit-plans strong'];
+                const insetSelectors = ['.grade-name', '.bed-resource-table th', '.cockpit-plans button > span:first-child'];
                 const textBox = element => {
                     const range = document.createRange();
                     range.selectNodeContents(element);
@@ -50,10 +50,22 @@ class HomeSingleRowPressure(unittest.TestCase):
                 if width > 1200:
                     for edge in ('top', 'bottom', 'headingBottom'):
                         self.assertLessEqual(self.spread(cards, edge), 1, cards)
-                    self.assertAlmostEqual(beds['left'] - grade['right'], 16, delta=1)
-                    self.assertAlmostEqual(plans['left'] - beds['right'], 16, delta=1)
+                    gap = 20 if width >= 1650 else 16
+                    self.assertAlmostEqual(beds['left'] - grade['right'], gap, delta=1)
+                    self.assertAlmostEqual(plans['left'] - beds['right'], gap, delta=1)
                     self.assertGreater(beds['width'], grade['width'], cards)
-                    self.assertGreater(grade['width'], plans['width'], cards)
+                    if width > 1380:
+                        self.assertGreater(grade['width'], plans['width'], cards)
+                    else:
+                        self.assertAlmostEqual(grade['width'], plans['width'], delta=1)
+                elif width == 1024:
+                    # A3 gives both bed columns a full row in a narrow desktop window.
+                    for edge in ('top', 'bottom', 'headingBottom', 'width'):
+                        self.assertLessEqual(self.spread([grade, plans], edge), 1, cards)
+                    self.assertAlmostEqual(plans['left'] - grade['right'], 14, delta=1)
+                    self.assertAlmostEqual(beds['left'], grade['left'], delta=1)
+                    self.assertAlmostEqual(beds['right'], plans['right'], delta=1)
+                    self.assertAlmostEqual(beds['top'] - grade['bottom'], 14, delta=1)
                 else:
                     self.assertLessEqual(self.spread(cards, 'left'), 1, cards)
                     self.assertLessEqual(self.spread(cards, 'right'), 1, cards)

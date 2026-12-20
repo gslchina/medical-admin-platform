@@ -16,8 +16,8 @@ class TrainingBrowser(unittest.TestCase):
     record = browser_workflow.WorkflowBrowser.record
 
     def open_training(self):
-        self.page.locator('#nav a[href="#rotations"]').click()
-        self.page.locator('.personnel-tabs a[href="#people/training"]').click()
+        self.page.locator('#nav a[href="#people/training"]').click()
+        expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('业务培训')
         expect(self.page.locator('#page-title')).to_have_text('业务培训')
         expect(self.page.locator('.top-actions')).not_to_be_visible()
         expect(self.page.locator('#training-list')).to_be_visible()
@@ -173,7 +173,8 @@ class TrainingBrowser(unittest.TestCase):
         expect(loc('[data-person-id="'+self.person+'"]')).to_be_checked()
         self.action('back')
         self.page.keyboard.press('Escape')
-        loc('[data-personnel-tab=people]').click()
+        loc('#nav a[href="#data/people"]').click()
+        expect(loc('[data-personnel-tab=people]')).to_have_attribute('aria-pressed','true')
         expect(loc('#asof')).to_have_value(self.old)
         expect(loc('#list-table')).to_contain_text('在职')
         expect(loc('#list-table')).not_to_contain_text('退休')

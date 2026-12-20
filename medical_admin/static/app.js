@@ -12,10 +12,6 @@ function gradeCounts(rows){
  return counts;
 }
 
-function registeredGradeCount(counts){
- return gradeLevels.reduce((total,grade)=>total+counts[grade],0);
-}
-
 // Home directory, inline department view and quick contacts share the dated API projection.
 const departmentWorkspace=(()=>{
  let selectedDepartment='',tab='beds',scope='all',directoryQuery='',contactQuery='',globalQuery='',renderSequence=0;
@@ -23,9 +19,9 @@ const departmentWorkspace=(()=>{
  const enabledDepartments=()=>items('departments').filter(d=>d.status==='启用'&&isBusinessDepartment(d));
  const expandedOverview=new Set();
  let cockpitMode='staff',cockpitSelected='',cockpitSorted=true,cockpitCategory='';
- let includeInactive=false,searchCounts={},contactLimit=10,searchDate='',searchResultsOpen=false;
+ let searchCounts={},contactLimit=10,searchDate='',searchResultsOpen=false,searchReturn=null;
  const cockpitRoots=()=>enabledDepartments().filter(d=>!d.parent&&(!cockpitCategory||d.category===cockpitCategory));
- const cockpitGradeTotal=d=>registeredGradeCount(gradeCounts(departmentMembers(d.id,'all')));
+ const cockpitGradeTotal=d=>gradeLevels.reduce((sum,g)=>sum+state.medical_metrics.departments.by_id[d.id].grades[g].count,0);
  let expandedDirectory=null;
  const department=()=>enabledDepartments().find(d=>d.id===selectedDepartment);
  const activeContacts=()=>resolvedContacts().filter(c=>c.status==='启用');
@@ -70,19 +66,24 @@ const departmentWorkspace=(()=>{
    '启用科室':'<path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M8 7h1m6 0h1M8 11h1m6 0h1"/>'
   };
   const metricIcon=label=>`<svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true">${metricIcons[label]}</svg>`;
-  const metricLabel=label=>`<span class="stat-label">${label}</span>`;
-  return `<div class="stats workspace-stats">${[
-   ['在职人员',s.people,'人','data/people/active'],
-   ['目前在岗',s.people-s.off_duty,'人','data/people/on-duty'],
-   ['当前脱岗',s.off_duty,'人',''],
-   ['开放床位',s.beds,'张','beds/summary'],
-   ['启用科室',s.departments,'个','departments/active']
-  ].map(([label,n,unit,target])=>{
-   const primary=`${metricIcon(label)}<span class="metric-content">${metricLabel(label)}<strong>${n}<small> ${unit}</small></strong></span>`;
-   if(label==='目前在岗')return `<div class="stat duty-stat stat-split"><button class="stat-main metric-layout" data-go="${target}">${primary}</button><div class="metric-aside duty-breakdown"><button class="link" data-show-on-duty-rotations aria-label="查看在岗轮转人员"><span>轮转</span><span class="metric-secondary-value"><b>${onDutyRotations().length}</b><small>人</small></span></button></div></div>`;
-   if(label==='开放床位')return `<button class="stat stat-split bed-stat" data-go="${target}"><span class="metric-layout">${primary}</span><span class="metric-aside approved-beds"><span>核定床位</span><span class="approved-value">${approvedBedValue()}</span></span></button>`;
-   return `<button class="stat" data-go="${target}"><span class="metric-layout">${primary}</span></button>`;
-  }).join('')}</div>`;
+  const {people,beds}=state.medical_metrics;
+  const metric=(label,n,unit)=>`<span class="stat-label">${metricIcon(label)}${label}</span><strong>${n}<small> ${unit}</small></strong>`;
+  return `<div class="stats workspace-stats" role="group" aria-label="全院指标">
+   <button class="stat" data-go="data/people/active"><span class="metric-layout metric-content">${metric('在职人员',people.employed.count,'人')}</span></button>
+   <div class="stat duty-stat stat-split">
+    <button class="stat-main metric-layout metric-content" data-go="data/people/on-duty">${metric('目前在岗',people.on_duty.count,'人')}</button>
+    <button class="metric-aside duty-breakdown" data-show-on-duty-rotations aria-label="查看在岗轮转人员">
+     <span><span class="metric-prefix">在岗</span>轮转</span>
+     <span class="metric-secondary-value"><b>${people.on_duty_rotating.count}</b><small>人</small></span>
+    </button>
+   </div>
+   <button class="stat away-stat" data-show-off-duty aria-label="查看脱岗人员，${people.off_duty.count} 人"><span class="metric-layout metric-content">${metric('当前脱岗',people.off_duty.count,'人')}</span></button>
+   <button class="stat stat-split bed-stat" data-go="beds/summary">
+    <span class="metric-layout metric-content">${metric('开放床位',beds.open.count,'张')}</span>
+    <span class="metric-aside approved-beds"><span>核定<span class="sr-only">床位</span></span><span class="approved-value">${approvedBedValue()}</span></span>
+   </button>
+   <button class="stat" data-go="departments/active"><span class="metric-layout metric-content">${metric('启用科室',s.departments,'个')}</span></button>
+  </div>`;
  }
  function contactHTML(c){
   const place=c.department?departmentPath(c.department):c.group;
@@ -110,7 +111,7 @@ const departmentWorkspace=(()=>{
   const b=event.target.closest('[data-overview-expand]');if(!b)return;
   const id=b.dataset.overviewExpand;
   if(expandedOverview.has(id))expandedOverview.delete(id);else expandedOverview.add(id);
-  departmentWorkspace.render();
+  renderCockpit();
   document.querySelector(`[data-overview-expand="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
  });
  function searchControlHTML(id,value,label,example){
@@ -159,7 +160,7 @@ const departmentWorkspace=(()=>{
  }
  function cockpitRows(){
   const all=enabledDepartments(),roots=cockpitRoots();
-  const value=d=>cockpitMode==='beds'?d.bed_count:d.people_count;
+  const value=cockpitValue;
   if(cockpitSorted)roots.sort((a,b)=>value(b)-value(a)||a.name.localeCompare(b.name,'zh-CN'));
   return roots.flatMap(d=>expandedOverview.has(d.id)?[d,...all.filter(c=>c.parent===d.id)]:[d]);
  }
@@ -167,88 +168,167 @@ const departmentWorkspace=(()=>{
   const pairs=cockpitMode==='grades'?gradeLevels.map((g,i)=>[g,'grade-'+i]):cockpitMode==='beds'?[['开放床位','on-duty']]:[['在岗','on-duty'],['脱岗','off-duty']];
   return pairs.map(([label,cls])=>`<span><i class="${cls}" aria-hidden="true"></i>${label}</span>`).join('');
  }
+ function cockpitValue(department){
+  if(cockpitMode==='grades')return cockpitGradeTotal(department);
+  return cockpitMode==='beds'?department.bed_count:department.people_count;
+ }
  function cockpitChartHTML(){
-  const rows=cockpitRows(),maximum=Math.max(1,...rows.map(d=>cockpitMode==='beds'?d.bed_count:cockpitMode==='grades'?cockpitGradeTotal(d):d.people_count));
-  const step=Math.max(1,Math.ceil(maximum/4)),limit=step*4;
-  return `<div class="cockpit-chart-toolbar"><div class="cockpit-legend">${cockpitLegend()}</div><button class="quiet small" data-cockpit-sort aria-pressed="${cockpitSorted}">按${cockpitMode==='beds'?'床位':'人数'}排序</button></div><div class="cockpit-bars" aria-label="${cockpitMode==='beds'?'科室开放床位分布':cockpitMode==='grades'?'科室职称结构':'科室在岗及脱岗人数'}">${rows.map(d=>{
-   const total=cockpitMode==='beds'?d.bed_count:cockpitMode==='grades'?cockpitGradeTotal(d):d.people_count;
-   const grades=gradeCounts(departmentMembers(d.id,'all'));
-   const parts=cockpitMode==='grades'?gradeLevels.map((g,i)=>[grades[g],'grade-'+i,g]):cockpitMode==='beds'?[[d.bed_count,'on-duty','开放床位']]:[[d.on_duty_count,'on-duty','在岗'],[d.off_duty_count,'off-duty','脱岗']];
-   const missing=cockpitMode==='grades'?grades['待补充']:0;
-   const summary=parts.map(([n,cls,label])=>`${label} ${n} ${cockpitMode==='beds'?'张':'人'}`).join('，')+(missing?`；另 ${missing} 人未录入职称`:'');
-   const children=enabledDepartments().filter(c=>c.parent===d.id);
-   return `<div class="cockpit-chart-line ${d.parent?'is-child':''}"><button class="cockpit-chart-row" data-cockpit-select="${esc(d.id)}" aria-pressed="${cockpitSelected===d.id}" aria-label="${esc(d.name)}：${esc(summary)}；查看科室明细" title="${esc(summary)}"><span class="cockpit-chart-name" title="${esc(d.name)}">${esc(d.name)}${d.child_department_count?'<small>含下级</small>':''}</span><span class="cockpit-track"><span class="cockpit-stack" data-bar-width="${total/limit*100}">${parts.map(([n,cls,label])=>`<span class="cockpit-segment ${cls}" data-bar-width="${total?n/total*100:0}"><span class="sr-only">${label} ${n}</span></span>`).join('')}</span></span><span class="cockpit-chart-value">${total}<small>${cockpitMode==='beds'?'张':'人'}</small></span></button>${children.length?`<button class="quiet small cockpit-expand" data-cockpit-expand="${esc(d.id)}" aria-expanded="${expandedOverview.has(d.id)}" aria-label="${expandedOverview.has(d.id)?'收起':'展开'}${esc(d.name)}二级科室">${expandedOverview.has(d.id)?'收起':'展开'}二级</button>`:''}</div>`;
-  }).join('')||'<div class="panel-body"><p class="workspace-empty">本查看日期暂无匹配的启用科室</p><button data-go="data/departments">维护科室</button></div>'}</div><div class="cockpit-axis" aria-hidden="true"><span>${cockpitMode==='beds'?'张':'人'}</span><div>${[0,1,2,3,4].map(n=>`<span>${n*step}</span>`).join('')}</div><span></span></div>`;
+  const rows=cockpitRows(),isBeds=cockpitMode==='beds',isGrades=cockpitMode==='grades';
+  const unit=isBeds?'张':'人',value=cockpitValue;
+  const maximum=Math.max(1,...rows.map(value));
+  const scale=maximum>200?10**(Math.floor(Math.log10(maximum))-1):maximum>40?5:1;
+  const step=Math.ceil(maximum/4/scale)*scale,limit=step*4;
+  const byId=state.medical_metrics.departments.by_id;
+  const lines=rows.map((d,index)=>{
+   const total=value(d),grades=byId[d.id].grades;
+   const parts=isGrades?gradeLevels.map((g,i)=>[grades[g].count,'grade-'+i,g]):
+    isBeds?[[total,'on-duty','开放床位']]:[[d.on_duty_count,'on-duty','在岗'],[d.off_duty_count,'off-duty','脱岗']];
+   const missing=isGrades?grades['待补充'].count:0;
+   const summary=parts.map(([n,,label])=>`${label} ${n} ${unit}`).join('，')+(missing?`；另 ${missing} 人未录入职称`:'');
+   const expanded=expandedOverview.has(d.id);
+   const toggle=d.child_department_count?`<button type="button" class="cockpit-expand" data-cockpit-expand="${esc(d.id)}" aria-expanded="${expanded}" aria-label="${expanded?'收起':'展开'}${esc(d.name)}二级科室"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`:'';
+   return `<div class="cockpit-chart-line ${d.parent?'is-child':''}">
+    ${toggle}
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="${esc(d.id)}" aria-pressed="${cockpitSelected===d.id}" aria-label="${esc(d.name)}${d.child_department_count?'（含下级）':''}，${total} ${unit}${missing?`，另 ${missing} 人未录入职称`:''}，查看科室明细" aria-describedby="chart-parts-${index}" title="${esc(summary)}">
+     <span class="cockpit-chart-name" title="${esc(d.name)}">${esc(d.name)}</span>
+     <span class="cockpit-track" id="chart-parts-${index}"><span class="cockpit-stack" data-bar-width="${total/limit*100}">
+      ${parts.map(([n,cls,label])=>`<span class="cockpit-segment ${cls}" data-bar-width="${total?n/total*100:0}"><span class="sr-only">${label} ${n}</span></span>`).join(' ')}
+     </span></span>
+     <span class="cockpit-chart-value">${cockpitMode==='staff'?`<span>${d.on_duty_count}</span><span>${d.off_duty_count}</span>`:''}<b>${total}<small>${unit}</small></b></span>
+    </button>
+   </div>`;
+  }).join('');
+  const empty=`<div class="panel-body"><p class="workspace-empty">本查看日期暂无匹配的启用科室</p><button data-go="data/departments">维护科室</button></div>`;
+  const chartLabel=isBeds?'科室开放床位分布':isGrades?'科室职称结构':'科室在岗及脱岗人数';
+  return `<div class="cockpit-bars" aria-label="${chartLabel}，可上下滚动" role="region" tabindex="0">${lines||empty}</div>
+   <div class="cockpit-axis">
+    <span class="chart-range">
+     <button type="button" data-chart-page="-1" aria-label="上一页科室">‹</button>
+     <span id="chart-range" role="status"></span>
+     <button type="button" data-chart-page="1" aria-label="下一页科室">›</button>
+    </span>
+    <div aria-hidden="true">${[0,1,2,3,4].map(n=>`<span>${n*step}</span>`).join('')}</div>
+   </div>`;
  }
- function cockpitDutyCompositionHTML(){
-  const people=state.medical_metrics?.people;
-  if(!people)return {html:'',description:''};
-  const {count,ids}=people.on_duty;
-  const onDutyIds=new Set(ids);
-  const groups=count?[
-   ['doctor','医生',people.doctors],
-   ['technician','医技',people.technicians],
-  ].map(([category,label,selection])=>{
-   const onDutyCount=selection.ids.filter(id=>onDutyIds.has(id)).length;
-   const share=onDutyCount/count*100;
-   return {category,share,text:`${label} ${share.toFixed(1)}%`};
-  }):[];
-  const title=`在岗人员构成 · ${count} 人`;
-  const empty='暂无在岗人员';
-  const summary=groups.length?groups.map(({text})=>text).join('，'):empty;
-  return {
-   description:`${title}，${summary}`,
-   html:`<figure class="composition-duty-chart">
-    <figcaption>${title}</figcaption>
-    <div class="composition-duty-track" aria-hidden="true">
-     ${groups.map(({share})=>`<span data-bar-width="${share}"></span>`).join('')}
-    </div>
-    ${groups.length?groups.map(({category,text})=>`<span class="composition-duty-${category}">${text}</span>`).join(''):`<span class="composition-duty-empty">${empty}</span>`}
-   </figure>`
-  };
+ function chartToolbar(){
+  const count=cockpitRoots().length;
+  const category=`<label class="cockpit-filter">
+   <select id="cockpit-category" aria-label="科室类别" aria-describedby="cockpit-dept-count">
+    ${['','临床','医技'].map(value=>`<option value="${value}" ${cockpitCategory===value?'selected':''}>${value||'全部'}科室${cockpitCategory===value?' '+count:''}</option>`).join('')}
+   </select>
+   <small id="cockpit-dept-count" class="sr-only">${count} 个一级科室，含下级汇总</small>
+  </label>`;
+  if(cockpitMode==='table')return `<div class="cockpit-chart-toolbar">${category}<span>含下级汇总</span></div>`;
+  const label=cockpitMode==='beds'?'床位':'人数';
+  return `<div class="cockpit-chart-toolbar">
+   ${category}
+   <div class="cockpit-legend">${cockpitLegend()}</div>
+   <button type="button" class="quiet small" data-cockpit-sort aria-pressed="${cockpitSorted}" aria-label="按${label}排序">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M3 10h7M3 15h4m10-9v14l-4-4m4 4 4-4"/></svg>
+    ${cockpitSorted?label+'降序':'默认顺序'}
+   </button>
+   <span class="chart-columns" aria-hidden="true">${cockpitMode==='staff'?'<span>在岗</span><span>脱岗</span>':''}<span>总数</span></span>
+  </div>`;
  }
+ function updateChartRange(){
+  const list=$('.cockpit-bars');
+  if(!list)return;
+  list.parentElement.style.setProperty('--chart-scrollbar',(list.offsetWidth-list.clientWidth)+'px');
+  const count=list.querySelectorAll('.cockpit-chart-line').length;
+  const height=list.querySelector('.cockpit-chart-line')?.getBoundingClientRect().height||1;
+  const start=Math.round(list.scrollTop/height);
+  const step=Math.max(1,Math.round(list.clientHeight/height));
+  $('#chart-range').textContent=count?`${start+1}–${Math.min(start+step,count)} / ${count}`:'0 / 0';
+  $('[data-chart-page="-1"]').disabled=start===0;
+  $('[data-chart-page="1"]').disabled=start+step>=count;
+ }
+ const chartObserver=new ResizeObserver(updateChartRange);
+ function detachChart(){chartObserver.disconnect();}
+ document.addEventListener('click',event=>{
+  const page=event.target.closest('[data-chart-page]');
+  if(!page)return;
+  const list=$('.cockpit-bars');
+  list.scrollTop+=Number(page.dataset.chartPage)*list.clientHeight;
+  updateChartRange();
+  if(page.disabled)$('[data-chart-page]:not(:disabled)')?.focus({preventScroll:true});
+ });
  function cockpitSelectionHTML(){
   const d=enabledDepartments().find(d=>d.id===cockpitSelected);
-  if(d){
-   const members=departmentMembers(d.id,'all');
-   return `<div class="cockpit-section-heading"><h3>${esc(d.name)}</h3><button class="quiet small" data-cockpit-clear>返回全院</button></div><p class="small">${d.child_department_count?'一级 · 含下级汇总':d.parent?'二级科室':'本科室'} · 查看日期 ${esc(state.date)}</p><div class="cockpit-selection-counts">${[['all','当前科室人数',d.people_count,'人'],['on_duty','目前在岗',d.on_duty_count,'人'],['off_duty','当前脱岗',d.off_duty_count,'人'],['beds','开放床位',d.bed_count,'张']].map(([mode,label,n,unit])=>`<button class="quiet" data-overview-people="${mode}" data-department="${esc(d.id)}"><span>${label}</span><strong>${n}<small> ${unit}</small></strong></button>`).join('')}</div><p class="small"><button class="link" data-overview-people="rotation" data-department="${esc(d.id)}">当前轮转 ${d.rotation_count} 人</button></p><div class="cockpit-member-preview">${members.slice(0,5).map(p=>`<div>${ref('people',p.id)}<small>${esc(p.title||p.grade||'职称待补充')}${p.status==='退休返聘'?' · 退休返聘':''}</small></div>`).join('')||'<p class="small">本范围暂无在职人员</p>'}</div><button class="quiet small" data-overview-department="${esc(d.id)}">打开科室综合信息</button>`;
-  }
-  const s=state.stats,total=s.doctors+s.technicians,ratio=total?s.doctors/total*100:0;
-  const mix=[['医生',s.doctors,`${ratio.toFixed(1)}%`],['医技',s.technicians,`${(total?100-ratio:0).toFixed(1)}%`]];
-  const description=mix.map(([label,count,share])=>`${label} ${count} 人，占 ${share}`).join('；');
-  const duty=cockpitDutyCompositionHTML();
-  const summary=[`在职及返聘人员总数 ${s.people} 人`,duty.description].filter(Boolean).join('；');
+  const people=state.medical_metrics.people;
+  const subset=d?state.medical_metrics.departments.by_id[d.id]:null;
+  const employees=subset?subset.members:people.employed;
+  const duty=subset?subset.on_duty:people.on_duty;
+  const present=new Set(duty.ids);
+  const members=subset?new Set(employees.ids):null;
+  // Restrict both composition views to the same dated department membership.
+  const count=(group,total)=>members?group.ids.filter(id=>members.has(id)).length:total;
+  const doctors=count(people.doctors,state.stats.doctors);
+  const technicians=count(people.technicians,state.stats.technicians);
+  // Keep the existing complement before rounding, even at half-tenths.
+  const total=doctors+technicians,ratio=total?doctors/total*100:0;
+  const active=group=>resourcePercentage(group.ids.filter(id=>present.has(id)).length,duty.count);
+  const mix=[
+   {label:'医生',count:doctors,share:ratio.toFixed(1)+'%',active:active(people.doctors)},
+   {label:'医技',count:technicians,share:(total?100-ratio:0).toFixed(1)+'%',active:active(people.technicians)}
+  ];
+  const description=mix.map(({label,count,share})=>`${label} ${count} 人，占 ${share}`).join('；');
+  const dutyText=duty.count?mix.map(({label,active})=>`${label} ${active}`).join('，'):'暂无在岗人员';
+  const title=d?d.name:'全院人员构成';
+  const target=(mode,route)=>d?`data-overview-people="${mode}" data-department="${esc(d.id)}"`:`data-go="data/people/${route}"`;
+  const action=d?'<button type="button" class="link small" data-cockpit-clear>返回全院</button>':
+   `<button type="button" class="quiet composition-rehired" data-cockpit-rehired><span class="sr-only">其中</span>退休返聘 <strong>${people.rehired.count}</strong> 人</button>`;
   return `<div class="composition-card">
    <header class="composition-header dashboard-card-header">
-    <h3>人员构成</h3>
-    <button type="button" class="quiet composition-rehired" data-cockpit-rehired>其中退休返聘 <strong>${s.rehired||0}</strong> 人 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <h3 title="${esc(title)}">${esc(title)}</h3>${action}
    </header>
-   <div class="composition-bar" role="group" aria-label="${esc(description)}" aria-description="${esc(summary)}">
-    <div class="composition-ring${total?'':' is-empty'}" data-composition-share="${ratio}" aria-hidden="true">
-     <div class="composition-center"><small>在职</small><div class="composition-total">${dashboardCount(s.people,'人')}</div></div>
-    </div>
-    <div class="composition-values" aria-hidden="true">${mix.map(([label,count,share])=>`
-     <span class="composition-stat">
-      <span class="composition-readout">
-       <span class="composition-label"><span class="composition-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg></span>${label}</span>
-       <span class="composition-headcount"><strong>${count}</strong></span>
-       <span class="composition-mini-ring">
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-         <circle class="composition-mini-track" cx="24" cy="24" r="23"/>
-         <circle class="composition-mini-progress" cx="24" cy="24" r="23" pathLength="100" stroke-dasharray="${share.slice(0,-1)} 100" transform="rotate(-90 24 24)"/>
-        </svg>
+   <div class="composition-bar" role="group" aria-label="${esc(description)}" aria-description="在职及返聘人员总数 ${employees.count} 人；在岗人员构成 · ${duty.count} 人，${esc(dutyText)}">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring${employees.count?'':' is-empty'}" data-composition-share="${ratio}"
+      ${target('all','active')} aria-label="查看${d?esc(d.name):'全院'}在职人员名单，共 ${employees.count} 人">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total">${dashboardCount(employees.count,'人')}</span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values" aria-hidden="true">${mix.map(({label,count,share})=>`
+      <span class="composition-stat">
+       <span class="composition-readout">
+        <span class="composition-label">${label}</span>
+        <span class="composition-headcount"><strong>${count}</strong><small> 人</small></span>
         <span class="composition-percentage">${share}</span>
        </span>
-      </span>
-     </span>`).join('')}</div>
-    <div class="composition-portraits">
-     <img src="/personnel-portraits.png" width="1774" height="887" decoding="async" alt="">
+      </span>`).join('')}
+     </div>
     </div>
-    ${duty.html}
+    ${d?departmentShortcuts(d,members):'<div class="composition-portraits"><img src="/personnel-portraits.png" width="1774" height="887" decoding="async" alt=""></div>'}
+    <div class="composition-duty-chart">
+     <button type="button" ${target('on_duty','on-duty')}><span>在岗人员构成</span><span><b>${duty.count}</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true">${mix.map(({active})=>`<span data-bar-width="${active.slice(0,-1)}"></span>`).join('')}</div>
+     ${duty.count?mix.map(({label,active})=>`<span>${label} ${active}</span>`).join(''):'<span>暂无在岗人员</span>'}
+    </div>
    </div>
   </div>`;
-
  }
+ function departmentShortcuts(d,members){
+  const id=esc(d.id);
+  const preview=items('people').filter(person=>members.has(person.id)).slice(0,5);
+  return `<div class="composition-links">
+   <button type="button" class="link" data-overview-department="${id}">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>${d.child_department_count?'一级 · 含下级汇总':d.parent?'二级科室':'本科室'} · ${esc(state.date)}</p>
+     <div class="row-actions">${[['off_duty','当前脱岗',d.off_duty_count,'人'],['rotation','当前轮转',d.rotation_count,'人'],['beds','开放床位',d.bed_count,'张']].map(([mode,label,n,unit])=>`<button type="button" class="link" data-overview-people="${mode}" data-department="${id}">${label} ${n} ${unit}</button>`).join('')}</div>
+     ${preview.map(person=>`<div>${ref('people',person.id)}<small>${esc(person.title||person.grade||'职称待补充')}${person.status==='退休返聘'?' · 退休返聘':''}</small></div>`).join('')||'<p>本范围暂无在职人员</p>'}
+    </div>
+   </details>
+  </div>`;
+ }
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||document.querySelector('dialog[open]'))return;
+  const more=document.querySelector('.composition-links details[open]');
+  if(more){more.open=false;more.querySelector('summary').focus();}
+ });
+ document.addEventListener('click',event=>{
+  const more=document.querySelector('.composition-links details[open]');
+  if(more&&!more.contains(event.target)&&!event.target.closest('dialog'))more.open=false;
+ });
  const resourcePercentage=(count,total)=>(total?count/total*100:0).toFixed(1)+'%';
  function bedResourceRows(all=true){
   const rows=enabledDepartments().filter(d=>!d.parent&&d.bed_count>0).map(d=>({id:d.id,name:d.name,count:d.bed_count,kind:'department'})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'));
@@ -271,51 +351,100 @@ const departmentWorkspace=(()=>{
   return `<div class="bed-resource-columns">${bedResourceTable(rows.slice(0,middle),true)}${middle<rows.length?bedResourceTable(rows.slice(middle),true):''}</div>`;
  }
  function cockpitSecondaryHTML(){
-  const people=items('people').filter(isEmployed),grades=gradeCounts(people),registered=registeredGradeCount(grades);
-  const soon=new Date(state.date+'T12:00:00');soon.setDate(soon.getDate()+30);const end=[soon.getFullYear(),String(soon.getMonth()+1).padStart(2,'0'),String(soon.getDate()).padStart(2,'0')].join('-');
-  const ending=new Set(items('rotations').filter(r=>r.status==='有效'&&r.start<=state.date&&r.end>=state.date&&r.end<=end&&isEmployed(find('people',r.person))).map(r=>r.person)).size;
-  return `<div class="cockpit-secondary"><section class="panel cockpit-summary-card cockpit-grade-card"><div class="panel-head dashboard-card-header"><h3>职称结构</h3>${dashboardCount(registered,'人','已登记职称人数')}</div><div class="panel-body cockpit-grade-body"><div class="cockpit-grade-grid">${gradeLevels.map(g=>`<button type="button" class="cockpit-grade-stat" data-grade-digits="${String(grades[g]).length}" data-cockpit-grade="${g}" aria-label="${g} ${grades[g]} 人，占已登记职称人数${resourcePercentage(grades[g],registered)}，查看名单"><span class="grade-name">${g}</span>${dashboardCount(grades[g],'人')}<span class="grade-percentage">${resourcePercentage(grades[g],registered)}</span></button>`).join('')}</div>${grades['待补充']?`<p class="small grade-missing">另 ${grades['待补充']} 人未录入职称。</p>`:''}</div></section><section class="panel cockpit-summary-card cockpit-bed-card"><div class="panel-head dashboard-card-header"><h3>床位资源</h3>${dashboardCount(state.stats.beds,'张','全院开放床位')}</div><div class="panel-body">${bedResourceColumns()}</div></section><section class="panel"><div class="panel-head dashboard-card-header"><h3>近期人员安排</h3>${state.date===today()&&state.medical_metrics?.plans?.reminders?.count?'<button class="link small" data-plan-list>查看提醒</button>':''}</div><div class="panel-body cockpit-plans"><button class="quiet" data-cockpit-activity="returning">${dashboardCount(state.stats.returning||0,'人')}<span>预计返回<small>未来 30 天</small></span></button><button class="quiet" data-cockpit-activity="overdue">${dashboardCount(state.stats.overdue||0,'人')}<span>到期未确认返回<small>核对实际返回日期</small></span></button><button class="quiet" data-cockpit-ending>${dashboardCount(ending,'人')}<span>轮转阶段将结束<small>未来 30 天</small></span></button><p class="small">安排可能重叠，不相加。</p></div></section></div>`;
+  const {people,plans,beds}=state.medical_metrics;
+  const grades=people.grades,registered=gradeLevels.reduce((sum,key)=>sum+grades[key].count,0);
+  const soon=new Date(state.date+'T12:00:00');
+  soon.setDate(soon.getDate()+30);
+  const short=date=>`${date.getMonth()+1}月${date.getDate()}日`;
+  const start=short(new Date(state.date+'T12:00:00')),period=`${start}至${short(soon)}`;
+  const most=Math.max(1,...gradeLevels.map(label=>grades[label].count));
+  const gradeRows=gradeLevels.map(label=>{
+   const count=grades[label].count,share=resourcePercentage(count,registered);
+   return `<button type="button" class="cockpit-grade-stat" data-cockpit-grade="${label}" aria-label="${label} ${count} 人，占已登记职称人数${share}，查看名单">
+    <span class="grade-name">${label}</span><span class="grade-track" aria-hidden="true"><span data-bar-width="${count/most*100}"></span></span>
+    ${dashboardCount(count,'人')}<span class="grade-percentage">${share}</span>
+   </button>`;
+  }).join('');
+  const plan=(attr,label,caption,count)=>`<button type="button" class="quiet" ${attr}>
+   <span>${label}<small>${caption}</small></span>${dashboardCount(count,'人')}
+  </button>`;
+  return `<div class="cockpit-secondary">
+   <section class="panel cockpit-summary-card cockpit-grade-card">
+    <div class="panel-head dashboard-card-header"><h3>职称结构</h3>${dashboardCount(registered,'人','已登记职称人数')}</div>
+    <div class="panel-body cockpit-grade-body">
+     <div class="cockpit-grade-grid">${gradeRows}</div>
+     ${grades['待补充'].count?`<p class="small grade-missing">另 ${grades['待补充'].count} 人未录入职称。</p>`:''}
+    </div>
+   </section>
+   <section class="panel cockpit-summary-card cockpit-bed-card">
+    <div class="panel-head dashboard-card-header"><h3>床位资源</h3><button type="button" class="quiet" data-cockpit-bed-summary aria-label="查看全院开放床位分配汇总，共 ${beds.open.count} 张">${dashboardCount(beds.open.count,'张','全院开放床位')}</button></div>
+    <div class="panel-body">${bedResourceColumns()}</div>
+   </section>
+   <section class="panel cockpit-plan-card">
+    <div class="panel-head dashboard-card-header"><h3>近期人员安排</h3>${state.date===today()?'<button type="button" class="link small" data-plan-list hidden>今日提醒</button>':`<small>查看日 ${start}</small>`}</div>
+    <div class="panel-body cockpit-plans">
+     ${plan('data-cockpit-activity="returning"','预计返回',period,plans.returning.count)}
+     ${plan('data-cockpit-activity="overdue"','到期未确认',start+' 前应返回',plans.overdue.count)}
+     ${plan('data-cockpit-ending','轮转阶段将结束',period,plans.rotation_ending.count)}
+     <p class="small">未来 30 天安排可能重叠，不相加。</p>
+    </div>
+   </section>
+  </div>`;
  }
  function renderCockpit(resetScroll=false){
-  if(!$('#cockpit-chart'))return;
-  const scrollTop=resetScroll?0:$('#cockpit-chart .cockpit-bars,#cockpit-chart .table-wrap')?.scrollTop||0;
-  if(!$('#cockpit-category')){const filter=document.createElement('div');filter.className='cockpit-filter';filter.innerHTML='<label>科室类别 <select id="cockpit-category" aria-label="科室类别"><option value="">全部</option><option>临床</option><option>医技</option></select></label><small id="cockpit-dept-count"></small>';$('#cockpit-chart').before(filter);}
-  $('#cockpit-category').value=cockpitCategory;
-  $('#cockpit-dept-count').textContent=`${cockpitCategory||'全部'} · ${cockpitRoots().length} 个一级 · 上下滚动查看`;
-  $('#cockpit-chart').innerHTML=cockpitMode==='table'?`<div class="table-wrap"><table><thead><tr><th>科室名称</th><th>当前科室人数</th><th>目前在岗</th><th>脱岗</th><th>当前轮转</th><th>开放床位</th></tr></thead><tbody>${overviewRowsHTML()}</tbody></table></div>`:cockpitChartHTML();
+  const chart=$('#cockpit-chart');
+  if(!chart)return;
+  const scrollTop=resetScroll?0:chart.querySelector('.cockpit-bars,.table-wrap')?.scrollTop||0;
+  const table=cockpitMode==='table'?`<div class="table-wrap" role="region" tabindex="0" aria-label="科室数据表"><table><thead><tr><th>科室名称</th><th>当前科室人数</th><th>目前在岗</th><th>脱岗</th><th>当前轮转</th><th>开放床位</th></tr></thead><tbody>${overviewRowsHTML()}</tbody></table></div>`:'';
+  chart.dataset.mode=cockpitMode;
+  chart.innerHTML=chartToolbar()+(cockpitMode==='table'?table:cockpitChartHTML());
   $('#cockpit-selection').innerHTML=cockpitSelectionHTML();
-  $('#cockpit-selection').classList.toggle('is-composition',!!$('#cockpit-selection .composition-card'));
-  $$('[data-cockpit-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cockpitMode===cockpitMode)));
-  $$('[data-bar-width]').forEach(b=>{b.style.width=Math.max(0,Math.min(100,Number(b.dataset.barWidth)||0))+'%';});
+  $$('[data-cockpit-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cockpitMode===cockpitMode)));
+  $$('#content [data-bar-width]').forEach(bar=>{bar.style.width=Math.max(0,Math.min(100,Number(bar.dataset.barWidth)||0))+'%';});
   const ring=$('#cockpit-selection .composition-ring');
-  if(ring)ring.style.setProperty('--composition-share',ring.dataset.compositionShare+'%');
-  const scroll=$('#cockpit-chart .cockpit-bars,#cockpit-chart .table-wrap');if(scroll){scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','科室对比列表，可上下滚动');scroll.scrollTop=scrollTop;}
+  ring.style.setProperty('--composition-share',ring.dataset.compositionShare+'%');
+  const scroll=chart.querySelector('.cockpit-bars,.table-wrap');
+  scroll.scrollTop=scrollTop;
+  detachChart();
+  if(cockpitMode!=='table'){
+   scroll.addEventListener('scroll',updateChartRange,{passive:true});
+   chartObserver.observe(scroll);
+   updateChartRange();
+  }
  }
- document.addEventListener('keydown',event=>{if(event.target.matches('[data-cockpit-rehired][role=button]')&&['Enter',' '].includes(event.key)){event.preventDefault();event.target.click();}});
  function openQuickContacts(){
   let dialog=$('#quick-contacts-dialog');
-  if(!dialog){dialog=document.createElement('dialog');dialog.id='quick-contacts-dialog';dialog.setAttribute('aria-labelledby','quick-contacts-title');dialog.innerHTML=`<div class="dialog-head"><h2 id="quick-contacts-title">快速联系</h2><button class="close" data-close="quick-contacts-dialog" aria-label="关闭">×</button></div><aside id="quick-contacts" class="workspace-quick-contacts"><div class="panel-body"><p class="small">搜索公用电话及有联系方式的在职、返聘人员</p>${searchControlHTML('quick-contact-search',contactQuery,'搜索部门、人名、用途或号码','支持全拼和首字母；例如“内科 夜间”“nk zs”或“zhangsan”。')}<div id="quick-contact-list"></div><div class="workspace-contact-footer"><small id="quick-contact-count" role="status"></small><span id="quick-contact-more"></span><button class="quiet small" data-cockpit-go-contacts>全院通讯录</button></div></div></aside>`;document.body.append(dialog);}
+  if(!dialog){dialog=document.createElement('dialog');dialog.id='quick-contacts-dialog';dialog.setAttribute('aria-labelledby','quick-contacts-title');dialog.innerHTML=`<div class="dialog-head"><h2 id="quick-contacts-title">快速联系</h2><button class="close" data-close="quick-contacts-dialog" aria-label="关闭">×</button></div><aside id="quick-contacts" class="workspace-quick-contacts"><div class="panel-body"><p class="small"><span id="quick-date"></span>搜索公用电话及有联系方式的在职、返聘人员</p>${searchControlHTML('quick-contact-search',contactQuery,'搜索部门、人名、用途或号码','支持全拼和首字母；例如“内科 夜间”“nk zs”或“zhangsan”。')}<div id="quick-contact-list"></div><div class="workspace-contact-footer"><small id="quick-contact-count" role="status"></small><span id="quick-contact-more"></span><button class="quiet small" data-cockpit-go-contacts>全院通讯录</button></div></div></aside>`;document.body.append(dialog);}
+  $('#quick-date').textContent=state.date===today()?'':'查看日期 '+state.date+' · ';
   $('#quick-contact-search').value=contactQuery;renderContacts();showAppDialog(dialog);$('#quick-contact-search').focus();
  }
  document.addEventListener('click',event=>{
   const b=event.target.closest('[data-cockpit-mode],[data-cockpit-select],[data-cockpit-expand],[data-cockpit-sort],[data-cockpit-clear],[data-cockpit-contacts],[data-cockpit-grade],[data-cockpit-activity],[data-cockpit-ending],[data-cockpit-go-contacts],[data-cockpit-menu],[data-cockpit-menu-close],[data-cockpit-rehired],[data-cockpit-bed-summary]');if(!b)return;
-  if(b.dataset.cockpitMode){cockpitMode=b.dataset.cockpitMode;renderCockpit();}
+  if(b.dataset.cockpitMode){cockpitMode=b.dataset.cockpitMode;renderCockpit(true);}
   else if(b.dataset.cockpitSelect){cockpitSelected=b.dataset.cockpitSelect;renderCockpit();document.querySelector(`[data-cockpit-select="${CSS.escape(cockpitSelected)}"]`)?.focus({preventScroll:true});}
   else if(b.dataset.cockpitExpand){const id=b.dataset.cockpitExpand;if(expandedOverview.has(id))expandedOverview.delete(id);else expandedOverview.add(id);renderCockpit();document.querySelector(`[data-cockpit-expand="${CSS.escape(id)}"]`)?.focus({preventScroll:true});}
   else if(b.hasAttribute('data-cockpit-sort')){cockpitSorted=!cockpitSorted;renderCockpit(true);$('[data-cockpit-sort]')?.focus({preventScroll:true});}
-  else if(b.hasAttribute('data-cockpit-clear')){cockpitSelected='';renderCockpit();$('[data-cockpit-select]')?.focus({preventScroll:true});}
-  else if(b.hasAttribute('data-cockpit-rehired')){const rows=items('people').filter(p=>p.status==='退休返聘');utility('退休返聘人员',personnelSummaryIntro(rows.length,'包含在在职总数及医生、医技分类中。')+(rows.map(p=>personnelSummaryRow(p,'')).join('')||'<p class="small">暂无退休返聘人员</p>'));}
+  else if(b.hasAttribute('data-cockpit-clear')){
+   const id=cockpitSelected;cockpitSelected='';renderCockpit();
+   ($(`[data-cockpit-select="${CSS.escape(id)}"]`)||$('[data-cockpit-mode][aria-pressed="true"]'))?.focus({preventScroll:true});
+  }
+  else if(b.hasAttribute('data-cockpit-rehired')){const rows=selectedPeople(state.medical_metrics.people.rehired);utility('退休返聘人员',personnelSummaryIntro(rows.length,'包含在在职总数及医生、医技分类中。')+(rows.map(p=>personnelSummaryRow(p,'')).join('')||'<p class="small">暂无退休返聘人员</p>'));}
   else if(b.hasAttribute('data-cockpit-contacts'))openQuickContacts();
   else if(b.hasAttribute('data-cockpit-bed-summary')){$('#utility').close();go('beds/summary');}
-  else if(b.dataset.cockpitGrade){const rows=items('people').filter(p=>isEmployed(p)&&gradeBucket(p.grade)===b.dataset.cockpitGrade);utility('全院 · '+b.dataset.cockpitGrade,personnelSummaryIntro(rows.length,'按聘任职称级别统计，包含退休返聘。')+rows.map(p=>personnelSummaryRow(p,'')).join(''));}
+  else if(b.dataset.cockpitGrade){const rows=selectedPeople(state.medical_metrics.people.grades[b.dataset.cockpitGrade]);utility('全院 · '+b.dataset.cockpitGrade,personnelSummaryIntro(rows.length,'按聘任职称级别统计，包含退休返聘。')+rows.map(p=>personnelSummaryRow(p,'')).join(''));}
   else if(b.dataset.cockpitActivity){activityMode=b.dataset.cockpitActivity;activityKind='';activityState='';go('data/activities');}
-  else if(b.hasAttribute('data-cockpit-ending')){const end=new Date(state.date+'T12:00:00');end.setDate(end.getDate()+30);const people=new Map();items('rotations').filter(r=>r.status==='有效'&&r.start<=state.date&&r.end>=state.date&&new Date(r.end+'T12:00:00')<=end&&isEmployed(find('people',r.person))).forEach(r=>{const p=find('people',r.person);if(!people.has(p.id))people.set(p.id,{person:p,stages:[]});people.get(p.id).stages.push(r);});utility('未来30天轮转阶段将结束',personnelSummaryIntro(people.size,'仅统计当前有效阶段，按人员去重。')+[...people.values()].map(({person,stages})=>personnelSummaryRow(person,stages.map(r=>`<div class="personnel-summary-record"><span>${esc(viewName('departments',r.department))} · ${r.start} 至 ${r.end}</span><button class="link" data-detail="rotations" data-id="${esc(r.id)}">查看轮转</button></div>`).join(''))).join(''));}
+  else if(b.hasAttribute('data-cockpit-ending'))showEndingRotations();
   else if(b.hasAttribute('data-cockpit-go-contacts')){$('#quick-contacts-dialog').close();go('contacts');}
-  else if(b.hasAttribute('data-cockpit-menu')){const open=document.body.classList.toggle('cockpit-menu-open');b.setAttribute('aria-expanded',String(open));}
-  else if(b.hasAttribute('data-cockpit-menu-close')){document.body.classList.remove('cockpit-menu-open');$('[data-cockpit-menu]')?.setAttribute('aria-expanded','false');$('[data-cockpit-menu]')?.focus();}
+  else if(b.hasAttribute('data-cockpit-menu'))setNavigationOpen(true);
+  else if(b.hasAttribute('data-cockpit-menu-close'))setNavigationOpen(false,true);
  });
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.classList.contains('cockpit-menu-open')){document.body.classList.remove('cockpit-menu-open');const trigger=$('[data-cockpit-menu]');trigger?.setAttribute('aria-expanded','false');trigger?.focus();}});
- document.addEventListener('change',event=>{if(event.target.id==='cockpit-category'){cockpitCategory=event.target.value;const visible=cockpitRows();if(!visible.some(d=>d.id===cockpitSelected))cockpitSelected='';renderCockpit(true);}});
+ document.addEventListener('change',event=>{
+  if(event.target.id!=='cockpit-category')return;
+  cockpitCategory=event.target.value;
+  if(!cockpitRows().some(d=>d.id===cockpitSelected))cockpitSelected='';
+  renderCockpit(true);
+  $('#cockpit-category').focus({preventScroll:true});
+ });
  const workspacePersonLabels={all:'当前科室人员',on_duty:'目前在岗',off_duty:'其中脱岗'};
  function peopleHTML(d,selection){
    const ids=new Set(selection.ids),rows=items('people').filter(p=>ids.has(p.id)),grades=gradeCounts(rows);
@@ -355,7 +484,7 @@ const departmentWorkspace=(()=>{
  }
  function selectedHTML(){
   const d=department();
-  if(!d)return `<section class="panel"><div class="panel-body">${empty('暂无启用科室','本日期尚无启用科室。可切换查看日期，或先到数据管理维护科室。','<button data-go="data/departments">维护科室</button>')}</div></section>`;
+  if(!d)return `<section class="panel"><div class="panel-body">${empty('暂无启用科室','本日期尚无启用科室。可切换查看日期，或先在科室管理中维护科室。','<button data-go="data/departments">维护科室</button>')}</div></section>`;
    const metrics=state.medical_metrics.departments.by_id[d.id];
    const personSelections={all:metrics.members,on_duty:metrics.on_duty,off_duty:metrics.off_duty};
    const hierarchy=d.parent?`二级科室 · 上级 ${esc(name('departments',d.parent))}`:d.child_department_count?`一级科室 · 含下级汇总 · 直属 ${metrics.direct_members.count} 人`:'一级科室';
@@ -421,17 +550,47 @@ const departmentWorkspace=(()=>{
    $('#recent').innerHTML=history.filter(h=>h.effective<=at).slice(0,6).map(r=>`<div class="activity"><span class="activity-dot"></span><div><strong>${esc(schemas[r.entity].label)} · ${esc(r.payload.name||r.payload.number||name('people',r.payload.person)||'维护记录')}</strong><small>生效 ${r.effective} · ${esc(r.reason)}</small></div></div>`).join('')||'<p class="small">本查看日期尚无维护记录。</p>';
   }).catch(e=>{if(sequence===renderSequence&&page==='departments')toast(e.message);});
  }
- function render(){
+ function renderTools(){
+  const search=$('.quick-search');
+  if(!$('#global-search')){
+   $('#global-control').innerHTML=searchControlHTML('global-search',globalQuery,'搜索科室、人员、床号或联系方式','');
+   $('#global-search').setAttribute('aria-keyshortcuts','/');
+  }
+  search.hidden=false;
+  $('[data-cockpit-contacts]').hidden=false;
   if(searchDate!==state.date){searchDate=state.date;searchCounts={};contactLimit=10;}
-  if(!$('[data-cockpit-menu-close]')){const close=document.createElement('button');close.className='quiet cockpit-nav-close';close.textContent='关闭菜单';close.setAttribute('data-cockpit-menu-close','');$('.app-header').append(close);}
-  $('#actions').innerHTML='<button class="quiet cockpit-menu-toggle" data-cockpit-menu aria-expanded="false" aria-controls="nav">菜单</button><button class="quiet" data-cockpit-contacts>快速联系</button>';
+  const historic=state.date!==today();
+  $('#global-search').placeholder=(historic?state.date+' · ':'')+'查人员、科室、床号或联系方式…';
+  $('.search-results-title').textContent=historic?'搜索结果 · '+state.date:'搜索结果';
+  renderSearch();
+  renderContacts();
+ }
+ function clearTools(){
+  globalQuery=contactQuery=directoryQuery=searchDate='';
+  searchCounts={};searchResultsOpen=false;
+  for(const selector of ['#global-results','#global-control','#quick-contacts-dialog'])$(selector)?.replaceChildren();
+ }
+ function render(){
   $('#page-subtitle').textContent='';$('#breadcrumb').textContent='';
-  $('#content').innerHTML=`<section class="panel quick-search"><div class="panel-head"><svg class="dashboard-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><h3>全局搜索</h3></div><div class="panel-body">${searchControlHTML('global-search',globalQuery,'搜索科室、人员、床号或联系方式','空格组合关键词；例如“内科 张三”“nk zs”或“zhangsan”，结果号码可点击复制。')}<section id="global-search-popover" role="dialog" aria-modal="false" aria-label="全局搜索结果" hidden><div class="search-dropdown-tools"><p class="search-help" id="global-search-help">空格组合关键词；例如“内科 张三”“nk zs”或“zhangsan”，结果号码可点击复制。</p><div class="search-options"><label><input type="checkbox" id="search-include-inactive" ${includeInactive?'checked':''}>包含停用、退休及离职记录</label></div></div><header class="search-results-heading"><strong class="search-results-title">搜索结果</strong><span id="global-search-count" role="status"></span><button type="button" class="quiet small" data-search-results-close>收起结果</button></header><div id="global-results"></div></section></div></section>${statHTML()}<div class="overview-columns cockpit-principal"><section class="panel overview-departments"><div class="panel-head dashboard-card-header"><div><h3>科室概况</h3></div><div class="cockpit-modes" aria-label="科室概况展示方式">${[['staff','人员状态'],['grades','职称结构'],['beds','床位分布'],['table','表格']].map(([mode,label])=>`<button class="quiet small" data-cockpit-mode="${mode}" aria-pressed="${cockpitMode===mode}" aria-controls="cockpit-chart">${label}</button>`).join('')}</div></div><div id="cockpit-chart"></div></section><div class="cockpit-right-column"><aside id="cockpit-selection" class="panel panel-body" aria-live="polite"></aside></div></div>${cockpitSecondaryHTML()}`;
-  const gradeButtons=$$('.cockpit-grade-stat');
-  const digits=Math.max(1,...gradeButtons.map(b=>Number(b.dataset.gradeDigits)||1));
-  gradeButtons.forEach(b=>b.style.setProperty('--grade-digits',String(digits)));
-  const off=$('.workspace-stats .stat[data-go=""]');if(off){off.removeAttribute('data-go');off.setAttribute('data-show-off-duty','');off.setAttribute('aria-label','查看脱岗人员');}
-  renderSearch();renderCockpit();renderContacts();
+  const modes=[['staff','人员状态'],['grades','职称结构'],['beds','床位分布'],['table','表格']];
+  $('#content').innerHTML=`${statHTML()}
+   <div class="overview-columns cockpit-principal">
+    <section class="panel overview-departments">
+     <div class="panel-head dashboard-card-header">
+      <h3>科室概况</h3>
+      <div class="cockpit-modes" role="group" aria-label="科室概况展示方式">
+       ${modes.map(([mode,label])=>`<button type="button" class="quiet small" data-cockpit-mode="${mode}" aria-pressed="${cockpitMode===mode}" aria-controls="cockpit-chart">${label}</button>`).join('')}
+      </div>
+     </div>
+     <div id="cockpit-chart"></div>
+    </section>
+    <aside id="cockpit-selection" class="panel" aria-live="polite"></aside>
+   </div>${cockpitSecondaryHTML()}`;
+  // Reserve the same digit width for every rank, including after a personnel change.
+  const digits=String(items('people').length).length;
+  for(const button of $$('.cockpit-grade-stat'))button.style.setProperty('--grade-digits',String(digits));
+  renderCockpit();
+  showPlanNotice();
  }
  document.addEventListener('click',event=>{
   const b=event.target.closest('[data-overview-people]');if(!b)return;
@@ -444,7 +603,8 @@ const departmentWorkspace=(()=>{
    utility(d.name+' · 开放床位',`<p>查看日期：${esc(state.date)} · ${d.bed_count} 张</p><p class="small">按病区统计依据汇总，数量台账与明细不重复相加。</p>${groups.map(g=>`<section class="bed-ward"><h3>${esc(g.ward.building)} · ${esc(g.ward.floor)} · ${esc(g.ward.name)}</h3><p class="small">床位归属：${esc(departmentPath(g.department))}</p><p>${g.count} 张 · ${esc(g.mode)} · 已录床号 ${g.detail} 张</p>${g.mode==='数量台账'&&g.count!==g.detail?'<p class="small">床号明细尚未与数量台账一致，以下仅列已登记床号。</p>':''}<div class="calendar-row">${g.beds.map(b=>`<span class="bed-number">${ref('beds',b.id)}</span>`).join('')||'<p>暂无床号明细</p>'}</div></section>`).join('')||'<p>暂无开放床位</p>'}`);
    return;
   }
-  const rows=items('people').filter(p=>mode==='study'?(d.study_person_ids||[]).includes(p.id):isEmployed(p)&&departmentContains(d.id,p.current_department)&&(mode==='on_duty'?!p.off_duty:mode==='rotation'?p.rotation_label==='轮转':true));
+  const scope=state.medical_metrics.departments.by_id[d.id];
+  const rows=selectedPeople(scope[{all:'members',on_duty:'on_duty',study:'study',rotation:'rotating'}[mode]]);
   const notes={all:'当前在本科室的在职人员，包含当前轮转人员。',on_duty:'当前科室人员扣除已登记脱岗人员，不代表当天考勤。',study:'正式归属本科、登记进修且脱岗，包含到期尚未确认返回的人员；按人去重。',rotation:'当前有效轮转阶段在本科，不含到期待处理。'};
   utility(d.name+' · '+labels[mode],`<p>查看日期：${esc(state.date)} · ${rows.length} 人</p><p class="small">${notes[mode]}</p>${rows.map(p=>`<div class="activity"><strong>${esc(p.name)}</strong><span>${esc(p.employee_no)}</span><span>${esc(p.title||p.grade||'')} ${esc(p.position||'')}</span><button class="link" data-detail="people" data-id="${esc(p.id)}">人员详情</button></div>`).join('')||'<p>暂无人员</p>'}`);
  });
@@ -477,7 +637,7 @@ const departmentWorkspace=(()=>{
   if(event.target.id==='department-search'){directoryQuery=event.target.value.trim();$('#department-directory-list').innerHTML=directoryHTML();markDirectoryContext();}
   if(!event.isComposing&&!event.target.dataset.composing)updateSearchInput(event.target);
  });
- document.addEventListener('change',event=>{if(event.target.id==='search-include-inactive'){includeInactive=event.target.checked;searchCounts={};renderSearch();$('#global-results').scrollTop=0;}});
+ document.addEventListener('change',event=>{if(event.target.id==='search-include-inactive'){searchCounts={};renderSearch();$('#global-results').scrollTop=0;}});
  document.addEventListener('click',event=>{
   const clear=event.target.closest('[data-clear-search]');
   if(clear){const input=$('#'+clear.dataset.clearSearch);input.value='';delete input.dataset.composing;updateSearchInput(input);input.focus();return;}
@@ -489,12 +649,38 @@ const departmentWorkspace=(()=>{
  document.addEventListener('focusin',event=>{if(event.target.id==='global-search')setSearchResultsOpen(true);else if(searchResultsOpen&&!event.target.closest('.quick-search'))closeSearchResults();});
  document.addEventListener('click',event=>{
   if(event.target.id==='global-search')setSearchResultsOpen(true);
+  const chosen=event.target.closest('#global-results [data-detail]');
+  if(chosen){searchReturn=chosen;closeSearchResults();}
   if(event.target.closest('[data-search-results-close]'))closeSearchResults(true);
  });
  document.addEventListener('keydown',event=>{
-  if(document.querySelector('dialog[open]'))return;
-  if(event.key==='Escape'&&searchResultsOpen){event.preventDefault();event.stopPropagation();closeSearchResults(true);}
-  else if(event.key==='ArrowDown'&&event.target.id==='global-search'&&globalQuery.trim()){event.preventDefault();setSearchResultsOpen(true);$('#global-results [data-detail]')?.focus();}
+  if(event.isComposing||event.defaultPrevented||event.metaKey||event.altKey||event.ctrlKey||
+     document.querySelector('dialog[open]')||document.body.classList.contains('cockpit-menu-open'))return;
+  const input=$('#global-search');
+  if(!input)return;
+  if(event.key==='/'&&!event.target.closest('input,select,textarea,[contenteditable]')){
+   event.preventDefault();input.focus();input.select();return;
+  }
+  if(event.key==='Escape'&&searchResultsOpen){event.preventDefault();closeSearchResults(true);return;}
+  if(!event.target.closest('.quick-search')||!globalQuery.trim())return;
+  const results=$$('#global-results .search-result [data-detail]');
+  if(event.target===input&&event.key==='Enter'&&results.length){
+   event.preventDefault();results[0].click();return;
+  }
+  if(!['ArrowDown','ArrowUp'].includes(event.key))return;
+  if(event.target!==input&&!results.includes(event.target))return;
+  event.preventDefault();
+  setSearchResultsOpen(true);
+  const i=results.indexOf(event.target);
+  const index=event.key==='ArrowDown'?i+1:i<0?results.length-1:i-1;
+  (results[index]||input).focus();
+ });
+ document.getElementById('detail').addEventListener('close',()=>{
+  if(searchReturn?.isConnected&&!workstationLocked){
+   setSearchResultsOpen(true);
+   searchReturn.focus({preventScroll:true});
+  }
+  searchReturn=null;
  });
  window.addEventListener('resize',sizeSearchResults);
  window.addEventListener('scroll',sizeSearchResults,{passive:true});
@@ -516,7 +702,7 @@ const departmentWorkspace=(()=>{
  function relatedPage(){
   if(!relatedPosition)return null;
   if(relatedPosition.route===location.hash)return relatedPosition;
-  const personnel=hash=>/^#(data\/(people|activities)|people|rotations)(\/|$)/.test(hash);
+  const personnel=hash=>resolveWorkspace(hash).section==='people';
   return personnel(relatedPosition.route)&&personnel(location.hash)?relatedPosition:null;
  }
  async function returnToDepartment(id){
@@ -530,12 +716,26 @@ const departmentWorkspace=(()=>{
    returnPosition=origin;
    go('departments');
  }
+ function clearRelatedPage(){
+  if(!relatedPosition)return;
+  relatedPosition=null;
+  returnPosition=null;
+  Object.assign(flowState,{mode:'person',department:'',term:'',range:'current'});
+ }
+ function overviewState(){
+  return {mode:cockpitMode,selection:cockpitSelected,category:cockpitCategory,sorted:cockpitSorted,expanded:[...expandedOverview]};
+ }
+ function applyOverviewState(view){
+  cockpitMode=view.mode;
+  cockpitSelected=view.selection;
+  cockpitCategory=view.category;
+  cockpitSorted=view.sorted;
+  expandedOverview.clear();
+  for(const id of view.expanded)expandedOverview.add(id);
+ }
  function afterNavigation(){
    const related=relatedPage(),position=returnPosition;
-   if(!related&&relatedPosition){
-    relatedPosition=null;
-    Object.assign(flowState,{mode:'person',department:'',term:'',range:'current'});
-   }
+   if(!related)clearRelatedPage();
    returnPosition=null;
    if(position&&$('#workspace-department')){
     $('#department-directory-list').scrollTop=position.directoryTop;
@@ -555,7 +755,7 @@ const departmentWorkspace=(()=>{
     openEditor('people',id||null,id?{}:{department:related.id}).catch(error=>toast(error.message));
    }
  }
- return {render,renderDepartments,openRelated,rememberRelatedPage,relatedPage,returnToDepartment,afterNavigation};
+ return {render,renderTools,clearTools,detachChart,renderDepartments,openRelated,rememberRelatedPage,relatedPage,clearRelatedPage,returnToDepartment,afterNavigation,overviewState,applyOverviewState};
 })();
 
 // Existing application and business workflows.
@@ -567,10 +767,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 let contactsUI;
 let schemas={},token='',state={data:{}},page='dashboard',query='',filter='',editorDirty=false,editEntity='',editId='',visibleRows=[],selected=new Set();
-const pages={consultations:['会诊管理','','院内多学科会诊、外请来院与本院外出'],office:['日常办公','▣','医务科本地工作站 · 督办事项、科室材料催收与日程联动。'],dashboard:['全院总览','◫','把科室、人员与床位信息连接在一起。'],departments:['科室管理','▦','查看临床、医技科室的人员、轮转、床位与联系方式。'],beds:['病区与床位','▤','按床号管理开放床位，让分配调整有据可查。'],rotations:['新员工轮转','⇄','从分段安排到正式定科，清晰掌握每个人的去向。'],contacts:['院内通讯录','☏','全院联系方式，一处维护，随时查找。'],data:['数据管理','⚙','先维护科室，再建立人员档案；集中管理资料和备份。']};
+const pages={consultations:['会诊管理','','院内多学科会诊、外请来院与本院外出'],office:['日常办公','▣','医务科本地工作站 · 督办事项、科室材料催收与日程联动。'],dashboard:['全院总览','◫','把科室、人员与床位信息连接在一起。'],departments:['科室管理','▦','查看临床、医技科室的人员、轮转、床位与联系方式。'],beds:['病区与床位','▤','按床号管理开放床位，让分配调整有据可查。'],rotations:['新员工轮转','⇄','从分段安排到正式定科，清晰掌握每个人的去向。'],contacts:['院内通讯录','☏','全院联系方式，一处维护，随时查找。'],data:['数据管理','⚙','导入导出资料，管理备份与恢复。']};
 function navigationIcon(key){const paths={office:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 11 1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/>',dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',departments:'<path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M8 7h1m6 0h1M8 11h1m6 0h1"/>',beds:'<path d="M3 21V5m18 16V11H3m0 6h18M7 11V7h4v4m2 0V7h5v4"/>',rotations:'<path d="M3 8h15l-4-4m7 12H6l4 4M3 8v6m18 2v-6"/>',contacts:'<path d="m7 3 3 5-3 3c1.5 3 3 4.5 6 6l3-3 5 3-1 4C10 23 1 14 3 4l4-1Z"/>',data:'<path d="m9 3-1 3-3 1-2 4 2 2v3l4 3h3l2 2 4-2 1-3 3-1v-5l-3-1-1-3-4-2-2 1H9Z"/><circle cx="12" cy="12" r="3"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[key]||paths.dashboard}</svg>`;}
 const UNASSIGNED='__unassigned__',MOBILE='__mobile__';
-let bedTab='beds',dataTab='departments',activityMode='',activityKind='',activityState='',statusFilter='',gradeFilter='',sortKey='',sortAsc=true;
+let bedTab='beds',dataTab='exchange',activityMode='',activityKind='',activityState='',statusFilter='',gradeFilter='',sortKey='',sortAsc=true;
 let bedQuery='';
 let renderedRoute=null,rotationCurrent=false,personnelTab='';
 const entity=()=>page==='beds'?(bedTab==='config'?'buildings':bedTab):page==='data'?dataTab:rotationCurrent?'people':page;
@@ -662,22 +862,67 @@ async function refresh(){
  }
  if(!isCurrent())return;
  if(state.date!==next.date){selected.clear();listPage=1;}
- state=next;render();if($('#utility').open&&$('#away-people')){const departmentId=$('#away-people').dataset.department,kind=$('[data-away-kind][aria-pressed="true"]')?.dataset.awayKind||'',focused=document.activeElement?.dataset.awayKind;showOffDuty(departmentId,kind);if(focused!==undefined)($$('[data-away-kind]').find(b=>b.dataset.awayKind===focused)||$('[data-away-kind]'))?.focus({preventScroll:true});}else if($('#utility').open&&$('#on-duty-rotation-list'))showOnDutyRotations();const d=$('#detail');if(d.open&&d.dataset.entity){if(find(d.dataset.entity,d.dataset.id))await detail(d.dataset.entity,d.dataset.id);else d.close();}}
+ state=next;refreshNotice();render();
+ if($('#utility').open&&$('#away-people')){const departmentId=$('#away-people').dataset.department,kind=$('[data-away-kind][aria-pressed="true"]')?.dataset.awayKind||'',focused=document.activeElement?.dataset.awayKind;showOffDuty(departmentId,kind);if(focused!==undefined)($$('[data-away-kind]').find(b=>b.dataset.awayKind===focused)||$('[data-away-kind]'))?.focus({preventScroll:true});}else if($('#utility').open&&$('#on-duty-rotation-list'))showOnDutyRotations();const d=$('#detail');if(d.open&&d.dataset.entity){if(find(d.dataset.entity,d.dataset.id))await detail(d.dataset.entity,d.dataset.id);else d.close();}}
 function go(k){const target=k==='people'?'data/people':k;if(location.hash==='#'+target)render();else location.hash=target;}
 let startupError='';
-function render(){
- const route=location.hash.slice(1).split('/');
- const [bedSection,bedConfigQuery]=route[1]?.split('?')||[];
- page=route[0]==='people'?'data':pages[route[0]]?route[0]:'dashboard';
- if(page==='beds')bedQuery=bedConfigQuery||'';else bedQuery='';
- rotationCurrent=page==='rotations'&&route[1]==='current';
- if(page==='data'){
-  if(route[0]==='people')dataTab=['activities','flow','training'].includes(route[1])?route[1]:'people';
-  else dataTab=['people','departments','buildings','activities','exchange','backups'].includes(route[1])?route[1]:'departments';
+// Routes identify a view. A legacy view can belong to a different sidebar group.
+function resolveWorkspace(hash){
+ const route=hash.slice(1).split('/');
+ const [key,part]=route;
+ const page=key==='people'?'data':Object.hasOwn(pages,key)?key:'dashboard';
+ let dataTab='exchange';
+ if(key==='people')dataTab=['activities','flow','training'].includes(part)?part:'people';
+ if(key==='data'&&['people','departments','buildings','activities','flow','training','backups'].includes(part))dataTab=part;
+ const personnelTab=page==='rotations'?'rotations':
+  page==='data'&&['people','activities','flow','training'].includes(dataTab)?dataTab:'';
+ const section=personnelTab?(personnelTab==='training'?'training':'people'):
+  page==='data'&&dataTab==='departments'?'departments':
+  page==='data'&&dataTab==='buildings'?'beds':page;
+ const rotationCurrent=page==='rotations'&&part==='current';
+ const title=rotationCurrent?'当前轮转人员':section==='training'?'业务培训':
+  section==='people'?'人员管理':pages[section][0];
+ return {route,page,dataTab,personnelTab,section,rotationCurrent,title};
+}
+function selectSection(section){
+ for(const link of $$('#nav a')){
+  const active=link.dataset.section===section;
+  link.classList.toggle('active',active);
+  if(active)link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
  }
- personnelTab=page==='rotations'?'rotations':page==='data'&&['people','activities','flow','training'].includes(dataTab)?dataTab:'';
- // Resolve the requested page even when the first snapshot is still in flight.
- const title=rotationCurrent?'当前轮转人员':personnelTab==='training'?'业务培训':personnelTab?'人员管理':pages[page][0];
+}
+const compactNav=matchMedia('(max-width: 900px)');
+function setNavigationOpen(open,returnFocus=false){
+ const trigger=$('[data-cockpit-menu]');
+ open=open&&compactNav.matches;
+ document.body.classList.toggle('cockpit-menu-open',open);
+ trigger.setAttribute('aria-expanded',String(open));
+ $('.workspace').inert=open;
+ $('.skip-link').inert=open;
+ if(open)$('#nav [aria-current]')?.focus();
+ else if(returnFocus)trigger.focus();
+}
+compactNav.addEventListener('change',()=>setNavigationOpen(false));
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&document.body.classList.contains('cockpit-menu-open')){
+  event.preventDefault();
+  setNavigationOpen(false,true);
+ }
+});
+$('#sidebar').addEventListener('keydown',event=>{
+ if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!event.target.closest('#nav a'))return;
+ const links=$$('#nav a'),index=links.indexOf(event.target.closest('a'));
+ const next={ArrowDown:(index+1)%links.length,ArrowUp:(index-1+links.length)%links.length,Home:0,End:links.length-1}[event.key];
+ if(typeof next==='number'){event.preventDefault();links[next].focus();}
+});
+function render(){
+ const current=resolveWorkspace(location.hash);
+ const {route,section,title}=current;
+ ({page,dataTab,personnelTab,rotationCurrent}=current);
+ const [bedSection,bedConfigQuery]=route[1]?.split('?')||[];
+ bedQuery=page==='beds'?bedConfigQuery||'':'';
+ selectSection(section);
  $('#page-title').textContent=title;
  if(!schemas.departments||!state.stats||startupError){
   $('#breadcrumb').textContent='工作空间 / '+title;
@@ -693,8 +938,9 @@ function render(){
  document.body.classList.toggle('maintenance-layout',page==='data');
  document.body.classList.toggle('contacts-layout',page==='contacts');
  document.body.classList.toggle('dashboard-layout',page==='dashboard');
- document.body.classList.remove('cockpit-menu-open');
- if(page!=='dashboard'&&$('#quick-contacts-dialog')?.open)$('#quick-contacts-dialog').close();
+ $('#nav').hidden=false;
+ if(page!=='dashboard')departmentWorkspace.detachChart();
+ if(renderedRoute!==location.hash&&$('#quick-contacts-dialog')?.open)$('#quick-contacts-dialog').close();
  document.body.classList.toggle('department-layout',page==='departments'&&route[1]!=='list'&&route[1]!=='active');
  if(renderedRoute!==location.hash){
   if(page==='data'&&route[1]==='people'&&['active','on-duty'].includes(route[2]))statusFilter=route[2]==='on-duty'?'目前在岗':'在职';
@@ -705,60 +951,139 @@ function render(){
   }
   renderedRoute=location.hash;
  }
- document.body.classList.toggle('personnel-layout',!!personnelTab);
- const section=personnelTab?'rotations':page==='consultations'?'office':page;
- $('#nav').innerHTML=['dashboard','office','departments','beds','rotations','contacts','data'].map(k=>{
-  const active=section===k;
-  const link=`<a href="#${k}" class="${active?'active':''}" ${active?'aria-current="page"':''} ${k==='rotations'?'aria-label="人员管理 · 新员工轮转"':''}><span class="nav-icon">${navigationIcon(k)}</span>${pages[k][0]}</a>`;
-  return k==='rotations'?`<div class="nav-personnel"><span>人员管理</span>${link}</div>`:link;
- }).join('');
- const officePage=page==='office',localDate=today(),backupPage=page==='data'&&dataTab==='backups';
- const currentOnly=officePage||backupPage||personnelTab==='training'||page==='consultations';
+ document.body.classList.toggle('personnel-layout',!!personnelTab&&section!=='training');
+ const officePage=page==='office',localDate=today(),backupPage=section==='data'&&dataTab==='backups';
+ const currentOnly=officePage||backupPage||section==='training'||section==='consultations';
+ const exportView=section==='data'&&dataTab==='exchange';
  $('.top-actions').classList.toggle('hidden',currentOnly);
- $('.date-label').textContent=page==='data'&&dataTab==='exchange'?'导出快照日期':'查看日期';
+ $('.date-label').textContent=exportView?'导出快照日期':'查看日期';
+ $('#weekday').textContent='周'+'日一二三四五六'[new Date(state.date+'T12:00:00').getDay()];
+ $('#today').hidden=state.date===localDate;
  $('#page-subtitle').textContent=officePage?'当前办公台账 · 今天 '+localDate:pages[page][2];
- $('#breadcrumb').textContent='工作空间 / '+pages[page][0];
- $('#footer-date').textContent=backupPage||personnelTab==='training'||page==='consultations'?'本机今天 '+localDate:'数据日期 '+(officePage?localDate:state.date);
+ $('#breadcrumb').textContent='工作空间 / '+title;
+ $('#footer-date').textContent=currentOnly?'本机今天 '+localDate:(exportView?'导出快照日期 ':'数据日期 ')+state.date;
  if(rotationCurrent)$('#page-subtitle').textContent='按查看日期列出正在轮转的在职人员，每人一行。';
  const hist=state.date!==localDate;
- $('#historical').classList.toggle('hidden',currentOnly||!hist);
- $('#historical').textContent=!currentOnly&&hist?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:'';
- $('#actions').innerHTML='';
+ $('#historical').classList.toggle('hidden',currentOnly||!hist||exportView);
+ $('#historical').textContent=!currentOnly&&hist&&!exportView?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:'';
+ $('#actions').replaceChildren();
+ departmentWorkspace.renderTools();
  showPlanNotice();
  if(personnelTab)renderPersonnel();else if(page==='consultations')ConsultationUI.render();else if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else if(page==='beds'&&bedSection==='workspace')renderWardWorkspace();else if(page==='beds'&&bedTab==='config'&&new URLSearchParams(bedConfigQuery).get('section')==='approved')renderApprovedBedsConfig();else renderList();
+ if(page!=='dashboard'&&overviewOrigin){
+  $('#breadcrumb').textContent='';
+  const back=document.createElement('button');
+  back.type='button';back.className='link return-overview';back.textContent='← 返回全院总览';
+  back.onclick=()=>go('dashboard');
+  $('#breadcrumb').append(back);
+ }
 }
 function renderDashboard(){departmentWorkspace.render();}
-let planNoticeDay='';
-function showPlanNotice(){
- $('#plan-alert')?.remove();
- const count=state.medical_metrics?.plans?.reminders?.count;
- if(!count||state.date!==today()||planNoticeDay===state.date)return;
- try{planNoticeDay=localStorage.getItem('plan-notice-day');}catch{}
- if(planNoticeDay===state.date)return;
- planNoticeDay=state.date;
- try{localStorage.setItem('plan-notice-day',planNoticeDay);}catch{}
- $('#content').insertAdjacentHTML('beforebegin',`<aside id="plan-alert" class="notice" role="status">
-  <strong>人员安排提醒 · ${count} 人</strong><span>提前 7 天提醒预计返回和轮转阶段结束，同时列出到期未确认人员。</span>
-  <button class="link" data-plan-list>查看名单</button><button class="quiet small" data-plan-dismiss>知道了</button></aside>`);
-}
-function showPlanList(){
- const {count,ids,reasons,end}=state.medical_metrics.plans.reminders;
- if(!count||state.date!==today()){toast('请回到今天查看最新提醒');return;}
- const rows=ids.map(id=>{
-  const person=find('people',id),hint=reasons[id];
+// The header always refers to today's selector. Retain only the rows needed by the two lists.
+let notice=null,noticeRequest=0,noticeFailed=false,midnightTimer;
+function noticeProjection(view){
+ const {reminders,overdue}=view.medical_metrics.plans;
+ const people=new Map(view.data.people.map(person=>[person.id,person]));
+ const activities=new Map(view.data.activities.map(row=>[row.id,row]));
+ const rows=new Map(reminders.ids.map(id=>{
+  const {name,employee_no}=people.get(id);
+  const hint=reminders.reasons[id];
   const details=(hint.overdue||[]).map(key=>{
-   const event=find('activities',key);
-   return esc([event.end,event.kind,event.destination].filter(Boolean).join(' · '));
-  }).join('<br>');
-  return `<tr><td>${esc(person.name)}<br><small>${esc(person.employee_no)}</small></td>
-   <td>${esc(hint.returning||'—')}</td><td>${esc(hint.rotation_ending||'—')}</td><td>${details||'—'}</td></tr>`;
+   const event=activities.get(key);
+   return [event.end,event.kind,event.destination].filter(Boolean).join(' · ');
+  });
+  return [id,{name,employee_no,returning:hint.returning,ending:hint.rotation_ending,details}];
+ }));
+ return {date:view.date,revision:view.revision,reminders,overdue,rows};
+}
+function scheduleNewDay(){
+ clearTimeout(midnightTimer);
+ const next=new Date();
+ next.setHours(24,0,1,0);
+ midnightTimer=setTimeout(()=>{if(!workstationLocked){refreshNotice();scheduleNewDay();}},next-Date.now());
+}
+async function refreshNotice(force=false){
+ if(workstationLocked||!state.stats)return;
+ const date=today(),seq=++noticeRequest;
+ if(!force&&state.date===date)notice=noticeProjection(state);
+ else if(force||notice?.date!==date||notice.revision!==state.revision){
+  notice=null;
+  noticeFailed=false;
+  showPlanNotice();
+  try{
+   const view=await api('/api/state?date='+encodeURIComponent(date));
+   if(workstationLocked||seq!==noticeRequest)return;
+   if(view.date!==today()){refreshNotice(true);return;}
+   notice=noticeProjection(view);
+  }catch{
+   if(workstationLocked||seq!==noticeRequest)return;
+   noticeFailed=true;
+  }
+ }
+ if(notice)noticeFailed=false;
+ showPlanNotice();
+}
+let planNoticeDay='',noticeDismissed=false;
+function showPlanNotice(){
+ const target=$('#today-notice');
+ const count=notice?.reminders.count||0;
+ const available=notice?.date===today()&&count>0;
+ const reopen=$('[data-plan-list]');
+ if(reopen)reopen.hidden=!available;
+ target.hidden=!available&&!noticeFailed;
+ if(!available){
+  target.innerHTML=noticeFailed?'<button type="button" class="quiet" data-plan-retry>重试今日提醒</button>':'';
+  return;
+ }
+ const date=notice.date,late=notice.overdue.count;
+ if(planNoticeDay!==date){
+  planNoticeDay=date;
+  noticeDismissed=false;
+  try{
+   noticeDismissed=localStorage.getItem('plan-notice-day')===date;
+   localStorage.setItem('plan-notice-day',date);
+  }catch{}
+ }
+ const dismissed=noticeDismissed;
+ const label=`今日需核对 ${count} 人，查看名单`;
+ target.innerHTML=`<div class="plan-tools" ${dismissed?'':'id="plan-alert" role="status"'}>
+  <button type="button" data-plan-today aria-label="${label}" title="${label} · ${date}">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 5 3 5 3 7H3c0-2 3-2 3-7m4 10a2.5 2.5 0 0 0 4 0M12 2v2"/></svg>
+   ${dismissed?'':'<span class="plan-label">今日需核对</span>'}<b>${count}<span class="sr-only"> 人</span></b>
+  </button>
+  ${late?`<button type="button" data-plan-overdue aria-label="今天 ${late} 人到期未确认"><span class="plan-prefix">其中 </span>${late} 人<span class="plan-due">到期</span>未确认<span class="plan-arrow" aria-hidden="true">›</span></button>`:''}
+  ${dismissed?'':'<button type="button" data-plan-dismiss aria-label="收起今日提醒" title="收起今日提醒">×</button>'}
+ </div>`;
+}
+function showPlanList(overdueOnly=false){
+ if(notice?.date!==today()){
+  refreshNotice(true);toast('正在更新今天的人员安排，请稍后重试');return;
+ }
+ const {date,reminders,overdue}=notice;
+ const {count,ids}=overdueOnly?overdue:reminders;
+ const heading=overdueOnly?'今日到期未确认':'人员安排提醒';
+ const rows=ids.map(id=>{
+  const row=notice.rows.get(id);
+  return `<tr><td>${esc(row.name)}<br><small>${esc(row.employee_no)}</small></td>
+   <td>${esc(row.returning||'—')}</td><td>${esc(row.ending||'—')}</td><td>${row.details.map(esc).join('<br>')||'—'}</td></tr>`;
  }).join('');
- utility('人员安排提醒 · '+count+' 人',`<p class="small">${esc(state.date)} 至 ${esc(end)}，含首尾两天。到期未确认的人员请核对返院或延期。</p>
+ const period=overdueOnly?`截至今天 ${date}`:`今天 ${date} 至 ${reminders.end}，含首尾两天`;
+ utility(heading+' · '+count+' 人',`<p class="small">${esc(period)}。到期未确认的人员请核对返院或延期。</p>
   <div class="table-wrap"><table id="plan-alert-list"><thead><tr><th>人员</th><th>预计返回</th><th>轮转阶段结束</th><th>到期未确认</th></tr></thead><tbody>${rows}</tbody></table></div>`);
 }
 document.addEventListener('click',event=>{
- if(event.target.closest('[data-plan-list]'))showPlanList();
- if(event.target.closest('[data-plan-list],[data-plan-dismiss]'))$('#plan-alert')?.remove();
+ const trigger=event.target.closest('[data-plan-list],[data-plan-today],[data-plan-overdue],[data-plan-dismiss],[data-plan-retry]');
+ if(!trigger)return;
+ if(trigger.hasAttribute('data-plan-retry')){refreshNotice(true);return;}
+ if(trigger.hasAttribute('data-plan-dismiss')){
+  noticeDismissed=true;
+  showPlanNotice();$('[data-plan-today]')?.focus();
+  return;
+ }
+ showPlanList(trigger.hasAttribute('data-plan-overdue'));
+});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&!workstationLocked&&notice?.date!==today())refreshNotice();
 });
 
 const columns={buildings:[['楼幢','name'],['别称','aliases'],['楼层数','floors'],['状态','status']],departments:[['科室','name'],['类别','category'],['负责人','director'],['位置','locations'],['人数','people_count'],['开放床位','bed_count'],['状态','status']],people:[['工号','employee_no'],['姓名','name'],['类别','category'],['当前科室','current_department'],['职称','title'],['职务','position'],['状态／安排','status']],activities:[['人员','person'],['类型','kind'],['事项及去向','destination'],['开始','start'],['预计结束','end'],['实际返回','returned'],['脱岗','off_duty'],['当前状态','current_status']],allocations:[['病区','ward'],['科室','department'],['开放床位','count']],wards:[['病区','name'],['别称','aliases'],['楼幢','building'],['楼层','floor'],['统计依据','count_mode'],['状态','status']],beds:[['床号','number'],['楼幢','building'],['楼层','floor'],['病区','ward'],['房间','room'],['科室','department']],rotations:[['人员','person'],['轮转科室','department'],['开始','start'],['结束','end'],['状态','status']],contacts:[['名称','name'],['联系人','contact_name'],['类型','kind'],['科室／部门','department'],['电话','phone'],['短号','short_phone'],['状态','status']]};
@@ -766,7 +1091,25 @@ function resolvedContacts(view=state){return view.contact_directory;}
 function viewName(k,id,view=state){if(id===UNASSIGNED)return '未定科';const r=(view.data[k]||[]).find(r=>r.id===id);return r?.name||r?.number||'';}
 function departmentChain(id,view=state){const chain=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const row=(view.data.departments||[]).find(d=>d.id===id);if(!row)break;chain.unshift(row);id=row.parent;}return chain;}
 function departmentPath(id,view=state){return departmentChain(id,view).map(d=>d.name).join(' / ');}
-function onDutyRotations(){return items('people').filter(p=>isEmployed(p)&&p.rotation_label==='轮转'&&!p.off_duty);}
+function selectedPeople(selection){
+ const ids=new Set(selection.ids);
+ return items('people').filter(person=>ids.has(person.id));
+}
+function onDutyRotations(){return selectedPeople(state.medical_metrics.people.on_duty_rotating);}
+function showEndingRotations(){
+ const selection=state.medical_metrics.plans.rotation_ending;
+ const stages=new Set(selection.stage_ids),byPerson=new Map();
+ for(const row of items('rotations')){
+  if(!stages.has(row.id))continue;
+  if(!byPerson.has(row.person))byPerson.set(row.person,[]);
+  byPerson.get(row.person).push(row);
+ }
+ const rows=selectedPeople(selection).map(person=>{
+  const records=byPerson.get(person.id).map(row=>`<div class="personnel-summary-record"><span>${esc(viewName('departments',row.department))} · ${esc(row.start)} 至 ${esc(row.end)}</span><button class="link" data-detail="rotations" data-id="${esc(row.id)}">查看轮转</button></div>`).join('');
+  return personnelSummaryRow(person,records);
+ });
+ utility('未来30天轮转阶段将结束',personnelSummaryIntro(selection.count,'仅统计当前有效阶段，按人员去重。')+rows.join(''));
+}
 function personnelSummaryIntro(count,note,extra=''){
  return `<div class="personnel-summary-intro"><p>查看日期 ${esc(state.date)} · 共 ${count} 人${extra?` · ${esc(extra)}`:''}</p><p class="small">${esc(note)}</p></div>`;
 }
@@ -777,7 +1120,7 @@ function personnelSummaryRow(person,records,extraClass=''){
 function showOnDutyRotations(){
  const people=onDutyRotations();
  const rows=people.map(p=>{
-  const stage=items('rotations').find(r=>r.person===p.id&&r.status==='有效'&&r.start<=state.date&&state.date<=r.end);
+  const stage=find('rotations',state.medical_metrics.plans.rotation_stage_by_person[p.id]);
   const record=stage?`<div class="personnel-summary-record"><div>${badge('轮转')} ${badge('进行中')} <span>接收科室：${esc(departmentPath(stage.department))}</span><p class="small">${esc(stage.start)} 至 ${esc(stage.end)}</p></div><button class="link" data-detail="rotations" data-id="${esc(stage.id)}">查看轮转</button></div>`:'';
   return personnelSummaryRow(p,record);
  }).join('');
@@ -792,7 +1135,8 @@ function offDutySummary(department){
 }
 function showOffDuty(departmentId='',selectedKind=''){
  const department=find('departments',departmentId);
- const people=items('people').filter(p=>isEmployed(p)&&p.off_duty&&(!department||departmentContains(department.id,p.current_department)));
+ const scope=department?state.medical_metrics.departments.by_id[department.id]:state.medical_metrics.people;
+ const people=selectedPeople(scope.off_duty);
  const ids=new Set(people.map(p=>p.id));
  const arrangements=items('activities').filter(a=>ids.has(a.person)&&a.off_duty==='脱岗'&&['进行中','到期未确认'].includes(a.current_status));
  const kinds=['请假','进修','培训','外派','其他'].map(kind=>[kind,new Set(arrangements.filter(a=>a.kind===kind).map(a=>a.person)).size]).filter(([,count])=>count);
@@ -885,8 +1229,8 @@ function activityCard(a){
 function activityMatches(a,q){
  const p=find('people',a.person),active=['进行中','到期未确认'].includes(a.current_status);
  const text=[a.kind,a.destination,a.notes,a.support_task,departmentPath(a.host_department),p?.name,p?.employee_no,departmentPath(p?.current_department),departmentPath(p?.department)].join(' ').toLowerCase();
- const d=new Date(state.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+30);const soon=d.toISOString().slice(0,10);
- return (!q||text.includes(q))&&(!filter||(p?.current_department||UNASSIGNED)===filter||departmentContains(filter,p?.current_department)||departmentContains(filter,a.host_department))&&(!activityKind||a.kind===activityKind)&&(!activityState||a.current_status===activityState)&&(!activityMode||(isEmployed(p)&&a.off_duty==='脱岗'&&(activityMode==='off_duty'?active:activityMode==='overdue'?a.current_status==='到期未确认':active&&p.return_expected>=state.date&&p.return_expected<=soon)));
+ const included=!activityMode||(activityMode==='off_duty'?isEmployed(p)&&a.off_duty==='脱岗'&&active:state.medical_metrics.plans[activityMode].activity_ids.includes(a.id));
+ return included&&(!q||text.includes(q))&&(!filter||(p?.current_department||UNASSIGNED)===filter||departmentContains(filter,p?.current_department)||departmentContains(filter,a.host_department))&&(!activityKind||a.kind===activityKind)&&(!activityState||a.current_status===activityState);
 }
 function installActivityFilters(){
  $('#filter').insertAdjacentHTML('beforeend',`<option value="${UNASSIGNED}">未定科／待安排</option>`);$('#filter').value=filter;
@@ -1047,36 +1391,72 @@ function renderPersonnel(){
   ['activities','人员安排','data/activities'],['flow','人员流向','people/flow']];
  const notes={people:'查看正式所属、当前科室、在职状态和完整经历。',activities:'登记院内跨科、外院进修、外派支援及返院。',rotations:'按阶段排科、检查衔接，核实后办理正式定科。',flow:'按查看日核对人员去向。正式所属与所在科室分开显示。'};
  if(!rotationCurrent)$('#page-subtitle').textContent=notes[personnelTab]||'';
- const training=personnelTab==='training';
- $('#breadcrumb').textContent='人员管理 / '+(training?'业务培训':sections.find(([key])=>key===personnelTab)[1]);
- if(training)TrainingUI.render();
- else if(personnelTab==='flow')renderPersonnelFlow();
+ if(personnelTab==='training'){
+  $('#breadcrumb').textContent='人员与培养 / 业务培训';
+  TrainingUI.render();
+  return;
+ }
+ $('#breadcrumb').textContent='人员管理 / '+sections.find(([key])=>key===personnelTab)[1];
+ if(personnelTab==='flow')renderPersonnelFlow();
  else renderList();
  const tabs=sections.map(([key,label,route])=>`<button type="button" data-personnel-tab="${key}" data-go="${route}" class="${key===personnelTab?'active':''}" aria-pressed="${key===personnelTab}">${label}</button>`).join('');
- $('#content').insertAdjacentHTML('afterbegin',`<nav aria-label="人员管理分区" class="tabs personnel-tabs">${tabs}<a href="#people/training" ${training?'aria-current="page"':''}>业务培训</a></nav>`);
- if(['people','activities'].includes(personnelTab))showDataPicker();
-}
-const dataSections=[['buildings','楼幢维护'],['departments','科室维护'],['people','人员管理'],['activities','人员安排'],['exchange','导入导出'],['backups','备份恢复']];
-function showDataPicker(){
- const choices=dataSections.map(([key,label])=>`<option value="${key}" ${dataTab===key?'selected':''}>${label}</option>`).join('');
- $('#content').insertAdjacentHTML('afterbegin',`<label class="mobile-data-picker"><span>资料分区</span><select id="data-section-picker">${choices}</select></label>`);
- $('#data-section-picker').onchange=event=>go('data/'+event.target.value);
+ $('#content').insertAdjacentHTML('afterbegin',`<nav aria-label="人员管理分区" class="tabs personnel-tabs">${tabs}<a href="#people/training">业务培训</a></nav>`);
 }
 function renderData(){
- const tabs=`<div class="tabs data-tabs">${dataSections.map(([key,label])=>`<button data-go="data/${key}" class="${dataTab===key?'active':''}">${label}</button>`).join('')}</div>`;
- if(['departments','buildings'].includes(dataTab))renderList();
- else renderDataTools();
- $('#content').insertAdjacentHTML('afterbegin',tabs);
- showDataPicker();
- if(dataTab==='departments')$('#content .data-tabs').insertAdjacentHTML('afterend','<div class="notice">科室维护包含临床、医技、职能和停用科室。全院统计以启用的业务科室为准。</div>');
+ if(dataTab==='departments'||dataTab==='buildings'){
+  const isDept=dataTab==='departments';
+  const heading=isDept?'科室维护':'楼幢维护';
+  $('#breadcrumb').textContent=(isDept?'科室管理':'病区与床位')+' / '+heading;
+  $('#page-subtitle').textContent=isDept?'维护临床、医技、职能和停用科室。全院统计以启用的业务科室为准。':'维护楼幢资料，查阅病区与床位时按楼幢浏览。';
+  renderList();
+  $('#content').insertAdjacentHTML('afterbegin',`<div class="tabs data-tabs" role="group" aria-label="${heading}">
+   <button type="button" data-go="${isDept?'departments':'beds/workspace'}">${isDept?'科室目录':'工作区'}</button>
+   <button type="button" class="active" aria-pressed="true" data-go="data/${dataTab}">${heading}</button>
+  </div>`);
+  return;
+ }
+ const sections=[['exchange','导入导出'],['backups','备份恢复']];
+ const tabs=sections.map(([key,label])=>`<button type="button" data-go="data/${key}" class="${key===dataTab?'active':''}" aria-pressed="${key===dataTab}">${label}</button>`).join('');
+ renderDataTools();
+ $('#content').insertAdjacentHTML('afterbegin',`<div class="tabs data-tabs" role="group" aria-label="数据管理分区">${tabs}</div>`);
 }
-function matchesListStatus(k,row){
- if(!statusFilter)return true;
- if(k==='people'&&statusFilter==='目前在岗')return isEmployed(row)&&!row.off_duty;
- if(k==='people'&&statusFilter==='在职')return isEmployed(row);
- return row.status===statusFilter;
+function listRows(k){
+ const queryText=query.toLowerCase(),metrics=state.medical_metrics;
+ const rows=k==='contacts'?resolvedContacts():items(k);
+ // Medical drill-downs and their totals share the IDs for the same view date.
+ const personnel=k==='people'&&statusFilter==='目前在岗'?metrics.people.on_duty:
+  k==='people'&&statusFilter==='在职'?metrics.people.employed:null;
+ const rootList=k==='departments'&&location.hash==='#departments/active';
+ const scope=personnel||(rootList&&statusFilter==='启用'?metrics.departments.roots:null);
+ const memberIds=scope?new Set(scope.ids):null;
+ const rotationIds=rotationCurrent?new Set(metrics.people.rotating.ids):null;
+ return rows.filter(row=>{
+  if(k==='activities')return activityMatches(row,queryText);
+  if(memberIds&&!memberIds.has(row.id))return false;
+  if(!memberIds&&statusFilter&&row.status!==statusFilter)return false;
+  if(rotationIds&&!rotationIds.has(row.id))return false;
+  if(k==='departments'&&page==='departments'&&(!isBusinessDepartment(row)||(rootList&&row.parent)))return false;
+  if(bedContext&&page==='beds'&&(row.ward!==bedContext.ward||(bedContext.department&&row.department!==bedContext.department)))return false;
+  if(gradeFilter&&gradeBucket(row.grade)!==gradeFilter)return false;
+  if(queryText){
+   if(k==='contacts'){
+    if(!contactsUI.matches(row,queryText))return false;
+   }else{
+    let text=Object.values(row).join(' ');
+    for(const field of schemas[k].fields)if(field.kind==='ref')text+=' '+name(field.options,row[field.key]);
+    if(k==='people')text+=' '+name('departments',row.current_department);
+    if(!text.toLowerCase().includes(queryText))return false;
+   }
+  }
+  if(!filter)return true;
+  if(k==='departments')return row.category===filter;
+  if(k==='wards')return row.building===filter;
+  if(k==='contacts')return row.department?departmentContains(filter,row.department):(row.group||'其他')===filter;
+  if(k==='beds')return row.ward===filter;
+  const department=row.current_department||row.department;
+  return (department||UNASSIGNED)===filter||departmentContains(filter,department);
+ });
 }
-function listRows(k){let rows=k==='contacts'?resolvedContacts():items(k);const q=query.toLowerCase();return rows.filter(r=>{let vals=k==='contacts'?contactSearchText(r):Object.values(r).join(' ');for(const f of schemas[k].fields)if(f.kind==='ref')vals+=' '+name(f.options,r[f.key]);if(k==='people')vals+=' '+name('departments',r.current_department);if(k==='activities')return activityMatches(r,q);return (!(k==='departments'&&page==='departments')||(isBusinessDepartment(r)&&(!(location.hash==='#departments/active')||!r.parent)))&&(!rotationCurrent||(isEmployed(r)&&r.rotation_label==='轮转'))&&(!bedContext||page!=='beds'||(r.ward===bedContext.ward&&(!bedContext.department||r.department===bedContext.department)))&&matchesListStatus(k,r)&&(!gradeFilter||gradeBucket(r.grade)===gradeFilter)&&(!q||(k==='contacts'?contactsUI.matches(r,q):vals.toLowerCase().includes(q)))&&(!filter||(k==='departments'?r.category===filter:k==='wards'?r.building===filter:k==='contacts'?(r.department?departmentContains(filter,r.department):(r.group||'其他')===filter):k==='beds'?r.ward===filter:((r.current_department||r.department||UNASSIGNED)===filter||departmentContains(filter,r.current_department||r.department))));});}
 const wardWorkspace={building:'',ward:'',query:'',date:'',panel:''};
 const WARD_CHART_COLORS=[
  'var(--color-primary)',
@@ -2135,20 +2515,95 @@ function bedReconciliation(group){
 }
 function bedSummaryContent(){return `<p class="summary-total">统计日期：${state.date} · 共 ${state.stats.beds} 张</p><div class="notice">每个病区按“数量台账”或“床位明细”统计，两种口径不会相加。床位明细表只列已登记床号，数量可能少于开放床位；差额在下表说明。</div><div class="table-wrap"><table><thead><tr><th>病区</th><th>科室</th><th>开放床位</th><th>已登记床号</th><th>核对情况</th><th>统计依据</th><th>查看与维护</th></tr></thead><tbody>${state.bed_summary.map(r=>`<tr><td>${ref('wards',r.ward)}</td><td>${ref('departments',r.department)}</td><td>${r.count} 张</td><td>${r.detail} 张</td><td>${bedReconciliation(r)}</td><td>${r.mode}</td><td><button class="quiet small" data-bed-maintain="${r.mode==='数量台账'?'allocations':'beds'}" data-department="${esc(r.department)}" data-ward="${esc(r.ward)}">${r.mode==='数量台账'?'查看数量台账':'查看床号明细'}</button></td></tr>`).join('')}</tbody></table></div>${state.bed_summary.length?'':'<p>暂无床位分配 · 0 张</p>'}`;}
 function bedSummary(){go('beds/summary');}
-function navigate(){
+// History carries only an opaque index. Dates, focus and chart state stay in this tab.
+const overviewVisits=new Map();
+let overviewOrigin=null,visitNumber=0;
+function rememberOverview(event){
+ if(page!=='dashboard')return;
+ const target=event.target.closest('#content [data-go],#content [data-cockpit-activity],#content [data-overview-department],#content [data-cockpit-bed-summary]');
+ if(!target)return;
+ const attribute=['data-go','data-cockpit-activity','data-overview-department','data-cockpit-bed-summary'].find(key=>target.hasAttribute(key));
+ const region=target.closest('#cockpit-selection, #cockpit-chart');
+ const scope=region?'#'+region.id+' ':'';
+ overviewOrigin={
+  focus:`${scope}[${attribute}="${CSS.escape(target.getAttribute(attribute))}"]`,
+  scroll:window.scrollY,chart:$('#cockpit-chart .cockpit-bars,#cockpit-chart .table-wrap')?.scrollTop||0,
+  view:departmentWorkspace.overviewState(),date:state.date,activity:target.dataset.cockpitActivity||'',pending:true
+ };
+}
+document.addEventListener('click',rememberOverview,true);
+function openOverviewDestination(){
+ if(overviewOrigin?.pending){
+  const ticket=++visitNumber;
+  overviewOrigin.pending=false;
+  overviewVisits.set(ticket,overviewOrigin);
+  if(overviewVisits.size>20)overviewVisits.delete(overviewVisits.keys().next().value);
+  history.replaceState({...history.state,overview:ticket},'');
+ }else{
+  overviewOrigin=overviewVisits.get(history.state?.overview)||null;
+ }
+ if(location.hash==='#data/activities'){
+  activityMode=overviewOrigin?.activity||'';
+  activityKind=activityState='';
+ }
+}
+function restoreOverview(origin){
+ const plot=$('#cockpit-chart .cockpit-bars,#cockpit-chart .table-wrap');
+ if(plot){plot.scrollTop=origin.chart;plot.dispatchEvent(new Event('scroll'));}
+ window.scrollTo(0,origin.scroll);
+ ($('#content '+origin.focus)||$('#main-content')).focus({preventScroll:true});
+}
+async function navigate(){
+ const route=location.hash;
+ const returning=resolveWorkspace(route).page==='dashboard'&&overviewOrigin;
+ if(returning){
+  departmentWorkspace.applyOverviewState(returning.view);
+  overviewOrigin=null;
+ }else openOverviewDestination();
  bedContext=pendingBedContext;pendingBedContext=null;listPage=1;query='';filter=departmentWorkspace.relatedPage()?.filterDepartment||'';
- if(filter&&location.hash==='#people/flow')Object.assign(flowState,{mode:'department',department:filter,term:'',range:'current'});
- statusFilter='';gradeFilter='';sortKey='';selected.clear();render();departmentWorkspace.afterNavigation();
+ if(filter&&route==='#people/flow')Object.assign(flowState,{mode:'department',department:filter,term:'',range:'current'});
+ statusFilter='';gradeFilter='';sortKey='';selected.clear();
+ setNavigationOpen(false);
+ if(returning&&state.date!==returning.date){
+  $('#asof').value=returning.date;
+  try{await refresh();}
+  catch(error){
+   if(location.hash!==route||workstationLocked)return;
+   render();
+   toast('无法恢复原查看日期。'+error.message);
+  }
+  if(location.hash!==route||workstationLocked)return;
+ }else render();
+ departmentWorkspace.afterNavigation();
+ if(returning)restoreOverview(returning);
+ else if(overviewOrigin)window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',navigate);
-$('#nav').addEventListener('click',event=>{
+$('#sidebar').addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
  if(!link||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
- if(link.hash===location.hash)return;
- history.pushState(null,'',link.hash);
- navigate();
+ const returning=link.hash==='#dashboard'&&overviewOrigin;
+ const resetScope=departmentWorkspace.relatedPage()||overviewOrigin||link.hash==='#data/people';
+ departmentWorkspace.clearRelatedPage();
+ if(!returning)overviewOrigin=null;
+ if(link.hash!==location.hash){
+  history.pushState(null,'',link.hash);
+  navigate();
+ }else if(resetScope){
+  history.replaceState(null,'');
+  navigate();
+ }else{
+  setNavigationOpen(false);
+  $('#main-content').focus({preventScroll:true});
+ }
+ if(!returning)window.scrollTo(0,0);
 });
+$('[data-date-picker]').onclick=()=>{
+ const input=$('#asof');
+ if(input.showPicker)input.showPicker();
+ else input.focus();
+};
 $('#asof').value=today();$('#asof').addEventListener('change',()=>refresh().catch(e=>toast(e.message)));$('#today').onclick=()=>{$('#asof').value=today();refresh().catch(e=>toast(e.message));};
 let backdropPress=null;
 const outsideDialog=(dialog,event)=>{const r=dialog.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;};
@@ -2393,7 +2848,11 @@ function lockWorkstation() {
  ++detailSequence;
  OfficeUI.clearSession();TrainingUI.clearSession();ConsultationUI.clearSession();
  Object.assign(flowState,{mode:'person',term:'',department:'',range:'current'});
- $('#plan-alert')?.remove();
+ ++noticeRequest;clearTimeout(midnightTimer);
+ notice=null;overviewOrigin=null;overviewVisits.clear();
+ $('#today-notice').replaceChildren();
+ departmentWorkspace.clearTools();
+ departmentWorkspace.detachChart();
  schemas = {};
  token = '';
  state = {data:{}};
@@ -2494,6 +2953,7 @@ async function startWorkspace(){
   token=b.token;
   acceptSessionDeadline(b.session);
   await refresh();
+  if(!workstationLocked)scheduleNewDay();
  }catch(error){
   if(workstationLocked)return;
   startupError=error.message||'请检查本地服务。';

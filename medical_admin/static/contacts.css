@@ -1,4 +1,3 @@
-.contacts-layout main { padding: var(--page-padding); }
 .contacts-toolbar { flex-wrap: wrap; gap: var(--space-3); padding: var(--space-5); }
 .contact-chips { display: flex; gap: var(--space-1); width: 100%; }
 .contact-chips button { min-height: 44px; border-color: transparent; color: var(--color-text-secondary); }
