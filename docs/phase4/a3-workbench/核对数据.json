@@ -1,0 +1,2263 @@
+{
+  "date": "2026-12-20",
+  "sample": "合成库 2026-11-16 · Asia/Shanghai",
+  "references_sha256": {
+    "医务工作台-A3.html": "ac5e473c4ba0fc4593316942edc8e027a25f00f028e27acac4fd09d3c7400ce1",
+    "A3-全院总览.png": "29ac5fee8046025aaecaa8a3195833bb58758ccce8648a9f7761bcef1debd131",
+    "医务工作台-A3.1.html": "ce145a3cc08d225100c58d9a1fe6aaec850e53dfc281043a778b5e2d28a28843",
+    "核对图/首屏-1920.png": "561f3012a1ffcaeb833d31b88fd75359081c90ffcf204f9592fbbc75382b65c7",
+    "核对图/首屏-1440.png": "55ed8914c82a007263224c5a2d97706027b29c5a84db366fd5392c16f22b0224",
+    "核对图/首屏-1280.png": "8d8adc4cd590374cab44ac1e1fe0b064a0d7b6cf84a8e88369da5ec25e1bfc31",
+    "核对图/首屏-1024.png": "e4bfcf15b871b82cbc715ad068a9b6a013867e875b894673d4dce05fc6b8d974"
+  },
+  "bounds_description": "CSS 像素，按 x、y、宽、高四舍五入。first 为原稿首屏，page 为视口高 1080 的整页捕获。",
+  "home": [
+    {
+      "w": 1440,
+      "h": 1080,
+      "mode": "page",
+      "rows": 6,
+      "overflow": 0,
+      "sample": {
+        "kpis": [
+          242,
+          144,
+          1174,
+          118
+        ],
+        "chart": [
+          242,
+          278,
+          689,
+          414
+        ],
+        "comp": [
+          947,
+          278,
+          469,
+          414
+        ],
+        "ring": [
+          979,
+          361,
+          183,
+          183
+        ],
+        "lower": [
+          242,
+          708,
+          1174,
+          339
+        ]
+      },
+      "application": {
+        "kpis": [
+          242,
+          144,
+          1174,
+          118
+        ],
+        "chart": [
+          242,
+          278,
+          689,
+          414
+        ],
+        "comp": [
+          947,
+          278,
+          469,
+          414
+        ],
+        "ring": [
+          979,
+          361,
+          183,
+          183
+        ],
+        "lower": [
+          242,
+          708,
+          1174,
+          340
+        ]
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "mode": "page",
+      "rows": 7,
+      "overflow": 0,
+      "sample": {
+        "kpis": [
+          272,
+          144,
+          1616,
+          118
+        ],
+        "chart": [
+          272,
+          282,
+          950,
+          456
+        ],
+        "comp": [
+          1242,
+          282,
+          646,
+          456
+        ],
+        "ring": [
+          1304,
+          365,
+          212,
+          212
+        ],
+        "lower": [
+          272,
+          758,
+          1616,
+          339
+        ]
+      },
+      "application": {
+        "kpis": [
+          272,
+          144,
+          1616,
+          118
+        ],
+        "chart": [
+          272,
+          282,
+          950,
+          456
+        ],
+        "comp": [
+          1242,
+          282,
+          646,
+          456
+        ],
+        "ring": [
+          1304,
+          365,
+          212,
+          212
+        ],
+        "lower": [
+          272,
+          758,
+          1616,
+          340
+        ]
+      }
+    },
+    {
+      "w": 1280,
+      "h": 1080,
+      "mode": "page",
+      "rows": 6,
+      "overflow": 0,
+      "sample": {
+        "kpis": [
+          224,
+          144,
+          1036,
+          118
+        ],
+        "chart": [
+          224,
+          278,
+          607,
+          414
+        ],
+        "comp": [
+          847,
+          278,
+          413,
+          414
+        ],
+        "ring": [
+          866,
+          368,
+          169,
+          169
+        ],
+        "lower": [
+          224,
+          708,
+          1036,
+          339
+        ]
+      },
+      "application": {
+        "kpis": [
+          224,
+          144,
+          1036,
+          118
+        ],
+        "chart": [
+          224,
+          278,
+          607,
+          414
+        ],
+        "comp": [
+          847,
+          278,
+          413,
+          414
+        ],
+        "ring": [
+          866,
+          368,
+          169,
+          169
+        ],
+        "lower": [
+          224,
+          708,
+          1036,
+          340
+        ]
+      }
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "mode": "page",
+      "rows": 6,
+      "overflow": 0,
+      "sample": {
+        "kpis": [
+          196,
+          140,
+          812,
+          114
+        ],
+        "chart": [
+          196,
+          268,
+          466,
+          414
+        ],
+        "comp": [
+          676,
+          268,
+          333,
+          414
+        ],
+        "ring": [
+          693,
+          374,
+          143,
+          143
+        ],
+        "lower": [
+          196,
+          696,
+          812,
+          704
+        ]
+      },
+      "application": {
+        "kpis": [
+          196,
+          140,
+          812,
+          114
+        ],
+        "chart": [
+          196,
+          268,
+          466,
+          414
+        ],
+        "comp": [
+          676,
+          268,
+          333,
+          414
+        ],
+        "ring": [
+          693,
+          371,
+          143,
+          143
+        ],
+        "lower": [
+          196,
+          696,
+          812,
+          703
+        ]
+      }
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "mode": "first",
+      "rows": 5,
+      "overflow": 0,
+      "sample": {
+        "kpis": [
+          224,
+          124,
+          1036,
+          108
+        ],
+        "chart": [
+          224,
+          248,
+          607,
+          368
+        ],
+        "comp": [
+          847,
+          248,
+          413,
+          368
+        ],
+        "ring": [
+          866,
+          319,
+          169,
+          169
+        ],
+        "lower": [
+          224,
+          632,
+          1036,
+          335
+        ]
+      },
+      "application": {
+        "kpis": [
+          224,
+          124,
+          1036,
+          108
+        ],
+        "chart": [
+          224,
+          248,
+          607,
+          368
+        ],
+        "comp": [
+          847,
+          248,
+          413,
+          368
+        ],
+        "ring": [
+          866,
+          322,
+          169,
+          169
+        ],
+        "lower": [
+          224,
+          632,
+          1036,
+          336
+        ]
+      }
+    },
+    {
+      "w": 1024,
+      "h": 768,
+      "mode": "first",
+      "rows": 5,
+      "overflow": 0,
+      "sample": {
+        "kpis": [
+          196,
+          124,
+          812,
+          108
+        ],
+        "chart": [
+          196,
+          246,
+          466,
+          368
+        ],
+        "comp": [
+          676,
+          246,
+          333,
+          368
+        ],
+        "ring": [
+          693,
+          334,
+          143,
+          143
+        ],
+        "lower": [
+          196,
+          628,
+          812,
+          696
+        ]
+      },
+      "application": {
+        "kpis": [
+          196,
+          124,
+          812,
+          108
+        ],
+        "chart": [
+          196,
+          246,
+          466,
+          368
+        ],
+        "comp": [
+          676,
+          246,
+          333,
+          368
+        ],
+        "ring": [
+          693,
+          332,
+          143,
+          143
+        ],
+        "lower": [
+          196,
+          628,
+          812,
+          699
+        ]
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "mode": "first",
+      "rows": 7,
+      "overflow": 0,
+      "sample": {
+        "kpis": [
+          272,
+          144,
+          1616,
+          118
+        ],
+        "chart": [
+          272,
+          282,
+          950,
+          456
+        ],
+        "comp": [
+          1242,
+          282,
+          646,
+          456
+        ],
+        "ring": [
+          1304,
+          365,
+          212,
+          212
+        ],
+        "lower": [
+          272,
+          758,
+          1616,
+          339
+        ]
+      },
+      "application": {
+        "kpis": [
+          272,
+          144,
+          1616,
+          118
+        ],
+        "chart": [
+          272,
+          282,
+          950,
+          456
+        ],
+        "comp": [
+          1242,
+          282,
+          646,
+          456
+        ],
+        "ring": [
+          1304,
+          365,
+          212,
+          212
+        ],
+        "lower": [
+          272,
+          758,
+          1616,
+          340
+        ]
+      }
+    },
+    {
+      "w": 1440,
+      "h": 900,
+      "mode": "first",
+      "rows": 6,
+      "overflow": 0,
+      "sample": {
+        "kpis": [
+          242,
+          144,
+          1174,
+          118
+        ],
+        "chart": [
+          242,
+          278,
+          689,
+          414
+        ],
+        "comp": [
+          947,
+          278,
+          469,
+          414
+        ],
+        "ring": [
+          979,
+          361,
+          183,
+          183
+        ],
+        "lower": [
+          242,
+          708,
+          1174,
+          339
+        ]
+      },
+      "application": {
+        "kpis": [
+          242,
+          144,
+          1174,
+          118
+        ],
+        "chart": [
+          242,
+          278,
+          689,
+          414
+        ],
+        "comp": [
+          947,
+          278,
+          469,
+          414
+        ],
+        "ring": [
+          979,
+          361,
+          183,
+          183
+        ],
+        "lower": [
+          242,
+          708,
+          1174,
+          340
+        ]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "office",
+      "active": "日常办公",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "data/people",
+      "active": "人员管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "people/training",
+      "active": "业务培训",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "consultations",
+      "active": "会诊管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "departments",
+      "active": "科室管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "beds/workspace",
+      "active": "病区与床位",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "contacts",
+      "active": "院内通讯录",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "data/exchange",
+      "active": "数据管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "rotations",
+      "active": "人员管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "data",
+      "active": "数据管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "data/departments",
+      "active": "科室管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "data/buildings",
+      "active": "病区与床位",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "beds",
+      "active": "病区与床位",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1440,
+      "h": 1080,
+      "key": "data/backups",
+      "active": "数据管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "office",
+      "active": "日常办公",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "data/people",
+      "active": "人员管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "people/training",
+      "active": "业务培训",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "consultations",
+      "active": "会诊管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "departments",
+      "active": "科室管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "beds/workspace",
+      "active": "病区与床位",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "contacts",
+      "active": "院内通讯录",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "data/exchange",
+      "active": "数据管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "rotations",
+      "active": "人员管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "data",
+      "active": "数据管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "data/departments",
+      "active": "科室管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "data/buildings",
+      "active": "病区与床位",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "beds",
+      "active": "病区与床位",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    },
+    {
+      "w": 1024,
+      "h": 1080,
+      "key": "data/backups",
+      "active": "数据管理",
+      "activeCount": 1,
+      "buttons": 9,
+      "overflow": 0
+    }
+  ],
+  "cohort_notes": "人员、科室、安排和提醒逐项核对成员及去重。beds 两行分别从顶部和下方进入，核对汇总值和返回。",
+  "cohorts": [
+    {
+      "w": 1440,
+      "scope": "employed",
+      "count": 486
+    },
+    {
+      "w": 1440,
+      "scope": "on_duty",
+      "count": 457
+    },
+    {
+      "w": 1440,
+      "scope": "off_duty",
+      "count": 29
+    },
+    {
+      "w": 1440,
+      "scope": "on_duty_rotating",
+      "count": 24
+    },
+    {
+      "w": 1440,
+      "scope": "rehired",
+      "count": 5
+    },
+    {
+      "w": 1440,
+      "scope": "正高",
+      "count": 52
+    },
+    {
+      "w": 1440,
+      "scope": "副高",
+      "count": 94
+    },
+    {
+      "w": 1440,
+      "scope": "中级",
+      "count": 190
+    },
+    {
+      "w": 1440,
+      "scope": "初级",
+      "count": 126
+    },
+    {
+      "w": 1440,
+      "scope": "未定级",
+      "count": 24
+    },
+    {
+      "w": 1440,
+      "scope": "departments",
+      "count": 16
+    },
+    {
+      "w": 1440,
+      "scope": "beds",
+      "count": 576
+    },
+    {
+      "w": 1440,
+      "scope": "beds",
+      "count": 576
+    },
+    {
+      "w": 1440,
+      "scope": "returning",
+      "count": 11
+    },
+    {
+      "w": 1440,
+      "scope": "overdue",
+      "count": 2
+    },
+    {
+      "w": 1440,
+      "scope": "rotation_ending",
+      "count": 6
+    },
+    {
+      "w": 1440,
+      "scope": "today reminders",
+      "count": 7
+    },
+    {
+      "w": 1440,
+      "scope": "today overdue",
+      "count": 2
+    },
+    {
+      "w": 1440,
+      "scope": "ring",
+      "count": 486
+    },
+    {
+      "w": 1440,
+      "scope": "parent members",
+      "count": 54
+    },
+    {
+      "w": 1440,
+      "scope": "parent on_duty",
+      "count": 50
+    },
+    {
+      "w": 1024,
+      "scope": "employed",
+      "count": 486
+    },
+    {
+      "w": 1024,
+      "scope": "on_duty",
+      "count": 457
+    },
+    {
+      "w": 1024,
+      "scope": "off_duty",
+      "count": 29
+    },
+    {
+      "w": 1024,
+      "scope": "on_duty_rotating",
+      "count": 24
+    },
+    {
+      "w": 1024,
+      "scope": "rehired",
+      "count": 5
+    },
+    {
+      "w": 1024,
+      "scope": "正高",
+      "count": 52
+    },
+    {
+      "w": 1024,
+      "scope": "副高",
+      "count": 94
+    },
+    {
+      "w": 1024,
+      "scope": "中级",
+      "count": 190
+    },
+    {
+      "w": 1024,
+      "scope": "初级",
+      "count": 126
+    },
+    {
+      "w": 1024,
+      "scope": "未定级",
+      "count": 24
+    },
+    {
+      "w": 1024,
+      "scope": "departments",
+      "count": 16
+    },
+    {
+      "w": 1024,
+      "scope": "beds",
+      "count": 576
+    },
+    {
+      "w": 1024,
+      "scope": "beds",
+      "count": 576
+    },
+    {
+      "w": 1024,
+      "scope": "returning",
+      "count": 11
+    },
+    {
+      "w": 1024,
+      "scope": "overdue",
+      "count": 2
+    },
+    {
+      "w": 1024,
+      "scope": "rotation_ending",
+      "count": 6
+    },
+    {
+      "w": 1024,
+      "scope": "today reminders",
+      "count": 7
+    },
+    {
+      "w": 1024,
+      "scope": "today overdue",
+      "count": 2
+    },
+    {
+      "w": 1024,
+      "scope": "ring",
+      "count": 486
+    },
+    {
+      "w": 1024,
+      "scope": "parent members",
+      "count": 54
+    },
+    {
+      "w": 1024,
+      "scope": "parent on_duty",
+      "count": 50
+    },
+    {
+      "w": 1280,
+      "scope": "employed",
+      "count": 486
+    },
+    {
+      "w": 1280,
+      "scope": "on_duty",
+      "count": 457
+    },
+    {
+      "w": 1280,
+      "scope": "off_duty",
+      "count": 29
+    },
+    {
+      "w": 1280,
+      "scope": "on_duty_rotating",
+      "count": 24
+    },
+    {
+      "w": 1280,
+      "scope": "rehired",
+      "count": 5
+    },
+    {
+      "w": 1280,
+      "scope": "正高",
+      "count": 52
+    },
+    {
+      "w": 1280,
+      "scope": "副高",
+      "count": 94
+    },
+    {
+      "w": 1280,
+      "scope": "中级",
+      "count": 190
+    },
+    {
+      "w": 1280,
+      "scope": "初级",
+      "count": 126
+    },
+    {
+      "w": 1280,
+      "scope": "未定级",
+      "count": 24
+    },
+    {
+      "w": 1280,
+      "scope": "departments",
+      "count": 16
+    },
+    {
+      "w": 1280,
+      "scope": "beds",
+      "count": 576
+    },
+    {
+      "w": 1280,
+      "scope": "beds",
+      "count": 576
+    },
+    {
+      "w": 1280,
+      "scope": "returning",
+      "count": 11
+    },
+    {
+      "w": 1280,
+      "scope": "overdue",
+      "count": 2
+    },
+    {
+      "w": 1280,
+      "scope": "rotation_ending",
+      "count": 6
+    },
+    {
+      "w": 1280,
+      "scope": "today reminders",
+      "count": 7
+    },
+    {
+      "w": 1280,
+      "scope": "today overdue",
+      "count": 2
+    },
+    {
+      "w": 1280,
+      "scope": "ring",
+      "count": 486
+    },
+    {
+      "w": 1280,
+      "scope": "parent members",
+      "count": 54
+    },
+    {
+      "w": 1280,
+      "scope": "parent on_duty",
+      "count": 50
+    },
+    {
+      "w": 1920,
+      "scope": "employed",
+      "count": 486
+    },
+    {
+      "w": 1920,
+      "scope": "on_duty",
+      "count": 457
+    },
+    {
+      "w": 1920,
+      "scope": "off_duty",
+      "count": 29
+    },
+    {
+      "w": 1920,
+      "scope": "on_duty_rotating",
+      "count": 24
+    },
+    {
+      "w": 1920,
+      "scope": "rehired",
+      "count": 5
+    },
+    {
+      "w": 1920,
+      "scope": "正高",
+      "count": 52
+    },
+    {
+      "w": 1920,
+      "scope": "副高",
+      "count": 94
+    },
+    {
+      "w": 1920,
+      "scope": "中级",
+      "count": 190
+    },
+    {
+      "w": 1920,
+      "scope": "初级",
+      "count": 126
+    },
+    {
+      "w": 1920,
+      "scope": "未定级",
+      "count": 24
+    },
+    {
+      "w": 1920,
+      "scope": "departments",
+      "count": 16
+    },
+    {
+      "w": 1920,
+      "scope": "beds",
+      "count": 576
+    },
+    {
+      "w": 1920,
+      "scope": "beds",
+      "count": 576
+    },
+    {
+      "w": 1920,
+      "scope": "returning",
+      "count": 11
+    },
+    {
+      "w": 1920,
+      "scope": "overdue",
+      "count": 2
+    },
+    {
+      "w": 1920,
+      "scope": "rotation_ending",
+      "count": 6
+    },
+    {
+      "w": 1920,
+      "scope": "today reminders",
+      "count": 7
+    },
+    {
+      "w": 1920,
+      "scope": "today overdue",
+      "count": 2
+    },
+    {
+      "w": 1920,
+      "scope": "ring",
+      "count": 486
+    },
+    {
+      "w": 1920,
+      "scope": "parent members",
+      "count": 54
+    },
+    {
+      "w": 1920,
+      "scope": "parent on_duty",
+      "count": 50
+    }
+  ],
+  "zoom": [
+    {
+      "window": 1920,
+      "scale": 1,
+      "route": "home",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "home",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "office",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "data/people",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "people/training",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "consultations",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "departments",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "beds/workspace",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "contacts",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "data",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1920,
+      "scale": 2,
+      "route": "dashboard",
+      "viewport": [
+        960,
+        540
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 1,
+      "route": "home",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "home",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "office",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "data/people",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "people/training",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "consultations",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "departments",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "beds/workspace",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "contacts",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "data",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1440,
+      "scale": 2,
+      "route": "dashboard",
+      "viewport": [
+        720,
+        450
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 1,
+      "route": "home",
+      "viewport": [
+        1280,
+        800
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "home",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "office",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "data/people",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "people/training",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "consultations",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "departments",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "beds/workspace",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "contacts",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "data",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1280,
+      "scale": 2,
+      "route": "dashboard",
+      "viewport": [
+        640,
+        400
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 1,
+      "route": "home",
+      "viewport": [
+        1024,
+        768
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "home",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "office",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "data/people",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "people/training",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "consultations",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "departments",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "beds/workspace",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "contacts",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "data",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    },
+    {
+      "window": 1024,
+      "scale": 2,
+      "route": "dashboard",
+      "viewport": [
+        512,
+        384
+      ],
+      "overflow": 0,
+      "activeCount": 1,
+      "clipped": []
+    }
+  ],
+  "compact": [
+    {
+      "w": 390,
+      "route": "data/people",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "data",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "data/people",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "people/training",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "office",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "consultations",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "departments",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "beds/workspace",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "contacts",
+      "overflow": 0
+    },
+    {
+      "w": 390,
+      "route": "dashboard",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "data/people",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "data",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "data/people",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "people/training",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "office",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "consultations",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "departments",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "beds/workspace",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "contacts",
+      "overflow": 0
+    },
+    {
+      "w": 768,
+      "route": "dashboard",
+      "overflow": 0
+    }
+  ],
+  "tests": {
+    "browser-base": {
+      "total": 280,
+      "failures": [
+        "browser_workflow.WorkflowBrowser.test_cockpit_axis_and_composition_labels_use_available_width"
+      ],
+      "errors": [],
+      "skips": [
+        "browser_department_workspace.DepartmentWorkspace.test_desktop_review_captures"
+      ],
+      "expected": [
+        "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist",
+        "browser_phase0_formulas.GoldenBrowser.test_A29_D2_collection_overdue_metric_and_click_list"
+      ],
+      "unexpected": []
+    },
+    "browser-final": {
+      "total": 296,
+      "failures": [
+        "browser_csp_tour.CSPTour.test_whole_application",
+        "browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots",
+        "browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment",
+        "browser_summary_cards.SummaryCards.test_large_grade_numbers_fit_compact_columns",
+        "browser_workflow.WorkflowBrowser.test_cockpit_axis_and_composition_labels_use_available_width",
+        "browser_workflow.WorkflowBrowser.test_cockpit_equal_gaps_independent_stats_and_three_two_alignment",
+        "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+        "browser_workflow.WorkflowBrowser.test_overview_hides_header_actions_and_shows_on_duty_rotations",
+        "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile"
+      ],
+      "errors": [
+        "browser_1b_idle_session.IdleSessionBrowser.test_medical_warning_accessible_in_dirty_editor_and_lock_discards_draft",
+        "browser_search.SearchBrowser.test_search_overlay_never_moves_dashboard_cards",
+        "browser_workflow.WorkflowBrowser.test_mobile_data_section_picker_preserves_all_sections"
+      ],
+      "skips": [
+        "browser_department_workspace.DepartmentWorkspace.test_desktop_review_captures"
+      ],
+      "expected": [
+        "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist",
+        "browser_phase0_formulas.GoldenBrowser.test_A29_D2_collection_overdue_metric_and_click_list"
+      ],
+      "unexpected": []
+    },
+    "browser-ship": {
+      "total": 297,
+      "failures": [
+        "browser_csp_tour.CSPTour.test_whole_application",
+        "browser_dashboard_headers.DashboardHeaders.test_responsive_header_geometry_and_synthetic_screenshots",
+        "browser_summary_cards.SummaryCards.test_five_width_screenshots_and_footer_alignment",
+        "browser_summary_cards.SummaryCards.test_large_grade_numbers_fit_compact_columns",
+        "browser_workflow.WorkflowBrowser.test_cockpit_axis_and_composition_labels_use_available_width",
+        "browser_workflow.WorkflowBrowser.test_cockpit_equal_gaps_independent_stats_and_three_two_alignment",
+        "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+        "browser_workflow.WorkflowBrowser.test_overview_hides_header_actions_and_shows_on_duty_rotations",
+        "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile"
+      ],
+      "errors": [
+        "browser_1b_idle_session.IdleSessionBrowser.test_medical_warning_accessible_in_dirty_editor_and_lock_discards_draft",
+        "browser_search.SearchBrowser.test_search_overlay_never_moves_dashboard_cards",
+        "browser_workflow.WorkflowBrowser.test_mobile_data_section_picker_preserves_all_sections"
+      ],
+      "skips": [
+        "browser_department_workspace.DepartmentWorkspace.test_desktop_review_captures"
+      ],
+      "expected": [
+        "browser_phase0_formulas.GoldenBrowser.test_A03_A04_D6_category_click_lists_exist",
+        "browser_phase0_formulas.GoldenBrowser.test_A29_D2_collection_overdue_metric_and_click_list"
+      ],
+      "unexpected": []
+    },
+    "unit-base": {
+      "total": 295,
+      "failures": [
+        "test_b03_protection.B03Protection.test_frozen_after_base (fault='late')",
+        "test_b03_protection.B03Protection.test_frozen_after_base (fault='staged')",
+        "test_b03_protection.B03Protection.test_frozen_after_base (fault='working')",
+        "test_b03_protection.B03Protection.test_normal",
+        "test_b03_protection.B03Protection.test_registry_non_sha_change"
+      ],
+      "errors": [],
+      "skips": [
+        "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept"
+      ],
+      "expected": [],
+      "unexpected": []
+    },
+    "unit-final": {
+      "total": 295,
+      "failures": [
+        "test_b03_protection.B03Protection.test_frozen_after_base (fault='late')",
+        "test_b03_protection.B03Protection.test_frozen_after_base (fault='staged')",
+        "test_b03_protection.B03Protection.test_frozen_after_base (fault='working')",
+        "test_b03_protection.B03Protection.test_normal",
+        "test_b03_protection.B03Protection.test_registry_non_sha_change"
+      ],
+      "errors": [],
+      "skips": [
+        "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept"
+      ],
+      "expected": [],
+      "unexpected": []
+    },
+    "unit-inherit": {
+      "total": 295,
+      "failures": [],
+      "errors": [],
+      "skips": [
+        "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept"
+      ],
+      "expected": [],
+      "unexpected": []
+    },
+    "csp-final": {
+      "total": 107,
+      "failures": [],
+      "errors": [],
+      "skips": [],
+      "expected": [],
+      "unexpected": []
+    },
+    "csp-frames": {
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skips": [],
+      "expected": [],
+      "unexpected": []
+    }
+  },
+  "csp": {
+    "applicationCount": 0,
+    "viewerInternalCount": 0,
+    "browserGeneratedStyleCount": 0,
+    "exitCode": 0
+  },
+  "bookmarks": {
+    "checks": [
+      {
+        "route": "dashboard",
+        "active": "全院总览",
+        "usesViewDate": true
+      },
+      {
+        "route": "office",
+        "active": "日常办公",
+        "usesViewDate": false
+      },
+      {
+        "route": "office/home",
+        "active": "日常办公",
+        "usesViewDate": false
+      },
+      {
+        "route": "office/collections",
+        "active": "日常办公",
+        "usesViewDate": false
+      },
+      {
+        "route": "office/calendar",
+        "active": "日常办公",
+        "usesViewDate": false
+      },
+      {
+        "route": "people",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/people",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "rotations",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "rotations/current",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/people/active",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/people/on-duty",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/activities",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "people/activities",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "people/flow",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/flow",
+        "active": "人员管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "people/training",
+        "active": "业务培训",
+        "usesViewDate": false
+      },
+      {
+        "route": "data/training",
+        "active": "业务培训",
+        "usesViewDate": false
+      },
+      {
+        "route": "consultations",
+        "active": "会诊管理",
+        "usesViewDate": false
+      },
+      {
+        "route": "departments",
+        "active": "科室管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "departments/list",
+        "active": "科室管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "departments/active",
+        "active": "科室管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/departments",
+        "active": "科室管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "beds/workspace",
+        "active": "病区与床位",
+        "usesViewDate": true
+      },
+      {
+        "route": "beds",
+        "active": "病区与床位",
+        "usesViewDate": true
+      },
+      {
+        "route": "beds/beds",
+        "active": "病区与床位",
+        "usesViewDate": true
+      },
+      {
+        "route": "beds/wards",
+        "active": "病区与床位",
+        "usesViewDate": true
+      },
+      {
+        "route": "beds/allocations",
+        "active": "病区与床位",
+        "usesViewDate": true
+      },
+      {
+        "route": "beds/summary",
+        "active": "病区与床位",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/buildings",
+        "active": "病区与床位",
+        "usesViewDate": true
+      },
+      {
+        "route": "beds/config?section=buildings",
+        "active": "病区与床位",
+        "usesViewDate": true
+      },
+      {
+        "route": "contacts",
+        "active": "院内通讯录",
+        "usesViewDate": true
+      },
+      {
+        "route": "data",
+        "active": "数据管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/exchange",
+        "active": "数据管理",
+        "usesViewDate": true
+      },
+      {
+        "route": "data/backups",
+        "active": "数据管理",
+        "usesViewDate": false
+      }
+    ],
+    "csp": {
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 0,
+      "exitCode": 0
+    },
+    "errors": [],
+    "external": []
+  },
+  "csp_frames": {
+    "applicationCount": 0,
+    "viewerInternalCount": 0,
+    "browserGeneratedStyleCount": 0,
+    "exitCode": 0
+  },
+  "a3_cases": [
+    "browser_workbench_navigation.WorkbenchLock.test_department_editor_keeps_draft_on_continue_and_discards_on_lock",
+    "browser_workbench_navigation.WorkbenchNavigation.test_account_signout_and_reentry_from_compact_sidebar",
+    "browser_workbench_navigation.WorkbenchNavigation.test_bookmarks_keep_their_views_and_only_one_section",
+    "browser_workbench_navigation.WorkbenchNavigation.test_compact_keyboard_menu_and_account",
+    "browser_workbench_navigation.WorkbenchNavigation.test_dated_people_lists_and_return_to_each_actual_trigger",
+    "browser_workbench_navigation.WorkbenchNavigation.test_department_scope_and_chart_survive_drill_and_back",
+    "browser_workbench_navigation.WorkbenchNavigation.test_explicit_sidebar_navigation_releases_department_and_person_filters",
+    "browser_workbench_navigation.WorkbenchNavigation.test_four_first_screens_keep_overview_and_today_actions_visible",
+    "browser_workbench_navigation.WorkbenchNavigation.test_large_projected_grade_count_fits_and_uses_the_same_selector",
+    "browser_workbench_navigation.WorkbenchNavigation.test_maintenance_from_resource_entries_matches_legacy_bookmarks",
+    "browser_workbench_navigation.WorkbenchNavigation.test_notice_retry_never_relabels_historical_data_as_today",
+    "browser_workbench_navigation.WorkbenchNavigation.test_return_recalls_original_date_chart_and_focus_after_history_navigation",
+    "browser_workbench_navigation.WorkbenchNavigation.test_search_keyboard_returns_to_result_and_outside_click_closes",
+    "browser_workbench_navigation.WorkbenchNavigation.test_search_overlay_leaves_home_layout_in_place_at_four_widths",
+    "browser_workbench_navigation.WorkbenchNavigation.test_sidebar_groups_destinations_and_history",
+    "browser_workbench_navigation.WorkbenchNavigation.test_startup_retry_restores_bookmarked_view",
+    "browser_workbench_navigation.WorkbenchNavigation.test_today_reminders_and_medical_drill_use_independent_dates"
+  ],
+  "additional": {
+    "a3_isolated_passed": 17,
+    "node_search_passed": 15,
+    "offline_review_checks": 36,
+    "protected_baseline_screenshots": 40,
+    "standalone_smoke": "Timeout at tests/browser_smoke.py:71 (data/buildings)"
+  },
+  "source_sha256": {
+    "medical_admin/static/index.html": "6927ff96b3453021ab307897b87bbc75278294b3ff7fafc42190359ab4a94f63",
+    "medical_admin/static/app.js": "92cdad326ac53364f0c6205083f39bda8ce7d404b1ed176378a1da2be4d78105",
+    "medical_admin/static/office.js": "251bc8a12fd7ca8b05943bfdc18463a4505133cce027e8099af971aff7e5e0d9",
+    "medical_admin/static/office.css": "45c47359f78bc1d5692ccd916fcf02571a97656fd590086a269cc3c6f93cd20f",
+    "medical_admin/static/style.css": "3e0a753ccd6f6e157aa0e0994de5011eeda2a5d15b8c354982c36e24da79f24c",
+    "tests/browser_consultations.py": "ec58142202c41e7edc31186227c59adddb7d35bbc3aa6fdc1d7182fbda3911d1",
+    "tests/browser_training.py": "15dff9273578871ddea0751d09199ca34d2749206c55e6bc82fa014a7b5a0941",
+    "medical_admin/static/contacts.css": "078cf4503e8b08d67910af39e3d2229fc2f43d589da202c46ed4c6d7b4e734fe",
+    "tests/browser_workbench_navigation.py": "43fc9cf1136212b48529ef50e50e25fde4c09e3a341e749f0f4188f8f3b243ef",
+    "tests/browser_home_single_row_pressure.py": "42e017d8e9624dc721d322b86a76227ac8dfc1c4b48d1b0722cf1dab7f326dfd"
+  },
+  "evidence_sha256": {
+    "首页-1440.png": "1138aacd1c1bc2ea1456eed2a16ed2814f7d6be050c47e85972cbcf3c8741e14",
+    "首页并排-1440.png": "08c72e29a88f42885ed9510100f694c35264c73bc8c4a4dcf75d94373f368c34",
+    "首屏-1024.png": "22149ba1bcf60288786be92522fe5b58f8e133035f2ab4a0c31acf699bfb1e5d",
+    "父子科室-1024.png": "6b63df4ed7ba6c8f98ae9cee92a4c9b01d00a223e403d07037f3d8146e118fbc",
+    "今日到期-1024.png": "6225bd4acc337a8e0b93fb122bee96aeb63931a65a28050904afe5909e40d593",
+    "搜索浮层-1024.png": "bb78b47fa1c54396935be89b26025d8785cbfd7ea1f7a355a4a9aa19cabb7ccf",
+    "四档对照.html": "3e2b11ea3a7d03df7c8cc92cf999ac5450d05a6c1fe1563130bc34347bf718f8"
+  }
+}
