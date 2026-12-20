@@ -61,23 +61,45 @@ class DashboardHeaders(unittest.TestCase):
             headers=self.page.locator('.dashboard-card-header')
             expect(headers).to_have_count(5)
             metrics=headers.evaluate_all('''es=>es.map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),h=e.querySelector('h3'),p=e.closest('.panel').getBoundingClientRect();return {y:r.y,bottom:r.bottom,height:r.height,width:r.width,cardWidth:p.width,font:getComputedStyle(h).fontSize,weight:getComputedStyle(h).fontWeight,line:s.borderBottomWidth,color:s.borderBottomColor,padding:s.paddingLeft}})''')
-            for m in metrics:
-                self.assertAlmostEqual(m['height'],64,delta=1)
+            # A3.1, main pair and lower panels. The phone chart tools wrap onto a second line.
+            title,inset,ring_size={1920:(20,26,32),1440:(19,22,32),1024:(18,16,18),
+                                   768:(18,18,18),390:(16,14,16)}[width]
+            for index,m in enumerate(metrics):
+                height=(88 if index==0 else 52) if width==390 else 60
+                self.assertAlmostEqual(m['height'],height,delta=1)
                 self.assertAlmostEqual(m['width'],m['cardWidth']-2,delta=1)
-                self.assertEqual((m['font'],m['weight'],m['line'],m['color'],m['padding']),('22px','700','1px','rgb(237, 241, 245)','20px'))
+                self.assertEqual((m['font'],m['weight'],m['line'],m['padding']),
+                                 (f'{title}px','650','0px',f'{inset}px'))
+                self.assertEqual(headers.nth(index).evaluate('(e)=>getComputedStyle(e).paddingRight'),f'{inset}px')
             if width>1000:self.assertAlmostEqual(metrics[0]['bottom'],metrics[1]['bottom'],delta=1)
             if width>1200:
                 self.assertLessEqual(max(m['bottom'] for m in metrics[2:])-min(m['bottom'] for m in metrics[2:]),1)
             quick=self.page.locator('[data-cockpit-contacts]')
-            self.assertAlmostEqual(quick.bounding_box()['x']+quick.bounding_box()['width'],self.page.locator('.quick-search').bounding_box()['x']+self.page.locator('.quick-search').bounding_box()['width'],delta=1)
-            self.assertEqual(quick.evaluate('(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).fontWeight]'),['16px','600'])
+            q=quick.bounding_box()
+            search=self.page.locator('.quick-search').bounding_box()
+            if width==390:
+                self.assertLessEqual(q['y']+q['height'],search['y'])
+                self.assertEqual(q['width'],40)
+            else:
+                self.assertGreaterEqual(q['x'],search['x']+search['width'])
+                self.assertAlmostEqual(q['y']+q['height']/2,search['y']+search['height']/2,delta=1)
+            self.assertGreaterEqual(q['height'],44)
+            expect(quick).to_have_accessible_name('快速联系')
+            self.assertEqual(quick.evaluate('(e)=>[getComputedStyle(e).fontSize,getComputedStyle(e).fontWeight]'),
+                             ['16px' if width==390 else '14px','500'])
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             self.assertTrue(headers.evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'))
             for count in self.page.locator('.dashboard-count').all():
                 if count.evaluate('(e)=>!!e.closest(".cockpit-grade-stat")'):continue
-                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).fontSize'),'28px')
-                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),'rgb(15, 23, 42)' if count.evaluate('(e)=>!!e.closest(".dashboard-card-header")') else 'rgb(29, 78, 216)')
-                self.assertEqual(count.locator('small').evaluate('(e)=>getComputedStyle(e).fontSize'),'14px')
+                ring=count.evaluate('(e)=>!!e.closest(".composition-total")')
+                header=count.evaluate('(e)=>!!e.closest(".dashboard-card-header")')
+                size=ring_size if ring else 18 if header else 22
+                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).fontSize'),f'{size}px')
+                overdue=count.evaluate('(e)=>e.closest("button")?.dataset.cockpitActivity==="overdue"')
+                color='rgb(15, 23, 42)' if header or ring else 'rgb(185, 28, 28)' if overdue else 'rgb(29, 78, 216)'
+                self.assertEqual(count.locator('strong').evaluate('(e)=>getComputedStyle(e).color'),color)
+                self.assertEqual(count.locator('small').evaluate('(e)=>getComputedStyle(e).fontSize'),
+                                 '12px' if ring and width<=1024 else '13px')
             self.assertTrue(self.page.locator('.cockpit-plans').evaluate('(e)=>e.scrollHeight<=e.clientHeight+1'))
             expect(self.page.locator('.composition-total .dashboard-count')).to_have_text('319人')
             self.page.screenshot(path=str(output/f'overview-{width}.png'),full_page=True)

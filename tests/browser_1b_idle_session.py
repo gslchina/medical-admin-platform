@@ -161,7 +161,9 @@ class IdleSessionBrowser(unittest.TestCase):
         self.expect_lock()
 
     def test_medical_warning_accessible_in_dirty_editor_and_lock_discards_draft(self):
-        self.page.locator('#nav a[href="#data"]').click()
+        self.page.locator('#nav a[href="#departments"]').click()
+        self.page.locator('#department-directory-body [data-go="data/departments"]').click()
+        expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('科室管理')
         self.page.locator('#actions [data-new="departments"]').click()
         draft = self.page.locator('#editor [name="name"]')
         draft.fill('合成未保存科室')
@@ -191,7 +193,9 @@ class IdleSessionBrowser(unittest.TestCase):
         expect(self.page).to_have_url(self.url + '/')
         expect(self.page.locator('.cockpit-secondary > section')).to_have_count(3)
         expect(self.page.locator('#login-locked-notice')).to_have_count(0)
-        self.page.locator('#nav a[href="#data"]').click()
+        self.page.locator('#nav a[href="#departments"]').click()
+        self.page.locator('#department-directory-body [data-go="data/departments"]').click()
+        expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('科室管理')
         self.page.locator('#actions [data-new="departments"]').click()
         expect(self.page.locator('#editor [name="name"]')).to_have_value('')
 

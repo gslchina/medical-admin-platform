@@ -1,5 +1,6 @@
 """Offline Phase 0 entry point. Never uses an existing application data directory."""
 from __future__ import annotations
+from contextlib import ExitStack
 import argparse
 import importlib
 import json
@@ -112,6 +113,16 @@ WORKFLOW_COMPATIBILITY_SHA256 = '8f0b55a5da6e40ba984c8c4ed56ef11d25bf6b4e375c068
 OVERVIEW_PALETTE_COMMIT = '93fd7367d98c25ddd15e93eb98dbb4920403e48c'
 OVERVIEW_PALETTE_REGISTRY_SHA256 = '60a84cf5d862c1bcf4a94a8a4f813432b6e1641dc9495671670185c3de11ba94'
 OVERVIEW_RING_REGISTRY_SHA256 = '35447b23ab9ab3e467400d379802086f9c7d0b3c475f55207f23aa6418082b8b'
+
+OVERVIEW_RING_COMMIT = '2f7a6d4dc13f2051ec9121ec1ac535fc903767c0'
+A3_REVIEW_BASE = 'fd2455e5fc2b39e8cdb8a1d7af835a4d41db7bb7'
+A3_REGISTRY_SHA256 = '70ef6647e9b9fe28ac127bfde849316c2b63597b0f4d43c3d295982b848481d7'
+A3_IDLE_TEST = 'tests/browser_1b_idle_session.py'
+A3_TESTS = (
+    WORKFLOW_TEST, DASHBOARD_HEADERS_TEST, 'tests/browser_summary_cards.py',
+    'tests/browser_search.py', 'tests/browser_smoke.py', A3_IDLE_TEST,
+)
+
 OFFICE_TEST_APPROVALS = {
     'tests/browser_office.py': (
         'ecd3beb849fea9a8f7a5cc4957a392b9d71b4bd6d860f95dcda5e214e7d36a9a',
@@ -243,10 +254,12 @@ def verify_cockpit_compatibility(git, oldtests):
         if hashlib.sha256(historical_bytes).hexdigest() != approved[path]:
             raise AssertionError('Historical approved test SHA-256 mismatch: ' + path)
 
+    # Keep the original approval record and both versions of the ring layout verifiable.
     palette_history = (OVERVIEW_PALETTE_COMMIT, previous)
-    registry_commit = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE,
-                                                  OVERVIEW_RING_REGISTRY_SHA256, prior_history=palette_history)
-    latest = json.loads(git_blob(registry_commit, APPROVED_TEST_REGISTRY))
+    ring_blob = git_blob(OVERVIEW_RING_COMMIT, APPROVED_TEST_REGISTRY)
+    if hashlib.sha256(ring_blob.replace(b'\n', b'\r\n')).hexdigest() != OVERVIEW_RING_REGISTRY_SHA256:
+        raise AssertionError('Historical overview ring registry SHA-256 mismatch')
+    latest = json.loads(ring_blob)
     transitions = latest.pop('reviewedTransitions')
     if (latest != record or transitions[:1] != [transition]
             or [item['path'] for item in transitions[1:]] != [WORKFLOW_TEST, DASHBOARD_HEADERS_TEST]):
@@ -255,21 +268,62 @@ def verify_cockpit_compatibility(git, oldtests):
         path = update['path']
         if update['oldSha256'] != approved[path]:
             raise AssertionError('Overview ring transition starts from the wrong approved bytes: ' + path)
-        history = palette_history if path == WORKFLOW_TEST else ()
-        if verify_reviewed_test_update(git, path, B03_BASE, update['newSha256'], prior_history=history) != registry_commit:
-            raise AssertionError('Overview ring assertions and registry must share one commit: ' + path)
+        ring_bytes = git_blob(OVERVIEW_RING_COMMIT, path).replace(b'\n', b'\r\n')
+        if hashlib.sha256(ring_bytes).hexdigest() != update['newSha256']:
+            raise AssertionError('Historical overview ring test SHA-256 mismatch: ' + path)
         approved[path] = update['newSha256']
-    for path, digest in approved.items():
-        target = ROOT / path
-        if (target.is_symlink() or not target.resolve().is_relative_to(ROOT) or not target.is_file()
-                or hashlib.sha256(target.read_bytes()).hexdigest() != digest):
-            raise AssertionError('Approved test content SHA-256 mismatch or unsafe path: ' + path)
+
+    reviewed = verify_a3_review(git, ring_blob, approved, palette_history)
+    if set(reviewed) != set(A3_TESTS) or not (set(A3_TESTS) - {A3_IDLE_TEST}).issubset(oldtests):
+        raise AssertionError('A3 legacy test path set changed')
     if git('diff', '--cached', '--name-only', 'HEAD', '--', APPROVED_TEST_REGISTRY, *oldtests).stdout.strip():
         raise AssertionError('Staged existing-test or approval-registry changes need a new reviewed commit')
     changed = git('diff', '--name-only', 'baseline-before-overhaul', '--', *oldtests).stdout.splitlines()
-    if set(changed) - set(approved):
-        raise AssertionError('Unapproved existing test source changed: ' + ', '.join(sorted(set(changed) - set(approved))))
-    return approved, changed
+    if set(changed) - set(reviewed):
+        raise AssertionError('Unapproved existing test source changed: ' + ', '.join(sorted(set(changed) - set(reviewed))))
+    return reviewed, changed
+
+
+def verify_a3_review(git, ring_blob, ring_hashes, palette_history):
+    """Require one reviewed change for every A3 test, retaining the full prior history."""
+    import hashlib
+
+    ring_history = (OVERVIEW_RING_COMMIT, *palette_history)
+    revision = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE,
+                                           A3_REGISTRY_SHA256, prior_history=ring_history)
+    if git('merge-base', A3_REVIEW_BASE, revision).stdout.strip() != A3_REVIEW_BASE:
+        raise AssertionError('A3 review does not descend from the audited source history')
+    files = git('diff', '--no-renames', '--name-only', revision+'^', revision).stdout.splitlines()
+    if set(files) != {APPROVED_TEST_REGISTRY, 'tools/run_phase0.py', *A3_TESTS}:
+        raise AssertionError('A3 review must contain exactly its registry, runner and reviewed tests')
+    record = json.loads(git_blob(revision, APPROVED_TEST_REGISTRY))
+    changes = record.pop('a3Transitions')
+    if record != json.loads(ring_blob) or [item['path'] for item in changes] != list(A3_TESTS):
+        raise AssertionError('Historical registry or A3 approval list differs')
+
+    idle_hash, idle_previous = OFFICE_TEST_APPROVALS[A3_IDLE_TEST]
+    histories = {
+        WORKFLOW_TEST: ring_history,
+        DASHBOARD_HEADERS_TEST: (OVERVIEW_RING_COMMIT,),
+        A3_IDLE_TEST: (WORKFLOW_COMPATIBILITY_COMMIT, *idle_previous),
+    }
+    prior_hashes = {**ring_hashes, A3_IDLE_TEST: idle_hash}
+    reviewed = {}
+    for change in changes:
+        path = change['path']
+        base = PHASE1C_BASE if path == A3_IDLE_TEST else B03_BASE
+        history = histories.get(path, ())
+        previous = history[0] if history else base
+        old_bytes = git_blob(previous, path).replace(b'\n', b'\r\n')
+        old_hash = hashlib.sha256(old_bytes).hexdigest()
+        if (change['oldSha256'] != old_hash or prior_hashes.get(path, old_hash) != old_hash
+                or change['newSha256'] == old_hash):
+            raise AssertionError('A3 prior approved content does not match: ' + path)
+        updated = verify_reviewed_test_update(git, path, base, change['newSha256'], prior_history=history)
+        if updated != revision:
+            raise AssertionError('A3 tests must share the registry commit: ' + path)
+        reviewed[path] = change['newSha256']
+    return reviewed
 
 
 def verify_b03_protection(oldtests, *, reviewed_late_paths=()):
@@ -412,10 +466,13 @@ def phase1_protection():
     approved, tests_changed = verify_cockpit_compatibility(git, [path for path in oldtests if path not in OFFICE_TEST_APPROVALS])
     office_digests = {}
     for path, (digest, prior_history) in OFFICE_TEST_APPROVALS.items():
-        verify_reviewed_test_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
-        office_digests[path] = digest
-    verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, WORKFLOW_TEST,
-                                                         DASHBOARD_HEADERS_TEST, *office_digests))
+        if path == A3_IDLE_TEST:
+            # The same path now has one additional transition, checked by verify_a3_review.
+            office_digests[path] = approved[path]
+        else:
+            verify_reviewed_test_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
+            office_digests[path] = digest
+    verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, *approved, *office_digests))
     approved.update(office_digests)
     tests_changed = sorted(set(tests_changed) | (set(oldtests) & office_digests.keys()))
     output=ROOT/'docs/phase0/screenshots'
@@ -456,7 +513,14 @@ def main():
     diagnostics = Diagnostics(registry)
     TrackingResult.diagnostics = diagnostics
     results = {}
-    with tempfile.TemporaryDirectory(prefix='medical-phase0-') as sandbox:
+    with ExitStack() as cleanup:
+        # POSIX cleanup opens child directories relative to a directory descriptor.
+        # Keep the test process inside the sandbox until its temporary files are gone.
+        if os.name == 'posix':
+            cleanup.callback(os.chdir, Path.cwd())
+        sandbox = cleanup.enter_context(tempfile.TemporaryDirectory(prefix='medical-phase0-'))
+        if os.name == 'posix':
+            os.chdir(sandbox)
         os.environ['TMP'] = os.environ['TEMP'] = sandbox
         tempfile.tempdir = sandbox
         install_guard(sandbox)

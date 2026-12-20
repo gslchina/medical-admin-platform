@@ -42,5 +42,49 @@
       "confirmedBy": "本次任务用户",
       "confirmedOn": "2026-12-05"
     }
+  ],
+  "a3Transitions": [
+    {
+      "path": "tests/browser_workflow.py",
+      "assertion": "全院指标带、分组导航、人员构成、移动入口和在岗轮转",
+      "oldSha256": "39fafec049ced4861e04a4fbc2e31db616118a1d622b4fb80c529216c2ca71f2",
+      "newSha256": "b72f832cdf370998c3bc64c5f9ece93e5f14a45e069d2025b0a6d358267b1ac6",
+      "reason": "按 A3 的九个入口验证原有业务落点、布局与人数。"
+    },
+    {
+      "path": "tests/browser_dashboard_headers.py",
+      "assertion": "分档标题、快速联系、汇总和逾期颜色",
+      "oldSha256": "39ce49393531a20f9a3fd0e72150478f09eb2daa2f403cd045de092572fa9eb8",
+      "newSha256": "fb1ee308391c53a4185622fc02bf60385a264fac1e0799da8a15ab3999e8b61b",
+      "reason": "按 A3 的首屏层次逐档测量，并保留全部数字和构成检查。"
+    },
+    {
+      "path": "tests/browser_summary_cards.py",
+      "assertion": "五位数合成数据、边距、计划标签和床位列距",
+      "oldSha256": "131769a8c74eebfbf7b4e0e7942e9bd6db80ed76736a64826d2090643aaa6999",
+      "newSha256": "a33eea5e7bdd7337cf86b448f36b254251592c1119b5f19159c3c70c8e7330e3",
+      "reason": "同一投影生成数字和名单，按业务标签检查对齐。"
+    },
+    {
+      "path": "tests/browser_search.py",
+      "assertion": "全局搜索浮层外点击",
+      "oldSha256": "a81a89afd7099d4b181e448af4838f1c8f2f81e1707943aff2d41275da0b1545",
+      "newSha256": "db94a97c32d02b7bf8b2afe0f2a7be0096956001deff224eed181b8738d337d1",
+      "reason": "标题被顶栏浮层遮挡，使用可见背景验证关闭。"
+    },
+    {
+      "path": "tests/browser_smoke.py",
+      "assertion": "楼幢、科室、轮转、人员安排、床位、备份入口",
+      "oldSha256": "7400191e100fcef689e12ae67489b65b8a5bc25b981088b21f32f0e27f88e31b",
+      "newSha256": "9d9656b10ab3ecb64f943d54bbf3a478f700b9e2f2c75b1c234506c6ba58c67d",
+      "reason": "走实际业务入口，保留创建、日期、导出、认证与备份检查。"
+    },
+    {
+      "path": "tests/browser_1b_idle_session.py",
+      "assertion": "科室维护未保存草稿",
+      "oldSha256": "df6a0c71f407ead9cceb23b9b7dbb691b4c512a6f5f2ab89764c95d0a6e61cac",
+      "newSha256": "4c41919a2168b38fdddade23cc55b33a8cb4a6b08d927be46cd3acca76ce26d5",
+      "reason": "从科室管理打开，保留继续、锁屏、清空和重新登录断言。"
+    }
   ]
 }

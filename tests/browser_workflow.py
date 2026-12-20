@@ -16,6 +16,22 @@ from medical_admin.server import Server
 
 
 class WorkflowBrowser(unittest.TestCase):
+    A3_LINKS = [
+        ('全院总览','dashboard'), ('日常办公','office'),
+        ('人员管理','data/people'), ('业务培训','people/training'),
+        ('会诊管理','consultations'), ('科室管理','departments'),
+        ('病区与床位','beds/workspace'), ('院内通讯录','contacts'), ('数据管理','data'),
+    ]
+
+    def assert_primary_navigation(self):
+        links=self.page.locator('.app-header #nav a')
+        expect(links).to_have_count(9)
+        expect(links).to_have_text([label for label,_ in self.A3_LINKS])
+        self.assertEqual(links.evaluate_all("es=>es.map(e=>e.getAttribute('href'))"),
+                         ['#'+route for _,route in self.A3_LINKS])
+        expect(self.page.locator('#nav .nav-title')).to_have_text(['人员与培养','医政管理','科室与资源'])
+        expect(self.page.locator('#nav .nav-title:is(a,button,[tabindex])')).to_have_count(0)
+        expect(self.page.locator('#nav a[aria-current="page"]')).to_have_count(1)
     def test_cockpit_axis_and_composition_labels_use_available_width(self):
         self.store.apply([dict(entity='people',data=dict(employee_no=f'FIT{i}',name=f'合成标签医技{i}',category='医技',department=self.a,status='在职',grade='中级'),effective=self.old) for i in range(3)])
         self.page.reload()
@@ -28,12 +44,16 @@ class WorkflowBrowser(unittest.TestCase):
             self.assertAlmostEqual(geometry['track'],geometry['axis'],delta=1)
             self.assertAlmostEqual(geometry['x'],geometry['axisX'],delta=1)
             layout=self.page.locator('.composition-bar').evaluate('''bar=>{
-                const [ring,values,illustration]=[...bar.children].map(e=>e.getBoundingClientRect());
+                const bounds=s=>bar.querySelector(s).getBoundingClientRect();
+                const ring=bounds('.composition-ring'),values=bounds('.composition-values');
+                const duty=bounds('.composition-duty-chart > button'),image=bounds('.composition-portraits img');
                 const fits=[...bar.querySelectorAll('.composition-readout > *')].every(e=>{
                     const box=e.getBoundingClientRect(),row=e.closest('.composition-values > span').getBoundingClientRect();
                     return box.left>=row.left-1&&box.right<=row.right+1;
                 });
-                return {fits,square:ring.width-ring.height,ordered:ring.right<=values.left&&values.right<=illustration.left};
+                return {fits,square:ring.width-ring.height,
+                    ordered:ring.right<=values.left+1 && Math.max(ring.bottom,values.bottom)<=image.top+1
+                        && duty.right<=image.left+1 && image.width>0 && image.height>0};
             }''')
             self.assertTrue(layout['fits'])
             self.assertAlmostEqual(layout['square'],0,delta=1)
@@ -50,14 +70,21 @@ class WorkflowBrowser(unittest.TestCase):
         self.seed_beds()
         self.page.reload()
         metrics=self.page.locator('.workspace-stats > .stat')
-        self.assertTrue(all(112<=b['height']<=128 for b in [e.bounding_box() for e in metrics.all()]))
-        self.assertEqual(self.page.locator('.app-header').bounding_box()['width'],100)
-        self.assertEqual(self.page.locator('.quick-search h3').evaluate('(e)=>getComputedStyle(e).fontSize'),'14px')
-        self.assertIn(self.page.locator('.stat-label').first.evaluate('(e)=>getComputedStyle(e).justifyContent'), ('flex-start', 'flow-start'))
+        expect(metrics).to_have_count(5)
+        self.assertAlmostEqual(self.page.locator('.workspace-stats').bounding_box()['height'],118,delta=1)
+        self.assertEqual(self.page.locator('.app-header').bounding_box()['width'],218)
+        expect(self.page.locator('.quick-search h3')).to_have_text('全局搜索')
+        self.assertEqual(self.page.locator('#global-search').evaluate('(e)=>getComputedStyle(e).fontSize'),'14px')
+        self.assertTrue(metrics.evaluate_all('''cards=>cards.every(card=>{
+            const label=card.querySelector('.stat-label').getBoundingClientRect();
+            const number=card.querySelector('strong').getBoundingClientRect();
+            return Math.abs(label.left-number.left)<=1 && label.bottom<=number.top+1;
+        })'''))
         expect(self.page.locator('.metric-icon')).to_have_count(5)
         self.page.locator(f'[data-cockpit-select="{self.b}"]').click()
         name=self.page.locator('[aria-pressed=true] > .cockpit-chart-name')
-        self.assertEqual(name.evaluate('(e)=>getComputedStyle(e).color'),'rgb(255, 255, 255)')
+        self.assertEqual(name.evaluate('(e)=>[getComputedStyle(e).color,getComputedStyle(e.parentNode).backgroundColor]'),
+                         ['rgb(29, 78, 216)','rgb(239, 246, 255)'])
         self.page.locator('[data-cockpit-clear]').click()
         output=ROOT/'docs/reviews/dashboard-visual-match-20261112'
         output.mkdir(parents=True,exist_ok=True)
@@ -68,8 +95,7 @@ class WorkflowBrowser(unittest.TestCase):
             self.assertTrue(metrics.evaluate_all('(es)=>es.every(e=>e.scrollHeight<=e.clientHeight+1)'))
             self.page.screenshot(path=str(output/f'overview-{width}.png'),full_page=True)
         self.page.locator('[data-cockpit-menu]').click()
-        expect(self.page.locator('#nav a')).to_have_count(7)
-        expect(self.page.locator('#nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
+        self.assert_primary_navigation()
         self.page.locator('#nav a').first.focus()
         self.page.keyboard.press('Escape')
         expect(self.page.locator('.app-header')).not_to_be_visible()
@@ -143,25 +169,38 @@ class WorkflowBrowser(unittest.TestCase):
             const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height};};
             const cards=[...document.querySelectorAll('.workspace-stats > .stat')].map(e=>{
                 const r=e.getBoundingClientRect(),style=getComputedStyle(e);
-                return {x:r.x,right:r.right,y:r.y,h:r.height,bottom:r.bottom,offDuty:e.hasAttribute('data-show-off-duty'),
-                        bg:style.backgroundColor,border:style.borderTop,radius:style.borderRadius};
+                return {x:r.x,right:r.right,h:r.height,background:style.backgroundColor,
+                        line:getComputedStyle(e,'::before').borderLeft};
             });
-            return {search:box('.quick-search'),stats:box('.workspace-stats'),cards,main:box('.cockpit-principal'),left:box('.overview-departments'),right:box('#cockpit-selection'),secondary:box('.cockpit-secondary'),lower:[...document.querySelectorAll('.cockpit-secondary > section')].map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right};}),ring:box('.composition-bar')};
+            const band=getComputedStyle(document.querySelector('.workspace-stats'));
+            return {search:box('.quick-search'),bar:box('.topbar'),stats:box('.workspace-stats'),cards,
+                backdrop:[band.backgroundColor,band.borderTop,band.borderRadius],
+                away:getComputedStyle(document.querySelector('.away-stat strong')).color,
+                main:box('.cockpit-principal'),left:box('.overview-departments'),right:box('#cockpit-selection'),
+                secondary:box('.cockpit-secondary'),
+                lower:[...document.querySelectorAll('.cockpit-secondary > section')].map(e=>{
+                    const r=e.getBoundingClientRect();return {x:r.x,right:r.right};
+                }),ring:box('.composition-ring')};
         }''')
-        self.assertAlmostEqual(boxes['cards'][1]['x']-boxes['cards'][0]['right'],16,delta=1)
-        self.assertAlmostEqual(boxes['stats']['y']-boxes['search']['bottom'],16,delta=1)
+        self.assertEqual(len(boxes['cards']),5)
+        for prev,card in zip(boxes['cards'],boxes['cards'][1:]):
+            self.assertAlmostEqual(card['x'],prev['right'],delta=1)
+            self.assertEqual(card['line'],'1px solid rgb(226, 232, 240)')
+        self.assertLessEqual(boxes['search']['bottom'],boxes['bar']['bottom'])
+        self.assertAlmostEqual(boxes['stats']['y']-boxes['bar']['bottom'],76,delta=1)
         self.assertAlmostEqual(boxes['main']['y']-boxes['stats']['bottom'],16,delta=1)
         self.assertAlmostEqual(boxes['secondary']['y']-boxes['main']['bottom'],16,delta=1)
-        self.assertAlmostEqual(boxes['left']['right'],boxes['cards'][2]['right'],delta=1)
-        self.assertAlmostEqual(boxes['right']['x'],boxes['cards'][3]['x'],delta=1)
+        self.assertAlmostEqual(boxes['left']['x'],boxes['stats']['x'],delta=1)
+        self.assertAlmostEqual(boxes['right']['right'],boxes['stats']['right'],delta=1)
+        self.assertAlmostEqual(boxes['left']['w'],1.47*boxes['right']['w'],delta=1)
         self.assertAlmostEqual(boxes['right']['x']-boxes['left']['right'],16,delta=1)
         self.assertAlmostEqual(boxes['lower'][1]['x']-boxes['lower'][0]['right'],16,delta=1)
         self.assertLess(max(c['h'] for c in boxes['cards'])-min(c['h'] for c in boxes['cards']),1)
-        self.assertTrue(all(c['radius'] != '0px' for c in boxes['cards']))
-        self.assertEqual([c['bg'] for c in boxes['cards'] if not c['offDuty']], ['rgb(255, 255, 255)'] * 4)
-        self.assertEqual([(c['bg'], c['border']) for c in boxes['cards'] if c['offDuty']],
-                         [('rgb(255, 251, 235)', '1px solid rgb(146, 64, 14)')])
-        self.assertGreaterEqual(boxes['ring']['w'],200)
+        self.assertEqual(boxes['backdrop'],['rgb(255, 255, 255)','1px solid rgb(226, 232, 240)','12px'])
+        self.assertTrue(all(c['background']=='rgba(0, 0, 0, 0)' for c in boxes['cards']))
+        self.assertEqual(boxes['away'],'rgb(146, 64, 14)')
+        self.assertAlmostEqual(boxes['ring']['w'],183,delta=1)
+        self.assertAlmostEqual(boxes['ring']['w'],boxes['ring']['h'],delta=1)
 
     def test_cockpit_missing_grades_are_not_chart_categories(self):
         self.save('people',dict(self.record(),grade=''),self.now,self.person)
@@ -316,7 +355,7 @@ class WorkflowBrowser(unittest.TestCase):
         expect(self.page.locator('.overview-departments .panel-head [data-new=activities]')).to_have_count(0)
         expect(self.page.locator('.overview-departments .panel-head .export-link')).to_have_count(0)
         expect(self.page.locator('.duty-stat .stat-main strong')).to_contain_text('2')
-        expect(self.page.locator('[data-show-on-duty-rotations]')).to_have_text('轮转1人')
+        expect(self.page.locator('[data-show-on-duty-rotations] > span')).to_have_text(['在岗轮转','1人'])
         self.page.locator('[data-show-on-duty-rotations]').click()
         expect(self.page.locator('#utility-content')).to_contain_text('合成在岗轮转')
         expect(self.page.locator('#utility-content')).not_to_contain_text('合成脱岗轮转')
@@ -1142,14 +1181,22 @@ class WorkflowBrowser(unittest.TestCase):
     def test_top_navigation_and_account_menu_work_on_desktop_and_mobile(self):
         for width,height in [(1366,768),(390,844)]:
             self.page.set_viewport_size(dict(width=width,height=height))
-            expect(self.page.locator('.app-header #nav a')).to_have_count(7)
-            expect(self.page.locator('.app-header #nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
+            self.assert_primary_navigation()
             self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
-            for route in ['departments','beds','rotations','contacts','data','dashboard']:
+            for _,route in self.A3_LINKS[1:]+self.A3_LINKS[:1]:
                 if not self.page.locator(f'#nav a[href="#{route}"]').is_visible():
                     self.page.locator('[data-cockpit-menu]').click()
                 self.page.locator(f'#nav a[href="#{route}"]').click()
                 expect(self.page.locator(f'#nav a[href="#{route}"]')).to_have_class('active')
+                expect(self.page.locator('#nav [aria-current="page"]')).to_have_attribute('href','#'+route)
+                if route=='data/people':
+                    self.page.locator('[data-personnel-tab="rotations"]').click()
+                    expect(self.page.locator('[data-personnel-tab="rotations"]')).to_have_attribute('aria-pressed','true')
+                    expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('人员管理')
+                elif route=='beds/workspace':
+                    self.page.locator('.bed-view-switch [data-go="beds/beds"]').click()
+                    expect(self.page.locator('[data-tab="beds"]')).to_have_attribute('aria-pressed','true')
+                    expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('病区与床位')
             if not self.page.locator('.account-menu summary').is_visible():
                 self.page.locator('[data-cockpit-menu]').click()
             self.page.locator('.account-menu summary').click()
@@ -1168,8 +1215,7 @@ class WorkflowBrowser(unittest.TestCase):
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         self.page.locator('#password').fill('workflow-test-password')
         self.page.locator('#login-submit').click()
-        expect(self.page.locator('.app-header #nav a')).to_have_count(7)
-        expect(self.page.locator('.app-header #nav a')).to_have_text(["全院总览", "日常办公", "科室管理", "病区与床位", "新员工轮转", "院内通讯录", "数据管理"])
+        self.assert_primary_navigation()
 
     def test_historical_edit_baseline(self):
         self.asof(self.old);self.edit()
@@ -1812,10 +1858,14 @@ class WorkflowBrowser(unittest.TestCase):
     def test_mobile_data_section_picker_preserves_all_sections(self):
         self.page.set_viewport_size({'width':390,'height':844})
         self.page.evaluate("location.hash='data/people'")
-        picker=self.page.get_by_role('combobox',name='资料分区')
-        picker.select_option('exchange')
+        expect(self.page.locator('#list-table')).to_be_visible()
+        self.page.locator('[data-cockpit-menu]').click()
+        self.page.locator('#nav a[href="#data"]').click()
         expect(self.page.locator('[data-import="people"]')).to_be_visible()
-        self.page.get_by_role('combobox',name='资料分区').select_option('people')
+        expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('数据管理')
+        self.page.locator('[data-cockpit-menu]').click()
+        self.page.locator('#nav a[href="#data/people"]').click()
+        expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('人员管理')
         expect(self.page.locator('#list-table')).to_be_visible()
         expect(self.page.locator('[data-new="people"]')).to_be_visible()
 

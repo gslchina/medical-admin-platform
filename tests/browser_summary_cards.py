@@ -77,7 +77,17 @@ class SummaryCards(unittest.TestCase):
     def test_large_grade_numbers_fit_compact_columns(self):
         self.page.set_viewport_size(dict(width=1024,height=1000))
         # Synthetic in-memory view isolates typography without writing thousands of records.
-        self.page.evaluate('''()=>{const p=state.data.people[0];state={...state,stats:{...state.stats,people:99999,doctors:99999,technicians:0},data:{...state.data,people:Array.from({length:99999},(_,i)=>({...p,id:'synthetic-large-'+i,employee_no:String(i),grade:'正高'}))}};departmentWorkspace.render();}''')
+        self.page.evaluate('''()=>{
+            const sample=state.data.people[0];
+            const ids=Array.from({length:99999},(_,i)=>'synthetic-large-'+i);
+            state.data.people=ids.map((id,i)=>({...sample,id,employee_no:String(i),grade:'正高'}));
+            Object.assign(state.stats,{people:ids.length,doctors:ids.length,technicians:0});
+            const p=state.medical_metrics.people,group={ids,count:ids.length};
+            Object.assign(p,{employed:group,on_duty:group,doctors:group,technicians:{count:0,ids:[]}});
+            for(const grade of Object.keys(p.grades))p.grades[grade]={count:0,ids:[]};
+            p.grades['正高']=group;
+            departmentWorkspace.render();
+        }''')
         first=self.page.locator('.cockpit-grade-stat').first
         expect(first.locator('strong')).to_have_text('99999')
         self.assertTrue(first.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'))
@@ -101,16 +111,17 @@ class SummaryCards(unittest.TestCase):
             self.assertTrue(self.page.locator('.cockpit-summary-card > .panel-body').evaluate_all('(es)=>es.every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1)'))
             expect(self.page.locator('.cockpit-card-footer')).to_have_count(0)
             for body in self.page.locator('.cockpit-secondary > .panel > .panel-body').all():
-                expected='44px' if width>1200 and not body.evaluate('(e)=>e.classList.contains("cockpit-grade-body")') else '20px'
+                expected={1920:'26px',1440:'22px',1024:'16px',768:'18px',390:'14px'}[width]
                 self.assertEqual(body.evaluate('(e)=>getComputedStyle(e).paddingLeft'),expected)
                 self.assertEqual(body.evaluate('(e)=>getComputedStyle(e).paddingRight'),expected)
             if width>=1440:
-                insets=self.page.evaluate("""()=>['.cockpit-grade-card .grade-name','.cockpit-bed-card th','.cockpit-plans strong'].map(q=>{const e=document.querySelector(q),r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().left-e.closest('section').getBoundingClientRect().left})""")
+                insets=self.page.evaluate("""()=>['.cockpit-grade-card .grade-name','.cockpit-bed-card th','.cockpit-plans button > span:first-child'].map(q=>{const e=document.querySelector(q),r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().left-e.closest('section').getBoundingClientRect().left})""")
                 self.assertLessEqual(max(insets)-min(insets),12)
 
             self.assertTrue(self.page.locator('.bed-resource-table th:nth-child(2),.bed-resource-count').evaluate_all('(es)=>es.every(e=>getComputedStyle(e).textAlign==="center")'))
             if width>600:
-                self.assertEqual(self.page.locator('.bed-resource-columns').evaluate('(e)=>getComputedStyle(e).columnGap'),'48px')
+                self.assertEqual(self.page.locator('.bed-resource-columns').evaluate('(e)=>getComputedStyle(e).columnGap'),
+                                 {1920:'46px',1440:'28px',1024:'48px',768:'48px'}[width])
 
             if width>=1440:
                 cards=self.page.locator('.cockpit-secondary > section').all()
