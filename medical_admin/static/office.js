@@ -162,11 +162,11 @@ const OfficeUI=(()=>{
   const ownerNames=ownerOptions();
   const deptChoices=new Map(departments().map(dep=>[dep.id,dep.name]));
   for(const row of all())if(!row.department&&row.dept)deptChoices.set('name:'+row.dept,row.dept);
-  const filters=`<div class="office-filters"><div class="office-status-switch" role="group" aria-label="事项状态">${stages.map(([key,label])=>`<button type="button" class="quiet" data-office-status="${key}" aria-pressed="${status===key}">${label}</button>`).join('')}</div><div class="toolbar"><input id="office-search" class="search" aria-label="搜索工作事项" placeholder="搜索标题、经办人、科室、子项、备注或附件" value="${esc(term)}"><select id="office-owner" aria-label="按经办人筛选"><option value="">全部经办人</option>${options(ownerNames,owner)}</select><select id="office-department" aria-label="按科室筛选"><option value="">全部科室</option>${options([...deptChoices],department)}</select>
+  const filters=`<div class="office-filters"><div class="office-status-switch" role="group" aria-label="事项状态">${stages.map(([key,label])=>`<button type="button" class="quiet" data-office-status="${key}" aria-pressed="${status===key}">${label}</button>`).join('')}</div><input id="office-search" class="search" aria-label="搜索工作事项" placeholder="查事项、经办人或备注" title="搜索标题、经办人、科室、子项、备注或附件" value="${esc(term)}"><select id="office-owner" aria-label="按经办人筛选"><option value="">全部经办人</option>${options(ownerNames,owner)}</select><select id="office-department" aria-label="按科室筛选"><option value="">全部科室</option>${options([...deptChoices],department)}</select>
    <select id="office-tag" aria-label="按标签筛选"><option value="">全部标签</option>${options(tagOptions(),tag)}</select>
-   <select id="office-focus" aria-label="工作范围">${options([['','全部标记'],['important','重点工作'],['highlight','有亮点'],['follow','已到跟进日']],focusMode)}</select></div><div id="office-list-filter" class="office-list-filter"></div></div>`;
+   <select id="office-focus" aria-label="工作范围">${options([['','全部标记'],['important','重点工作'],['highlight','有亮点'],['follow','已到跟进日']],focusMode)}</select><div id="office-list-filter" class="office-list-filter"></div></div>`;
   const calendar=`<section class="panel office-calendar-card">${head(tab==='calendar'?'完整日程历':'联动日历与日程')}<div id="office-calendar"></div></section>`;
-  const ledger=`<section class="panel office-left" aria-label="统一工作台账">${head('统一工作台账','<div class="toolbar"><button id="office-collection" class="link small" type="button" data-office-kpi="collection_overdue" aria-label="催收逾期" hidden>催收逾期 <strong></strong> 项</button><button type="button" data-office="memo-new" class="quiet small">记备忘</button></div>')}${filters}<div id="office-list"></div></section>`;
+  const ledger=`<section class="panel office-left" aria-label="统一工作台账">${head('统一工作台账','<div class="actions"><button id="office-collection" class="link small" type="button" data-office-kpi="collection_overdue" aria-label="催收逾期" hidden>催收逾期 <strong></strong> 项</button><button type="button" data-office="memo-new" class="small">记备忘</button></div>')}${filters}<div id="office-list"></div></section>`;
   const content=tab==='brief'?'<section id="office-report" aria-label="工作汇总与简报"></section>':tab==='calendar'?`${kpiHTML()}<div class="office-calendar-full">${calendar}</div>`:`${kpiHTML()}<div class="office-grid">${ledger}${calendar}</div>`;
   $('#content').innerHTML=`<div id="office-workspace"><div class="office-sections"><nav class="tabs office-tabs" aria-label="日常办公分区">${tabs.map(([id,label])=>`<button type="button" data-office-tab="${id}" class="${tab===id?'active':''}" aria-pressed="${tab===id}">${label}</button>`).join('')}</nav>
    <a href="#consultations" class="consult-entry">医政管理<span>会诊管理　→</span></a></div><div class="office-tab-content">${content}</div></div>`;
@@ -244,7 +244,7 @@ const OfficeUI=(()=>{
    <section class="office-inline-attachments"><div class="office-inline-head"><h4>附件与版本</h4><button type="button" class="link" data-office-files="${attachmentId}">管理附件 (${files.length})</button></div><div>${attachmentRows(files)}</div><form class="office-inline-upload" data-upload-item="${attachmentId}"><label class="field"><span>追加附件版本</span><input type="file" name="files" multiple accept="${fileTypes}" required></label><div class="office-file-metadata"></div><button type="submit" class="quiet">上传并归档</button><p role="status"></p></form></section></div>`;
  }
  function clearFilterControls(){
-  for(const field of $$('.office-filters .toolbar input,.office-filters .toolbar select'))field.value='';
+  for(const field of $$('.office-filters input,.office-filters select'))field.value='';
  }
  function drawLedger(){
   const list=$('#office-list');if(!list)return;

@@ -1,9 +1,10 @@
 """Walk the A3 routes using an ephemeral workstation."""
+from datetime import date, timedelta
 import unittest
 
 from playwright.sync_api import expect
 import browser_workflow as bw
-from medical_admin.office import Training
+from medical_admin.office import Office, Training
 
 
 class LinkedOffice(unittest.TestCase):
@@ -85,3 +86,62 @@ class LinkedOffice(unittest.TestCase):
         self.page.evaluate('lockWorkstation()')
         expect(self.page.locator('[data-office=related]')).to_have_count(0)
         expect(self.page.locator('body')).not_to_contain_text('只在内存')
+
+    def test_linked_item_reschedule_note_finish_reopen_and_follow(self):
+        p=self.page
+        p.set_viewport_size(dict(width=1024,height=768))
+        p.locator('#nav [href="#office"]').click()
+        p.locator('[data-office=new]').click()
+        form=p.locator('#office-form')
+        form.locator('[name=title]').fill('汇总跨月会诊台账并复核未收齐的科室反馈记录')
+        form.locator('[name=date]').fill(self.now)
+        form.locator('[name=related_kind]').select_option('consultations')
+        form.locator('[name=related_key]').fill('2026-10')
+        form.locator('[type=submit]').click()
+        task=p.locator('.office-task')
+        expect(task).to_have_count(1)
+        key=task.get_attribute('data-office-item')
+        def expand():
+            if not task.locator('.office-task-detail').evaluate('d=>d.open'):
+                task.locator('.office-task-detail > summary').click()
+        def read_item():
+            record,=Office(self.store).work_items()['items']
+            self.assertEqual(record['id'],key)
+            self.assertEqual(record['related'],dict(kind='consultations',key='2026-10'))
+            return record
+        expand()
+        task.locator('[data-office-edit]').click()
+        moved=(date.fromisoformat(self.now)+timedelta(days=8)).isoformat()
+        form.locator('[name=date]').fill(moved)
+        form.locator('[type=submit]').click()
+        expect(task.locator('.office-dates time')).to_have_attribute('datetime',moved)
+        expand()
+        note=task.locator('.office-note-form')
+        note.locator('textarea').fill('已核对第一批记录')
+        note.locator('[type=submit]').click()
+        expect(task.locator('.office-timeline')).to_contain_text('已核对第一批记录')
+        checklist=task.locator('.office-checklist')
+        checklist.get_by_role('textbox',name='子项内容').fill('核对回执')
+        checklist.get_by_role('button',name='添加子项').click()
+        checklist.get_by_role('checkbox',name='核对回执',exact=True).check()
+        expect(task.locator('summary .office-checklist-progress')).to_contain_text('1 / 1')
+        task.get_by_role('button',name='标记办结').click()
+        expect(task).to_have_count(0)
+        self.assertTrue(read_item()['completed_at'])
+        p.locator('[data-office-status=done]').click()
+        expand()
+        task.get_by_role('button',name='重新打开').click()
+        expect(task).to_have_count(0)
+        item=read_item()
+        self.assertEqual(item['date'],moved)
+        self.assertFalse(item['completed_at'])
+        self.assertTrue(item['checklist'][0]['done'])
+        p.reload()
+        p.locator('#office-search').fill('第一批记录')
+        expect(task).to_have_count(1)
+        expand()
+        task.locator('[data-office=related]').click()
+        expect(p.locator('#utility-title')).to_have_text('2026-10 会诊月报')
+        p.locator('#utility .return-office').click()
+        expect(p.locator('#office-search')).to_have_value('第一批记录')
+        expect(task.locator('[data-office=related]')).to_be_focused()
