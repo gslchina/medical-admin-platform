@@ -196,3 +196,13 @@ class BriefHttp(unittest.TestCase):
                 self.server.brief.authorize(next(iter(self.server.brief.reviews)),ticket)
         self.fail('generate',ticket,409)
         self.assertEqual(self.provider.calls,[])
+
+    def test_restore_invalidates_preview_even_at_same_revision(self):
+        self.save()
+        snapshot=self.store.backup(self.server.backups).read_bytes()
+        ticket=self.ticket()
+        self.assertTrue(self.server.brief.reviews)
+        self.request('/api/restore',dict(file=base64.b64encode(snapshot).decode()))
+        self.assertEqual(self.server.brief.reviews,{})
+        self.fail('generate',ticket,409)
+        self.assertFalse(self.provider.calls)

@@ -135,6 +135,13 @@ class ClientStream:
 
 
 class Handler(BaseHTTPRequestHandler):
+    @property
+    def backups(self):
+        """Embedders may provide only a store and folder. Always enforce daily backups."""
+        if not hasattr(self.server,'backup_manager'):
+            self.server.backup_manager=BackupManager(self.server.store,self.server.backups)
+        return self.server.backup_manager
+
     def handle_one_request(self):
         reader, writer = self.rfile, self.wfile
         self.rfile, self.wfile = ClientStream(reader), ClientStream(writer)
@@ -292,17 +299,17 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200,store.audit_page(mode=q.get('mode','history'),before=q.get('before',''),
                                                           entity=q.get('entity','')))
                 if path=='/api/backups':
-                    return self.send(200,self.server.backup_manager.listing())
+                    return self.send(200,self.backups.listing())
                 if path=='/api/brief/settings':
                     return self.send(200,self.server.brief.public())
                 if path=='/api/backup/status':
-                    return self.send(200,self.server.backup_manager.status())
+                    return self.send(200,self.backups.status())
                 if path in ('/api/report','/api/export'):
                     ids=q['ids'].split(',') if 'ids' in q else None
                     return self.send_excel(path,q,ids)
                 if path=='/api/backup/download':
                     name=q['name']
-                    with self.server.backup_manager.download(name,packed=q.get('packed')=='1') as file:
+                    with self.backups.download(name,packed=q.get('packed')=='1') as file:
                         self.require_login()
                         with file.open('rb') as stream:
                             self.send_response(200)
@@ -365,7 +372,8 @@ class Handler(BaseHTTPRequestHandler):
             dest.commit()
         self.server.token=secrets.token_urlsafe(32)
         self.server.office_import_key=secrets.token_bytes(32)
-        self.server.brief.reviews.clear()
+        if hasattr(self.server,'brief'):
+            self.server.brief.reviews.clear()
         store.rotate_building_migration_confirmation()
         return {'before_restore':saved.name,'reload':True}
     def restore_file_upload(self,size):
@@ -492,6 +500,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200,dict(ok=True),cookie='')
                 if path=='/api/auth/password':
                     session=auth.change_password(body.get('old_password'),body.get('password'))
+                    if hasattr(self.server,'brief'):
+                        self.server.brief.reviews.clear()
                     return self.send(200,dict(ok=True),cookie=session)
                 if path=='/api/buildings/migrate/preview':
                     return self.send(200,store.preview_building_migration(body.get('mappings',[])))
@@ -515,8 +525,8 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/office' and body.get('action') in ('preview','import'):
                     return self.send(200,Office(store).change(body))
                 if path=='/api/backup/settings':
-                    return self.send(200,self.server.backup_manager.configure(body))
-                self.server.backup_manager.ensure_daily()
+                    return self.send(200,self.backups.configure(body))
+                self.backups.ensure_daily()
                 if path=='/api/consultations':
                     result=Consultations(store).change(body,folder=self.server.backups)
                 elif path=='/api/technology':
@@ -534,7 +544,7 @@ class Handler(BaseHTTPRequestHandler):
                     with store.connect() as c:result['revision']=store.revision(c)
                 elif path=='/api/backup':
                     snapshot=store.backup(self.server.backups)
-                    self.server.backup_manager.publish(snapshot)
+                    self.backups.publish(snapshot)
                     result={'name':snapshot.name}
                 elif path=='/api/restore':
                     raw=base64.b64decode(body['file'],validate=True)
