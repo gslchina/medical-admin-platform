@@ -16,22 +16,48 @@ import urllib.request
 import zipfile
 from http.cookiejar import CookieJar
 from pathlib import Path
+from xml.etree import ElementTree
+
+
+def renamed_department(exported):
+    """Edit one synthetic cell in the actual export using the standard library."""
+    buffer=io.BytesIO()
+    changed=0
+    with zipfile.ZipFile(io.BytesIO(exported)) as source, zipfile.ZipFile(buffer,'w') as output:
+        for item in source.infolist():
+            raw=source.read(item)
+            if item.filename=='xl/worksheets/sheet1.xml':
+                worksheet=ElementTree.fromstring(raw)
+                for node in worksheet.iter():
+                    if node.text=='测试科室':
+                        node.text='合成导入科室'
+                        changed+=1
+                raw=ElementTree.tostring(worksheet,encoding='utf-8')
+            output.writestr(item,raw)
+    assert changed==1
+    return base64.b64encode(buffer.getvalue()).decode('ascii')
 
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('executable',nargs='?')
     parser.add_argument('--source',action='store_true')
+    parser.add_argument('--upgrade-from',type=Path,help='Prior source launcher.py for a synthetic upgrade')
     args=parser.parse_args()
     if not args.source and not args.executable:parser.error('executable is required')
     root=Path(__file__).resolve().parents[1]
-    command=[sys.executable,str(root/'launcher.py')] if args.source else [str(Path(args.executable).resolve())]
+    if not __debug__:
+        parser.error('Run smoke checks with assertions enabled')
+    def source_command(launcher):
+        return [sys.executable,'-E','-s','-B','-X','utf8',str(launcher.resolve())]
+    command=source_command(root/'launcher.py') if args.source else [str(Path(args.executable).resolve())]
     with socket.socket() as probe:
         probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
     base=f'http://127.0.0.1:{port}'
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPCookieProcessor(CookieJar()))
     with tempfile.TemporaryDirectory(prefix='medical test 中文 ') as folder:
-        launch=command+['--no-browser','--port',str(port),'--data-dir',folder]
+        options=['--no-browser','--port',str(port),'--data-dir',folder]
+        launch=(source_command(args.upgrade_from) if args.upgrade_from else command)+options
         process=None
         token=''
         def request(path,body=None):
@@ -76,10 +102,32 @@ def main():
             save('beds',dict(number='00001',ward=ward,department=department))
             view=request('/api/state?date=2026-01-01')
             assert view['stats']['people']==1 and view['stats']['beds']==1
+            if args.upgrade_from:
+                stop()
+                launch=command+options
+                start()
+                upgraded=request('/api/state?date=2026-01-01')
+                assert upgraded['data']['people'][0]['employee_no']=='00001'
+                assert upgraded['data']['beds'][0]['number']=='00001'
+                assert request('/api/state?date=2026-01-21')['stats']['overdue']==1
+                print('PASS: previous version upgraded and dated history retained')
             html=request('/').decode('utf-8');assert '医务工作台' in html
             assert len(request('/style.css'))>1000 and len(request('/app.js'))>1000
             exported=request('/api/export?entity=people&date=2026-01-01')
             assert zipfile.is_zipfile(io.BytesIO(exported))
+            for name in ('technology.js','data-tools.js','workspaces.css'):
+                assert len(request('/'+name))>1000
+            assert not request('/api/brief/settings')['configured']
+            sheet=renamed_department(request('/api/export?entity=departments&date=2026-01-01'))
+            preview=request('/api/import/preview',dict(entity='departments',date='2026-01-01',file=sheet))
+            assert not preview['errors'] and len(preview['changes'])==1
+            assert len(request('/api/state?date=2026-01-01')['data']['departments'])==1
+            request('/api/save',dict(changes=preview['changes'],revision=preview['revision'],reason='合成导入'))
+            technology=request('/api/technology')
+            assert not technology['enabled']
+            request('/api/technology',dict(action='catalog',revision=technology['revision'],
+                    entry=dict(code='0001',name='合成技术')))
+            assert request('/api/technology')['catalog'][0]['code']=='0001'
             backup=request('/api/backup',{})
             raw=request('/api/backup/download?name='+backup['name'])
             assert raw.startswith(b'SQLite format 3')
@@ -94,13 +142,17 @@ def main():
             assert result['before_restore']
             token=request('/api/bootstrap')['token']
             assert request('/api/state?date=2026-02-01')['data']['people'][0]['phone']=='01000000000'
+            restored=request('/api/state?date=2026-02-01')['data']
+            assert '合成导入科室' in {d['name'] for d in restored['departments']}
+            assert restored['people'][0]['employee_no']=='00001' and restored['beds'][0]['number']=='00001'
+            assert request('/api/technology')['catalog'][0]['code']=='0001'
             request('/api/auth/logout',{})
             assert not request('/api/auth/status')['authenticated']
             status=request('/api/auth/status');token=status['token']
             request('/api/auth/login',{'password':'smoke-test-password-2026'})
             token=request('/api/bootstrap')['token']
             stop()
-            print('PASS: startup, bundled assets, single instance, Unicode paths, data writes, history, XLSX, backup, restart persistence, restore, shutdown')
+            print('PASS: startup, bundled assets, single instance, Unicode paths, data writes, history, XLSX export/preview/import, technology, backup, restart persistence, restore, shutdown')
         finally:
             if process and process.poll() is None:
                 process.terminate();process.wait(timeout=10)
