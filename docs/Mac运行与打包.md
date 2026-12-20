@@ -1,68 +1,47 @@
-# Mac 源码运行与应用包
+# Mac 试用、资料位置与构建
 
-> 2026-11-08交付说明：最新人员快捷维护已更新源码并通过浏览器回归。上一轮arm64候选包已完成构建及包内服务验收，但不含随后新增的人员快捷入口；本次不替换正式程序。要使用全部最新功能，请运行源码，或按下文重新构建。详见[人员日常变动验收](人员日常变动验收-20261108.md)。
+## 打开试用版
 
-## 本次实测（2026-11-02）
+2026-12-20 的十入口试用包适用于 Apple 芯片 Mac。请把整个压缩包解压到新的可写文件夹，双击 **启动试用.command**。保留终端窗口，浏览器应打开 `http://127.0.0.1:18765`。首次设置单独的试用密码，限合成资料。
 
-Apple Silicon arm64、macOS 26.2、Python 3.12.12：26 项业务、HTTP、连接生命周期与数据目录测试通过；Chrome 浏览器端到端测试通过；源码及 `.app` 内可执行文件的启动、重复启动、中文空格数据路径、Excel、备份恢复、重启持久化和退出验收通过。
+从网页右上角“管理员 → 退出程序”关闭服务。只关网页会保留服务。下次在同一文件夹启动。重复启动提示试用端口已占用时，先找回已打开的网页。切换版本前退出旧服务。
 
-产物为 `dist/MedicalAdmin.app` 和 `dist/MedicalAdmin-macOS-arm64.zip`。仅有本地 ad-hoc 签名，未做 Apple Developer 签名及公证；不代表已验证其他 macOS 版本、Intel Mac 或下载后的 Gatekeeper 行为。
+**不要直接双击试用包“程序”里的 MedicalAdmin.app。** 它会使用常规资料目录。试用启动器把资料指定到解压目录的 `TrialData`，与常规资料分开。签名为本地 ad-hoc，未做 Apple 开发者签名或公证。若系统拦截请先核对来源，不要关闭系统保护。
 
-## 源码运行
+## 不同运行方式
 
-已有 `.venv` 时，双击项目根目录的 `启动医务工作台.command`。也可以在项目目录运行：
+| 启动方式 | 本机端口 | 默认资料目录 |
+|---|---|---|
+| 试用包的启动脚本 | 18765 | 解压文件夹内的 `TrialData/` |
+| 常规 Mac 应用 | 8765 | `~/Library/Application Support/MedicalAdmin/` |
+| 源码环境中的 `python launcher.py` | 8765 | 项目目录内的 `data/` |
 
-```bash
-source .venv/bin/activate
-python launcher.py
-```
+业务数据库在对应目录的 `medical.sqlite3`，本地备份放在 `backups/`。源码与常规应用默认使用不同目录。同端口已有服务时会打开原实例，窗口样式不能证明资料来源。开发验证应另用合成库和空闲端口。
 
-程序会打开默认浏览器，地址为 `http://127.0.0.1:8765`。关闭页面不会停止服务；新版源码使用顶部“管理员 → 退出程序”；尚未更新的旧应用包可能仍在左下角。
+## 升级、换机与回退
 
-首次配置需要 Python 3.12 arm64：
+1. 保留旧版程序和原资料目录。在原版“数据管理 → 备份恢复”下载独立完整备份，确认日期。会诊原档密码单独保管。勿把日备份的归档池、单个数据块、Excel 或旧站 JSON 当作完整备份。
+2. 退出旧程序。正式迁移应在另行确认的环境使用兼容版本。在新环境设置管理员密码，选择“恢复完整业务备份”，核对范围后确认。程序先备份当前资料。不要拼接数据库或覆盖旧目录。
+3. 用代表日期核对人员、床位、办公事项、技术授权历史与附件。会诊原档用备份对应的独立密码打开。登录密码、外部备份目录和可选接口配置均需在新机单独设置。
+4. 如有差异，停止录入，保留两边的资料和恢复前副本。可在兼容版本恢复操作前的完整备份，或退出新服务后回到未变动的旧程序与原目录。不要用旧程序直接打开迁移后的数据库。
 
-```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python launcher.py
-```
+详细操作见[使用说明](使用说明.md#备份换机与恢复)。试用包只验证合成流程，不含业务资料。
 
-此次开发环境的 Python 3.12 安装在工作区上一级 `.python/` 中；该机器上的 `.venv` 依赖此路径，不应移动或复制虚拟环境给其他电脑。
+## 构建与验证
 
-## 资料位置与升级
+本轮在 macOS 26.2 arm64、Python 3.12.12 及已有 Chrome 下构建，已从解压包验证首次启动、重复启动、十入口、中文与空格路径、旧版合成库升级、Excel 实际导入、会诊 PDF 预览与字节恢复、重启和退出。详见[整体验收](phase4/integrated/实施与验收.md)。其他 macOS 版本、Intel Mac、访达双击及跨机下载后的系统放行仍未验证。2026 年 11 月的旧候选包记录仅用于追溯。
 
-- 源码：项目目录内 `data/medical.sqlite3`，备份在 `data/backups/`。
-- Mac `.app`：`~/Library/Application Support/MedicalAdmin/medical.sqlite3`，备份在同目录 `backups/`。替换应用包不会替换资料。
-- Windows：继续使用 EXE 旁的 `data/`，本次不改变便携规则。
-- `--data-dir /absolute/path` 可以显式指定资料目录。
-
-源码与 `.app` 默认是两套独立资料。切换前退出旧程序，在“数据管理”做手动备份并下载，再用新程序的恢复功能导入。恢复前程序会保护备份当前资料。不要直接覆盖数据库、合并两个 data 目录或删除旧资料。本次数据库版本仍为 1，没有结构迁移。
-
-默认端口已运行程序时，重复启动会打开该实例。因此切换源码与应用包前，务必先从页面退出旧程序，以免误以为已经切换资料目录。
-
-更新源码前先备份、退出服务，再更新代码并安装 requirements.txt。终端使用 `git pull --ff-only` 需要终端自身拥有仓库访问权限；GitHub 插件的登录不会自动登录本机 Git。当前检出经插件读取并核对原始 Git 对象恢复，基准为 `c01ed77`，不是从零创建的新项目。
-
-## 构建
-
-在 Apple Silicon Mac、Python 3.12 arm64 下执行：
+构建需要包含 `baseline-before-overhaul` 标签和受保护提交的完整 Git 历史。使用 Apple 芯片原生 Python 3.12，设置 `CHROMIUM_PATH` 指向已安装的 Chrome。下面的示例使用已经备妥的独立构建环境，含项目依赖、PyInstaller 6.22.3 与 Playwright 1.66.1。
 
 ```bash
-PYTHON=.venv/bin/python bash scripts/build-macos.sh
+export PYTHON=/path/to/build-env/bin/python
+export CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+export MEDICAL_DIST_DIR="$(mktemp -d)/dist"
+bash scripts/build-macos.sh --use-existing-env
+"$PYTHON" -B scripts/package_guide.py "$MEDICAL_DIST_DIR/mac-trial.zip" \
+  --mac-trial "$MEDICAL_DIST_DIR/MedicalAdmin.app"
 ```
 
-脚本建立独立构建环境、安装固定版本 PyInstaller、运行测试、生成 `.app`、对包内可执行文件运行临时数据验收，最后压缩 ZIP。无 Apple Developer 凭据要求，不会上传公证或发布应用。构建需要联网安装依赖。
+脚本在打包前运行受保护的后端套件，使用临时合成库。之后生成常规应用及 ZIP，检查签名并启动包内程序自检。第二条命令再加入独立试用入口、操作说明及合成示例图，目标 ZIP 须为新文件。默认输出在 `dist/`，可用上例指定项目外目录。省略 `--use-existing-env` 会临时建环境并联网安装构建依赖，先确认安装范围。
 
-解压后双击 `MedicalAdmin.app`，也可移动到“应用程序”。下载到其他机器的未公证应用可能被 macOS 拦截，请按系统“隐私与安全性”提示检查来源并允许打开；不要关闭整个系统的安全保护。
-
-## 开发验证
-
-```bash
-.venv/bin/python -m unittest discover -s tests -v
-node --check medical_admin/static/app.js
-.venv/bin/python scripts/packaged_smoke.py --source
-.venv/bin/python -m pip install playwright
-.venv/bin/python -m playwright install chromium
-.venv/bin/python tests/browser_smoke.py
-```
-
-浏览器测试默认使用 Playwright 管理的 Chromium，也可通过 `CHROMIUM_PATH` 指向已有浏览器。本次实际使用本机 Google Chrome。测试资料全部位于系统临时目录；不对真实 data 做测试写入。
+全量验收还需 Node。使用 `python -B tools/run_phase0.py --suite all`，单跑浏览器冒烟使用 `python -B tools/run_phase0.py --smoke-only`。普通验收输出到 `tools/.cache/phase0/`，不更新已提交基线。

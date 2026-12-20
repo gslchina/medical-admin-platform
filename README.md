@@ -2,15 +2,17 @@
 
 个人使用的本地医务管理平台，用于查询科室人员、职称结构、病区床号和联系方式，并记录日常变动。首次导入建立底账，后续以手动维护为主；支持生效日期、修改前核对与历史查询。
 
-## 当前界面 · A3 九入口（2026-12-20）
+## 当前界面 · A3 十入口（2026-12-20）
 
 全院总览是首页。顶栏可查人、联系科室、核对今天的提醒和管理账户。首页按查看日展示五项全院指标、科室概况和人员构成，下面是职称、床位及近期人员安排。
 
 左侧共十个入口。全院总览、日常办公单列。人员与培养包括人员管理、业务培训，医政管理下可直达会诊管理和医疗技术管理，科室与资源包括科室管理、病区与床位、院内通讯录。底部的数据管理先打开导入导出。
 
-详见[使用说明](docs/使用说明.md)、[四档对照](docs/phase4/a3-workbench/四档对照.html)和[验证记录](docs/phase4/a3-workbench/验收记录.md)。本次改动已写入源码。旧安装包需要重新构建才能看到更新。
+[操作指南](docs/使用说明.md) · [十入口界面对照](docs/phase4/integrated/十入口界面对照.html) · [本轮实施与验收](docs/phase4/integrated/实施与验收.md) · [第一批九入口记录](docs/phase4/a3-workbench/验收记录.md)
 
-![A3 全院总览，合成资料](docs/phase4/a3-workbench/首页-1440.png)
+本地简报和核心业务可离线使用。可选模型需单独配置和逐次确认。数据管理提供旧办公站迁入、完整备份下载、外部副本与历史纠错。试用包只用合成资料验收，未切换正式环境。
+
+![十入口全院总览，合成资料](docs/phase4/integrated/总览实装-1440.png)
 
 科室管理采用目录与综合信息分栏，查看人员、职称结构、病区床号、联系方式和历史。病区与床位仍保留独立维护入口。
 
@@ -100,17 +102,17 @@ Excel保留联系人与上级科室字段，兼容旧“联系人／电话名称
 
 ## 运行
 
-开发环境需要 Python 3.12（已在 3.12 验证）：
+以下为常规源码运行方式。试用包请看[双平台试用与构建](#双平台试用与构建)。开发环境使用 Python 3.12。
 
 ```bash
 python -m pip install -r requirements.txt
 python launcher.py
 ```
 
-程序绑定本机 `127.0.0.1:8765`，自动打开浏览器；源码和 Windows 包的数据存放在程序旁的 `data/medical.sqlite3`，Mac 应用包存放在 `~/Library/Application Support/MedicalAdmin/`。重复启动检测已运行的本机服务。后台运行与自定义数据目录：
+常规程序绑定本机 `127.0.0.1:8765`，自动打开浏览器。源码和 Windows 原生包的数据存放在程序旁的 `data/medical.sqlite3`，Mac 应用包存放在 `~/Library/Application Support/MedicalAdmin/`。重复启动检测已运行的本机服务。后台运行时可以指定独立资料目录和端口。
 
 ```bash
-python -m medical_admin.server --no-browser --data-dir /path/to/private-data --port 8765
+python -m medical_admin.server --no-browser --data-dir /path/to/isolated-synthetic-data --port 18766
 ```
 
 全部前端资源随程序提供，运行无需联网。应用自带 HTTP 服务仅用于个人本地工作流，不部署为多人网络服务。
@@ -132,47 +134,31 @@ python -m medical_admin.server --no-browser --data-dir /path/to/private-data --p
 - 科室管理保留综合查看；科室及人员维护分别在科室管理、人员管理，人员所属科室必填，未定科可明确选择；职务选填，下拉提供科主任、副主任、主任助理、组长、科员，原有职务资料保留。
 - 请假、进修、培训、外派等独立记录，支持延期、提前结束、返回、取消和历史。科室与人员详情展示，人员管理中集中筛选，脱岗人数按人去重，不改变在职人数；首页不突出该辅助功能。
 
-本轮使用方式和数据库版本 1 → 2 的备份迁移说明见 [人员维护与去向记录](docs/人员维护与去向记录.md)。升级前自动备份，保留所有旧档案及历史；可以恢复版本 1 的业务备份。
+人员模块早期的数据库版本 1 → 2 迁移说明见 [人员维护与去向记录](docs/人员维护与去向记录.md)。现行升级、换机和回退按[完整业务备份与恢复](docs/使用说明.md#备份换机与恢复)操作。
 
-## Windows 免安装构建
+## 双平台试用与构建
 
-目标为 Windows 10/11 x64。**目前没有在这两种桌面系统上完成实机验收，也没有提交预编译 EXE。** Linux 上的源码和浏览器测试不代表 Windows 兼容性验收。
+两个试用包都需完整解压到新文件夹，默认只在本机 `127.0.0.1:18765` 试用。先退出其他版本，只录合成资料。右上角“管理员 → 退出程序”才能停止服务。
 
-在 Windows 构建电脑安装 Python 3.12 x64，执行：
+| 平台 | 试用入口 | 验证范围 |
+|---|---|---|
+| Apple 芯片 Mac | `启动试用.command`，资料在 `TrialData/` | 已从 ZIP 解压验证首次启动、升级、重启、十入口、Excel 及原档恢复。仅本地签名，未公证。切勿直接打开试用包内部应用，它会使用常规资料目录。 |
+| Windows x64 | 先 `合成自检.cmd`，通过后运行 `启动医务工作台.cmd`，资料在 `data/` | 便携包已构建，核对了清单、运行时架构和静态资源。Windows 10、11 均待实机测试。 |
 
-```powershell
-./scripts/build-windows.ps1
-```
-
-输出 `dist/MedicalAdmin-Windows-x64.zip`。最终使用电脑无需安装 Python；完整解压后运行 `MedicalAdmin.exe`，不能仅复制 EXE，须保留 `_internal` 资源目录。
-
-仓库提供 main 推送自动触发及手动触发的 GitHub Actions 构建流程。对应版本的结果以 Actions 为准；Windows Server 构建检查不替代Windows10/11实机验收，也不意味着已有包含最新功能的发布包。
-
-## Mac 运行与构建
-
-Apple Silicon Mac 源码环境配置后，可双击 `启动医务工作台.command`。构建 `.app`：
-
-```bash
-PYTHON=.venv/bin/python bash scripts/build-macos.sh
-```
-
-输出 `dist/MedicalAdmin.app` 和 `dist/MedicalAdmin-macOS-arm64.zip`。已在 macOS 26.2 arm64 实际构建，并通过包内可执行文件验收；未做开发者签名、公证及其他 macOS 版本验收。资料位置、源码与应用包间迁移见 [Mac 运行与打包](docs/Mac运行与打包.md)。
+- [Mac 试用、资料位置与构建](docs/Mac运行与打包.md)说明如何生成常规 `MedicalAdmin.app` 并另附试用入口。
+- [Windows 验收与构建](docs/Windows验收.md)区分便携包和 Windows 构建机生成的原生 `MedicalAdmin.exe`。完整保留各自的文件夹。
+- 构建和全量测试需要完整 Git 历史、保护标签和已有 Chrome。工作流只在相应事件发生时执行，当前本地试用包没有发布。
 
 ## 验证
 
+使用已备好项目依赖、Playwright 与 Node 的测试环境。`CHROMIUM_PATH` 应指向现有浏览器。运行器在临时合成库中测试，在 `tools/.cache/phase0/` 保存结果。验收口径、平台跳过项和复验过程见[本轮记录](docs/phase4/integrated/实施与验收.md)。
+
 ```bash
-python -m unittest discover -s tests -v
+python -B tools/run_phase0.py --suite all
+python -B tools/run_phase0.py --smoke-only
 node --check medical_admin/static/app.js
+node --test tests/*.test.js
 ```
-
-HTTP 测试需要允许绑定本机端口。浏览器测试额外需要 Playwright 和 Chromium，仅使用临时数据库，结束自动清理：
-
-```bash
-python tests/browser_smoke.py
-python tests/browser_workflow.py -v
-```
-
-默认使用 Playwright 管理的 Chromium（先执行 `python -m playwright install chromium`），也可通过 `CHROMIUM_PATH` 指定已有浏览器可执行文件。
 
 ## 文档
 
@@ -183,7 +169,7 @@ python tests/browser_workflow.py -v
 - [全虚拟数据测试与演示](docs/虚拟数据测试.md)
 - [使用说明](docs/使用说明.md)
 - [实现说明及交付边界](docs/实现说明.md)
-- [本次自行验证报告](docs/验证报告.md)
+- [前期验证报告](docs/验证报告.md)
 - [Windows 验收清单](docs/Windows验收.md)
 
 真实数据、备份、依赖和构建产物不会进入版本控制；仓库不附带任何医院真实资料。
