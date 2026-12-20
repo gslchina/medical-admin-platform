@@ -66,7 +66,7 @@ const departmentWorkspace=(()=>{
    '启用科室':'<path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M8 7h1m6 0h1M8 11h1m6 0h1"/>'
   };
   const metricIcon=label=>`<svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true">${metricIcons[label]}</svg>`;
-  const {people,beds}=state.medical_metrics;
+  const people=datedRoster(),{beds}=state.medical_metrics;
   const metric=(label,n,unit)=>`<span class="stat-label">${metricIcon(label)}${label}</span><strong>${n}<small> ${unit}</small></strong>`;
   return `<div class="stats workspace-stats" role="group" aria-label="全院指标">
    <button class="stat" data-go="data/people/active"><span class="metric-layout metric-content">${metric('在职人员',people.employed.count,'人')}</span></button>
@@ -254,7 +254,7 @@ const departmentWorkspace=(()=>{
  });
  function cockpitSelectionHTML(){
   const d=enabledDepartments().find(d=>d.id===cockpitSelected);
-  const people=state.medical_metrics.people;
+  const people=datedRoster();
   const subset=d?state.medical_metrics.departments.by_id[d.id]:null;
   const employees=subset?subset.members:people.employed;
   const duty=subset?subset.on_duty:people.on_duty;
@@ -429,13 +429,13 @@ const departmentWorkspace=(()=>{
   }
   else if(b.dataset.cockpitCategoryList){
    const d=enabledDepartments().find(dept=>dept.id===cockpitSelected);
-   const metric=d?state.medical_metrics.departments.by_id[d.id]:state.medical_metrics.people;
+   const metric=d?state.medical_metrics.departments.by_id[d.id]:datedRoster();
    const category=b.dataset.cockpitCategoryList,rows=selectedPeople(metric[category]);
    utility((d?.name||'全院')+' · '+(category==='doctors'?'医生':'医技'),
     personnelSummaryIntro(rows.length,'按查看日的在职人员统计，包含退休返聘。')+
     (rows.map(p=>personnelSummaryRow(p,'','',true)).join('')||'<p class="small">暂无人员</p>'));
   }
-  else if(b.hasAttribute('data-cockpit-rehired')){const rows=selectedPeople(state.medical_metrics.people.rehired);utility('退休返聘人员',personnelSummaryIntro(rows.length,'包含在在职总数及医生、医技分类中。')+(rows.map(p=>personnelSummaryRow(p,'')).join('')||'<p class="small">暂无退休返聘人员</p>'));}
+  else if(b.hasAttribute('data-cockpit-rehired')){const rows=selectedPeople(datedRoster().rehired);utility('退休返聘人员',personnelSummaryIntro(rows.length,'包含在在职总数及医生、医技分类中。')+(rows.map(p=>personnelSummaryRow(p,'')).join('')||'<p class="small">暂无退休返聘人员</p>'));}
   else if(b.hasAttribute('data-cockpit-contacts'))openQuickContacts();
   else if(b.hasAttribute('data-cockpit-bed-summary')){$('#utility').close();go('beds/summary');}
   else if(b.dataset.cockpitGrade){const rows=selectedPeople(state.medical_metrics.people.grades[b.dataset.cockpitGrade]);utility('全院 · '+b.dataset.cockpitGrade,personnelSummaryIntro(rows.length,'按聘任职称级别统计，包含退休返聘。')+rows.map(p=>personnelSummaryRow(p,'')).join(''));}
@@ -1115,6 +1115,25 @@ function resolvedContacts(view=state){return view.contact_directory;}
 function viewName(k,id,view=state){if(id===UNASSIGNED)return '未定科';const r=(view.data[k]||[]).find(r=>r.id===id);return r?.name||r?.number||'';}
 function departmentChain(id,view=state){const chain=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const row=(view.data.departments||[]).find(d=>d.id===id);if(!row)break;chain.unshift(row);id=row.parent;}return chain;}
 function departmentPath(id,view=state){return departmentChain(id,view).map(d=>d.name).join(' / ');}
+// Keep a replaced personnel snapshot and its drill-downs together. Reuse the
+// server's dated selections whenever their membership still matches the rows.
+function datedRoster(){
+ const projection=state.medical_metrics.people,live=items('people').filter(isEmployed);
+ const group=(key,rows)=>{
+  const supplied=projection[key];
+  if(supplied.count===rows.length&&rows.every((row,i)=>row.id===supplied.ids[i]))return supplied;
+  const ids=[...new Set(rows.map(row=>row.id))];
+  return {ids,count:ids.length};
+ };
+ return {...projection,
+  employed:group('employed',live),
+  doctors:group('doctors',live.filter(row=>row.category==='医生')),
+  technicians:group('technicians',live.filter(row=>row.category==='医技')),
+  rehired:group('rehired',live.filter(row=>row.status==='退休返聘')),
+  on_duty:group('on_duty',live.filter(row=>!row.off_duty)),
+  off_duty:group('off_duty',live.filter(row=>row.off_duty))
+ };
+}
 function selectedPeople(selection){
  const ids=new Set(selection.ids);
  return items('people').filter(person=>ids.has(person.id));
@@ -1159,7 +1178,7 @@ function offDutySummary(department){
 }
 function showOffDuty(departmentId='',selectedKind=''){
  const department=find('departments',departmentId);
- const scope=department?state.medical_metrics.departments.by_id[department.id]:state.medical_metrics.people;
+ const scope=department?state.medical_metrics.departments.by_id[department.id]:datedRoster();
  const people=selectedPeople(scope.off_duty);
  const ids=new Set(people.map(p=>p.id));
  const arrangements=items('activities').filter(a=>ids.has(a.person)&&a.off_duty==='脱岗'&&['进行中','到期未确认'].includes(a.current_status));
@@ -1450,8 +1469,8 @@ function listRows(k){
  const queryText=query.toLowerCase(),metrics=state.medical_metrics;
  const rows=k==='contacts'?resolvedContacts():items(k);
  // Medical drill-downs and their totals share the IDs for the same view date.
- const personnel=k==='people'&&statusFilter==='目前在岗'?metrics.people.on_duty:
-  k==='people'&&statusFilter==='在职'?metrics.people.employed:null;
+ const personnel=k==='people'&&statusFilter==='目前在岗'?datedRoster().on_duty:
+  k==='people'&&statusFilter==='在职'?datedRoster().employed:null;
  const rootList=k==='departments'&&location.hash==='#departments/active';
  const scope=personnel||(rootList&&statusFilter==='启用'?metrics.departments.roots:null);
  const memberIds=scope?new Set(scope.ids):null;

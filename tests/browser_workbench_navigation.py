@@ -70,6 +70,21 @@ class WorkbenchNavigation(unittest.TestCase):
                 })"""))
                 self.assertEqual(p.evaluate('document.documentElement.scrollWidth-innerWidth'),0)
 
+    def test_replaced_roster_keeps_category_count_and_drill_down_together(self):
+        p=self.page
+        expect(p.locator('.composition-bar')).to_be_visible()
+        p.evaluate("""() => {
+            const person=state.data.people[0];
+            state.data.people=[{...person,category:'医技',name:'合成新名单'},
+                {...person,id:'retired',status:'退休',name:'合成已退休'}];
+            departmentWorkspace.render();
+        }""")
+        expect(p.locator('[data-cockpit-category-list=doctors] strong')).to_have_text('0')
+        expect(p.locator('[data-cockpit-category-list=technicians] strong')).to_have_text('1')
+        p.locator('[data-cockpit-category-list=technicians]').click()
+        expect(p.locator('#utility-content')).to_contain_text('合成新名单')
+        expect(p.locator('#utility-content')).not_to_contain_text('合成已退休')
+
     def test_sidebar_groups_destinations_and_history(self):
         p = self.page
         nav = p.locator('#nav')
