@@ -1,0 +1,71 @@
+{
+  "asOf": "2026-11-16",
+  "synthetic": true,
+  "developerReviewOnly": true,
+  "captures": [
+    {
+      "sizes": {
+        "1920×1080": 15,
+        "1440×1080": 15,
+        "1280×1080": 15,
+        "1024×1080": 15,
+        "1024×768": 15,
+        "720×450": 15,
+        "512×384": 15
+      },
+      "screens": 105,
+      "horizontalOverflow": 0,
+      "invalidNavigationState": 0,
+      "clippedPhones": 0,
+      "overlappingControls": 0,
+      "errors": 0
+    },
+    {
+      "sizes": {
+        "1440×900": 6,
+        "1280×720": 6
+      },
+      "screens": 12,
+      "horizontalOverflow": 0,
+      "invalidNavigationState": 0,
+      "clippedPhones": 0,
+      "overlappingControls": 0,
+      "errors": 0
+    }
+  ],
+  "chromeZoom": [
+    {
+      "windowWidth": 1920,
+      "cssWidth": 960,
+      "at100": 1,
+      "at200": 11
+    },
+    {
+      "windowWidth": 1440,
+      "cssWidth": 720,
+      "at100": 1,
+      "at200": 11
+    },
+    {
+      "windowWidth": 1280,
+      "cssWidth": 640,
+      "at100": 1,
+      "at200": 11
+    },
+    {
+      "windowWidth": 1024,
+      "cssWidth": 512,
+      "at100": 1,
+      "at200": 11
+    }
+  ],
+  "chromeZoomIssues": 0,
+  "externalRequests": 0,
+  "localGallery": {
+    "sha256": "9a0382e403229e7ec92cd7f1096e85268e4a90703c212fd6fb379e34b52ba4e2",
+    "views": 29,
+    "images": 36,
+    "badImageHashes": 0,
+    "modalAndNavigationChecks": 29
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-20",
+  "source": "653289c8db9c0e7a63dba6b8e391c81abed04c31",
+  "runtime": "Python 3.12.12 macOS 26.2 arm64",
+  "synthetic": true,
+  "command": "DEPARTMENT_SCREENSHOTS=optional-departments python -B tools/run_phase0.py --suite all",
+  "exitCode": 0,
+  "node": {
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0
+  },
+  "smoke": {
+    "exitCode": 0
+  },
+  "classification": {
+    "knownFailures": {},
+    "expectedFailures": [],
+    "unregisteredFailures": [],
+    "unexpectedSuccesses": [],
+    "missingRegisteredTests": []
+  },
+  "csp": {
+    "applicationCount": 0,
+    "viewerInternalCount": 0,
+    "browserGeneratedStyleCount": 3,
+    "exitCode": 0
+  },
+  "screenshots": {
+    "exitCode": 0,
+    "captured": 40,
+    "pageErrors": []
+  },
+  "protection": {
+    "mode": "phase1A-phase2-phase1C-source-scope",
+    "trackedPrivatePaths": [],
+    "screenshots": 40
+  },
+  "rawReportSha256": "a0db0df19aa099dc8487a1237ab512ff4fdd09800db02916cd767279da185081",
+  "sha256s": {
+    "mac": "0bd750c12c91172f6fc5b801153d9fe4787274bd88336d88cc8beb368a65067d",
+    "windows": "356b8430dbd14337b3334fe999d9cab6701b971d09aa1d24829186f44ffb6ad8"
+  },
+  "staticFiles": 18,
+  "windowsNativeRun": false,
+  "backend": {
+    "count": 323,
+    "passed": 322,
+    "skipped": [
+      [
+        "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+        "Windows case-insensitive file identity"
+      ]
+    ],
+    "failures": 0,
+    "errors": 0
+  },
+  "browser": {
+    "count": 314,
+    "passed": 314,
+    "skipped": [],
+    "failures": 0,
+    "errors": 0
+  }
+}

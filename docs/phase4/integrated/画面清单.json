@@ -1,0 +1,522 @@
+{
+  "date": "2026-11-16",
+  "views": [
+    {
+      "group": "全院总览",
+      "name": "1440 × 1080",
+      "images": [
+        "29ac5fee8046025aaecaa8a3195833bb58758ccce8648a9f7761bcef1debd131",
+        "bc4e681be779bc26040fa9965868d729886ffddbe13f94f06c342fe527818795"
+      ],
+      "captions": [
+        "已确认的 A3 方向",
+        "十入口实装"
+      ],
+      "note": "首页保留查看日期、五项指标、科室概况和人员构成。医政管理增加医疗技术管理。医生与医技数字可查名单。"
+    },
+    {
+      "group": "全院总览",
+      "name": "1024 × 768",
+      "images": [
+        "e4bfcf15b871b82cbc715ad068a9b6a013867e875b894673d4dce05fc6b8d974",
+        "9ab2572695f5822c8aad7a5d727376e94e4b39ebf7fa29482448c6939d877fcb"
+      ],
+      "captions": [
+        "A3.1 适配参考",
+        "十入口实装"
+      ],
+      "note": "以同尺寸首屏核对。实装沿用系统日期控件与本机账户。今日到期提醒以办公日为准，医疗统计以查看日为准。"
+    },
+    {
+      "group": "全院总览",
+      "name": "1440 × 900",
+      "images": [
+        "55ed8914c82a007263224c5a2d97706027b29c5a84db366fd5392c16f22b0224",
+        "5f096c47c5aa162ed1444179db907a5f144a5517c907894ba1b4450ced15c5ee"
+      ],
+      "captions": [
+        "A3.1 适配参考",
+        "十入口实装"
+      ],
+      "note": "以同尺寸首屏核对。实装沿用系统日期控件与本机账户。今日到期提醒以办公日为准，医疗统计以查看日为准。"
+    },
+    {
+      "group": "全院总览",
+      "name": "1280 × 720",
+      "images": [
+        "8d8adc4cd590374cab44ac1e1fe0b064a0d7b6cf84a8e88369da5ec25e1bfc31",
+        "e11bc40a55cdb7ff532a5a4bfbca9d798d74c12e31bb9a4bc8431a8f8f486e6e"
+      ],
+      "captions": [
+        "A3.1 适配参考",
+        "十入口实装"
+      ],
+      "note": "以同尺寸首屏核对。实装沿用系统日期控件与本机账户。今日到期提醒以办公日为准，医疗统计以查看日为准。"
+    },
+    {
+      "group": "全院总览",
+      "name": "1920 × 1080",
+      "images": [
+        "561f3012a1ffcaeb833d31b88fd75359081c90ffcf204f9592fbbc75382b65c7",
+        "5c4537b1bdaeb9243bfe259dcb2944e616a9c9c3937055124db6b172d3a5b571"
+      ],
+      "captions": [
+        "A3.1 适配参考",
+        "十入口实装"
+      ],
+      "note": "以同尺寸首屏核对。实装沿用系统日期控件与本机账户。今日到期提醒以办公日为准，医疗统计以查看日为准。"
+    },
+    {
+      "group": "修正前后",
+      "name": "日常办公",
+      "images": [
+        "b1980a1d2eec5f7b4cce61a7533f5a7c12570ccd5ea9bf5e5f443a1c2959a7b1",
+        "e3b940e1b1f0f9b37e786f82475decc4ab98848417ac0c40d02346361b79db22"
+      ],
+      "captions": [
+        "调整前",
+        "调整后"
+      ],
+      "note": "对齐台账和日历标题。状态与搜索同排，四项筛选同排。经办人、日期和状态各有位置，事项标题获得更多空间。"
+    },
+    {
+      "group": "修正前后",
+      "name": "院内通讯录",
+      "images": [
+        "95a8f74af119fb233492d8e43c8162527951d9eaa659f20a6e853893b5214732",
+        "bbe0d99c4edf2aae07243e4202366c85f20e9beddb4605df31e0357a127f71e9"
+      ],
+      "captions": [
+        "调整前",
+        "调整后"
+      ],
+      "note": "第五列表头曾被相邻单元格截断。按文字和排序标记预留列宽，保留分机前导零。"
+    },
+    {
+      "group": "修正前后",
+      "name": "医疗技术管理",
+      "images": [
+        "a22501ca3f40af53717a999b1316c9ca84a6208a478b90971f2bada915a599c9",
+        "520aa25e91cf00d1e301ab60f1cf2f95bdcacd090f70970798eca19e01f8f8f3"
+      ],
+      "captions": [
+        "首版",
+        "调整后"
+      ],
+      "note": "收紧侧栏间距，选中项不再折行。待办、跨科技术数、分科项目数与授权数分别可查。"
+    },
+    {
+      "group": "技术台账",
+      "name": "1440 × 900",
+      "images": [
+        "e50a32e09c30a6c818afcd0760a507e3adff0e19613ccd04de2f183bc0b81ff2"
+      ],
+      "captions": [
+        "医政管理 · 医疗技术管理"
+      ],
+      "note": "固定合成样本中，六项全院技术对应七条分科项目。双审、开展状态、下一步和评价日期可逐项核对。"
+    },
+    {
+      "group": "技术台账",
+      "name": "1024 × 768",
+      "images": [
+        "520aa25e91cf00d1e301ab60f1cf2f95bdcacd090f70970798eca19e01f8f8f3"
+      ],
+      "captions": [
+        "医政管理 · 医疗技术管理"
+      ],
+      "note": "固定合成样本中，六项全院技术对应七条分科项目。双审、开展状态、下一步和评价日期可逐项核对。"
+    },
+    {
+      "group": "技术台账",
+      "name": "1280 × 720",
+      "images": [
+        "8643aff6c5c40e67418094d6418bda1f3bcba5c0ef20aae6a3dbd21a2ff75a15"
+      ],
+      "captions": [
+        "医政管理 · 医疗技术管理"
+      ],
+      "note": "固定合成样本中，六项全院技术对应七条分科项目。双审、开展状态、下一步和评价日期可逐项核对。"
+    },
+    {
+      "group": "技术台账",
+      "name": "1920 × 1080",
+      "images": [
+        "d04e6d01da3cf58eb420878c825e2695ec9585ea5e66a92917019baeacd0f36f"
+      ],
+      "captions": [
+        "医政管理 · 医疗技术管理"
+      ],
+      "note": "固定合成样本中，六项全院技术对应七条分科项目。双审、开展状态、下一步和评价日期可逐项核对。"
+    },
+    {
+      "group": "模块实装",
+      "name": "日常办公",
+      "images": [
+        "56121931f5132a2d82f8e73024e3d4c83a2f21e5f894706153a61f15b1ec9142"
+      ],
+      "captions": [
+        "日常办公"
+      ],
+      "note": "台账、日历、汇总保留独立入口，事项可显式关联会诊月报、培训和病区。"
+    },
+    {
+      "group": "模块实装",
+      "name": "工作汇总与简报",
+      "images": [
+        "9531753a139067428a54c8844cda992e6205b5ba8d2117e3c5ac2039419e83ef"
+      ],
+      "captions": [
+        "工作汇总与简报"
+      ],
+      "note": "本地汇总展示期间指标和选材。AI 接口默认未配置。"
+    },
+    {
+      "group": "模块实装",
+      "name": "人员管理",
+      "images": [
+        "6325fd24dfc1b0a641abe807874d542ae8ad6d1914a9a67188b71e82e91fbfe9"
+      ],
+      "captions": [
+        "人员管理"
+      ],
+      "note": "全部人员为默认落点。离职、退休查档和轮转与定科在人员区办理。"
+    },
+    {
+      "group": "模块实装",
+      "name": "业务培训",
+      "images": [
+        "3c192977e6b6e2628593d72c199bd8623e5951da27bd6e62c0663546c37dfd92"
+      ],
+      "captions": [
+        "业务培训"
+      ],
+      "note": "培训任务与成绩使用独立时间范围。"
+    },
+    {
+      "group": "模块实装",
+      "name": "会诊管理",
+      "images": [
+        "fcb2c84d3db76bf6592fec2315598580b2bf66ab713b6569870ddeef4ff339f5"
+      ],
+      "captions": [
+        "会诊管理"
+      ],
+      "note": "会诊按月份查看，敏感原档不随台账展示。"
+    },
+    {
+      "group": "模块实装",
+      "name": "技术详情",
+      "images": [
+        "7732c9a28cba6f1ba48e0ed7919225cba042fc73210af2ec6008f6d824a905e5"
+      ],
+      "captions": [
+        "技术详情"
+      ],
+      "note": "沿用详情抽屉，按技术与科室核对。"
+    },
+    {
+      "group": "模块实装",
+      "name": "科室管理",
+      "images": [
+        "285124462de6b1b7bc242a523ceaf7f9ac4d3c913a9b89001a3b69ae8b5b6ce0"
+      ],
+      "captions": [
+        "科室管理"
+      ],
+      "note": "保留父子科室和资源入口。"
+    },
+    {
+      "group": "模块实装",
+      "name": "病区与床位",
+      "images": [
+        "323f1f84e192aeefe9d6830210a33427d85aa767961c1d6663e264b224f9f74d"
+      ],
+      "captions": [
+        "病区与床位"
+      ],
+      "note": "侧栏进入只读工作台，旧床位明细链接仍指向对应台账。"
+    },
+    {
+      "group": "模块实装",
+      "name": "院内通讯录",
+      "images": [
+        "1abfa007c04499e7949e9b3fa894f831a704ea6ee08d1e647d5bb647d33614a5"
+      ],
+      "captions": [
+        "院内通讯录"
+      ],
+      "note": "号码保持文本，显示前导零。"
+    },
+    {
+      "group": "模块实装",
+      "name": "导入导出",
+      "images": [
+        "a4976c1e30d099f5efee6586db77308389c92e7665de6bf6936e144200e572e5"
+      ],
+      "captions": [
+        "导入导出"
+      ],
+      "note": "数据管理默认进入导入导出，旧站迁入从这里进入。"
+    },
+    {
+      "group": "模块实装",
+      "name": "备份恢复",
+      "images": [
+        "a46702a73f0a0a673f6551e5628f0d86584f1a3025b1e1589a47734f7e6c894d"
+      ],
+      "captions": [
+        "备份恢复"
+      ],
+      "note": "每日与手动备份保留独立下载入口。"
+    },
+    {
+      "group": "模块实装",
+      "name": "历史与纠错",
+      "images": [
+        "374407f92c450eba012791c7ebb08a74dd2844444b329dcf54e5e85b07985f68"
+      ],
+      "captions": [
+        "历史与纠错"
+      ],
+      "note": "按档案找历史版本，按操作看审计。"
+    },
+    {
+      "group": "模块实装",
+      "name": "系统设置",
+      "images": [
+        "059849624b0b11bd77da774381df87357f6c9be7325cd7d610ce91f7beee4d8d"
+      ],
+      "captions": [
+        "系统设置"
+      ],
+      "note": "外部副本和 AI 简报分别配置。本例没有真实配置或凭据。"
+    },
+    {
+      "group": "200% 缩放",
+      "name": "1440 宽",
+      "images": [
+        "3282ac53d0060a64226795d4244cf48f4a9d280d6afe127b6c73ad6dd1c0b344"
+      ],
+      "captions": [
+        "Chrome 实际缩放 200%"
+      ],
+      "note": "同一窗口先后核对常规和双倍缩放，检查折叠菜单、十入口、名单返回焦点和整页宽度。"
+    },
+    {
+      "group": "200% 缩放",
+      "name": "1024 宽",
+      "images": [
+        "fb396572203efe52a45b349cf8a7817c65be3e33b12c39a66ea82a1e6d3183d9"
+      ],
+      "captions": [
+        "Chrome 实际缩放 200%"
+      ],
+      "note": "同一窗口先后核对常规和双倍缩放，检查折叠菜单、十入口、名单返回焦点和整页宽度。"
+    },
+    {
+      "group": "200% 缩放",
+      "name": "1280 宽",
+      "images": [
+        "a795a0aeda9f240de665a0a4ce0d68615ca87ea9ef0ca14daabbb56ea818458e"
+      ],
+      "captions": [
+        "Chrome 实际缩放 200%"
+      ],
+      "note": "同一窗口先后核对常规和双倍缩放，检查折叠菜单、十入口、名单返回焦点和整页宽度。"
+    },
+    {
+      "group": "200% 缩放",
+      "name": "1920 宽",
+      "images": [
+        "345f5f5f57c3a652dfcebd75a17c443576175ae99a2fbd3e9fea568b0afabaaa"
+      ],
+      "captions": [
+        "Chrome 实际缩放 200%"
+      ],
+      "note": "同一窗口先后核对常规和双倍缩放，检查折叠菜单、十入口、名单返回焦点和整页宽度。"
+    }
+  ],
+  "images": {
+    "29ac5fee8046025aaecaa8a3195833bb58758ccce8648a9f7761bcef1debd131": {
+      "file": "A3-全院总览.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "bc4e681be779bc26040fa9965868d729886ffddbe13f94f06c342fe527818795": {
+      "file": "dashboard-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "e4bfcf15b871b82cbc715ad068a9b6a013867e875b894673d4dce05fc6b8d974": {
+      "file": "A3.1-首屏-1024.png",
+      "width": 1024,
+      "height": 768
+    },
+    "9ab2572695f5822c8aad7a5d727376e94e4b39ebf7fa29482448c6939d877fcb": {
+      "file": "dashboard-1024-768.png",
+      "width": 1024,
+      "height": 768
+    },
+    "55ed8914c82a007263224c5a2d97706027b29c5a84db366fd5392c16f22b0224": {
+      "file": "A3.1-首屏-1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    "5f096c47c5aa162ed1444179db907a5f144a5517c907894ba1b4450ced15c5ee": {
+      "file": "dashboard-1440-900.png",
+      "width": 1440,
+      "height": 900
+    },
+    "8d8adc4cd590374cab44ac1e1fe0b064a0d7b6cf84a8e88369da5ec25e1bfc31": {
+      "file": "A3.1-首屏-1280.png",
+      "width": 1280,
+      "height": 720
+    },
+    "e11bc40a55cdb7ff532a5a4bfbca9d798d74c12e31bb9a4bc8431a8f8f486e6e": {
+      "file": "dashboard-1280-720.png",
+      "width": 1280,
+      "height": 720
+    },
+    "561f3012a1ffcaeb833d31b88fd75359081c90ffcf204f9592fbbc75382b65c7": {
+      "file": "A3.1-首屏-1920.png",
+      "width": 1920,
+      "height": 1080
+    },
+    "5c4537b1bdaeb9243bfe259dcb2944e616a9c9c3937055124db6b172d3a5b571": {
+      "file": "dashboard-1920-1080.png",
+      "width": 1920,
+      "height": 1080
+    },
+    "b1980a1d2eec5f7b4cce61a7533f5a7c12570ccd5ea9bf5e5f443a1c2959a7b1": {
+      "file": "office-1024-768.png",
+      "width": 1024,
+      "height": 768
+    },
+    "e3b940e1b1f0f9b37e786f82475decc4ab98848417ac0c40d02346361b79db22": {
+      "file": "office-1024-768.png",
+      "width": 1024,
+      "height": 768
+    },
+    "95a8f74af119fb233492d8e43c8162527951d9eaa659f20a6e853893b5214732": {
+      "file": "contacts-1024-768.png",
+      "width": 1024,
+      "height": 768
+    },
+    "bbe0d99c4edf2aae07243e4202366c85f20e9beddb4605df31e0357a127f71e9": {
+      "file": "contacts-1024-768.png",
+      "width": 1024,
+      "height": 768
+    },
+    "a22501ca3f40af53717a999b1316c9ca84a6208a478b90971f2bada915a599c9": {
+      "file": "technology-1024-768.png",
+      "width": 1024,
+      "height": 768
+    },
+    "520aa25e91cf00d1e301ab60f1cf2f95bdcacd090f70970798eca19e01f8f8f3": {
+      "file": "technology-1024-768.png",
+      "width": 1024,
+      "height": 768
+    },
+    "e50a32e09c30a6c818afcd0760a507e3adff0e19613ccd04de2f183bc0b81ff2": {
+      "file": "technology-1440-900.png",
+      "width": 1440,
+      "height": 900
+    },
+    "8643aff6c5c40e67418094d6418bda1f3bcba5c0ef20aae6a3dbd21a2ff75a15": {
+      "file": "technology-1280-720.png",
+      "width": 1280,
+      "height": 720
+    },
+    "d04e6d01da3cf58eb420878c825e2695ec9585ea5e66a92917019baeacd0f36f": {
+      "file": "technology-1920-1080.png",
+      "width": 1920,
+      "height": 1080
+    },
+    "56121931f5132a2d82f8e73024e3d4c83a2f21e5f894706153a61f15b1ec9142": {
+      "file": "office-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "9531753a139067428a54c8844cda992e6205b5ba8d2117e3c5ac2039419e83ef": {
+      "file": "office-brief-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "6325fd24dfc1b0a641abe807874d542ae8ad6d1914a9a67188b71e82e91fbfe9": {
+      "file": "data-people-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "3c192977e6b6e2628593d72c199bd8623e5951da27bd6e62c0663546c37dfd92": {
+      "file": "people-training-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "fcb2c84d3db76bf6592fec2315598580b2bf66ab713b6569870ddeef4ff339f5": {
+      "file": "consultations-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "7732c9a28cba6f1ba48e0ed7919225cba042fc73210af2ec6008f6d824a905e5": {
+      "file": "tech-detail-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "285124462de6b1b7bc242a523ceaf7f9ac4d3c913a9b89001a3b69ae8b5b6ce0": {
+      "file": "departments-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "323f1f84e192aeefe9d6830210a33427d85aa767961c1d6663e264b224f9f74d": {
+      "file": "beds-workspace-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "1abfa007c04499e7949e9b3fa894f831a704ea6ee08d1e647d5bb647d33614a5": {
+      "file": "contacts-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "a4976c1e30d099f5efee6586db77308389c92e7665de6bf6936e144200e572e5": {
+      "file": "data-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "a46702a73f0a0a673f6551e5628f0d86584f1a3025b1e1589a47734f7e6c894d": {
+      "file": "data-backups-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "374407f92c450eba012791c7ebb08a74dd2844444b329dcf54e5e85b07985f68": {
+      "file": "data-history-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "059849624b0b11bd77da774381df87357f6c9be7325cd7d610ce91f7beee4d8d": {
+      "file": "data-settings-1440-1080.png",
+      "width": 1440,
+      "height": 1080
+    },
+    "3282ac53d0060a64226795d4244cf48f4a9d280d6afe127b6c73ad6dd1c0b344": {
+      "file": "1440.png",
+      "width": 1440,
+      "height": 900
+    },
+    "fb396572203efe52a45b349cf8a7817c65be3e33b12c39a66ea82a1e6d3183d9": {
+      "file": "1024.png",
+      "width": 1024,
+      "height": 768
+    },
+    "a795a0aeda9f240de665a0a4ce0d68615ca87ea9ef0ca14daabbb56ea818458e": {
+      "file": "1280.png",
+      "width": 1280,
+      "height": 800
+    },
+    "345f5f5f57c3a652dfcebd75a17c443576175ae99a2fbd3e9fea568b0afabaaa": {
+      "file": "1920.png",
+      "width": 1920,
+      "height": 1080
+    }
+  }
+}
