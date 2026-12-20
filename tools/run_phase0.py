@@ -352,7 +352,12 @@ def verify_a3_review(git, ring_blob, ring_hashes, palette_history):
             base, old, history = B03_BASE, reviewed[path], (NINE_COMMIT, *ring_history)
         else:
             old, earlier = OFFICE_TEST_APPROVALS[path]
-            base, history = PHASE1C_BASE, (WORKFLOW_COMPATIBILITY_COMMIT, *earlier)
+            # These two paths received their last office approval in different commits.
+            previous = {
+                'tests/browser_phase0_formulas.py': '767f49590eae824f359e078e829cfae31262e0cc',
+                'tests/phase0_known_differences.json': WORKFLOW_COMPATIBILITY_COMMIT,
+            }[path]
+            base, history = PHASE1C_BASE, (previous, *earlier)
         raw = git_blob(NINE_COMMIT, path).replace(b'\n', b'\r\n')
         if (old != change['oldSha256'] or hashlib.sha256(raw).hexdigest() != old
                 or change['newSha256'] == old):
