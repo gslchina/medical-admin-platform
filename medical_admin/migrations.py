@@ -444,6 +444,9 @@ def read_migration_metadata(source):
     schema, version, _, workflow_version = database_identity(source)
     dates = _work_item_dates(source, workflow_version)
     expected = set()
+    from .technology import technology_version, VERSION as TECHNOLOGY_VERSION
+    if technology_version(source) is not None:
+        expected.add(('technology', TECHNOLOGY_VERSION))
     if training_version(source) is not None:
         expected.add(('training', TRAINING_VERSION))
     if consultation_version(source) is not None:
@@ -477,6 +480,8 @@ def restore_migration_metadata(source, destination):
     _restore_work_item_dates(destination, workflow_version, dates)
     restore_training(source, destination)
     restore_consultations(source, destination)
+    from .technology import restore_technology
+    restore_technology(source, destination)
     destination.execute('DELETE FROM meta WHERE key=?', (OFFICE_KEY,))
     if version is not None:
         destination.execute('INSERT INTO meta VALUES(?,?)', (OFFICE_KEY, str(version)))

@@ -530,6 +530,8 @@ class Store:
             c.execute('DELETE FROM versions WHERE batch=?',(batch,))
             from .office import Training
             Training(self).validate_stored(c, files=False)
+            from .technology import Technology
+            Technology(self).validate_stored(c)
             schema_version = self.schema_version(c)
             for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
                 self.validate_state(self.snapshot(c,boundary[0]), boundary[0], schema_version)
@@ -596,6 +598,8 @@ class Store:
                 from .office import Consultations, Training
                 Training(self).validate_stored(check)
                 Consultations(self).validate_stored(check)
+                from .technology import Technology
+                Technology(self).validate_stored(check)
             except ValidationError:
                 raise
             except (KeyError, TypeError, ValueError, OverflowError, AttributeError) as error:

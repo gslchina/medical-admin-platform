@@ -21,6 +21,7 @@ from pathlib import Path
 from .db import Store, ValidationError, Conflict
 from .attachments import Attachments, response_type
 from .office import Consultations, Office, Training, brief_docx
+from .technology import Technology
 from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
@@ -258,6 +259,8 @@ class Handler(BaseHTTPRequestHandler):
                                                session=self.session_deadlines(self.session())))
                 if path=='/api/consultations':
                     return self.send(200,Consultations(store).read(q.get('month','')))
+                if path=='/api/technology':
+                    return self.send(200,Technology(store).read(q.get('on',''),q.get('year','')))
                 if path=='/api/training':return self.send(200,Training(store).read())
                 if path=='/api/training/summary':
                     return self.send(200,Training(store).summary(q.get('start'),q.get('end'),q.get('department','')))
@@ -294,6 +297,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not store.valid_backup(file):raise ValidationError('备份未通过校验，请重新备份')
                     return self.send(200,file.read_bytes(),'application/octet-stream',name)
                 files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/office.js':'office.js','/office.css':'office.css','/app.js':'app.js', '/contacts.js': 'contacts.js', '/contacts.css': 'contacts.css', '/styleguide.html': 'styleguide.html', '/styleguide.js': 'styleguide.js', '/styleguide.css': 'styleguide.css','/search.js':'search.js','/pinyin-pro.js':'pinyin-pro.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css','/images/login-hero.png':'images/login-hero.png','/personnel-portraits.png':'personnel-portraits.png'}
+                files.update({'/technology.js':'technology.js','/workspaces.css':'workspaces.css','/data-tools.js':'data-tools.js'})
                 if path in files:
                     name=files[path];mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8','png':'image/png'}[name.rsplit('.',1)[1]]
                     return self.send(200,(STATIC/name).read_bytes(),mime)
@@ -444,6 +448,8 @@ class Handler(BaseHTTPRequestHandler):
                 store.daily_backup(self.server.backups)
                 if path=='/api/consultations':
                     result=Consultations(store).change(body,folder=self.server.backups)
+                elif path=='/api/technology':
+                    result=Technology(store).change(body,folder=self.server.backups)
                 elif path=='/api/training':
                     if not isinstance(body,dict):raise ValidationError('培训请求无效')
                     result=Training(store).change(body,folder=self.server.backups)
