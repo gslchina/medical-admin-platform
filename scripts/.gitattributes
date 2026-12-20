@@ -1,0 +1,2 @@
+# The macOS builder must remain executable with Bash after a Windows checkout.
+build-macos.sh text eol=lf
