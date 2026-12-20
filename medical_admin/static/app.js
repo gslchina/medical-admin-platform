@@ -984,6 +984,7 @@ function render(){
   back.onclick=()=>go('dashboard');
   $('#breadcrumb').append(back);
  }
+ OfficeTrip.link();
 }
 function renderDashboard(){departmentWorkspace.render();}
 // The header always refers to today's selector. Retain only the rows needed by the two lists.
@@ -1559,6 +1560,16 @@ function renderWardWorkspace(){
   if(!choices.has(building))choices.set(building,ward.building||'未登记楼幢');
   return {ward,building};
  });
+ const requestedWard=OfficeTrip.destination('ward');
+ if(requestedWard){
+  const target=wards.find(row=>row.ward.id===requestedWard);
+  if(!target){
+   $('#content').innerHTML=empty('查看日找不到关联病区','可切换查看日期，或返回工作事项核对关联。');
+   return;
+  }
+  Object.assign(wardWorkspace,{building:target.building,ward:requestedWard,query:''});
+  OfficeTrip.arrive();
+ }
  if(!choices.has(wardWorkspace.building)){
   wardWorkspace.building=(wards.find(row=>row.ward.status==='启用')||wards[0])?.building||choices.keys().next().value||'';
  }
@@ -2562,6 +2573,7 @@ function restoreOverview(origin){
 }
 async function navigate(){
  const route=location.hash;
+ if(!OfficeTrip.guard(route))return;
  const returning=resolveWorkspace(route).page==='dashboard'&&overviewOrigin;
  if(returning){
   departmentWorkspace.applyOverviewState(returning.view);

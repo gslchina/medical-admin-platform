@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from .db import ValidationError, Conflict, iso
-from .metrics import office_work_item_metrics
+from .metrics import office_work_item_metrics, selection
 from .schema import is_employed
 from .migrations import (mark_office_version, office_legacy_summary, office_version,
                          office_workflow_summary, office_workflow_version, run_migration, table_exists)
@@ -17,7 +17,7 @@ from .migrations import (mark_office_version, office_legacy_summary, office_vers
 KINDS = ('tasks', 'docs', 'meetings', 'records', 'collab', 'collections', 'memos')
 STATUSES = ('待处理', '进行中', '待反馈', '已完成')
 CHECKLIST_ACTIONS = ('checklist-add', 'checklist-set', 'checklist-delete', 'checklist-assign')
-WORK_FIELDS = ('follow_up','tags','owner_ids','responsible_dept_ids','important')
+WORK_FIELDS = ('follow_up','tags','owner_ids','responsible_dept_ids','important','related')
 
 def brief_docx(text):
  """Create a text-only Word document in memory. Never include stored attachments."""
@@ -47,8 +47,20 @@ def brief_docx(text):
    doc.writestr(name,xml.encode('utf-8'))
  return result.getvalue()
 
+def related_record(ref):
+ """A user-selected destination. Never infer a relationship from free text."""
+ if not isinstance(ref,dict) or set(ref)!={'kind','key'}:
+  raise ValidationError('关联业务格式无效')
+ kind,key=ref['kind'],ref['key']
+ if kind not in ('consultations','training','ward') or not isinstance(key,str) or not key.strip() or len(key)>160:
+  raise ValidationError('请选择有效的关联业务')
+ if kind=='consultations' and (not re.fullmatch(r'[0-9]{4}-[0-9]{2}',key) or iso(key+'-01')[:7]!=key):
+  raise ValidationError('请选择会诊月报月份')
+ return dict(kind=kind,key=key)
+
 def work_fields(row):
  fields={}
+ if row.get('related') is not None:fields['related']=related_record(row['related'])
  if row.get('follow_up','')!='':fields['follow_up']=iso(row['follow_up'])
  if 'important' in row:
   if type(row['important']) is not bool:raise ValidationError('请核对重点标记')
@@ -162,13 +174,23 @@ class Office:
    c.execute('BEGIN')
    snapshot=self.store.snapshot(c,at,entities=('departments','people','rotations'))
    choices=self.owner_choices(snapshot,at)
+   training=[dict(id=r['id'],title=r['title'],date=r.get('start') or r['created'][:10])
+             for r in Training._tasks(c).values() if r['kind']=='task']
    prior={key for row in self.rows(c) for key in work_links(row)[0]}
    prior.difference_update(v['id'] for v in choices)
    retained=[dict(id=p['id'],name=p['name'],employee_no=p['employee_no'],inactive=True)
              for p in snapshot['people'].values() if p['id'] in prior]
   return dict(departments=list(snapshot['departments'].values()),owners=[v['name'] for v in choices],
-              owner_choices=choices+retained)
+              owner_choices=choices+retained,training=training)
  def validate_links(self,c,at,row,previous):
+  ref=row.get('related')
+  if ref and ref!=previous.get('related'):
+   if row['kind']=='memos':raise ValidationError('请先将备忘转为工作事项')
+   if ref['kind']=='training' and Training._tasks(c).get(ref['key'],{}).get('kind')!='task':
+    raise ValidationError('培训任务不存在，请重新选择')
+   if ref['kind']=='ward' and not c.execute(
+       "SELECT 1 FROM versions WHERE entity='wards' AND id=? LIMIT 1",(ref['key'],)).fetchone():
+    raise ValidationError('病区不存在，请重新选择')
   owners,deps=work_links(row)
   old_owners,old_deps=work_links(previous)
   if not (owners-old_owners or deps-old_deps):return
@@ -186,7 +208,9 @@ class Office:
    today=self.store.local_now().date()
    kpis=office_work_item_metrics(
     items,{},today=today,start=today,end=today,local_time=self.store.local_time)['kpis']
-   return dict(self.view(c,items),kpis=kpis,requires_migration=version is None)
+   collections={r['id'] for r in items if r['kind']=='collections'}
+   late=selection([key for key in kpis['overdue']['ids'] if key in collections])
+   return dict(self.view(c,items),kpis=kpis,collection_overdue=late,requires_migration=version is None)
  def work_item_summary(self, start, end, *, owner=None, person=None, department=None, tag=None):
   start_day, end_day = (date.fromisoformat(iso(value)) for value in (start, end))
   if start_day > end_day:raise ValidationError('起始日期不得晚于结束日期')
@@ -222,6 +246,7 @@ class Office:
   if out['kind'] not in KINDS or out['status'] not in STATUSES or out['priority'] not in ('高','中','低'):raise ValidationError('模块、状态或优先级无效')
   if out['date'] or out['kind'] not in ('tasks','memos'):out['date']=iso(out['date'])
   out.update(work_fields(row))
+  if out['kind']=='memos' and 'related' in out:raise ValidationError('备忘不能直接关联业务')
   if out['kind']=='memos' or 'memo_source' in row:
    source=row.get('memo_source')
    if not isinstance(source,dict) or not all(isinstance(source.get(k),str) for k in ('title','content','at')):
@@ -283,6 +308,7 @@ class Office:
  def normalize_import(self, row, departments, mapping):
   if not isinstance(row,dict):raise ValidationError('办公记录格式无效')
   row=dict(row)
+  if row.get('related') is not None:raise ValidationError('迁入后请在工作台内选择关联业务')
   if 'department' in mapping:
    if not isinstance(mapping['department'],str) or not mapping['department']:
     raise ValidationError('请选择启用的负责科室')
