@@ -19,13 +19,13 @@ class WorkflowBrowser(unittest.TestCase):
     A3_LINKS = [
         ('全院总览','dashboard'), ('日常办公','office'),
         ('人员管理','data/people'), ('业务培训','people/training'),
-        ('会诊管理','consultations'), ('科室管理','departments'),
+        ('会诊管理','consultations'), ('医疗技术管理','technology'), ('科室管理','departments'),
         ('病区与床位','beds/workspace'), ('院内通讯录','contacts'), ('数据管理','data'),
     ]
 
     def assert_primary_navigation(self):
         links=self.page.locator('.app-header #nav a')
-        expect(links).to_have_count(9)
+        expect(links).to_have_count(10)
         expect(links).to_have_text([label for label,_ in self.A3_LINKS])
         self.assertEqual(links.evaluate_all("es=>es.map(e=>e.getAttribute('href'))"),
                          ['#'+route for _,route in self.A3_LINKS])

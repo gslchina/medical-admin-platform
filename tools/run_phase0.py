@@ -123,6 +123,9 @@ A3_TESTS = (
     'tests/browser_search.py', 'tests/browser_smoke.py', A3_IDLE_TEST,
 )
 
+NINE_COMMIT = 'baa66afb21e4d8935457c74f8b1a6e9ddb68211c'
+TEN_REGISTRY_SHA256 = 'f22661102ef89819ca5a3d4f14f91753675954d5985ab03ab290b24fe0ed2d26'
+TEN_TESTS = (WORKFLOW_TEST, 'tests/browser_phase0_formulas.py', 'tests/phase0_known_differences.json')
 OFFICE_TEST_APPROVALS = {
     'tests/browser_office.py': (
         'ecd3beb849fea9a8f7a5cc4957a392b9d71b4bd6d860f95dcda5e214e7d36a9a',
@@ -274,7 +277,7 @@ def verify_cockpit_compatibility(git, oldtests):
         approved[path] = update['newSha256']
 
     reviewed = verify_a3_review(git, ring_blob, approved, palette_history)
-    if set(reviewed) != set(A3_TESTS) or not (set(A3_TESTS) - {A3_IDLE_TEST}).issubset(oldtests):
+    if set(reviewed) != set(A3_TESTS) | set(TEN_TESTS) or not (set(A3_TESTS) - {A3_IDLE_TEST}).issubset(oldtests):
         raise AssertionError('A3 legacy test path set changed')
     if git('diff', '--cached', '--name-only', 'HEAD', '--', APPROVED_TEST_REGISTRY, *oldtests).stdout.strip():
         raise AssertionError('Staged existing-test or approval-registry changes need a new reviewed commit')
@@ -289,8 +292,10 @@ def verify_a3_review(git, ring_blob, ring_hashes, palette_history):
     import hashlib
 
     ring_history = (OVERVIEW_RING_COMMIT, *palette_history)
-    revision = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE,
-                                           A3_REGISTRY_SHA256, prior_history=ring_history)
+    revision = NINE_COMMIT
+    previous_registry = git_blob(revision, APPROVED_TEST_REGISTRY)
+    if hashlib.sha256(previous_registry.replace(b'\n', b'\r\n')).hexdigest() != A3_REGISTRY_SHA256:
+        raise AssertionError('Historical nine-entry registry differs')
     if git('merge-base', A3_REVIEW_BASE, revision).stdout.strip() != A3_REVIEW_BASE:
         raise AssertionError('A3 review does not descend from the audited source history')
     files = git('diff', '--no-renames', '--name-only', revision+'^', revision).stdout.splitlines()
@@ -319,9 +324,42 @@ def verify_a3_review(git, ring_blob, ring_hashes, palette_history):
         if (change['oldSha256'] != old_hash or prior_hashes.get(path, old_hash) != old_hash
                 or change['newSha256'] == old_hash):
             raise AssertionError('A3 prior approved content does not match: ' + path)
+        if path == WORKFLOW_TEST:
+            historical = git_blob(revision, path).replace(b'\n', b'\r\n')
+            if hashlib.sha256(historical).hexdigest() != change['newSha256']:
+                raise AssertionError('Historical nine-entry workflow differs')
+            reviewed[path] = change['newSha256']
+            continue
         updated = verify_reviewed_test_update(git, path, base, change['newSha256'], prior_history=history)
         if updated != revision:
             raise AssertionError('A3 tests must share the registry commit: ' + path)
+        reviewed[path] = change['newSha256']
+    # The reviewed transition spans exactly three assertions/registries plus the guards.
+    latest = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE, TEN_REGISTRY_SHA256,
+                                         prior_history=(NINE_COMMIT, *ring_history))
+    if git('merge-base', NINE_COMMIT, latest).stdout.strip() != NINE_COMMIT:
+        raise AssertionError('Ten-entry review must follow the approved nine-entry revision')
+    files = git('diff', '--no-renames', '--name-only', latest+'^', latest).stdout.splitlines()
+    if set(files) != {APPROVED_TEST_REGISTRY, 'tools/run_phase0.py', *TEN_TESTS}:
+        raise AssertionError('Ten-entry review must contain exactly five paths')
+    current = json.loads(git_blob(latest, APPROVED_TEST_REGISTRY))
+    transitions = current.pop('tenTransitions')
+    if current != json.loads(previous_registry) or [t['path'] for t in transitions] != list(TEN_TESTS):
+        raise AssertionError('Previous registry or ten-entry path set differs')
+    for change in transitions:
+        path = change['path']
+        if path == WORKFLOW_TEST:
+            base, old, history = B03_BASE, reviewed[path], (NINE_COMMIT, *ring_history)
+        else:
+            old, earlier = OFFICE_TEST_APPROVALS[path]
+            base, history = PHASE1C_BASE, (WORKFLOW_COMPATIBILITY_COMMIT, *earlier)
+        raw = git_blob(NINE_COMMIT, path).replace(b'\n', b'\r\n')
+        if (old != change['oldSha256'] or hashlib.sha256(raw).hexdigest() != old
+                or change['newSha256'] == old):
+            raise AssertionError('Ten-entry prior bytes differ: ' + path)
+        updated = verify_reviewed_test_update(git, path, base, change['newSha256'], prior_history=history)
+        if updated != latest:
+            raise AssertionError('Ten-entry approval must be atomic')
         reviewed[path] = change['newSha256']
     return reviewed
 
@@ -396,6 +434,13 @@ PHASE1C_SOURCE = PHASE2_SOURCE | {
 }
 
 
+INTEGRATED_SOURCE = PHASE1C_SOURCE | {
+    'medical_admin/technology.py', 'medical_admin/backup.py', 'medical_admin/brief.py',
+    'medical_admin/static/technology.js', 'medical_admin/static/data-tools.js',
+    'medical_admin/static/workspaces.css',
+}
+
+
 def verify_source_scope(git):
     for older, newer in ((PHASE2_END, PHASE1C_BASE), (PHASE1C_BASE, 'HEAD')):
         if git('merge-base', older, newer).stdout.strip() != older:
@@ -409,6 +454,8 @@ def verify_source_scope(git):
     # A side branch forked before the boundary does not acquire 1C permissions
     # merely by being merged later. Inspect each commit, including merge diffs.
     later = set(git('rev-list', '--ancestry-path', PHASE1C_BASE+'..HEAD').stdout.splitlines())
+    integrated = set(git('rev-list', '--ancestry-path', NINE_COMMIT+'..HEAD').stdout.splitlines()
+                     ) if NINE_COMMIT in later else set()
     history = git('log', '--full-history', '--diff-merges=separate', '--no-renames',
                   '--name-only', '--format=@%H', 'baseline-before-overhaul..HEAD',
                   '--', 'medical_admin/').stdout
@@ -418,7 +465,8 @@ def verify_source_scope(git):
         if line.startswith('@'):
             commit = line[1:]
         elif line:
-            check([line], PHASE1C_SOURCE if commit in later else PHASE2_SOURCE, commit)
+            bounds = PHASE1C_SOURCE if commit in later else PHASE2_SOURCE
+            check([line], INTEGRATED_SOURCE if commit in integrated else bounds, commit)
             changed.add(line)
 
     # Paths with the same blob at the boundary and HEAD retain the old
@@ -432,7 +480,7 @@ def verify_source_scope(git):
 
     for scope in ((), ('--cached',)):
         paths = git('diff', *scope, '--no-renames', '--name-only', '--', 'medical_admin/').stdout.splitlines()
-        check(paths, PHASE1C_SOURCE, 'working tree or index')
+        check(paths, INTEGRATED_SOURCE if NINE_COMMIT in later else PHASE1C_SOURCE, 'working tree or index')
         changed.update(paths)
     return changed
 
@@ -466,8 +514,8 @@ def phase1_protection():
     approved, tests_changed = verify_cockpit_compatibility(git, [path for path in oldtests if path not in OFFICE_TEST_APPROVALS])
     office_digests = {}
     for path, (digest, prior_history) in OFFICE_TEST_APPROVALS.items():
-        if path == A3_IDLE_TEST:
-            # The same path now has one additional transition, checked by verify_a3_review.
+        if path == A3_IDLE_TEST or path in TEN_TESTS:
+            # The complete additional histories were verified together, above.
             office_digests[path] = approved[path]
         else:
             verify_reviewed_test_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
@@ -485,7 +533,7 @@ def phase1_protection():
         if item['retained']:
             raw=(output/item['file']).read_bytes()
             assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
-    return dict(mode='phase1A-phase2-phase1C-source-scope',allowedSourceFiles=sorted(PHASE1C_SOURCE),
+    return dict(mode='phase1A-phase2-phase1C-source-scope',allowedSourceFiles=sorted(INTEGRATED_SOURCE),
         changedSourceFiles=sorted(changed), businessDiff=git('diff','--stat','baseline-before-overhaul..HEAD','--','medical_admin/').stdout,
         approvedTestChanges=approved,changedExistingTests=tests_changed,ignoreChecks=checks,
         trackedPrivatePaths=[],screenshots=40,timezone='+08:00')

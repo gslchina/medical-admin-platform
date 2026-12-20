@@ -86,5 +86,25 @@
       "newSha256": "4c41919a2168b38fdddade23cc55b33a8cb4a6b08d927be46cd3acca76ce26d5",
       "reason": "从科室管理打开，保留继续、锁屏、清空和重新登录断言。"
     }
+  ],
+  "tenTransitions": [
+    {
+      "path": "tests/browser_workflow.py",
+      "oldSha256": "b72f832cdf370998c3bc64c5f9ece93e5f14a45e069d2025b0a6d358267b1ac6",
+      "newSha256": "b719189bd524fd397391e5217ee2862ebebd46ac650f05cf5cde850e9ad48148",
+      "reason": "在医政管理内把医疗技术管理放在会诊之后，校验十项、顺序、路由和当前项。保留各页面原有操作与布局阈值。"
+    },
+    {
+      "path": "tests/browser_phase0_formulas.py",
+      "oldSha256": "5cb32d32c3a694371c439af1a559a5d7d51b7db5e89556b4e8828d1bf94e66b4",
+      "newSha256": "e0169fcd466601f7c3577e810a190a3a54efee623ae810897766d54d3aa148cf",
+      "reason": "医生和医技各自点开真实名单，逐个比对原金样本编号。催收逾期核对原专项 O-collectionA。仅把这两项从预期失败转为必须通过。"
+    },
+    {
+      "path": "tests/phase0_known_differences.json",
+      "oldSha256": "6c2dbbbd22090382f26d3ea8e4e05007c842be3e629d3329a9f5d7fa69f65014",
+      "newSha256": "4d19f6ead526a4742e1cad1c736a8e75b0786007602710870f21eeb6a6f08c12",
+      "reason": "仅清除已改为必须通过的 DIFF-D2、DIFF-D6 预期失败标记。原差异编号与首败记录保留。"
+    }
   ]
 }

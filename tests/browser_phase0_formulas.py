@@ -34,11 +34,14 @@ class GoldenBrowser(unittest.TestCase):
         expect(self.page.locator('.composition-bar')).to_have_attribute('aria-label','医生 6 人，占 66.7%；医技 3 人，占 33.3%')
         self.assertEqual(self.page.evaluate('new Date().getTimezoneOffset()'),-480)
         self.assertEqual(self.page.evaluate('new Date().getHours()'),12)
-    @unittest.expectedFailure
     def test_A03_A04_D6_category_click_lists_exist(self):
-        """DISCREPANCIES D6: composition values do not open category lists."""
-        for category in ['医生','医技']:
-            self.assertEqual(self.page.locator('.composition-card').get_by_role('button',name=category,exact=True).count(),1)
+        for category, keys in [('医生', ('p1','p3','p5','p6','p7','p9')), ('医技', ('p2','p4','p8'))]:
+            target = self.page.locator('.composition-card').get_by_role('button', name=category, exact=True)
+            expect(target).to_have_count(1)
+            target.click()
+            expect(self.page.locator('#utility [data-detail="people"]')).to_have_count(len(keys))
+            self.assertEqual(self.person_ids(), {self.ids[key] for key in keys})
+            self.page.locator('#utility [data-close]').click()
     def test_A08_all_rotating_count_list(self):
         self.page.goto(self.url+'/#rotations/current')
         expect(self.page.locator('#list-table tbody tr')).to_have_count(2)
@@ -145,9 +148,7 @@ class GoldenBrowser(unittest.TestCase):
         expect(overdue.locator('.office-overdue')).to_have_count(1)
         today=self.page.locator('.office-task').filter(has=self.page.locator('[data-office-edit="O-today"]'))
         expect(today.locator('.office-overdue')).to_have_count(0)
-    @unittest.expectedFailure
     def test_A29_D2_collection_overdue_metric_and_click_list(self):
-        """DISCREPANCIES D2: no collection-overdue KPI/list entry exists yet."""
         self.office()
         metric=self.page.get_by_role('button',name='催收逾期',exact=True)
         self.assertEqual(metric.count(),1,'D2 missing overdue collection metric and list entry')
