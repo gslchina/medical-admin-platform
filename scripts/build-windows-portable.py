@@ -17,6 +17,8 @@ import tarfile
 import tempfile
 import zipfile
 
+from package_guide import GUIDE_FILES
+
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_SHA256 = '8fe9f8c25a2a43875d454b3547e2206f4338c85252a6209e3807836c2d2b1c2e'
 REVIEW_ONLY = {'styleguide.js', 'styleguide.css', 'styleguide.html'}
@@ -82,7 +84,7 @@ def package_files(folder):
 
 def app_files():
     # Read only tracked runtime files, never the contents of a data directory.
-    fixed = ['requirements.txt', 'launcher.py', 'scripts/packaged_smoke.py', 'docs/使用说明.md']
+    fixed = ['requirements.txt', 'launcher.py', 'scripts/packaged_smoke.py', *GUIDE_FILES]
     names = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', '-z', 'HEAD',
                                      '--', 'medical_admin', *fixed], cwd=ROOT).decode('utf-8').split('\0')
     check(set(fixed).issubset(names), 'Missing tracked application input')
@@ -98,7 +100,7 @@ def app_files():
         check(not source.is_symlink() and source.resolve().is_relative_to(ROOT), name)
         stored = subprocess.check_output(['git', 'show', 'HEAD:'+name], cwd=ROOT)
         data = source.read_bytes()
-        check(data == stored or (path.suffix != '.png' and data.replace(b'\r\n', b'\n') == stored),
+        check(data == stored or (path.suffix not in {'.png', '.webp'} and data.replace(b'\r\n', b'\n') == stored),
               'Uncommitted runtime input: '+name)
         yield name, data
 
@@ -142,7 +144,7 @@ def build(runtime, packages, output):
             for group in (runtime_files(runtime), package_files(packages), app_files()):
                 for name, content in group:
                     add(name, content)
-            add('启动医务工作台.cmd', command('launcher.py'))
+            add('启动医务工作台.cmd', command('launcher.py --port 18765 --data-dir data'))
             add('合成自检.cmd', command(r'scripts\packaged_smoke.py --source').replace(
                 b'if not "%result%"=="0" pause', b'pause'))
             add('先读我.txt', (
@@ -150,7 +152,7 @@ def build(runtime, packages, output):
                 '请先完整解压到新的短路径，例如 D:\\MedicalTrial 。勿覆盖现有程序或资料。\r\n'
                 '先双击“合成自检.cmd”，只在临时目录测试。出现 PASS 后按任意键关闭。\r\n'
                 '确认其他版本都已退出后，再双击“启动医务工作台.cmd”。请勿关闭运行窗口。\r\n'
-                '试用时只填合成资料。通过右上角的退出程序关闭服务。业务资料保存在本目录的 data 文件夹。\r\n'
+                '试用地址为 http://127.0.0.1:18765 。只填合成资料。通过右上角的退出程序关闭服务。业务资料保存在本目录的 data 文件夹。\r\n'
                 '本候选包尚待 Windows 10 和 11 实机验收。请勿用于正式业务。详见 docs 下的使用说明。\r\n'
             ).encode('utf-8-sig'))
             required = {'runtime/python.exe', 'runtime/python312.dll', 'runtime/dlls/sqlite3.dll',

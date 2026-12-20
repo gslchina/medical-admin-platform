@@ -16,6 +16,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Static asset staging failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed.' }
 & $BuildPython scripts/packaged_smoke.py dist/MedicalAdmin/MedicalAdmin.exe
 if ($LASTEXITCODE -ne 0) { throw 'Packaged service validation failed.' }
-Copy-Item 'docs/使用说明.md' 'dist/MedicalAdmin/使用说明.md'
+& $BuildPython scripts/package_guide.py dist/MedicalAdmin
+if ($LASTEXITCODE -ne 0) { throw 'Offline guide staging failed.' }
 Compress-Archive -Path 'dist/MedicalAdmin' -DestinationPath 'dist/MedicalAdmin-Windows-x64.zip' -Force
 Write-Host 'Built dist/MedicalAdmin-Windows-x64.zip. Extract before running MedicalAdmin.exe.'
