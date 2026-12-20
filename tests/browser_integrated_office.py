@@ -84,4 +84,4 @@ class LinkedOffice(unittest.TestCase):
         self.returned()
         self.page.evaluate('lockWorkstation()')
         expect(self.page.locator('[data-office=related]')).to_have_count(0)
-        self.assertNotIn('只在内存',self.page.evaluate('document.body.innerText'))
+        expect(self.page.locator('body')).not_to_contain_text('只在内存')
