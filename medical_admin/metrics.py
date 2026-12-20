@@ -118,6 +118,8 @@ def medical_metrics(snapshot, at, bed_groups):
         per_department[dept_id] = {
             'scope_ids': [key for key in departments if key in scope],
             'members': personnel(members),
+            'doctors': personnel(p for p in members if p['category'] == '医生'),
+            'technicians': personnel(p for p in members if p['category'] == '医技'),
             'direct_members': personnel(p for p in members if p['current_department'] == dept_id),
             'on_duty': personnel(p for p in members if not p['off_duty']),
             'off_duty': personnel(p for p in members if p['off_duty']),

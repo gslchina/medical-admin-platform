@@ -1544,7 +1544,11 @@ body:not(.login-page) > .workspace { margin-left: var(--shell-width); }
 .composition-values { min-width: 0; max-width: 236px; flex: 1; }
 .composition-stat { display: block; }
 .composition-stat + .composition-stat { border-top: 1px solid var(--color-divider); }
-.composition-readout { display: grid; align-items: end; grid-template-columns: 1fr auto; gap: 5px; padding-block: 15px; line-height: 1.2; }
+.composition-readout {
+  width: 100%; display: grid; align-items: end; grid-template-columns: 1fr auto; gap: 5px;
+  border: 0; background: transparent; color: inherit; padding: 15px 0; line-height: 1.2; text-align: left;
+}
+.composition-readout:is(:hover,:focus-visible) .composition-label { color: var(--color-primary); text-decoration: underline; }
 .composition-label { font-weight: var(--font-weight-medium); color: var(--work-text); grid-column: 1/-1; }
 .composition-label::before { content: ""; margin-right: 6px; background: var(--chart-blue); }
 .composition-stat + .composition-stat .composition-label::before { background: var(--chart-teal); }

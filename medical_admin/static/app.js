@@ -260,16 +260,15 @@ const departmentWorkspace=(()=>{
   const duty=subset?subset.on_duty:people.on_duty;
   const present=new Set(duty.ids);
   const members=subset?new Set(employees.ids):null;
-  // Restrict both composition views to the same dated department membership.
-  const count=(group,total)=>members?group.ids.filter(id=>members.has(id)).length:total;
-  const doctors=count(people.doctors,state.stats.doctors);
-  const technicians=count(people.technicians,state.stats.technicians);
+  const composition=subset||people;
+  const doctors=composition.doctors.count;
+  const technicians=composition.technicians.count;
   // Keep the existing complement before rounding, even at half-tenths.
   const total=doctors+technicians,ratio=total?doctors/total*100:0;
   const active=group=>resourcePercentage(group.ids.filter(id=>present.has(id)).length,duty.count);
   const mix=[
-   {label:'医生',count:doctors,share:ratio.toFixed(1)+'%',active:active(people.doctors)},
-   {label:'医技',count:technicians,share:(total?100-ratio:0).toFixed(1)+'%',active:active(people.technicians)}
+   {key:'doctors',label:'医生',count:doctors,share:ratio.toFixed(1)+'%',active:active(people.doctors)},
+   {key:'technicians',label:'医技',count:technicians,share:(total?100-ratio:0).toFixed(1)+'%',active:active(people.technicians)}
   ];
   const description=mix.map(({label,count,share})=>`${label} ${count} 人，占 ${share}`).join('；');
   const dutyText=duty.count?mix.map(({label,active})=>`${label} ${active}`).join('，'):'暂无在岗人员';
@@ -287,13 +286,13 @@ const departmentWorkspace=(()=>{
       ${target('all','active')} aria-label="查看${d?esc(d.name):'全院'}在职人员名单，共 ${employees.count} 人">
       <span class="composition-center"><small>在职人员</small><span class="composition-total">${dashboardCount(employees.count,'人')}</span><span class="ring-link">查看名单</span></span>
      </button>
-     <div class="composition-values" aria-hidden="true">${mix.map(({label,count,share})=>`
+     <div class="composition-values">${mix.map(({key,label,count,share})=>`
       <span class="composition-stat">
-       <span class="composition-readout">
+       <button type="button" class="composition-readout" data-cockpit-category-list="${key}" aria-label="${label}" title="查看${label}名单">
         <span class="composition-label">${label}</span>
         <span class="composition-headcount"><strong>${count}</strong><small> 人</small></span>
         <span class="composition-percentage">${share}</span>
-       </span>
+       </button>
       </span>`).join('')}
      </div>
     </div>
@@ -419,7 +418,7 @@ const departmentWorkspace=(()=>{
   $('#quick-contact-search').value=contactQuery;renderContacts();showAppDialog(dialog);$('#quick-contact-search').focus();
  }
  document.addEventListener('click',event=>{
-  const b=event.target.closest('[data-cockpit-mode],[data-cockpit-select],[data-cockpit-expand],[data-cockpit-sort],[data-cockpit-clear],[data-cockpit-contacts],[data-cockpit-grade],[data-cockpit-activity],[data-cockpit-ending],[data-cockpit-go-contacts],[data-cockpit-menu],[data-cockpit-menu-close],[data-cockpit-rehired],[data-cockpit-bed-summary]');if(!b)return;
+  const b=event.target.closest('[data-cockpit-mode],[data-cockpit-select],[data-cockpit-expand],[data-cockpit-sort],[data-cockpit-clear],[data-cockpit-contacts],[data-cockpit-grade],[data-cockpit-activity],[data-cockpit-ending],[data-cockpit-go-contacts],[data-cockpit-menu],[data-cockpit-menu-close],[data-cockpit-rehired],[data-cockpit-category-list],[data-cockpit-bed-summary]');if(!b)return;
   if(b.dataset.cockpitMode){cockpitMode=b.dataset.cockpitMode;renderCockpit(true);}
   else if(b.dataset.cockpitSelect){cockpitSelected=b.dataset.cockpitSelect;renderCockpit();document.querySelector(`[data-cockpit-select="${CSS.escape(cockpitSelected)}"]`)?.focus({preventScroll:true});}
   else if(b.dataset.cockpitExpand){const id=b.dataset.cockpitExpand;if(expandedOverview.has(id))expandedOverview.delete(id);else expandedOverview.add(id);renderCockpit();document.querySelector(`[data-cockpit-expand="${CSS.escape(id)}"]`)?.focus({preventScroll:true});}
@@ -427,6 +426,14 @@ const departmentWorkspace=(()=>{
   else if(b.hasAttribute('data-cockpit-clear')){
    const id=cockpitSelected;cockpitSelected='';renderCockpit();
    ($(`[data-cockpit-select="${CSS.escape(id)}"]`)||$('[data-cockpit-mode][aria-pressed="true"]'))?.focus({preventScroll:true});
+  }
+  else if(b.dataset.cockpitCategoryList){
+   const d=enabledDepartments().find(dept=>dept.id===cockpitSelected);
+   const metric=d?state.medical_metrics.departments.by_id[d.id]:state.medical_metrics.people;
+   const category=b.dataset.cockpitCategoryList,rows=selectedPeople(metric[category]);
+   utility((d?.name||'全院')+' · '+(category==='doctors'?'医生':'医技'),
+    personnelSummaryIntro(rows.length,'按查看日的在职人员统计，包含退休返聘。')+
+    (rows.map(p=>personnelSummaryRow(p,'','',true)).join('')||'<p class="small">暂无人员</p>'));
   }
   else if(b.hasAttribute('data-cockpit-rehired')){const rows=selectedPeople(state.medical_metrics.people.rehired);utility('退休返聘人员',personnelSummaryIntro(rows.length,'包含在在职总数及医生、医技分类中。')+(rows.map(p=>personnelSummaryRow(p,'')).join('')||'<p class="small">暂无退休返聘人员</p>'));}
   else if(b.hasAttribute('data-cockpit-contacts'))openQuickContacts();
@@ -1113,9 +1120,9 @@ function showEndingRotations(){
 function personnelSummaryIntro(count,note,extra=''){
  return `<div class="personnel-summary-intro"><p>查看日期 ${esc(state.date)} · 共 ${count} 人${extra?` · ${esc(extra)}`:''}</p><p class="small">${esc(note)}</p></div>`;
 }
-function personnelSummaryRow(person,records,extraClass=''){
+function personnelSummaryRow(person,records,extraClass='',singleAction=false){
  const meta=[departmentPath(person.current_department),person.title||person.grade,person.position].filter(Boolean).join(' · ');
- return `<section class="personnel-summary-row ${extraClass}"><div class="personnel-summary-heading"><div>${ref('people',person.id)} ${person.status==='退休返聘'?badge('退休返聘'):''}<p class="small">${esc(meta)}</p></div><button class="quiet small" data-detail="people" data-id="${esc(person.id)}">人员详情</button></div>${records}</section>`;
+ return `<section class="personnel-summary-row ${extraClass}"><div class="personnel-summary-heading"><div>${singleAction?esc(person.name):ref('people',person.id)} ${person.status==='退休返聘'?badge('退休返聘'):''}<p class="small">${esc(meta)}</p></div><button class="quiet small" data-detail="people" data-id="${esc(person.id)}">人员详情</button></div>${records}</section>`;
 }
 function showOnDutyRotations(){
  const people=onDutyRotations();
