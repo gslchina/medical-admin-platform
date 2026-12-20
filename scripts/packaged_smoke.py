@@ -19,6 +19,26 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 
+def blank_pdf():
+    """One empty PDF page. No PDF dependency on the machine running this probe."""
+    raw=io.BytesIO(b'')
+    raw.write(b'%PDF-1.4\n')
+    offsets=[]
+    for index,body in enumerate((
+        b'<< /Type /Catalog /Pages 2 0 R >>',
+        b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] /Resources << >> >>',
+    ),1):
+        offsets.append(raw.tell())
+        raw.write(str(index).encode('ascii')+b' 0 obj\n'+body+b'\nendobj\n')
+    xref=raw.tell()
+    raw.write(b'xref\n0 4\n0000000000 65535 f \n')
+    for offset in offsets:
+        raw.write(f'{offset:010d} 00000 n \n'.encode('ascii'))
+    raw.write(f'trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode('ascii'))
+    return raw.getvalue()
+
+
 def renamed_department(exported):
     """Edit one synthetic cell in the actual export using the standard library."""
     buffer=io.BytesIO()
@@ -128,9 +148,32 @@ def main():
             request('/api/technology',dict(action='catalog',revision=technology['revision'],
                     entry=dict(code='0001',name='合成技术')))
             assert request('/api/technology')['catalog'][0]['code']=='0001'
+            # Exercise PDFium, image encoding and the independent archive password
+            # inside the packaged executable, before and after a database restore.
+            def consult():
+                return request('/api/consultations?month=2026-01')
+            def change(action,**values):
+                return request('/api/consultations',dict(action=action,revision=consult()['revision'],**values))
+            assert consult()['archive']['available']
+            invitation=change('save',entry=dict(kind='MDT',department=department,
+                planned='2026-01-04',actual='2026-01-04',status='已举行',
+                invited=[department],attended=[department],people=[person],
+                cases=[dict(number='00001',discussed=True)],
+                partners=[dict(hospital='合成外院',method='纸质',approval='已通过')]))['id']
+            partner=consult()['items'][0]['partners'][0]['id']
+            phrase='synthetic-only-archive-2026'
+            pdf=blank_pdf()
+            attachment=change('upload',id=invitation,partner=partner,password=phrase,confirm=phrase,
+                name='合成邀请.pdf',slot='邀请证明',file=base64.b64encode(pdf).decode('ascii'))['file']
+            def retrieve(mode):
+                return request('/api/consultations/file',dict(id=invitation,file=attachment,
+                                mode=mode,password=phrase))
+            page=retrieve('preview')
+            assert page['pages']==1 and base64.b64decode(page['png']).startswith(b'\x89PNG\r\n\x1a\n')
             backup=request('/api/backup',{})
             raw=request('/api/backup/download?name='+backup['name'])
             assert raw.startswith(b'SQLite format 3')
+            assert pdf not in raw and phrase.encode('ascii') not in raw
             save('people',dict(view['data']['people'][0],phone='02000000000'),person,'2026-02-01')
             assert request('/api/state?date=2026-01-01')['data']['people'][0]['phone']=='01000000000'
             assert request('/api/state?date=2026-02-01')['data']['people'][0]['phone']=='02000000000'
@@ -146,13 +189,14 @@ def main():
             assert '合成导入科室' in {d['name'] for d in restored['departments']}
             assert restored['people'][0]['employee_no']=='00001' and restored['beds'][0]['number']=='00001'
             assert request('/api/technology')['catalog'][0]['code']=='0001'
+            assert retrieve('download')==pdf
             request('/api/auth/logout',{})
             assert not request('/api/auth/status')['authenticated']
             status=request('/api/auth/status');token=status['token']
             request('/api/auth/login',{'password':'smoke-test-password-2026'})
             token=request('/api/bootstrap')['token']
             stop()
-            print('PASS: startup, bundled assets, single instance, Unicode paths, data writes, history, XLSX export/preview/import, technology, backup, restart persistence, restore, shutdown')
+            print('PASS: startup, bundled assets, single instance, Unicode paths, data writes, history, XLSX export/preview/import, technology, encrypted PDF preview and exact recovery, backup, restart persistence, restore, shutdown')
         finally:
             if process and process.poll() is None:
                 process.terminate();process.wait(timeout=10)
