@@ -880,7 +880,7 @@ function resolveWorkspace(hash){
  const page=key==='people'?'data':Object.hasOwn(pages,key)?key:'dashboard';
  let dataTab='exchange';
  if(key==='people')dataTab=['activities','flow','training'].includes(part)?part:'people';
- if(key==='data'&&['people','departments','buildings','activities','flow','training','backups'].includes(part))dataTab=part;
+ if(key==='data'&&['people','departments','buildings','activities','flow','training','backups','history','settings'].includes(part))dataTab=part;
  const personnelTab=page==='rotations'?'rotations':
   page==='data'&&['people','activities','flow','training'].includes(dataTab)?dataTab:'';
  const section=personnelTab?(personnelTab==='training'?'training':'people'):
@@ -959,7 +959,7 @@ function render(){
   renderedRoute=location.hash;
  }
  document.body.classList.toggle('personnel-layout',!!personnelTab&&section!=='training');
- const officePage=page==='office',localDate=today(),backupPage=section==='data'&&dataTab==='backups';
+ const officePage=page==='office',localDate=today(),backupPage=section==='data'&&['backups','history','settings'].includes(dataTab);
  const currentOnly=officePage||backupPage||section==='training'||section==='consultations'||section==='technology';
  const exportView=section==='data'&&dataTab==='exchange';
  $('.top-actions').classList.toggle('hidden',currentOnly);
@@ -995,7 +995,7 @@ async function loadWorkspace(name){
  try{
   const workspace=name==='technology'?await import('/technology.js'):await import('/data-tools.js');
   if(workstationLocked||route!==location.hash||!loading.isConnected)return;
-  await workspace.render();
+  await workspace.render(loading);
  }catch(error){
   if(workstationLocked||route!==location.hash)return;
   host.innerHTML=empty('页面暂时无法打开',error.message,'<button type="button" data-retry-workspace>重新加载</button>');
@@ -1439,10 +1439,12 @@ function renderData(){
   </div>`);
   return;
  }
- const sections=[['exchange','导入导出'],['backups','备份恢复']];
+ const sections=[['exchange','导入导出'],['backups','备份恢复'],['history','历史与纠错'],['settings','系统设置']];
  const tabs=sections.map(([key,label])=>`<button type="button" data-go="data/${key}" class="${key===dataTab?'active':''}" aria-pressed="${key===dataTab}">${label}</button>`).join('');
- renderDataTools();
+ if(dataTab==='history'||dataTab==='settings')loadWorkspace('data');
+ else renderDataTools();
  $('#content').insertAdjacentHTML('afterbegin',`<div class="tabs data-tabs" role="group" aria-label="数据管理分区">${tabs}</div>`);
+ if(dataTab!=='settings')backupReminder($('#content'));
 }
 function listRows(k){
  const queryText=query.toLowerCase(),metrics=state.medical_metrics;
@@ -2326,6 +2328,22 @@ async function restoreFile(file){return keepUtilityOpen(async()=>{
 });}
 async function fileBase64(file,maxMB=10){return keepUtilityOpen(async()=>{if(file.size>maxMB*1024*1024)throw Error('文件不能超过 '+maxMB+' MB');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});});}
 const backupScope='包含人员、通讯录、全部历史、办公事项、培训、会诊、附件和审计。仅会诊原档单独加密，整库备份请妥善保管。';
+async function backupReminder(container){
+ if(!container||workstationLocked)return;
+ const list=document.createElement('div');
+ list.className='notice backup-warning';list.hidden=true;list.setAttribute('role','status');
+ container.prepend(list);
+ try{
+  const {warnings}=await api('/api/backup/status');
+  if(!list.isConnected||workstationLocked||!warnings.length)return;
+  list.textContent=warnings.join(' ');
+  const settings=document.createElement('button');
+  settings.type='button';settings.className='link';settings.dataset.go='data/settings';settings.textContent='查看备份设置';
+  list.append(' ',settings);list.hidden=false;
+ }catch{
+  if(list.isConnected&&!workstationLocked){list.textContent='暂时无法核对上次备份时间，请检查本机备份。';list.hidden=false;}
+ }
+}
 async function downloadBackup(button){
  if(button.disabled)return;
  button.disabled=true;
@@ -2343,7 +2361,7 @@ async function loadBackups(){
   const rows=await api('/api/backups');
   if(!target.isConnected)return;
   target.innerHTML=rows.map(r=>`<div class="activity">${r.valid
-    ?`<a href="/api/backup/download?name=${encodeURIComponent(r.name)}" download>${esc(r.name)}</a>`
+    ?`<a href="/api/backup/download?name=${encodeURIComponent(r.name)}${r.packed?'&amp;packed=1':''}" download>${esc(r.name)}</a>${r.packed?'<span class="small">合并为完整文件下载</span>':''}`
     :`<span>${esc(r.name)}</span><strong>校验失败，无法下载</strong>`}
     <small>${Math.ceil(r.size/1024)} KB</small></div>`).join('')||'<p>尚无备份。</p>';
  }catch(error){if(target.isConnected)target.textContent=error.message;}
@@ -2374,6 +2392,7 @@ function renderDataTools(){
     <div class="panel-body"><p>${backupScope}</p><div class="actions"><button class="primary" data-action="backup">下载完整业务备份</button>
     <button data-action="restore">从备份恢复</button></div>
     <p>每日首次使用自动备份，保留最近 30 份有效日备份。手动备份不会自动清理。</p>
+    <p>当天保留完整文件，历史日备份复用相同数据块。换机请下载完整文件。<button type="button" class="link" data-go="data/settings">设置外部副本</button></p>
     <p>备份会保留历史关联。恢复时若仍有记录引用已停用的病区等对象，系统会提示冲突并保留当前库。</p>
     <div id="backup-list" aria-live="polite">正在校验备份…</div></div></section>${reports}</div>`;
   loadBackups();

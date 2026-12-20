@@ -1,3 +1,22 @@
+/* Local data management. Keep the original controls and spacing scale. */
+#data-tools .panel { min-width: 0; }
+#data-tools .toolbar { align-items: center; flex-wrap: wrap; }
+#data-tools .toolbar .tabs { margin: 0; }
+#data-tools .field { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+#data-tools .field input { width: 100%; min-width: 0; }
+.settings-status { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); }
+.settings-status dt { color: var(--color-text-secondary); }
+.settings-status dd { margin: 0; overflow-wrap: anywhere; }
+.history-table td { white-space: normal; max-width: 24rem; overflow-wrap: anywhere; }
+.history-table button { white-space: nowrap; }
+.import-ledger ol { padding: 0; list-style: none; }
+.import-ledger li { border-top: 1px solid var(--color-divider); padding: var(--space-3) 0; }
+.import-ledger .actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-3); }
+.mapping-fields fieldset { min-width: 0; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-control); }
+.mapping-targets { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap: var(--space-2); max-height: 14rem; overflow: auto; }
+.mapping-targets label { padding: var(--space-2); overflow-wrap: anywhere; }
+.mapping-fields select { min-width: 0; max-width: 100%; }
+
 /* Ledger layout shared with the existing A3 shell, controls and drawer. */
 #technology-workspace { display: grid; gap: var(--section-gap); min-width: 0; }
 .mt-metrics {

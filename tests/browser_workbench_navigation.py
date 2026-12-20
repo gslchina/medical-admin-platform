@@ -63,7 +63,7 @@ class WorkbenchNavigation(unittest.TestCase):
                     expect(p.locator('.ward-workspace')).to_be_visible()
                     expect(p.locator('#actions [data-new]')).to_have_count(0)
                 elif route == 'data':
-                    expect(p.locator('.data-tabs button')).to_have_text(['导入导出', '备份恢复'])
+                    expect(p.locator('.data-tabs button')).to_have_text(['导入导出', '备份恢复', '历史与纠错', '系统设置'])
                     expect(p.locator('[data-import="people"]')).to_be_visible()
         p.go_back()
         self.selected('院内通讯录')
