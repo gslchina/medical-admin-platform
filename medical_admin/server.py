@@ -23,6 +23,7 @@ from .attachments import Attachments, response_type
 from .office import Consultations, Office, Training, brief_docx
 from .technology import Technology
 from .backup import BackupManager, COPY_ERRORS
+from .brief import BriefService, complete, FIXED_CHECK, UNAVAILABLE
 from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
@@ -90,6 +91,7 @@ class Server(ThreadingHTTPServer):
         self.auth=Auth(store.path.parent)
         self.login_token=secrets.token_urlsafe(32)
         self.backups=store.path.parent/'backups'
+        self.brief=BriefService(store)
         self.backup_manager=BackupManager(store,self.backups)
         try:
             self.backup_manager.ensure_daily()
@@ -291,6 +293,8 @@ class Handler(BaseHTTPRequestHandler):
                                                           entity=q.get('entity','')))
                 if path=='/api/backups':
                     return self.send(200,self.server.backup_manager.listing())
+                if path=='/api/brief/settings':
+                    return self.send(200,self.server.brief.public())
                 if path=='/api/backup/status':
                     return self.send(200,self.server.backup_manager.status())
                 if path in ('/api/report','/api/export'):
@@ -361,6 +365,7 @@ class Handler(BaseHTTPRequestHandler):
             dest.commit()
         self.server.token=secrets.token_urlsafe(32)
         self.server.office_import_key=secrets.token_bytes(32)
+        self.server.brief.reviews.clear()
         store.rotate_building_migration_confirmation()
         return {'before_restore':saved.name,'reload':True}
     def restore_file_upload(self,size):
@@ -379,6 +384,50 @@ class Handler(BaseHTTPRequestHandler):
                     status,result=200,self.restore_database(temp)
         finally:cleanup_stream_restore(temp)
         self.send(status,result)
+    def call_brief(self,path,body):
+        # Never hold the business write lock while waiting for an optional provider.
+        session=self.session()
+        with self.server.lock:
+            self.require_login()
+            if self.headers.get('X-App-Token')!=self.server.token:
+                return self.send(403,dict(error='请刷新页面后重试'))
+            if path=='/api/brief/test':
+                if body!={}:raise ValidationError('测试连接仅可使用固定内容')
+                config=self.server.brief.configured()
+                messages=[dict(role='user',content=FIXED_CHECK)]
+            else:
+                config,messages=self.server.brief.authorize(session,body)
+        if path=='/api/brief/test':
+            for _ in complete(config,messages,stream=False):
+                pass
+            with self.server.lock:self.require_login()
+            return self.send(200,dict(ok=True))
+        self.send_response(200)
+        self.send_header('Content-Type','application/x-ndjson; charset=utf-8')
+        self.send_header('Connection','close')
+        self.close_connection=True
+        self.end_headers()
+
+        def send_event(**event):
+            self.wfile.write((json.dumps(event,ensure_ascii=False)+'\n').encode('utf-8'))
+            self.wfile.flush()
+
+        stream=complete(config,messages)
+        try:
+            for chunk in stream:
+                with self.server.lock:
+                    if (not self.server.auth.authenticated(session,touch=False)
+                            or self.headers.get('X-App-Token')!=self.server.token):
+                        return
+                send_event(delta=chunk)
+            send_event(done=True)
+        except ClientDisconnected:raise
+        except Exception:
+            # Do not pass remote response bodies, tokens, endpoints or exception text to the page.
+            send_event(error=UNAVAILABLE)
+        finally:
+            stream.close()
+
     def do_POST(self):
         if not self.allowed():return
         if self.route()[0] in ('/auth/login','/auth/setup'):
@@ -398,6 +447,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.restore_file_upload(size)
             if size<=0 or size>(256*1024*1024 if path=='/api/restore' else MAX_BODY):raise ValidationError('请求过大或内容为空')
             body=json.loads(self.rfile.read(size))
+            if path in ('/api/brief/test','/api/brief/generate'):
+                return self.call_brief(path,body)
             with self.server.lock:
                 # A restore or logout may have completed while we read the body.
                 if not public_auth:
@@ -408,6 +459,10 @@ class Handler(BaseHTTPRequestHandler):
                     if body != {}:
                         raise ValidationError('活动请求体须为空对象')
                     return self.send(200, self.acknowledge_activity())
+                if path=='/api/brief/settings':
+                    return self.send(200,self.server.brief.save(body))
+                if path=='/api/brief/preview':
+                    return self.send(200,self.server.brief.preview(self.session(),body))
                 if path=='/api/consultations/file':
                     data,mime,filename=Consultations(store).file(body)
                     self.require_login()
@@ -432,6 +487,7 @@ class Handler(BaseHTTPRequestHandler):
                     session=auth.login(body.get('password'))
                     return self.send(200,dict(ok=True),cookie=session)
                 if path=='/api/auth/logout':
+                    self.server.brief.reviews.pop(self.session(),None)
                     auth.logout(self.session())
                     return self.send(200,dict(ok=True),cookie='')
                 if path=='/api/auth/password':
