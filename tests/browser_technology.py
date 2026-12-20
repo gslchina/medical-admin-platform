@@ -85,6 +85,42 @@ class TechnologyBrowser(unittest.TestCase):
                 save('authorization',project=project,person=self.person,effective='2026-02-02',
                      scope='合成操作',grade='二级')
 
+    def test_project_details_use_the_same_next_evaluation_as_the_ledger(self):
+        tech = Technology(self.store)
+
+        def add(action, **entry):
+            return tech.change(dict(action=action, entry=entry, revision=tech.read()['revision']))['id']
+
+        scheduled = '2027-01-01'
+        cases = (
+            ('项目原计划', [], scheduled),
+            ('跟踪后变更', [('2026-03-01', '2027-04-01'), ('2026-04-01', '2027-06-01')], '2027-06-01'),
+            ('评价未填日期', [('2026-04-01', '')], '—'),
+            ('未来评价', [('2099-01-01', '2099-07-01')], scheduled),
+        )
+        for index, (name, reviews, _) in enumerate(cases):
+            catalog = add('catalog', code=f'T{index}', name=name)
+            project = add('project', technology=catalog, department=self.a, owner=self.person,
+                          applied='2026-01-01', due=scheduled)
+            for when, due in reviews:
+                add('evaluation', project=project, date=when, due=due)
+
+        self.start()
+        panel = self.page.locator('#utility')
+        details = panel.locator('.mt-details').first
+        for name, _, expected in cases:
+            with self.subTest(project=name):
+                row = self.page.locator('.mt-table tbody tr').filter(has_text=name)
+                expect(row.locator('td').nth(5)).to_have_text(expected)
+                row.locator('[data-mt=view-project]').click()
+                try:
+                    expect(details.locator('dt:text-is("下次评价日期") + dd')).to_have_text(expected)
+                    if expected != scheduled:
+                        expect(details.locator('dt:text-is("项目预定评价日") + dd')).to_have_text(scheduled)
+                finally:
+                    panel.locator('[data-close=utility]').first.click()
+                    expect(panel).to_be_hidden()
+
     def test_authorization_history_filters_and_small_viewports(self):
         self.seed()
         self.start()

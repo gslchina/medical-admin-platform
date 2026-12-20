@@ -4,7 +4,7 @@ const labels={catalog:'全院目录',project:'分科开展',evaluation:'跟踪�
 const captions={catalog:'登记技术',project:'登记申报',evaluation:'登记评价',achievement:'登记成果',authorization:'登记授权'};
 const columns={
  catalog:['编号','技术名称','类别','目录状态','开展科室','操作'],
- project:['技术及科室','负责人','技术 / 伦理','开展状态','下一步','评价日期','操作'],
+ project:['技术及科室','负责人','技术 / 伦理','开展状态','下一步','下次评价','操作'],
  evaluation:['技术及科室','评价日期','结果','下次评价','依据文号','操作'],
  achievement:['申报成果','技术及科室','申报日期','结果','操作'],
  authorization:['授权人员','技术及科室','范围及级别','决定','生效及截止','回看日状态','操作'],
@@ -199,6 +199,7 @@ export async function render(){
   return data.choices[kind][key]?.map(v=>[v,v||'不适用']);
  }
  const fieldLabel=(kind,k)=>k==='date'?(kind==='achievement'?'成果申报日期':'评价日期'):
+  k==='due'&&kind==='project'?'项目预定评价日':
   k==='name'?(kind==='catalog'?'技术名称':'成果名称'):names[k];
  function display(kind,key,value,entry){
   if(!value)return '—';
@@ -220,8 +221,15 @@ export async function render(){
   $('.mt-drawer').onclick=handle;
  }
  function details(kind,entry){
-  return `<dl class="mt-details">${formFields[kind].flatMap(([, ...keys])=>keys)
-   .map(key=>`<dt>${fieldLabel(kind,key)}</dt><dd>${esc(display(kind,key,entry[key],entry))}</dd>`).join('')}</dl>`;
+  const pair=(label,value)=>`<dt>${label}</dt><dd>${esc(value)}</dd>`;
+  const keys=formFields[kind].flatMap(([, ...fields])=>fields);
+  return `<dl class="mt-details">${keys.map(key=>{
+   const recorded=pair(fieldLabel(kind,key),display(kind,key,entry[key],entry));
+   // Only the live project has next_due. Revision snapshots keep the dates as entered.
+   if(kind!=='project'||key!=='due'||!('next_due' in entry))return recorded;
+   const current=pair(names.due,entry.next_due||'—');
+   return entry.due && entry.due!==entry.next_due ? current+recorded : current;
+  }).join('')}</dl>`;
  }
  function show(kind,key){
   const r=lookup(data[kind],key),title=kind==='catalog'?r.name:projectTitle(projectOf(r));
@@ -261,6 +269,7 @@ export async function render(){
   const entry=old||{applied:data.today,date:data.today,effective:data.today,...defaults};
   drawer(old?'修改'+labels[kind]:captions[kind],`<form id="mt-form" autocomplete="off">
     <p class="small">仅登记已作出的管理决定。请勿填写患者信息、病历或敏感原档。</p>
+    ${kind==='project'?'<p class="small">已有跟踪评价时，台账和提醒取截至今天最近一次评价填写的下次日期。留空时不沿用项目预定评价日。</p>':''}
     ${formFields[kind].map(([title,...keys])=>`<fieldset><legend>${title}</legend>
      <div class="training-grid">${keys.map(k=>field(kind,k,entry,!!old)).join('')}</div></fieldset>`).join('')}
     ${kind==='authorization'?'<p class="small">每人、每项、每个生效日登记一条。变更与终止均保留原记录。</p>':''}
