@@ -12,12 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     env = os.environ.copy()
     # Some test_*.py cases actually drive Chrome. Use the installed browser.
-    if sys.platform == 'darwin':
-        # The protected Git fixtures compare resolved files to the temporary
-        # root. macOS normally exposes /private/var through the /var symlink.
+    if sys.platform in ('darwin', 'win32'):
+        # Match resolved Git fixture paths even under /var or an 8.3 alias.
         env['TMPDIR'] = str(Path(tempfile.gettempdir()).resolve())
+    if sys.platform == 'darwin':
         env.setdefault('CHROMIUM_PATH', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
     elif sys.platform == 'win32':
+        # Redirected Windows output must also handle Chinese diagnostics.
+        env['PYTHONIOENCODING'] = 'utf-8'
         program_files = Path(os.environ.get('ProgramFiles', r'C:\Program Files'))
         env.setdefault('CHROMIUM_PATH', str(program_files / 'Google/Chrome/Application/chrome.exe'))
     if not Path(env.get('CHROMIUM_PATH', '')).is_file():
