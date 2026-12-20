@@ -12,7 +12,7 @@ from phase0_support import login
 LINKS = [
     ('全院总览', 'dashboard'), ('日常办公', 'office'),
     ('人员管理', 'data/people'), ('业务培训', 'people/training'),
-    ('会诊管理', 'consultations'), ('科室管理', 'departments'),
+    ('会诊管理', 'consultations'), ('医疗技术管理', 'technology'), ('科室管理', 'departments'),
     ('病区与床位', 'beds/workspace'), ('院内通讯录', 'contacts'),
     ('数据管理', 'data'),
 ]
@@ -138,6 +138,7 @@ class WorkbenchNavigation(unittest.TestCase):
             ('data/training', '业务培训', '#content'),
             ('people/training', '业务培训', '#content'),
             ('consultations', '会诊管理', '#content'),
+            ('technology', '医疗技术管理', '#technology-workspace'),
             ('data/departments', '科室管理', '#actions [data-new="departments"]'),
             ('data/buildings', '病区与床位', '#actions [data-new="buildings"]'),
             ('beds', '病区与床位', '[data-tab="beds"].active'),

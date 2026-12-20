@@ -1,0 +1,53 @@
+/* Ledger layout shared with the existing A3 shell, controls and drawer. */
+#technology-workspace { display: grid; gap: var(--section-gap); min-width: 0; }
+.mt-metrics {
+  margin-block: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  padding: var(--space-3);
+  gap: var(--space-2);
+}
+.mt-metrics > button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  color: var(--color-text-primary);
+  border-color: transparent;
+  min-width: 0;
+}
+.mt-metrics strong { font-size: var(--font-size-h2); color: var(--color-primary); font-variant-numeric: var(--numeric-variant); }
+.mt-metrics > button > span:first-child { grid-column: 1/-1; }
+.mt-metrics > button + button { border-left-color: var(--color-divider); }
+.mt-metrics small { font-size: var(--font-size-caption); color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
+.mt-metrics > button:hover, .mt-metrics > button[aria-pressed=true] { background: var(--color-bg-selected); border-color: var(--color-primary-border); }
+.mt-metrics [data-key=pending] strong, .mt-attention { color: var(--color-warning-text); }
+.mt-ledger { min-width: 0; }
+.mt-tabs { display: flex; flex-wrap: wrap; margin: 0; padding: var(--space-4) var(--space-5) 0; }
+.mt-filters { flex-wrap: wrap; }
+.mt-filters > * { max-width: 100%; min-width: 0; }
+.mt-filters select { max-width: min(100%,15rem); }
+#mt-summary { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; padding: var(--space-2) var(--space-5); color: var(--color-text-secondary); }
+.mt-table td { overflow-wrap: anywhere; white-space: normal; max-width: 22rem; }
+.mt-table td:first-child { min-width: 8rem; }
+.mt-table .subtext { display: block; margin-top: var(--space-1); }
+.mt-table button { white-space: nowrap; }
+.mt-drawer fieldset { margin: var(--space-5) 0; min-width: 0; padding: 0; border: none; }
+.mt-drawer legend { padding: 0 0 var(--space-3); font-weight: var(--font-weight-semibold); }
+.mt-drawer .field { margin: 0; }
+.mt-details { display: grid; grid-template-columns: auto minmax(0,1fr); gap: var(--space-3) var(--space-5); }
+.mt-details dt { color: var(--color-text-secondary); }
+.mt-details dd { margin: 0; overflow-wrap: anywhere; }
+.mt-related { border-top: 1px solid var(--color-divider); padding-block: var(--space-3); }
+.mt-related button { display: block; text-align: left; overflow-wrap: anywhere; white-space: normal; }
+#mt-preview { scroll-margin-block: var(--space-4); padding: var(--space-4); background: var(--color-bg-selected); border-radius: var(--radius-control); }
+@media (max-width: 1100px) {
+  .mt-metrics > button { padding: var(--space-2); }
+}
+@media (max-width: 760px) {
+  .mt-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .mt-metrics > button { grid-template-columns: minmax(0,1fr); }
+  .mt-tabs { padding-inline: var(--space-3); }
+}

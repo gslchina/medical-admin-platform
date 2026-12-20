@@ -1031,6 +1031,7 @@ html:has(.workspace) { scroll-padding-top: calc(var(--shell-bar) + var(--space-3
 #nav a {
   display: flex;
   align-items: center;
+  white-space: nowrap;
   gap: 14px;
   padding-inline: 15px;
   min-height: 46px;
@@ -1744,7 +1745,7 @@ body:not(.login-page) > .workspace { margin-left: var(--shell-width); }
   .brand { padding-inline: 15px; gap: var(--space-2); }
   .brand svg { width: 30px; height: 30px; }
   #nav:not([hidden]) { padding-inline: 11px; }
-  #nav a { gap: var(--space-3); padding-inline: var(--space-3); }
+  #nav a { gap: var(--space-2); padding-inline: var(--space-3); }
   .topbar { gap: var(--space-4); }
   .account-label { display: none; }
   .quick-search:not([hidden]) { max-width: 396px; }
