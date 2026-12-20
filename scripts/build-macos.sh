@@ -12,18 +12,22 @@ if [[ $# == 0 ]]; then
     echo "Temporary build environment: $BUILD_ENV"
     "$BUILD_PYTHON" -m venv "$BUILD_ENV"
     BUILD_PYTHON="$BUILD_ENV/bin/python"
-    "$BUILD_PYTHON" -m pip install -r requirements.txt pyinstaller==6.22.3
+    "$BUILD_PYTHON" -m pip install -r requirements.txt pyinstaller==6.22.3 playwright==1.66.1
 elif [[ $# != 1 || "$1" != --use-existing-env ]]; then
     echo 'Usage: PYTHON=/path/to/python bash scripts/build-macos.sh [--use-existing-env]' >&2
     exit 2
 fi
 "$BUILD_PYTHON" -c 'import PyInstaller, cryptography, openpyxl, PIL, pypdfium2; assert PyInstaller.__version__ == "6.22.3"'
-"$BUILD_PYTHON" -m unittest discover -s tests -v
+"$BUILD_PYTHON" -B scripts/check_build.py
+OUTPUT_DIR="${MEDICAL_DIST_DIR:-$PWD/dist}"
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/medical-pyi.XXXXXXXX")
 STATIC_ASSETS=$("$BUILD_PYTHON" tools/package_static.py)
 "$BUILD_PYTHON" -m PyInstaller --noconfirm --clean --windowed --name MedicalAdmin \
+    --workpath "$WORK/build" --specpath "$WORK" --distpath "$OUTPUT_DIR" \
     --target-arch arm64 --osx-bundle-identifier org.gslchina.medicaladmin \
     --add-data "$STATIC_ASSETS:medical_admin/static" --collect-all pypdfium2_raw launcher.py
-codesign --verify --deep --strict dist/MedicalAdmin.app
-"$BUILD_PYTHON" scripts/packaged_smoke.py dist/MedicalAdmin.app/Contents/MacOS/MedicalAdmin
-ditto -c -k --sequesterRsrc --keepParent dist/MedicalAdmin.app dist/MedicalAdmin-macOS-arm64.zip
-echo 'Built dist/MedicalAdmin-macOS-arm64.zip (local ad-hoc signature; not notarized).'
+APP="$OUTPUT_DIR/MedicalAdmin.app"
+codesign --verify --deep --strict "$APP"
+"$BUILD_PYTHON" -B scripts/packaged_smoke.py "$APP/Contents/MacOS/MedicalAdmin"
+ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUTPUT_DIR/MedicalAdmin-macOS-arm64.zip"
+echo "Built $OUTPUT_DIR/MedicalAdmin-macOS-arm64.zip (local ad-hoc signature, not notarized)."
