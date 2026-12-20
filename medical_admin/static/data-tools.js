@@ -16,7 +16,7 @@ export async function render(loading){
   $('#page-subtitle').textContent='设置只保存在本机，不随业务备份迁移。';
   host.className='settings-grid';
   host.innerHTML='<section class="panel" id="backup-settings"></section><section class="panel" id="brief-settings"></section>';
-  await backupSettings(host.querySelector('#backup-settings'));
+  await Promise.all([backupSettings(host.querySelector('#backup-settings')),briefSettings(host.querySelector('#brief-settings'))]);
  }
 }
 
@@ -231,5 +231,121 @@ export function importOffice(office,departments,commit){
    };
   }catch(error){if(active(turn))status.textContent=error.message;}
   finally{button.disabled=false;}
+ };
+}
+
+async function briefSettings(host){
+ function paint(state){
+  host.innerHTML=`<div class="panel-head"><h3>AI 简报接口配置</h3></div><div class="panel-body">
+   <p>${state.configured?'已配置，可按需测试连接。':'未配置，仍可使用本地大纲和导出。'}</p>
+   <form id="brief-settings-form" autocomplete="off">
+    <label class="field">API Base URL<input type="url" required name="base" value="${esc(state.base)}" placeholder="http://127.0.0.1:11434/v1"></label>
+    <label class="field">Model 名称<input name="model" required maxlength="160" value="${esc(state.model)}" placeholder="填写服务提供的模型名称"></label>
+    <label class="field">API Key<input type="password" name="key" autocomplete="new-password" maxlength="2048" placeholder="${state.has_key?'已设置，同一地址留空保留原密钥':'本机接口可留空'}"></label>
+    <p class="small">密钥仅保存在本机配置文件，请保护当前系统账户。更换地址需要重新填写。测试只发送固定检查语句。正式生成前还需逐次预览并确认。</p>
+    <div class="actions">
+     <button type="submit" class="primary">保存配置</button>
+     <button type="button" id="brief-test" ${state.configured?'':'disabled'}>测试连接</button>
+     ${state.configured?'<button type="button" id="brief-disable" class="link">停用并清除配置</button>':''}
+    </div><p role="status"></p>
+   </form><button type="button" class="link" data-go="office/brief">打开工作汇总与简报</button></div>`;
+  const form=host.querySelector('form'),check=form.querySelector('#brief-test');
+  const status=form.querySelector('[role=status]');
+  form.oninput=()=>{check.disabled=true;status.textContent='请先保存配置，再测试连接。';};
+  async function invoke(action){
+   if(form.dataset.busy)return;
+   const fields=Object.fromEntries(new FormData(form));
+   if(action==='disable'&&!confirm('确认清除本机接口设置和密钥？本地简报不受影响。'))return;
+   if(action==='test'&&!confirm('将向已保存的接口发送固定的连接测试，不含工作资料。继续吗？'))return;
+   form.dataset.busy='1';
+   const enabled=[...form.querySelectorAll('input,button')].filter(b=>!b.disabled);
+   enabled.forEach(b=>b.disabled=true);
+   status.textContent=action==='test'?'正在检查连接…':'正在保存…';
+   try{
+    if(action==='test'){
+     await api('/api/brief/test',{});status.textContent='连接成功。';
+    }else{
+     const next=await api('/api/brief/settings',action==='disable'?{disable:true}:fields);
+     if(!workstationLocked&&form.isConnected){paint(next);toast(next.configured?'简报接口配置已保存':'接口设置已清除');}
+    }
+   }catch(error){status.textContent=error.message;}
+   finally{form.elements.key.value='';delete form.dataset.busy;enabled.forEach(b=>b.disabled=false);}
+  }
+  form.onsubmit=event=>{event.preventDefault();invoke('save');};
+  check.onclick=()=>invoke('test');
+  const clear=form.querySelector('#brief-disable');
+  if(clear)clear.onclick=()=>invoke('disable');
+ }
+ try{
+  const value=await api('/api/brief/settings');
+  if(host.isConnected&&!workstationLocked)paint(value);
+ }catch(error){host.innerHTML=errorBox(error.message);}
+}
+
+async function readBrief(ticket,output,signal){
+ const response=await apiResponse('/api/brief/generate',{ticket,confirmed:true},signal);
+ if(!response.ok)throw Error((await response.json()).error||'生成失败，请使用本地大纲。');
+ const decoder=new TextDecoder('utf-8',{fatal:true}),reader=response.body.getReader();
+ let pending='',text='',done=false;
+ try{
+  for(;;){
+   const result=await reader.read();
+   if(workstationLocked||!output.isConnected)throw Error('已离开简报页面。');
+   if(result.done)break;
+   pending+=decoder.decode(result.value,{stream:true});
+   const lines=pending.split('\n');pending=lines.pop();
+   for(const line of lines){
+    if(!line)continue;
+    const event=JSON.parse(line);
+    if(event.error)throw Error(event.error);
+    if(event.done===true)done=true;
+    else if(typeof event.delta==='string'){
+     text+=event.delta;
+     output.textContent=text;
+     output.scrollTop=output.scrollHeight;
+    }
+   }
+  }
+  if(!done||!text.trim()||pending.trim())throw Error('生成未完成，本地简报已保留。');
+  return text;
+ }finally{if(!done)await reader.cancel().catch(()=>{});reader.releaseLock();}
+}
+
+export async function previewBrief(request,host,apply){
+ const preview=await api('/api/brief/preview',request);
+ if(!host.isConnected||workstationLocked||topAppDialog())return;
+ utility('核对本次发送内容',`<div class="ledger-drawer brief-preview">
+  <p>目标接口　${esc(preview.base)}<br>模型　${esc(preview.model)}</p>
+  <p>仅保留预设的管理用语。发送 ${preview.items.length} 项，排除 ${preview.omitted} 项。附件、原文、人员、科室和统计数字不发送。</p>
+  <details><summary>本次写作要求</summary><p>${esc(preview.instruction)}</p></details>
+  <ol>${preview.items.map(row=>`<li><strong>${esc(row.标题)}</strong> · ${esc(row.状态)}<p>${row.备注.map(esc).join(' / ')||'无备注'}</p></li>`).join('')}</ol>
+  <p class="small">请核对脱敏后的含义。生成内容需要人工复核。5 分钟内确认有效，关闭后不发送。</p>
+  <div id="ai-progress" role="status"></div>
+  <div class="dialog-foot"><button type="button" id="ai-cancel">返回选材</button>
+   <button type="button" id="ai-approve" class="primary">确认发送并生成</button></div></div>`);
+ const dialog=$('#utility'),send=$('#ai-approve'),back=$('#ai-cancel'),progress=$('#ai-progress');
+ $('#utility-content').scrollTop=0;
+ const controller=new AbortController(),stop=()=>controller.abort();
+ back.onclick=()=>{stop();requestDialogDismiss(dialog);};
+ dialog.addEventListener('close',()=>{
+  stop();workstationRequests.signal.removeEventListener('abort',stop);
+  progress.closest('.brief-preview')?.remove();
+ },{once:true});
+ send.onclick=async()=>{
+  if(send.disabled||!host.isConnected||workstationLocked)return;
+  send.disabled=true;back.textContent='停止接收并返回';
+  workstationRequests.signal.addEventListener('abort',stop,{once:true});
+  progress.textContent='已发送，正在生成。停止接收会保留本地大纲。';
+  progress.scrollIntoView({block:'nearest'});
+  try{
+   const text=await readBrief(preview.ticket,progress,controller.signal);
+   if(workstationLocked||controller.signal.aborted||!dialog.open||!host.isConnected||!progress.isConnected)return;
+   dialog.close();apply(text);
+   toast('已生成可编辑草稿，请对照本地选材核对。');
+  }catch(error){
+   if(workstationLocked||controller.signal.aborted||!dialog.open||!progress.isConnected)return;
+   progress.textContent=error.message+' 可直接返回本地大纲。';back.textContent='返回选材';
+   send.hidden=true;back.focus();
+  }
  };
 }

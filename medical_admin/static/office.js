@@ -495,7 +495,9 @@ const OfficeUI=(()=>{
     <div class="office-report-columns"><section class="panel">${head('期间明细','<span class="office-report-scope"></span>')}<div class="office-report-list-head"><label><input type="checkbox" data-report-all> 全选当前明细</label><button type="button" class="link" data-report-clear hidden>查看全部明细</button></div><div class="office-report-list"></div></section>
      <section class="panel">${head('本地简报样稿','<span class="office-report-selected" aria-live="polite"></span>')}<label class="office-report-template">模板 <select data-report-template><option value="month">月度工作总结</option><option value="week">科务会周会通报</option></select></label>
       <p class="office-report-tip">指标按全部筛选结果统计，正文只写勾选事项。仅有本期进展的事项默认不选。</p>
-      <div class="toolbar office-brief-tools"><button type="button" data-brief="edit">编辑正文</button><button type="button" data-brief="copy">复制</button><button type="button" data-brief="md">Markdown</button><button type="button" data-brief="docx">Word</button></div>
+      <div class="toolbar office-brief-tools"><button type="button" class="primary" data-local-outline>生成本地大纲</button>
+       <button type="button" data-ai-preview>AI 生成总结</button><button type="button" data-brief="edit">编辑正文</button><button type="button" data-brief="copy">复制</button><button type="button" data-brief="md">Markdown</button><button type="button" data-brief="docx">Word</button></div>
+      <p class="office-report-tip" data-ai-message role="status">本地大纲可离线编辑。AI 生成先预览脱敏内容，确认后才发送。</p>
       <article class="office-report-draft"></article></section></div>`;
    drawDetails();drawDraft();
   }
@@ -561,7 +563,32 @@ const OfficeUI=(()=>{
     await word(name,text);
    }
   }
+  async function previewAI(button){
+   if(!snapshot||briefDraft||button.disabled)return;
+   const notice=output.querySelector('[data-ai-message]');
+   if(!selected.size){notice.textContent='请先勾选需要汇总的事项。';return;}
+   const report=snapshot,template=output.querySelector('[data-report-template]').value;
+   const request={start:fields.start.value,end:fields.end.value,revision:report.revision,template,
+    items:[...selected].map(id=>({id,notes:[...(pickedNotes.get(id)||[])]}))};
+   const enabled=[...host.querySelectorAll('input,select,button')].filter(n=>!n.disabled);
+   enabled.forEach(n=>n.disabled=true);
+   notice.textContent='正在本机整理脱敏预览…';
+   try{
+    const tools=await import('/data-tools.js');
+    if(!button.isConnected||report!==snapshot||workstationLocked)return;
+    await tools.previewBrief(request,host,text=>{if(report===snapshot&&host.isConnected)editBrief(text);});
+    notice.textContent='本地大纲可离线编辑。AI 草稿须核对后再使用。';
+   }catch(error){if(!workstationLocked)notice.textContent=error.message;}
+   finally{if(!briefDraft)enabled.forEach(n=>n.disabled=false);}
+  }
   output.onclick=e=>{
+   const preview=e.target.closest('[data-ai-preview]');
+   if(preview){previewAI(preview);return;}
+   if(e.target.closest('[data-local-outline]')){
+    if(selected.size){drawDraft();editBrief(draftText(output.querySelector('.office-report-draft')));}
+    else toast('请先勾选事项');
+    return;
+   }
    const tool=e.target.closest('[data-brief]');
    if(tool){useBrief(tool.dataset.brief).catch(error=>{if(!workstationLocked)toast(error.message);});return;}
    if(e.target.closest('[data-report-retry]')){load();return;}

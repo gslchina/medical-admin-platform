@@ -1,4 +1,10 @@
 /* Local data management. Keep the original controls and spacing scale. */
+.brief-preview { overflow-wrap: anywhere; }
+#ai-progress:not(:empty) {
+  max-height: 16rem; overflow: auto; white-space: pre-wrap;
+  padding: var(--space-4); background: var(--color-bg-subtle); border-radius: var(--radius-control);
+}
+#brief-settings-form .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 #data-tools .panel { min-width: 0; }
 #data-tools .toolbar { align-items: center; flex-wrap: wrap; }
 #data-tools .toolbar .tabs { margin: 0; }

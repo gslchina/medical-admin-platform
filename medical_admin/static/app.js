@@ -819,9 +819,9 @@ async function keepUtilityOpen(work){
  if(dialog){dialog.appPending=(dialog.appPending||0)+1;dialog.setAttribute('aria-busy','true');}
  try{return await work();}finally{if(dialog){dialog.appPending--;if(!dialog.appPending)dialog.removeAttribute('aria-busy');}}
 }
-async function apiResponse(path,body){
+async function apiResponse(path,body,signal=workstationRequests.signal){
  if(workstationLocked)throw Error('请重新登录');
- const response=await fetch(path,{...(body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{}),signal:workstationRequests.signal});
+ const response=await fetch(path,{...(body?{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':token},body:JSON.stringify(body)}:{}),signal});
  if(response.status===401){lockWorkstation();throw Error('请重新登录');}
  return response;
 }
