@@ -4,11 +4,12 @@
 .contact-chips button[aria-pressed=true] { color: var(--color-primary); background: var(--color-primary-soft); border-color: var(--color-primary-border); }
 .contacts-toolbar .search { flex: 1; min-width: 180px; }
 .contacts-table table { width: 100%; min-width: 0; table-layout: fixed; }
-.contacts-table th:nth-child(1) { width: 19%; }
-.contacts-table th:nth-child(2) { width: 16%; }
-.contacts-table th:nth-child(3) { width: 23%; }
-.contacts-table th:nth-child(4) { width: 20%; }
-.contacts-table th:nth-child(5) { width: 9%; }
+.contacts-table th { padding-inline: var(--space-3); white-space: normal; }
+.contacts-table th button[data-sort] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.contacts-table th:nth-child(1) { width: 20%; }
+.contacts-table th:nth-child(2) { width: 17%; }
+.contacts-table th:nth-child(3) { width: 22%; }
+.contacts-table th:nth-child(5) { width: max(11%, calc(7em + 2 * var(--space-3))); }
 .contacts-table th:nth-child(6) { width: 13%; }
 .contacts-table td { vertical-align: top; overflow-wrap: anywhere; word-break: normal; white-space: pre-wrap; unicode-bidi: plaintext; padding: var(--space-4) var(--space-3); }
 .contacts-table .contact-name { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }

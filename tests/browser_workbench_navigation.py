@@ -1,4 +1,5 @@
 """A3 workbench acceptance with a disposable database and local browser only."""
+import re
 import unittest
 
 from playwright.sync_api import expect
@@ -40,6 +41,34 @@ class WorkbenchNavigation(unittest.TestCase):
     def go(self, route):
         self.page.evaluate('route => location.hash = route', route)
         expect(self.page).to_have_url(self.url + '/#' + route)
+
+    def test_contact_headers_fit_after_sort_and_phone_text_is_readable(self):
+        p=self.page
+        key=self.save('contacts',dict(name='合成检查',kind='公用',department=self.a,
+                      phone='001234567890',short_phone='0008',status='启用'),self.old)
+        p.goto(self.url+'/#contacts')
+        p.reload()
+        row=p.locator(f'[data-contact-row="{key}"]')
+        expect(row).to_be_visible()
+        for width in (1920,1440,1280,1024,960,720,512):
+            with self.subTest(width=width):
+                p.set_viewport_size(dict(width=width,height=820))
+                sort=p.locator('.contacts-table [data-sort=status]')
+                sort.click()
+                expect(sort).to_have_text(re.compile('查看日状态 [↑↓]'))
+                clipped=p.evaluate("""() => {
+                    const headers=[...document.querySelectorAll('.contacts-table th')];
+                    return headers.filter(th=>th.scrollWidth>th.clientWidth+1 ||
+                        [...th.querySelectorAll('button')].some(b=>b.getBoundingClientRect().right>
+                            th.getBoundingClientRect().right+1)).map(th=>th.textContent);
+                }""")
+                self.assertEqual(clipped,[])
+                self.assertTrue(row.locator('.phone').evaluate_all("""buttons=>buttons.every(b=>{
+                    const r=document.createRange();r.selectNodeContents(b);
+                    const cell=b.closest('td').getBoundingClientRect();
+                    return [...r.getClientRects()].every(rect=>rect.left>=cell.left-1&&rect.right<=cell.right+1);
+                })"""))
+                self.assertEqual(p.evaluate('document.documentElement.scrollWidth-innerWidth'),0)
 
     def test_sidebar_groups_destinations_and_history(self):
         p = self.page
