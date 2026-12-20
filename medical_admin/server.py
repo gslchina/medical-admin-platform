@@ -22,6 +22,7 @@ from .db import Store, ValidationError, Conflict
 from .attachments import Attachments, response_type
 from .office import Consultations, Office, Training, brief_docx
 from .technology import Technology
+from .backup import BackupManager, COPY_ERRORS
 from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
@@ -89,7 +90,11 @@ class Server(ThreadingHTTPServer):
         self.auth=Auth(store.path.parent)
         self.login_token=secrets.token_urlsafe(32)
         self.backups=store.path.parent/'backups'
-        store.daily_backup(self.backups)
+        self.backup_manager=BackupManager(store,self.backups)
+        try:
+            self.backup_manager.ensure_daily()
+        except COPY_ERRORS:
+            LOGGER.warning('Daily backup unavailable. Writes require a new verified copy.')
         super().__init__(address,Handler)
 
 class ClientDisconnected(Exception):
@@ -282,20 +287,25 @@ class Handler(BaseHTTPRequestHandler):
                 if path=='/api/state':return self.send(200,store.view(at))
                 if path=='/api/history':return self.send(200,store.history(q.get('entity'),q.get('id')))
                 if path=='/api/backups':
-                    rows=[]
-                    for p in sorted(self.server.backups.glob('*.sqlite3'),reverse=True):
-                        if p.is_file() and not p.is_symlink():
-                            rows.append(dict(name=p.name,size=p.stat().st_size,valid=store.valid_backup(p)))
-                    return self.send(200,rows)
+                    return self.send(200,self.server.backup_manager.listing())
+                if path=='/api/backup/status':
+                    return self.send(200,self.server.backup_manager.status())
                 if path in ('/api/report','/api/export'):
                     ids=q['ids'].split(',') if 'ids' in q else None
                     return self.send_excel(path,q,ids)
                 if path=='/api/backup/download':
                     name=q['name']
-                    if Path(name).name!=name or not name.endswith('.sqlite3'):raise ValidationError('备份名称无效')
-                    file=self.server.backups/name
-                    if not store.valid_backup(file):raise ValidationError('备份未通过校验，请重新备份')
-                    return self.send(200,file.read_bytes(),'application/octet-stream',name)
+                    with self.server.backup_manager.download(name,packed=q.get('packed')=='1') as file:
+                        self.require_login()
+                        with file.open('rb') as stream:
+                            self.send_response(200)
+                            self.send_header('Content-Type','application/octet-stream')
+                            self.send_header('Content-Disposition',download_disposition(name))
+                            self.send_header('Content-Length',str(os.fstat(stream.fileno()).st_size))
+                            self.end_headers()
+                            while chunk:=stream.read(1024*1024):
+                                self.wfile.write(chunk)
+                        return
                 files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/office.js':'office.js','/office.css':'office.css','/app.js':'app.js', '/contacts.js': 'contacts.js', '/contacts.css': 'contacts.css', '/styleguide.html': 'styleguide.html', '/styleguide.js': 'styleguide.js', '/styleguide.css': 'styleguide.css','/search.js':'search.js','/pinyin-pro.js':'pinyin-pro.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css','/images/login-hero.png':'images/login-hero.png','/personnel-portraits.png':'personnel-portraits.png'}
                 files.update({'/technology.js':'technology.js','/workspaces.css':'workspaces.css','/data-tools.js':'data-tools.js'})
                 if path in files:
@@ -445,7 +455,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200,result)
                 if path=='/api/office' and body.get('action') in ('preview','import'):
                     return self.send(200,Office(store).change(body))
-                store.daily_backup(self.server.backups)
+                if path=='/api/backup/settings':
+                    return self.send(200,self.server.backup_manager.configure(body))
+                self.server.backup_manager.ensure_daily()
                 if path=='/api/consultations':
                     result=Consultations(store).change(body,folder=self.server.backups)
                 elif path=='/api/technology':
@@ -461,7 +473,10 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=='/api/import/preview':
                     result=preview(store,body['entity'],base64.b64decode(body['file'],validate=True),body['date'],body.get('sheet'))
                     with store.connect() as c:result['revision']=store.revision(c)
-                elif path=='/api/backup':result={'name':store.backup(self.server.backups).name}
+                elif path=='/api/backup':
+                    snapshot=store.backup(self.server.backups)
+                    self.server.backup_manager.publish(snapshot)
+                    result={'name':snapshot.name}
                 elif path=='/api/restore':
                     raw=base64.b64decode(body['file'],validate=True)
                     temp=store.path.parent/('restore-'+secrets.token_hex(8)+'.sqlite3')

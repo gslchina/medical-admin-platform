@@ -644,11 +644,18 @@ class Store:
     def daily_backup(self, folder):
         folder=Path(folder); folder.mkdir(parents=True,exist_ok=True)
         target=folder/('daily-'+date.today().isoformat()+'.sqlite3')
-        if not self.valid_backup(target, replacing=True):
-            self.backup(folder,target.name)
-        daily=sorted(folder.glob('daily-????-??-??.sqlite3'),reverse=True)
-        if len(daily)>30:
-            valid=[p for p in daily if self.valid_backup(p)]
-            for old in valid[30:]:
-                old.unlink()
-                self._checked_backups.pop(old,None)
+        if target.is_symlink():
+            raise ValidationError('日备份不能指向符号链接')
+        if self.valid_backup(target, replacing=True):
+            return None
+        self.backup(folder,target.name)
+        from .backup import DailyArchive, COPY_ERRORS
+        archive = DailyArchive(self,folder)
+        try:
+            archive.advance(target)
+            archive.prune()
+            self.archive_problem = ''
+        except COPY_ERRORS:
+            # The just-published full snapshot and any unconverted files are retained.
+            self.archive_problem = '历史日备份整理未完成，请检查存储空间和备份池。'
+        return target
