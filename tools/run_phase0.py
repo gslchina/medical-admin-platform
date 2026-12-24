@@ -124,6 +124,8 @@ A3_TESTS = (
 )
 
 NINE_COMMIT = 'baa66afb21e4d8935457c74f8b1a6e9ddb68211c'
+TEN_COMMIT = '8ebe6afa339f7478b68295dbe150f61c260a11d9'
+ELEVEN_REGISTRY_SHA256 = '13a685a8db8c9ffe2477754ff345957592eb30ca242a30830fb1c864c338e5bf'
 TEN_REGISTRY_SHA256 = 'f22661102ef89819ca5a3d4f14f91753675954d5985ab03ab290b24fe0ed2d26'
 TEN_TESTS = (WORKFLOW_TEST, 'tests/browser_phase0_formulas.py', 'tests/phase0_known_differences.json')
 OFFICE_TEST_APPROVALS = {
@@ -335,21 +337,23 @@ def verify_a3_review(git, ring_blob, ring_hashes, palette_history):
             raise AssertionError('A3 tests must share the registry commit: ' + path)
         reviewed[path] = change['newSha256']
     # The reviewed transition spans exactly three assertions/registries plus the guards.
-    latest = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE, TEN_REGISTRY_SHA256,
-                                         prior_history=(NINE_COMMIT, *ring_history))
+    latest = TEN_COMMIT
+    ten_registry = git_blob(latest, APPROVED_TEST_REGISTRY)
+    if hashlib.sha256(ten_registry.replace(b'\n', b'\r\n')).hexdigest() != TEN_REGISTRY_SHA256:
+        raise AssertionError('Historical ten-entry registry differs')
     if git('merge-base', NINE_COMMIT, latest).stdout.strip() != NINE_COMMIT:
         raise AssertionError('Ten-entry review must follow the approved nine-entry revision')
     files = git('diff', '--no-renames', '--name-only', latest+'^', latest).stdout.splitlines()
     if set(files) != {APPROVED_TEST_REGISTRY, 'tools/run_phase0.py', *TEN_TESTS}:
         raise AssertionError('Ten-entry review must contain exactly five paths')
-    current = json.loads(git_blob(latest, APPROVED_TEST_REGISTRY))
+    current = json.loads(ten_registry)
     transitions = current.pop('tenTransitions')
     if current != json.loads(previous_registry) or [t['path'] for t in transitions] != list(TEN_TESTS):
         raise AssertionError('Previous registry or ten-entry path set differs')
     for change in transitions:
         path = change['path']
         if path == WORKFLOW_TEST:
-            base, old, history = B03_BASE, reviewed[path], (NINE_COMMIT, *ring_history)
+            old = reviewed[path]
         else:
             old, earlier = OFFICE_TEST_APPROVALS[path]
             # These two paths received their last office approval in different commits.
@@ -362,10 +366,35 @@ def verify_a3_review(git, ring_blob, ring_hashes, palette_history):
         if (old != change['oldSha256'] or hashlib.sha256(raw).hexdigest() != old
                 or change['newSha256'] == old):
             raise AssertionError('Ten-entry prior bytes differ: ' + path)
+        if path == WORKFLOW_TEST:
+            historical = git_blob(latest, path).replace(b'\n', b'\r\n')
+            if hashlib.sha256(historical).hexdigest() != change['newSha256']:
+                raise AssertionError('Historical ten-entry workflow differs')
+            reviewed[path] = change['newSha256']
+            continue
         updated = verify_reviewed_test_update(git, path, base, change['newSha256'], prior_history=history)
         if updated != latest:
             raise AssertionError('Ten-entry approval must be atomic')
         reviewed[path] = change['newSha256']
+
+    # Only the registry and workflow have one additional approved transition.
+    history = (TEN_COMMIT, NINE_COMMIT, *ring_history)
+    revision = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE, ELEVEN_REGISTRY_SHA256,
+                                           prior_history=history)
+    if git('merge-base', TEN_COMMIT, revision).stdout.strip() != TEN_COMMIT:
+        raise AssertionError('Eleven-entry review must follow the ten-entry revision')
+    files = git('diff', '--no-renames', '--name-only', revision+'^', revision).stdout.splitlines()
+    if set(files) != {APPROVED_TEST_REGISTRY, 'tools/run_phase0.py', WORKFLOW_TEST}:
+        raise AssertionError('Eleven-entry review must contain exactly three paths')
+    record = json.loads(git_blob(revision, APPROVED_TEST_REGISTRY))
+    change, = record.pop('elevenTransitions')
+    if (record != json.loads(ten_registry) or change['path'] != WORKFLOW_TEST
+            or change['oldSha256'] != reviewed[WORKFLOW_TEST] or change['newSha256'] == change['oldSha256']):
+        raise AssertionError('Previous registry or eleven-entry workflow transition differs')
+    updated = verify_reviewed_test_update(git, WORKFLOW_TEST, B03_BASE, change['newSha256'], prior_history=history)
+    if updated != revision:
+        raise AssertionError('Eleven-entry approval must be atomic')
+    reviewed[WORKFLOW_TEST] = change['newSha256']
     return reviewed
 
 

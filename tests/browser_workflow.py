@@ -19,17 +19,18 @@ class WorkflowBrowser(unittest.TestCase):
     A3_LINKS = [
         ('全院总览','dashboard'), ('日常办公','office'),
         ('人员管理','data/people'), ('业务培训','people/training'),
-        ('会诊管理','consultations'), ('医疗技术管理','technology'), ('科室管理','departments'),
+        ('会诊管理','consultations'), ('医疗技术管理','technology'),
+        ('病历质控','quality'), ('科室管理','departments'),
         ('病区与床位','beds/workspace'), ('院内通讯录','contacts'), ('数据管理','data'),
     ]
 
     def assert_primary_navigation(self):
         links=self.page.locator('.app-header #nav a')
-        expect(links).to_have_count(10)
+        expect(links).to_have_count(11)
         expect(links).to_have_text([label for label,_ in self.A3_LINKS])
         self.assertEqual(links.evaluate_all("es=>es.map(e=>e.getAttribute('href'))"),
                          ['#'+route for _,route in self.A3_LINKS])
-        expect(self.page.locator('#nav .nav-title')).to_have_text(['人员与培养','医政管理','科室与资源'])
+        expect(self.page.locator('#nav .nav-title')).to_have_text(['人员与培养','医政管理','医疗质量与安全','科室与资源'])
         expect(self.page.locator('#nav .nav-title:is(a,button,[tabindex])')).to_have_count(0)
         expect(self.page.locator('#nav a[aria-current="page"]')).to_have_count(1)
     def test_cockpit_axis_and_composition_labels_use_available_width(self):

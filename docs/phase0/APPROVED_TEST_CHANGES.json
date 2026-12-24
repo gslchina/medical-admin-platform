@@ -106,5 +106,13 @@
       "newSha256": "4d19f6ead526a4742e1cad1c736a8e75b0786007602710870f21eeb6a6f08c12",
       "reason": "仅清除已改为必须通过的 DIFF-D2、DIFF-D6 预期失败标记。原差异编号与首败记录保留。"
     }
+  ],
+  "elevenTransitions": [
+    {
+      "path": "tests/browser_workflow.py",
+      "oldSha256": "b719189bd524fd397391e5217ee2862ebebd46ac650f05cf5cde850e9ad48148",
+      "newSha256": "a1205c062fb4423e25e8b32d40332cb870316bfd91f0055ee2c25d498b0431e5",
+      "reason": "主规范第 2.1 节和 D4 增加医疗质量与安全分组及病历质控入口。按十一项、四组核对顺序与路由，保留唯一当前项、桌面和移动端操作。"
+    }
   ]
 }
