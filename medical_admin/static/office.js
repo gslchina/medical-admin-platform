@@ -140,7 +140,7 @@ const OfficeUI=(()=>{
   const version=++sequence,route=location.hash.split('/')[1];
   tab=tabs.some(([id])=>id===route)?route:'home';
   $('#actions').innerHTML=`<div class="office-backup"><button data-office="backup" aria-describedby="office-backup-scope">下载完整业务备份</button>
-   <small id="office-backup-scope">含人员、通讯录、历史和附件原文</small></div><button class="primary" data-office="new">+ 新建工作事项</button>`;
+   <small id="office-backup-scope">${esc(backupUI.summary)}</small></div><button class="primary" data-office="new">+ 新建工作事项</button>`;
   $('#content').innerHTML='<section class="panel"><div class="panel-body" role="status">正在读取办公事项…</div></section>';
   try{
    const [next,context]=await Promise.all([api(officePath),api(contextPath)]);
@@ -182,7 +182,7 @@ const OfficeUI=(()=>{
   }
   if($('#office-calendar'))drawCalendar();
   if(tab==='brief')initReport(ownerNames);
-  if(tab==='home')backupReminder($('#office-workspace'));
+  if(tab==='home')backupUI.backupReminder($('#office-workspace'));
  }
 
  function attachmentRows(files,includeDelete=false){
@@ -574,7 +574,7 @@ const OfficeUI=(()=>{
    enabled.forEach(n=>n.disabled=true);
    notice.textContent='正在本机整理脱敏预览…';
    try{
-    const tools=await import('/data-tools.js');
+    const tools=await workspaces.load('data');
     if(!button.isConnected||report!==snapshot||workstationLocked)return;
     await tools.previewBrief(request,host,text=>{if(report===snapshot&&host.isConnected)editBrief(text);});
     notice.textContent='本地大纲可离线编辑。AI 草稿须核对后再使用。';
@@ -975,7 +975,7 @@ const OfficeUI=(()=>{
  async function importDialog(){
   const route=location.hash;
   try{
-   const [current,context,tools]=await Promise.all([api('/api/office'),api(contextPath),import('/data-tools.js')]);
+   const [current,context,tools]=await Promise.all([api('/api/office'),api(contextPath),workspaces.load('data')]);
    if(workstationLocked||location.hash!==route)return;
    data=current;officeContext=context;
    tools.importOffice(current,context.departments,async candidate=>{
@@ -1131,7 +1131,7 @@ const OfficeUI=(()=>{
     case 'new':if(canLeave())edit();break;
     case 'memo-new':if(canLeave())edit(null,'memo');break;
     case 'convert':if(canLeave())edit(findItem(b.dataset.id),'convert');break;
-    case 'backup':await downloadBackup(b);break;
+    case 'backup':await backupUI.downloadBackup(b);break;
     case 'import':importDialog();break;
    }
   }catch(error){if(!workstationLocked)toast(error.message);}
@@ -1141,11 +1141,9 @@ const OfficeUI=(()=>{
    event.preventDefault();event.stopImmediatePropagation();
   }
  },true);
- window.addEventListener('beforeunload',event=>{
-  if(!workstationLocked&&(busy||uploading||briefDraft!==null||notes.size||checklistDrafts.size||inlineFiles.size||$('#utility')?.open&&$('#utility').appDirty)){
-   event.preventDefault();event.returnValue='';
-  }
- });
+ function exitState(){
+  return {busy:busy||uploading,dirty:Boolean(briefDraft!==null||notes.size||checklistDrafts.size||inlineFiles.size)};
+ }
  document.addEventListener('DOMContentLoaded',()=>{$('#utility').addEventListener('close',()=>{
   if(page==='office'&&focusReturn?.isConnected)focusReturn.focus();
   focusReturn=null;attachmentContext=null;
@@ -1163,7 +1161,7 @@ const OfficeUI=(()=>{
   const file=await reply.blob();
   if(!workstationLocked)download(name+'.docx',file);
  }
- return {render,importDialog,clearSession,fileTypes,word};
+ return {render,importDialog,clearSession,fileTypes,word,exitState};
 })();
 
 /* Training uses its own dated sessions, independent of the medical snapshot and office totals. */
@@ -1263,6 +1261,7 @@ const TrainingUI=(()=>{
    (rows.length?`<div class="table-wrap"><table class="training-table"><thead><tr><th>培训主题与科室</th><th>进度与日期</th><th>场次与实到</th><th>待跟进</th><th>操作</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:
     data.items.length?empty('未找到匹配的培训','可清除筛选，或核对该场是否已录入名单。',action('reset','清除筛选')):
      empty('还没有培训记录','医务科组织的培训可以先记一场。科室自办学习只需按期间录入汇总和台账。',action('new','新建培训')+' '+action('department','登记科室汇总')));
+  prepareLedger($('#training-list .training-table'));
  }
  function drawer(title,content,id=''){
   utility(title,`<div class="training-drawer ledger-drawer" data-training-id="${esc(id)}">${content}<p id="training-error" role="alert"></p></div>`);
@@ -1696,7 +1695,7 @@ const TrainingUI=(()=>{
   else if(personnelTab==='training')$('#training-query')?.focus();
   returnFocus=null;
  }));
- return {render,clearSession};
+ return {render,clearSession,busy:()=>busy};
 })();
 
 
@@ -1793,6 +1792,7 @@ const ConsultationUI=(()=>{
      <td>${action('detail','查看','link',r.id)}</td></tr>`;
    }).join('')}</tbody></table></div>`:
    data.items.length?empty('没有匹配的会诊','可清除筛选，按申请单编号跨月查找。',action('reset','查看全部')):empty('还没有会诊记录','登记一次协调，举行后再补充实到名单和归档资料。');
+  prepareLedger($('#consult-list .consult-table'),0);
  }
  function drawer(title,html,id=''){
   clearPreview();
@@ -2177,5 +2177,5 @@ const ConsultationUI=(()=>{
   }
   origin=null;
  }));
- return {render,clearSession};
+ return {render,clearSession,busy:()=>busy};
 })();

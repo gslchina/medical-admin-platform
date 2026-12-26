@@ -468,14 +468,23 @@ PHASE1C_SOURCE = PHASE2_SOURCE | {
 }
 
 
-INTEGRATED_SOURCE = PHASE1C_SOURCE | {
+TEN_SOURCE = PHASE1C_SOURCE | {
     'medical_admin/technology.py', 'medical_admin/backup.py', 'medical_admin/brief.py',
     'medical_admin/static/technology.js', 'medical_admin/static/data-tools.js',
     'medical_admin/static/workspaces.css',
 }
 
 
-def verify_source_scope(git):
+QUALITY_BASE = '1b812ea2828b586698cc203ce112ca33b02d583e'
+INTEGRATED_SOURCE = TEN_SOURCE | {
+    'medical_admin/modules.py', 'medical_admin/static/workspaces.js',
+    'medical_admin/quality.py', 'medical_admin/quality_cases.py', 'medical_admin/quality_vte.py',
+    'medical_admin/static/quality.js', 'medical_admin/static/quality-ui.js',
+    'medical_admin/static/quality-dispatch.js', 'medical_admin/static/quality.css',
+}
+
+
+def verify_source_scope(git, *, include_allowed=False):
     for older, newer in ((PHASE2_END, PHASE1C_BASE), (PHASE1C_BASE, 'HEAD')):
         if git('merge-base', older, newer).stdout.strip() != older:
             raise AssertionError(f'Invalid source-scope ancestor chain: {older} -> {newer}')
@@ -490,6 +499,8 @@ def verify_source_scope(git):
     later = set(git('rev-list', '--ancestry-path', PHASE1C_BASE+'..HEAD').stdout.splitlines())
     integrated = set(git('rev-list', '--ancestry-path', NINE_COMMIT+'..HEAD').stdout.splitlines()
                      ) if NINE_COMMIT in later else set()
+    quality = set(git('rev-list', '--ancestry-path', QUALITY_BASE+'..HEAD').stdout.splitlines()
+                  ) if QUALITY_BASE in integrated else set()
     history = git('log', '--full-history', '--diff-merges=separate', '--no-renames',
                   '--name-only', '--format=@%H', 'baseline-before-overhaul..HEAD',
                   '--', 'medical_admin/').stdout
@@ -500,7 +511,9 @@ def verify_source_scope(git):
             commit = line[1:]
         elif line:
             bounds = PHASE1C_SOURCE if commit in later else PHASE2_SOURCE
-            check([line], INTEGRATED_SOURCE if commit in integrated else bounds, commit)
+            if commit in integrated:
+                bounds = TEN_SOURCE
+            check([line], INTEGRATED_SOURCE if commit in quality else bounds, commit)
             changed.add(line)
 
     # Paths with the same blob at the boundary and HEAD retain the old
@@ -512,18 +525,25 @@ def verify_source_scope(git):
                      '--', 'medical_admin/', *exclusions).stdout.splitlines()
     check(historical, PHASE2_SOURCE, PHASE1C_BASE)
 
+    current = TEN_SOURCE if NINE_COMMIT in later else PHASE1C_SOURCE
+    if QUALITY_BASE in integrated:
+        current = INTEGRATED_SOURCE
     for scope in ((), ('--cached',)):
         paths = git('diff', *scope, '--no-renames', '--name-only', '--', 'medical_admin/').stdout.splitlines()
-        check(paths, INTEGRATED_SOURCE if NINE_COMMIT in later else PHASE1C_SOURCE, 'working tree or index')
+        check(paths, current, 'working tree or index')
         changed.update(paths)
-    return changed
+    untracked = git('ls-files', '--others', '--exclude-standard', '-z', '--', 'medical_admin/').stdout
+    paths = set(filter(None, untracked.split('\0')))
+    check(paths, current, 'untracked files')
+    changed.update(paths)
+    return (changed, current) if include_allowed else changed
 
 
 def phase1_protection():
     """Check source scope, frozen test history and private-data isolation."""
     import hashlib
     from check_phase0 import git
-    changed = verify_source_scope(git)
+    changed, allowed = verify_source_scope(git, include_allowed=True)
     protection_tool = 'tools/check_phase0.py'
     if (git('diff', '6aef540', '--name-only', '--', protection_tool).stdout.strip()
             or git('diff', '--cached', '--name-only', 'HEAD', '--', protection_tool).stdout.strip()):
@@ -567,7 +587,7 @@ def phase1_protection():
         if item['retained']:
             raw=(output/item['file']).read_bytes()
             assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
-    return dict(mode='phase1A-phase2-phase1C-source-scope',allowedSourceFiles=sorted(INTEGRATED_SOURCE),
+    return dict(mode='phase1A-phase2-phase1C-source-scope',allowedSourceFiles=sorted(allowed),
         changedSourceFiles=sorted(changed), businessDiff=git('diff','--stat','baseline-before-overhaul..HEAD','--','medical_admin/').stdout,
         approvedTestChanges=approved,changedExistingTests=tests_changed,ignoreChecks=checks,
         trackedPrivatePaths=[],screenshots=40,timezone='+08:00')

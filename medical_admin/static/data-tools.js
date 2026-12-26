@@ -5,10 +5,129 @@ function errorBox(message){
  return `<p class="notice" role="alert">${esc(message)}</p>`;
 }
 
-export async function render(loading){
+// Use the same registered module names on the office shortcut and both restore prompts.
+export function createBackupUI(moduleNames){
+ const backupContents=['人员','科室','病区与床位','通讯录','全部历史','办公事项',...moduleNames,'附件和审计'].join('、');
+ const summary='含人员、通讯录、历史、'+moduleNames.join('、')+'和附件原文';
+ async function restoreFile(file){return keepUtilityOpen(async()=>{
+  if(workstationLocked)throw Error('请重新登录');
+  const response=await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-App-Token':token},body:file,signal:workstationRequests.signal});
+  if(response.status===401){lockWorkstation();throw Error('请重新登录');}
+  const result=await response.json();
+  if(workstationLocked)throw Error('请重新登录');
+  if(!response.ok)throw Error(result.error||'备份恢复失败，请重试');return result;
+ });}
+ const backupScope=`包含${backupContents}。仅会诊原档单独加密，整库备份请妥善保管。`;
+ async function backupReminder(container){
+  if(!container||workstationLocked)return;
+  const list=document.createElement('div');
+  list.className='notice backup-warning';list.hidden=true;list.setAttribute('role','status');
+  container.prepend(list);
+  try{
+   const {warnings}=await api('/api/backup/status');
+   if(!list.isConnected||workstationLocked||!warnings.length)return;
+   list.textContent=warnings.join(' ');
+   const settings=document.createElement('button');
+   settings.type='button';settings.className='link';settings.dataset.go='data/settings';settings.textContent='查看备份设置';
+   list.append(' ',settings);list.hidden=false;
+  }catch{
+   if(list.isConnected&&!workstationLocked){list.textContent='暂时无法核对上次备份时间，请检查本机备份。';list.hidden=false;}
+  }
+ }
+ let downloading=false;
+ async function downloadBackup(button){
+  if(button.disabled)return;
+  if(downloading)return toast('正在建立完整业务备份，请稍候');
+  downloading=true;
+  button.disabled=true;
+  try{
+   const result=await api('/api/backup',{}),link=document.createElement('a');
+   link.href='/api/backup/download?name='+encodeURIComponent(result.name);
+   link.download=result.name;link.click();toast('完整业务备份已建立');
+   if(page==='data'&&dataTab==='backups')loadBackups();
+  }finally{downloading=false;button.disabled=false;}
+ }
+ async function loadBackups(){
+  const target=$('#backup-list');
+  if(!target)return;
+  try{
+   const rows=await api('/api/backups');
+   if(!target.isConnected)return;
+   target.innerHTML=rows.map(r=>`<div class="activity">${r.valid
+     ?`<a href="/api/backup/download?name=${encodeURIComponent(r.name)}${r.packed?'&amp;packed=1':''}" download>${esc(r.name)}</a>${r.packed?'<span class="small">合并为完整文件下载</span>':''}`
+     :`<span>${esc(r.name)}</span><strong>校验失败，无法下载</strong>`}
+     <small>${Math.ceil(r.size/1024)} KB</small></div>`).join('')||'<p>尚无备份。</p>';
+  }catch(error){if(target.isConnected)target.textContent=error.message;}
+ }
+ function showRestore(){
+  utility('恢复完整业务备份',`<p>先校验文件并备份当前业务库，再整库替换。无法只恢复某一天。登录密码保持不变。</p>
+    <p>${esc(backupScope)}</p>
+    <p>会诊原档随备份恢复。调阅时请使用制作该备份时的独立原档密码，登录密码不能替代。</p>
+    <label>选择完整业务备份 <input type="file" id="restore-file" accept=".sqlite3"></label>
+    <button id="restore-confirm" class="danger">核对并恢复</button>`);
+  const button=$('#restore-confirm');
+  button.onclick=async()=>{
+   const file=$('#restore-file').files[0];
+   if(!file)return toast('请选择备份文件');
+   const {busy,dirty}=exitState({ignoreUtility:true});
+   if(busy)return toast('正在处理，请稍候再恢复');
+   const warning=dirty?'恢复会放弃未保存的内容。\n':'';
+   if(!confirm(warning+`使用“${file.name}”恢复完整业务库？\n将先备份当前资料，再替换全部业务资料，包括${backupContents}。登录密码不变，会诊原档请使用备份对应的原档密码。`))return;
+   button.disabled=true;
+   try{await restoreFile(file);clearWorkstation();location.reload();}
+   catch(error){toast(error.message);button.disabled=false;}
+  };
+ }
+ function renderDataTools(){
+  const reports=`<section class="panel"><div class="panel-head"><h3>医疗汇总报表</h3></div>
+    <div class="panel-body"><p>报表快照日期 ${state.date}。仅用于导出汇总，不影响完整备份与恢复。</p>
+     <div class="calendar-row"><a href="/api/report?kind=departments&date=${state.date}">导出科室人员汇总</a><a href="/api/report?kind=beds&date=${state.date}">导出床位分配汇总</a></div>
+     <p>首次建档日期 ${esc(state.earliest||'尚未建档')} · 当前数据版本 ${state.revision}</p></div></section>`;
+  if(dataTab==='backups'){
+   $('#page-subtitle').textContent='完整业务库的备份与恢复不受查看日期限制。';
+   $('#content').innerHTML=`<div class="settings-grid"><section class="panel"><div class="panel-head"><h3>备份与恢复</h3></div>
+     <div class="panel-body"><p>${esc(backupScope)}</p><div class="actions"><button class="primary" data-action="backup">下载完整业务备份</button>
+     <button data-action="restore">从备份恢复</button></div>
+     <p>每日首次使用自动备份，保留最近 30 份有效日备份。手动备份不会自动清理。</p>
+     <p>当天保留完整文件，历史日备份复用相同数据块。换机请下载完整文件。<button type="button" class="link" data-go="data/settings">设置外部副本</button></p>
+     <p>备份会保留历史关联。恢复时若仍有记录引用已停用的病区等对象，系统会提示冲突并保留当前库。</p>
+     <div id="backup-list" aria-live="polite">正在校验备份…</div></div></section>${reports}</div>`;
+   loadBackups();
+   return;
+  }
+  const kinds=['buildings','departments','people','wards','allocations','beds','rotations','contacts','activities'];
+  $('#page-subtitle').textContent='按资料类型下载模板、预检导入或导出快照。导入的生效日期在预检时单独核对。';
+  $('#content').innerHTML=`<div class="settings-grid exchange-grid"><section class="panel">
+    <div class="panel-head"><h3>Excel 数据交换</h3><span class="small">导出快照 ${state.date}</span></div>
+    <div class="panel-body">${kinds.map(k=>`<div class="exchange-row" data-exchange="${k}">
+     <strong>${esc(schemas[k].label)}</strong>
+     <a href="/api/export?entity=${k}&template=1&date=${state.date}" aria-label="下载${esc(schemas[k].label)}模板">模板</a>
+     <button class="quiet small" data-import="${k}" aria-label="${esc(schemas[k].label)}导入">预检导入</button>
+     <a href="/api/export?entity=${k}&date=${state.date}" aria-label="导出${esc(schemas[k].label)}快照">导出</a></div>`).join('')}</div></section>
+    <div class="exchange-more">${reports}<section class="panel"><div class="panel-head"><h3>旧办公站迁入</h3></div>
+    <div class="panel-body"><p>旧站 JSON 只迁入办公记录，不含附件原文。整库恢复请使用完整业务备份。</p>
+    <div class="actions"><button data-office="import">迁入旧办公站 JSON</button><button data-go="data/backups">备份与恢复</button></div></div></section>
+    <section class="panel"><div class="panel-head"><h3>全院核定床位</h3><span data-approved-beds>${approvedBedValue()}</span></div>
+     <div class="panel-body"><button type="button" data-go="beds/config?section=approved">维护核定床位</button></div></section></div></div>`;
+ }
+ return {summary,backupReminder,downloadBackup,showRestore,renderDataTools,busy:()=>downloading};
+}
+
+export function create(loading){
  const host=document.createElement('div');
  host.id='data-tools';
  loading.replaceWith(host);
+ function settingsState(){
+  const fields=host.querySelectorAll('#external-form input,#brief-settings-form input');
+  return {
+   dirty:[...fields].some(field=>field.value!==field.defaultValue),
+   busy:Boolean(host.querySelector('form[data-saving],form[data-busy]')),
+  };
+ }
+ return {start:()=>render(host),state:settingsState};
+}
+
+async function render(host){
  if(dataTab==='history'){
   $('#page-subtitle').textContent='依据原版本纠错时会新增一条医疗版本，原历史仍可回看。';
   await historyPage(host);
@@ -129,7 +248,7 @@ export function importOffice(office,departments,commit){
  const enabled=departments.filter(d=>d.status==='启用');
  const options=(current,blank)=>choice('',blank,current)+enabled.map(d=>choice(d.id,d.name+' · '+d.id.slice(-6),current)).join('');
  const mappings=new Map(),actions={add:'新增',skip:'跳过',invalid:'阻断',conflict:'冲突'};
- const summary=r=>`<p>旧办公 JSON（v1）　新增 ${r.added} 项，跳过 ${r.skipped} 项，冲突 ${r.conflicts} 项，待匹配 ${r.pending} 项。JSON 不含附件。${r.imported_at?'迁入时间 '+esc(r.imported_at)+'。':''}</p>`;
+ const summary=r=>`<p class="import-summary" tabindex="-1">旧办公 JSON（v1）　<span>新增 ${r.added} 项，</span><span>跳过 ${r.skipped} 项，</span><span>冲突 ${r.conflicts} 项，</span><span>待匹配 ${r.pending} 项。</span><span>JSON 不含附件。</span>${r.imported_at?'迁入时间 '+esc(r.imported_at)+'。':''}</p>`;
  utility('迁入旧工作台记录',`<div class="ledger-drawer import-ledger">
   <p>选择旧站导出的 JSON。相同编号、相同内容会跳过，冲突会阻断整批。请核对名单，确认前会自动完整备份。</p>
   <label class="field">JSON 备份文件<input id="office-import-file" type="file" accept=".json,application/json"></label>
@@ -189,8 +308,13 @@ export function importOffice(office,departments,commit){
     ${item?.targets?.length?`<p class="small">应报 ${item.targets.length} 科 · ${item.targets.map(id=>esc(departments.find(d=>d.id===id)?.name||id)).join('、')}</p>`:''}
     ${revise?`<details data-map-row="${index}"><summary>核对科室与名单${mappings.has(line.id)?'（已调整）':''}</summary></details>`:''}</li>`;
   }).join('');
-  output.innerHTML=summary(report)+`<ol>${rows}</ol>`+(report.blocked?errorBox('迁入已阻断，请修正来源或映射后重新预览。'+(report.graph_error||'')):
-   '<div class="dialog-foot"><button id="office-import-confirm" class="primary">确认迁入</button></div>');
+  const first=report.rows.find(line=>line.action==='invalid'||line.action==='conflict');
+  const cause=first?`第 ${first.row} 行 · ${first.reason||actions[first.action]}`:'';
+  const graph=report.graph_error!==first?.reason?report.graph_error:'';
+  const reasons=[cause,graph].filter(Boolean).join('。');
+  const warning=report.blocked?errorBox('迁入已阻断。'+(reasons?reasons+'。':'')+'请修正来源或映射后重新预览。'):'';
+  output.innerHTML=summary(report)+warning+`<ol>${rows}</ol>`+(report.blocked?'':
+   '<div class="actions import-confirm"><button id="office-import-confirm" class="primary">确认迁入</button></div>');
   output.querySelectorAll('[data-map-row]').forEach(section=>{
    section.ontoggle=()=>{
     if(!section.open||section.querySelector('.mapping-fields'))return;
@@ -198,6 +322,9 @@ export function importOffice(office,departments,commit){
     mountEditor(section,report.rows[index],backup.items[index]||{});
    };
   });
+  const heading=output.querySelector('.import-summary');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start',container:'nearest'});
  }
  button.onclick=async()=>{
   const turn=++generation;

@@ -1,10 +1,53 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>组件样张</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/styleguide.css"></head>
-<body class="login-page"><main class="styleguide"><h1>组件样张</h1><p>医务工作台 · 设计系统 v2</p>
-<section class="panel"><div class="panel-head"><h2>按钮与状态</h2></div><div class="panel-body"><button class="primary">保存资料</button> <button>取消</button> <button disabled>不可操作</button> <button class="danger" data-sample-confirm>删除确认</button><p><span class="badge">启用</span> <span class="badge amber">待核对</span> <span class="badge gray">停用</span></p></div></section>
-<section class="panel"><div class="panel-head"><h2>表单控件</h2></div><div class="form-grid"><label class="field"><span>姓名</span><input placeholder="请输入姓名"></label><label class="field"><span>分类</span><select><option>个人</option><option>公用</option></select></label><label class="field"><span>生效日期</span><input type="date"></label><label class="field"><span>禁用</span><input value="不可编辑" disabled></label><label class="field full"><span>错误状态</span><input aria-invalid="true" aria-describedby="sample-error"><small id="sample-error" class="form-error">请填写必要信息</small></label><label class="field full"><span>备注</span><textarea placeholder="补充说明"></textarea></label></div></section>
-<section class="panel"><div class="panel-head"><h2>台账与抽屉</h2><button data-sample-drawer>查看详情</button></div><table><thead><tr><th>名称</th><th>主号</th><th>状态</th></tr></thead><tbody><tr><td>合成值班室</td><td class="phone">001234</td><td><span class="badge">启用</span></td></tr></tbody></table></section>
+<body class="styleguide-page">
+<main class="styleguide">
+  <header class="sample-heading">
+    <div><p>医务工作台 · 视觉 V3</p><h1>组件样张</h1></div>
+    <span class="small">合成示例 · 仅在本页演示</span>
+  </header>
+  <section class="panel" aria-labelledby="density-title">
+    <div class="panel-head">
+      <h2 id="density-title">同一份资料，三种密度</h2>
+      <span class="small">查看日期 2026-11-16</span>
+    </div>
+    <div class="sample-band" data-density="relaxed">
+      <div><h3>舒展 · 全院读数</h3><p>在职人数与在岗范围分开核对</p></div>
+      <dl><dt>在职人员</dt><dd>1,176<small>人</small></dd></dl>
+      <dl><dt>目前在岗</dt><dd>1,131<small>人</small></dd></dl>
+      <dl><dt>目前脱岗</dt><dd>45<small>人</small></dd></dl>
+    </div>
+    <div class="sample-task" data-density="standard">
+      <div><h3>标准 · 核对值班电话</h3><p>合成值班室 · 请于 11 月 18 日前核对主号</p></div>
+      <span class="badge amber">待核对</span>
+      <button class="primary" data-sample-drawer>查看详情</button>
+    </div>
+    <div class="sample-caption"><h3>紧凑 · 通讯录</h3><span class="small">勾选记录或用 Tab 逐行定位</span></div>
+    <div class="table-wrap sample-ledger" data-density="compact">
+      <table aria-label="合成通讯录">
+        <thead><tr><th>选择</th><th>名称</th><th>主号</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td><label class="select-hit"><input type="checkbox" data-select="1" aria-label="选择合成值班室" checked></label></td><td>合成值班室</td><td class="phone">001234</td><td><span class="badge amber">待核对</span></td></tr>
+          <tr><td><label class="select-hit"><input type="checkbox" data-select="2" aria-label="选择合成门诊服务台"></label></td><td>合成门诊服务台</td><td class="phone">001235</td><td><span class="badge">启用</span></td></tr>
+          <tr><td><label class="select-hit"><input type="checkbox" data-select="3" aria-label="选择合成病区一组"></label></td><td>合成病区一组</td><td class="phone">001236</td><td><span class="badge gray">停用</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>六种用法</h2><span class="small">十一入口按任务组织</span></div>
+    <dl class="sample-patterns">
+      <div data-pattern="overview"><dt>总览分析</dt><dd>全院总览</dd><dd>按查看日读指标，选科后查名单。</dd></div>
+      <div data-pattern="ledger"><dt>标准台账</dt><dd>人员管理、会诊管理、院内通讯录</dd><dd>筛选后定位对象，关闭详情回原行。</dd></div>
+      <div data-pattern="summary"><dt>列表与常驻摘要</dt><dd>科室管理、病区与床位</dd><dd>沿目录换对象，在原位核对资料。</dd></div>
+      <div data-pattern="tasks"><dt>任务办理</dt><dd>日常办公、病历质控</dd><dd>看期限与状态，办完回原任务。</dd></div>
+      <div data-pattern="stages"><dt>分阶段业务</dt><dd>业务培训、医疗技术管理</dd><dd>核对当前阶段和缺项，再做下一步。</dd></div>
+      <div data-pattern="tools"><dt>工具与配置</dt><dd>数据管理</dd><dd>预览变化与阻断原因，再确认范围。</dd></div>
+    </dl>
+  </section>
+<section class="panel"><div class="panel-head"><h2>按钮与状态</h2></div><div class="panel-body"><div class="sample-buttons"><button class="primary" data-sample-save>保存资料</button> <button data-sample-reset>取消</button> <button disabled>不可操作</button> <button class="danger" data-sample-confirm>删除确认</button><button disabled aria-busy="true">保存中…</button></div><p><span class="badge">启用</span> <span class="badge amber">待核对</span> <span class="badge gray">停用</span></p></div></section>
+<section class="panel"><div class="panel-head"><h2>表单控件</h2></div><div class="form-grid" id="sample-fields"><label class="field"><span>姓名</span><input placeholder="请输入姓名"></label><label class="field"><span>分类</span><select><option>个人</option><option>公用</option></select></label><label class="field"><span>生效日期</span><input type="date"></label><label class="field"><span>禁用</span><input value="不可编辑" disabled></label><label class="field full"><span>必填项示例</span><input id="sample-required" required aria-invalid="true" aria-describedby="sample-error"><small id="sample-error" class="form-error">请填写必要信息</small></label><label class="field full"><span>备注</span><textarea placeholder="补充说明"></textarea></label></div></section>
 <section class="panel"><div class="empty"><h3>暂无记录</h3><p>新增资料后将在这里显示。</p><button class="primary" data-sample-toast>新增资料</button></div></section>
-<dialog id="sample-drawer" class="sample-drawer"><div class="dialog-head"><h2>合成值班室</h2><button class="close" data-close aria-label="关闭">×</button></div><div class="panel-body"><p>主号 <strong class="phone">001234</strong></p><p>内容区域独立滚动。</p></div><div class="dialog-foot"><button data-close>关闭</button><button class="primary" data-close>编辑资料</button></div></dialog>
-<dialog id="sample-confirm"><div class="dialog-head"><h2>确认删除？</h2></div><div class="panel-body">此操作需要确认。</div><div class="dialog-foot"><button data-close>取消</button><button class="danger" data-close>确认删除</button></div></dialog><div class="toast hidden" role="status" id="sample-toast">资料已保存</div>
+<dialog id="sample-drawer" class="sample-drawer" aria-labelledby="drawer-title"><div class="dialog-head"><h2 id="drawer-title">合成值班室</h2><button class="close" data-close aria-label="关闭">×</button></div><div class="panel-body"><p>主号 <strong class="phone">001234</strong></p><p>内容区域独立滚动。</p></div><div class="dialog-foot"><button data-close>关闭</button><button class="primary" data-close data-sample-edit>编辑资料</button></div></dialog>
+<dialog id="sample-confirm" aria-labelledby="confirm-title"><div class="dialog-head"><h2 id="confirm-title">确认删除？</h2></div><div class="panel-body">仅演示确认步骤，无实际删除。</div><div class="dialog-foot"><button data-close>取消</button><button class="danger" data-close data-sample-delete>确认删除</button></div></dialog><div class="toast hidden" role="status" id="sample-toast">样张演示完成</div>
 </main><script type="module" src="/styleguide.js"></script></body></html>

@@ -66,6 +66,8 @@ def main():
     args=parser.parse_args()
     if not args.source and not args.executable:parser.error('executable is required')
     root=Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from medical_admin.modules import STATIC_ROUTES
     if not __debug__:
         parser.error('Run smoke checks with assertions enabled')
     def source_command(launcher):
@@ -132,11 +134,16 @@ def main():
                 assert request('/api/state?date=2026-01-21')['stats']['overdue']==1
                 print('PASS: previous version upgraded and dated history retained')
             html=request('/').decode('utf-8');assert '医务工作台' in html
-            assert len(request('/style.css'))>1000 and len(request('/app.js'))>1000
+            for route, relative in STATIC_ROUTES.items():
+                content = request(route)
+                assert content.strip(), route
+                assert content == (root / relative).read_bytes(), 'Resource mismatch: ' + route
+                if route in ('/style.css', '/app.js', '/technology.js', '/data-tools.js', '/workspaces.css'):
+                    assert len(content) > 1000, route
             exported=request('/api/export?entity=people&date=2026-01-01')
             assert zipfile.is_zipfile(io.BytesIO(exported))
-            for name in ('technology.js','data-tools.js','workspaces.css'):
-                assert len(request('/'+name))>1000
+            quality=request('/api/quality',dict(action='list',month='2026-12'))
+            assert len(quality['catalog']['archive']['fields'])==80
             assert not request('/api/brief/settings')['configured']
             sheet=renamed_department(request('/api/export?entity=departments&date=2026-01-01'))
             preview=request('/api/import/preview',dict(entity='departments',date='2026-01-01',file=sheet))
@@ -196,7 +203,7 @@ def main():
             request('/api/auth/login',{'password':'smoke-test-password-2026'})
             token=request('/api/bootstrap')['token']
             stop()
-            print('PASS: startup, bundled assets, single instance, Unicode paths, data writes, history, XLSX export/preview/import, technology, encrypted PDF preview and exact recovery, backup, restart persistence, restore, shutdown')
+            print('PASS: startup, bundled assets including QC, single instance, Unicode paths, data writes, history, XLSX export/preview/import, technology, encrypted PDF preview and exact recovery, backup, restart persistence, restore, shutdown')
         finally:
             if process and process.poll() is None:
                 process.terminate();process.wait(timeout=10)

@@ -14,18 +14,19 @@ import shutil
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import struct
 import subprocess
+import sys
 import tarfile
 import tempfile
 import zipfile
 
-if __name__ == '__main__' and not __package__:
-    from package_guide import GUIDE_FILES
-else:
-    from scripts.package_guide import GUIDE_FILES
-
 ROOT = Path(__file__).resolve().parents[1]
+if __name__ == '__main__' and not __package__:
+    sys.path.insert(0, str(ROOT))
+from scripts.package_guide import GUIDE_FILES
+from medical_admin.modules import PACKAGED_ASSETS, REVIEW_ONLY
+from tools.package_static import PORTABLE_REQUIRED
+
 RUNTIME_SHA256 = '8fe9f8c25a2a43875d454b3547e2206f4338c85252a6209e3807836c2d2b1c2e'
-REVIEW_ONLY = {'styleguide.js', 'styleguide.css', 'styleguide.html'}
 WHEELS = {'cffi-2.1.1', 'cryptography-50.0.2', 'et_xmlfile-2.0.0', 'openpyxl-3.1.5',
           'pillow-13.0.0', 'pycparser-3.12', 'pypdfium2-5.13.0'}
 NATIVE = {'.dll', '.pyd', '.exe'}
@@ -94,18 +95,21 @@ def package_files(folder):
 
 def app_files():
     # Read only tracked runtime files, never the contents of a data directory.
-    fixed = ['requirements.txt', 'launcher.py', 'scripts/packaged_smoke.py', *GUIDE_FILES]
+    fixed = PORTABLE_REQUIRED
     names = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', '-z', 'HEAD',
                                      '--', 'medical_admin', *fixed], cwd=ROOT).decode('utf-8').split('\0')
-    check(set(fixed).issubset(names), 'Missing tracked application input')
+    # A newly imported module may not be visible in HEAD at all, even after staging.
+    python_files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard',
+                                            '-z', '--', ':(top,glob)medical_admin/*.py'], cwd=ROOT)
+    required = set(fixed) | set(filter(None, python_files.decode('utf-8').split('\0')))
+    missing = sorted(required.difference(names))
+    check(not missing, 'Missing tracked application input: ' + ', '.join(missing))
     for name in filter(None, names):
         path = safe_path(name)
         if path.name in REVIEW_ONLY:
             continue
         code = path.parent == PurePosixPath('medical_admin') and path.suffix == '.py'
-        asset = (path.parts[:2] == ('medical_admin', 'static') and
-                 path.suffix in {'.js', '.html', '.css', '.txt', '.png'})
-        check(code or asset or name in fixed, name)
+        check(code or name in fixed, name)
         source = ROOT/path
         check(not source.is_symlink() and source.resolve().is_relative_to(ROOT), name)
         stored = subprocess.check_output(['git', 'show', 'HEAD:'+name], cwd=ROOT)
@@ -167,7 +171,7 @@ def build(runtime, packages, output):
             ).encode('utf-8-sig'))
             required = {'runtime/python.exe', 'runtime/python312.dll', 'runtime/dlls/sqlite3.dll',
                         'runtime/dlls/_sqlite3.pyd', 'runtime/lib/site-packages/pypdfium2_raw/pdfium.dll',
-                        'medical_admin/static/technology.js', 'medical_admin/static/data-tools.js'}
+                        *(name.casefold() for name in PACKAGED_ASSETS)}
             check(not required.difference(seen), sorted(required.difference(seen)))
             manifest = ''.join(digest+'  '+name+'\n' for name, digest in sorted(seen.values()))
             add('SHA256SUMS.txt', manifest.encode('utf-8'))

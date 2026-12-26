@@ -182,6 +182,7 @@ export async function render(){
   content.innerHTML=rows.length?table(columns[tab],rows.map(rowCells)):
    data[tab].length?empty('没有匹配的记录','可更换查找条件或查看全部。',btn('reset','查看全部')):
    empty('还没有'+labels[tab]+'记录',first==='catalog'?'先在全院目录登记技术，再按科室登记申报。':'只登记院内管理节点，不录入患者或诊疗资料。',btn('new-'+first,captions[first],'','primary'));
+  if(tab==='project')prepareLedger(content.querySelector('.mt-table'));
  }
 
  function choices(kind,key,entry){

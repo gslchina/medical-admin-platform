@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+from typing import Callable, NamedTuple
 from uuid import uuid4
 
 from .db import ClosingConnection, Conflict, ValidationError
@@ -439,18 +440,46 @@ def _restore_work_item_dates(destination, workflow_version, entries):
         destination.executemany('INSERT INTO office_work_item_dates VALUES(?,?)', entries)
 
 
+class BusinessModule(NamedTuple):
+    """A versioned extension of the core medical and office tables."""
+    kind: str
+    label: str
+    version: Callable
+    restore: Callable
+    service: type
+    undo_options: dict | None
+
+    def validate(self, store, connection, *, undo=False):
+        # Undo only needs to recheck live references to the dated medical data.
+        if undo and self.undo_options is None:
+            return
+        options = self.undo_options if undo else {}
+        self.service(store).validate_stored(connection, **options)
+
+
+def business_modules():
+    """Resolve locally to keep the migration helpers usable by each service."""
+    from .office import Training, Consultations
+    from .quality import Quality, quality_version, restore_quality
+    from .technology import Technology, technology_version, restore_technology
+
+    return (
+        BusinessModule('training', '培训', training_version, restore_training, Training, {'files': False}),
+        BusinessModule('consultations', '会诊', consultation_version, restore_consultations, Consultations, None),
+        BusinessModule('technology', '医疗技术与授权', technology_version, restore_technology, Technology, {}),
+        BusinessModule('quality', '病历质控', quality_version, restore_quality, Quality, {}),
+    )
+
+
 def read_migration_metadata(source):
     """Check markers and logs before either publishing or restoring a copy."""
     schema, version, _, workflow_version = database_identity(source)
     dates = _work_item_dates(source, workflow_version)
     expected = set()
-    from .technology import technology_version, VERSION as TECHNOLOGY_VERSION
-    if technology_version(source) is not None:
-        expected.add(('technology', TECHNOLOGY_VERSION))
-    if training_version(source) is not None:
-        expected.add(('training', TRAINING_VERSION))
-    if consultation_version(source) is not None:
-        expected.add(('consultations', CONSULTATION_VERSION))
+    for module in business_modules():
+        enabled = module.version(source)
+        if enabled is not None:
+            expected.add((module.kind, enabled))
     if version is not None:
         expected.add(('office-schema', OFFICE_VERSION))
     if schema == '5':
@@ -478,10 +507,8 @@ def restore_migration_metadata(source, destination):
     """Copy recognized marker and log rows to tables owned by this application."""
     version, workflow_version, dates, records = read_migration_metadata(source)
     _restore_work_item_dates(destination, workflow_version, dates)
-    restore_training(source, destination)
-    restore_consultations(source, destination)
-    from .technology import restore_technology
-    restore_technology(source, destination)
+    for module in business_modules():
+        module.restore(source, destination)
     destination.execute('DELETE FROM meta WHERE key=?', (OFFICE_KEY,))
     if version is not None:
         destination.execute('INSERT INTO meta VALUES(?,?)', (OFFICE_KEY, str(version)))

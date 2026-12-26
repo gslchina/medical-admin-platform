@@ -22,9 +22,11 @@ from .db import Store, ValidationError, Conflict
 from .attachments import Attachments, response_type
 from .office import Consultations, Office, Training, brief_docx
 from .technology import Technology
+from .quality import Quality, READ as QUALITY_READ
 from .backup import BackupManager, COPY_ERRORS
 from .brief import BriefService, complete, FIXED_CHECK, UNAVAILABLE
-from .migrations import migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
+from .migrations import business_modules, migrate_office, migrate_office_workflow, restore_migration_metadata, restore_sequences
+from .modules import ENTRY_POINTS, MIME, REVIEW_ROUTES, STATIC_ROUTES
 from .schema import SCHEMAS
 from .excel import workbook, preview, report
 from .auth import Auth, LoginRequired, RateLimited, COOKIE, IDLE_SECONDS, MAX_SESSION_SECONDS
@@ -277,7 +279,11 @@ class Handler(BaseHTTPRequestHandler):
                     self.require_login()
                 if path=='/api/bootstrap':
                     return self.send(200, dict(schemas=SCHEMAS, token=self.server.token,
+                                               workspaces=ENTRY_POINTS,
+                                               backupModules=[m.label for m in business_modules()],
                                                session=self.session_deadlines(self.session())))
+                if path=='/api/quality/overview':
+                    return self.send(200,Quality(store).change({'action': 'overview'}))
                 if path=='/api/consultations':
                     return self.send(200,Consultations(store).read(q.get('month','')))
                 if path=='/api/technology':
@@ -327,11 +333,13 @@ class Handler(BaseHTTPRequestHandler):
                             while chunk:=stream.read(1024*1024):
                                 self.wfile.write(chunk)
                         return
-                files={'/':'index.html' if self.server.auth.authenticated(self.session()) else 'login.html','/office.js':'office.js','/office.css':'office.css','/app.js':'app.js', '/contacts.js': 'contacts.js', '/contacts.css': 'contacts.css', '/styleguide.html': 'styleguide.html', '/styleguide.js': 'styleguide.js', '/styleguide.css': 'styleguide.css','/search.js':'search.js','/pinyin-pro.js':'pinyin-pro.js','/style.css':'style.css','/theme.css':'style.css','/login.js':'login.js','/login.css':'login.css','/images/login-hero.png':'images/login-hero.png','/personnel-portraits.png':'personnel-portraits.png'}
-                files.update({'/technology.js':'technology.js','/workspaces.css':'workspaces.css','/data-tools.js':'data-tools.js'})
-                if path in files:
-                    name=files[path];mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8','png':'image/png'}[name.rsplit('.',1)[1]]
-                    return self.send(200,(STATIC/name).read_bytes(),mime)
+                if path=='/':
+                    name = 'index.html' if self.server.auth.authenticated(self.session()) else 'login.html'
+                    return self.send(200, (STATIC / name).read_bytes(), MIME['.html'])
+                relative = STATIC_ROUTES.get(path) or REVIEW_ROUTES.get(path)
+                if relative:
+                    asset = STATIC.parent.parent / relative
+                    return self.send(200, asset.read_bytes(), MIME[asset.suffix])
                 self.send(404,dict(error='未找到'))
         except LoginRequired as e:self.send(401,dict(error=str(e)))
         except (ValidationError,KeyError,FileNotFoundError) as e:self.send(400,dict(error=str(e)))
@@ -531,6 +539,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200,result)
                 if path=='/api/office' and body.get('action') in ('preview','import'):
                     return self.send(200,Office(store).change(body))
+                if path=='/api/quality':
+                    if not isinstance(body,dict):
+                        raise ValidationError('请核对病历质控请求')
+                    if not isinstance(body.get('action'), str) or body['action'] not in QUALITY_READ:
+                        self.backups.ensure_daily()
+                    return self.send(200,Quality(store).change(body,folder=self.server.backups))
                 if path=='/api/backup/settings':
                     return self.send(200,self.backups.configure(body))
                 self.backups.ensure_daily()

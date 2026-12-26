@@ -7,7 +7,7 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
-from .schema import is_employed, SCHEMAS, UNASSIGNED, MOBILE, department_leader_scope_ids
+from .schema import is_employed, is_qc_inspector, SCHEMAS, UNASSIGNED, MOBILE, department_leader_scope_ids
 
 class ClosingConnection(sqlite3.Connection):
     """Keep SQLite transaction semantics and release file handles at scope exit."""
@@ -119,6 +119,8 @@ class Store:
         rows = c.execute(sql + ' ORDER BY effective,seq', parameters)
         for row in rows:
             data = json.loads(row['payload'])
+            if row['entity'] == 'people':
+                data.setdefault('qc_role', '')
             out[row['entity']][row['id']] = dict(data, id=row['id'], effective=row['effective'], seq=row['seq'])
         return out
     @staticmethod
@@ -140,6 +142,11 @@ class Store:
         with self.connect() as c:
             c.execute('BEGIN')
             return self._display_snapshot(c, at)
+
+    @staticmethod
+    def _validate_qc_role(person):
+        if person.get('qc_role') and not is_qc_inspector(person):
+            raise ValidationError('仅在职或退休返聘的医生可兼任科室质控员，科主任不兼任。变更时请将兼任身份改为“无兼任”')
 
     def normalize(self, entity, payload, allow_legacy=False):
         if entity not in SCHEMAS or not isinstance(payload, dict):
@@ -164,6 +171,8 @@ class Store:
                 except ValueError:
                     raise ValidationError(field['label'] + '应为非负整数')
             out[key] = value
+        if entity == 'people':
+            self._validate_qc_role(out)
         if entity == 'people' and out['rotation_start'] and not out['rotation_end']:
             months = {'本科':12, '硕士研究生':6}.get(out['education'])
             if months:
@@ -234,6 +243,8 @@ class Store:
             raise ValidationError('全院核定床位只保留一份档案，请修改已有记录')
         for entity, rows in state.items():
             for row in rows.values():
+                if entity == 'people':
+                    self._validate_qc_role(row)
                 for field in SCHEMAS[entity]['fields']:
                     if field['kind'] == 'ref' and row.get(field['key']):
                         if entity == 'people' and field['key'] == 'department' and row['department'] == UNASSIGNED:
@@ -259,6 +270,8 @@ class Store:
         for d in state['departments'].values():
             if d['status'] == '启用' and d['director']:
                 p = state['people'][d['director']]
+                if p.get('qc_role'):
+                    raise ValidationError(f'{at}：科室负责人不能兼任科室质控员，请核对负责人关联或兼任身份')
                 if not is_employed(p) or p['department'] not in department_leader_scope_ids(state['departments'],d['id']):
                     raise ValidationError('负责人必须在职且正式归属本科室、下级科室或直属上级科室；离职、退休或调出任职范围前请先调整负责人关联')
         grouped = {}
@@ -466,7 +479,7 @@ class Store:
             d['leader_scope_department_ids'] = list(department_leader_scope_ids(s['departments'], department_id))
             d['direct_people_count'] = counts['direct_members']['count']
             d['leader_candidate_ids'] = [
-                p['id'] for p in people if is_employed(p) and p['department'] == department_id
+                p['id'] for p in people if is_employed(p) and not p.get('qc_role') and p['department'] == department_id
                 and any(role.strip() in ('科主任','组长','副主任','负责人') for role in p['position'].replace('；',';').split(';'))
             ]
             d['child_department_count'] = sum(child.get('parent') == department_id for child in data['departments'])
@@ -528,10 +541,9 @@ class Store:
             if c.execute('SELECT 1 FROM versions WHERE seq>? LIMIT 1',(max(r['seq'] for r in rows),)).fetchone():
                 raise ValidationError('此批次之后已有维护记录，请使用历史版本纠错，避免覆盖后续工作')
             c.execute('DELETE FROM versions WHERE batch=?',(batch,))
-            from .office import Training
-            Training(self).validate_stored(c, files=False)
-            from .technology import Technology
-            Technology(self).validate_stored(c)
+            from .migrations import business_modules
+            for module in business_modules():
+                module.validate(self, c, undo=True)
             schema_version = self.schema_version(c)
             for boundary in c.execute('SELECT DISTINCT effective FROM versions').fetchall():
                 self.validate_state(self.snapshot(c,boundary[0]), boundary[0], schema_version)
@@ -607,7 +619,7 @@ class Store:
     def check_backup(self, path, *, for_restore=False):
         """Archive existing inactive links intact. Replacing live records still requires active links."""
         from itertools import groupby
-        from .migrations import office_workflow_summary, read_migration_metadata, read_sequences
+        from .migrations import business_modules, office_workflow_summary, read_migration_metadata, read_sequences
         if path.is_symlink() or not path.is_file() or not path.stat().st_size:
             raise ValidationError('备份文件为空或无效')
         with sqlite3.connect(path.resolve().as_uri()+'?mode=ro&immutable=1', uri=True,
@@ -641,11 +653,8 @@ class Store:
                         state[entity][identifier] = dict(record, id=identifier, effective=at, seq=seq)
                     self.validate_state(state, at, schema[0], preserve_inactive=not for_restore)
                 office_workflow_summary(check, restore_store=self)
-                from .office import Consultations, Training
-                Training(self).validate_stored(check)
-                Consultations(self).validate_stored(check)
-                from .technology import Technology
-                Technology(self).validate_stored(check)
+                for module in business_modules():
+                    module.validate(self, check)
             except ValidationError:
                 raise
             except (KeyError, TypeError, ValueError, OverflowError, AttributeError) as error:

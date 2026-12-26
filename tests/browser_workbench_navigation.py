@@ -13,7 +13,8 @@ from phase0_support import login
 LINKS = [
     ('全院总览', 'dashboard'), ('日常办公', 'office'),
     ('人员管理', 'data/people'), ('业务培训', 'people/training'),
-    ('会诊管理', 'consultations'), ('医疗技术管理', 'technology'), ('科室管理', 'departments'),
+    ('会诊管理', 'consultations'), ('医疗技术管理', 'technology'),
+    ('病历质控', 'quality'), ('科室管理', 'departments'),
     ('病区与床位', 'beds/workspace'), ('院内通讯录', 'contacts'),
     ('数据管理', 'data'),
 ]
@@ -89,7 +90,7 @@ class WorkbenchNavigation(unittest.TestCase):
         p = self.page
         nav = p.locator('#nav')
         expect(nav.locator('a')).to_have_text([label for label, _ in LINKS])
-        expect(nav.locator('.nav-title')).to_have_text(['人员与培养', '医政管理', '科室与资源'])
+        expect(nav.locator('.nav-title')).to_have_text(['人员与培养', '医政管理', '医疗质量与安全', '科室与资源'])
         expect(nav.locator('.nav-title:is(a,button,[tabindex]), .nav-title :is(a,button)')).to_have_count(0)
         self.selected('全院总览')
         for label, route in LINKS:
@@ -103,6 +104,9 @@ class WorkbenchNavigation(unittest.TestCase):
                 if route == 'data/people':
                     expect(p.locator('[data-personnel-tab].active')).to_have_text('全部人员')
                     expect(p.locator('#list-table')).to_contain_text('测试医生')
+                elif route == 'quality':
+                    expect(p.locator('#quality-workspace .mq-metric')).to_have_count(6)
+                    expect(p.locator('#actions')).to_contain_text('派发检查')
                 elif route == 'beds/workspace':
                     expect(p.locator('.ward-workspace')).to_be_visible()
                     expect(p.locator('#actions [data-new]')).to_have_count(0)

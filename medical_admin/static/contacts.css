@@ -1,23 +1,32 @@
-.contacts-toolbar { flex-wrap: wrap; gap: var(--space-3); padding: var(--space-5); }
+.contacts-toolbar { gap: var(--space-3); }
 .contact-chips { display: flex; gap: var(--space-1); width: 100%; }
 .contact-chips button { min-height: 44px; border-color: transparent; color: var(--color-text-secondary); }
 .contact-chips button[aria-pressed=true] { color: var(--color-primary); background: var(--color-primary-soft); border-color: var(--color-primary-border); }
 .contacts-toolbar .search { flex: 1; min-width: 180px; }
+.contacts-table { container: contacts / inline-size; }
 .contacts-table table { width: 100%; min-width: 0; table-layout: fixed; }
-.contacts-table th { padding-inline: var(--space-3); white-space: normal; }
+.contacts-table th { padding: var(--space-1) var(--space-3); white-space: normal; }
 .contacts-table th button[data-sort] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.contacts-table th:nth-child(1) { width: 20%; }
-.contacts-table th:nth-child(2) { width: 17%; }
-.contacts-table th:nth-child(3) { width: 22%; }
+.contacts-table th:nth-child(1) { width: 18%; }
+.contacts-table th:nth-child(2) { width: 16%; }
+.contacts-table th:nth-child(3) { width: 28%; }
 .contacts-table th:nth-child(5) { width: max(11%, calc(7em + 2 * var(--space-3))); }
-.contacts-table th:nth-child(6) { width: 13%; }
-.contacts-table td { vertical-align: top; overflow-wrap: anywhere; word-break: normal; white-space: pre-wrap; unicode-bidi: plaintext; padding: var(--space-4) var(--space-3); }
+.contacts-table th:nth-child(6) { width: 7.5rem; }
+.contacts-table td { vertical-align: middle; overflow-wrap: anywhere; word-break: normal; white-space: pre-wrap; unicode-bidi: plaintext; padding: var(--space-2) var(--space-3); }
+.contacts-table td:is(:nth-child(3), :last-child) { padding-block: var(--space-1); }
 .contacts-table .contact-name { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
-.contacts-table .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.contacts-table .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .contacts-table tr[data-contact-row] { cursor: pointer; }
-.contacts-table tr[data-contact-row]:hover { background: var(--color-bg-subtle); }
 .contacts-table tr[data-contact-row]:focus-visible { outline: var(--focus-width) solid var(--color-primary); outline-offset: calc(-1 * var(--focus-width)); }
-.contact-number { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.contact-number {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  max-width: 100%;
+  gap: var(--space-1);
+  padding-inline-end: var(--space-2);
+}
+.contact-number small { flex: none; }
 .contact-number .phone { position: relative; overflow-wrap: anywhere; font-variant-numeric: var(--numeric-variant); }
 .contact-number .phone::after { content: "点击复制"; position: absolute; inset-inline-start: 0; bottom: 100%; z-index: 1; white-space: nowrap; font: var(--font-weight-regular) var(--font-size-caption)/var(--line-height-caption) var(--font-sans); color: var(--color-text-on-primary); background: var(--color-text-primary); border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); visibility: hidden; pointer-events: none; }
 .contact-number .phone:is(:hover,:focus-visible)::after { visibility: visible; }
@@ -37,14 +46,40 @@
 .entity-drawer .form-error { margin: 0; padding-inline: var(--space-5); overflow-wrap: anywhere; }
 .entity-drawer .field { min-width: 0; }
 .entity-drawer .section-title { margin-top: var(--space-5); }
-@media(max-width:760px) {
- .contacts-table table,.contacts-table thead,.contacts-table tbody,.contacts-table tr,.contacts-table td { display: block; width: 100%; }
- .contacts-table thead tr { display: flex; flex-wrap: wrap; padding: var(--space-2); }
- .contacts-table thead th:nth-child(n) { width: auto; padding: var(--space-1); }
- .contacts-table tbody tr { border-bottom: 1px solid var(--color-border); }
- .contacts-table td { border: 0; padding: var(--space-2) var(--space-4); }
- .contacts-table td::before { content: attr(data-label); display: block; color: var(--color-text-secondary); font-size: var(--font-size-caption); }
- .contact-chips { flex-wrap: wrap; }
+@media (max-width: 70rem) {
+  .contacts-table :is(th, td) { padding-inline: var(--space-2); }
+  .contacts-table th:nth-child(6) { width: 7rem; }
+}
+@container contacts (width < 45rem) {
+  .contacts-table :is(table, thead, tbody, td) { display: block; width: 100%; }
+  .contacts-table thead tr { display: flex; flex-wrap: wrap; align-items: center; padding: var(--space-2); background: var(--color-bg-table-head); }
+  .contacts-table thead th:nth-child(n) { position: static; width: auto; padding: var(--space-1); border: 0; }
+  .contacts-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6.25rem;
+    grid-template-areas: "name dept state" "phone phone actions" "notes notes actions";
+    gap: var(--control-gap) var(--field-gap);
+    align-items: start;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-divider-row);
+  }
+  .contacts-table tbody td { min-width: 0; border: 0; padding: 0; }
+  .contacts-table td:nth-child(1) { grid-area: name; }
+  .contacts-table td:nth-child(2) { grid-area: dept; }
+  .contacts-table td:nth-child(3) { grid-area: phone; }
+  .contacts-table td:nth-child(4) { grid-area: notes; }
+  .contacts-table td:nth-child(5) { grid-area: state; }
+  .contacts-table td:nth-child(6) { grid-area: actions; }
+  .contacts-table td::before { content: attr(data-label) / ""; display: block; color: var(--color-text-secondary); font-size: var(--font-size-caption); }
+}
+@media (max-width: 760px) {
+  .contact-chips { flex-wrap: wrap; }
+}
+@container contacts (width < 27rem) {
+  .contacts-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) 6.25rem;
+    grid-template-areas: "name state" "dept actions" "phone phone" "notes notes";
+  }
 }
 
 .contact-search-notes { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }

@@ -7,7 +7,10 @@ export function createContactsUI(ctx) {
   if(document.querySelector('dialog[open]')||!returnFocus)return;
   const row=returnFocus.id?$('#list-table [data-contact-row="'+CSS.escape(returnFocus.id)+'"]'):null;
   const fallback=returnFocus.creating?$('#actions [data-new=contacts]'):$('#search')||$('#actions [data-new=contacts]');
-  (row||(!returnFocus.id&&returnFocus.element?.isConnected?returnFocus.element:fallback))?.focus({preventScroll:true});
+  const target=row||(!returnFocus.id&&returnFocus.element?.isConnected?returnFocus.element:fallback);
+  if(!target)return;
+  target.focus({preventScroll:true});
+  ctx.revealWorkspaceFocus(target);
  }
  function saved(id,creating){returnFocus={id,creating};restoreFocus();}
  function drawer(dialog,enabled){

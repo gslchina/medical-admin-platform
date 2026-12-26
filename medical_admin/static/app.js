@@ -40,13 +40,16 @@ const departmentWorkspace=(()=>{
   }).join('')||'<p class="workspace-empty">没有匹配科室。这里只查启用的业务科室，职能和停用科室可到“维护科室”查找。</p>';
  }
  function directoryPicker(rows){return rows.filter(d=>!d.parent).map(root=>`<optgroup label="${esc(root.name)}"><option value="${esc(root.id)}" ${selectedDepartment===root.id?'selected':''}>${esc(root.name)}（一级汇总）</option>${rows.filter(d=>d.parent===root.id).map(d=>`<option value="${esc(d.id)}" ${selectedDepartment===d.id?'selected':''}>　${esc(d.name)}（二级）</option>`).join('')}</optgroup>`).join('');}
+ function setDirectoryExpanded(open){
+  const toggle=$('[data-workspace-directory-toggle]');
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.textContent=open?'收起目录':'展开目录';
+  $('#department-directory-body').classList.toggle('is-expanded',open);
+ }
  document.addEventListener('click',event=>{
    const compactToggle=event.target.closest('[data-workspace-directory-toggle]');
    if(compactToggle){
-    const open=compactToggle.getAttribute('aria-expanded')!=='true';
-    compactToggle.setAttribute('aria-expanded',String(open));
-    compactToggle.textContent=open?'收起目录':'展开目录';
-    $('#department-directory-body').classList.toggle('is-expanded',open);
+    setDirectoryExpanded(compactToggle.getAttribute('aria-expanded')!=='true');
     return;
    }
   const b=event.target.closest('[data-directory-toggle]');if(!b)return;
@@ -697,7 +700,8 @@ const departmentWorkspace=(()=>{
  function openDepartment(id){selectedDepartment=id;expandedDirectory=find('departments',id)?.parent||id;tab='beds';scope='all';go('departments');}
  function rememberRelatedPage(route,focus,filterDepartment='',personEditor=null){
    relatedPosition={route:'#'+route,id:selectedDepartment,name:name('departments',selectedDepartment),date:state.date,
-    focus,filterDepartment,personEditor,scrollTop:window.scrollY,directoryTop:$('#department-directory-list').scrollTop};
+    focus,filterDepartment,personEditor,scrollTop:window.scrollY,directoryTop:$('#department-directory-list').scrollTop,
+    directoryOpen:$('#department-directory-body').classList.contains('is-expanded')};
  }
  function openRelated(button){
    const kind=button.dataset.workspaceRelated,isPeople=kind==='people',route=isPeople?'data/people':kind==='flow'?'people/flow':'contacts';
@@ -745,10 +749,12 @@ const departmentWorkspace=(()=>{
    if(!related)clearRelatedPage();
    returnPosition=null;
    if(position&&$('#workspace-department')){
+    setDirectoryExpanded(position.directoryOpen);
     $('#department-directory-list').scrollTop=position.directoryTop;
     window.scrollTo(0,position.scrollTop);
     const trigger=$(`#workspace-department ${position.focus}`);
     (trigger||$('#main-content')).focus({preventScroll:true});
+    if(trigger)revealWorkspaceFocus(trigger);
     return;
    }
    if(!document.querySelector('dialog[open]'))$('#main-content').focus({preventScroll:true});
@@ -768,13 +774,22 @@ const departmentWorkspace=(()=>{
 // Existing application and business workflows.
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// Preserve the current scroll position whenever the focused control clears both toolbars.
+function revealWorkspaceFocus(target,bar,group){
+ const sticky=bar&&getComputedStyle(bar).position==='sticky'?bar.getBoundingClientRect().height:0;
+ const top=$('.topbar').getBoundingClientRect().bottom+sticky+8,bottom=innerHeight-8;
+ const row=group?.getBoundingClientRect();
+ const rect=row&&row.height<=bottom-top?row:target.getBoundingClientRect();
+ if(rect.top<top||rect.height>bottom-top)window.scrollBy(0,rect.top-top);
+ else if(rect.bottom>bottom)window.scrollBy(0,rect.bottom-bottom);
+}
 $('.skip-link').addEventListener('click',event=>{event.preventDefault();$('#main-content').focus();});
 // Text and quoted HTML attributes only; URLs and CSS selectors use their own encoders.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 let contactsUI;
 let schemas={},token='',state={data:{}},page='dashboard',query='',filter='',editorDirty=false,editEntity='',editId='',visibleRows=[],selected=new Set();
-const pages={technology:['医疗技术管理','','全院技术目录、分科开展和逐项授权'],consultations:['会诊管理','','院内多学科会诊、外请来院与本院外出'],office:['日常办公','▣','医务科本地工作站 · 督办事项、科室材料催收与日程联动。'],dashboard:['全院总览','◫','把科室、人员与床位信息连接在一起。'],departments:['科室管理','▦','查看临床、医技科室的人员、轮转、床位与联系方式。'],beds:['病区与床位','▤','按床号管理开放床位，让分配调整有据可查。'],rotations:['新员工轮转','⇄','从分段安排到正式定科，清晰掌握每个人的去向。'],contacts:['院内通讯录','☏','全院联系方式，一处维护，随时查找。'],data:['数据管理','⚙','导入导出资料，管理备份与恢复。']};
+let workspaces,confirmExit,backupUI;
 function navigationIcon(key){const paths={office:'<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 11 1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/>',dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',departments:'<path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M8 7h1m6 0h1M8 11h1m6 0h1"/>',beds:'<path d="M3 21V5m18 16V11H3m0 6h18M7 11V7h4v4m2 0V7h5v4"/>',rotations:'<path d="M3 8h15l-4-4m7 12H6l4 4M3 8v6m18 2v-6"/>',contacts:'<path d="m7 3 3 5-3 3c1.5 3 3 4.5 6 6l3-3 5 3-1 4C10 23 1 14 3 4l4-1Z"/>',data:'<path d="m9 3-1 3-3 1-2 4 2 2v3l4 3h3l2 2 4-2 1-3 3-1v-5l-3-1-1-3-4-2-2 1H9Z"/><circle cx="12" cy="12" r="3"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[key]||paths.dashboard}</svg>`;}
 const UNASSIGNED='__unassigned__',MOBILE='__mobile__';
 let bedTab='beds',dataTab='exchange',activityMode='',activityKind='',activityState='',statusFilter='',gradeFilter='',sortKey='',sortAsc=true;
@@ -789,7 +804,14 @@ function usesBedDrawer(entity){
 }
 let workstationLocked=false;
 const workstationRequests=new AbortController();
-function toast(msg){if(workstationLocked)return;$('#toast').textContent=msg;$('#toast').classList.remove('hidden');setTimeout(()=>$('#toast').classList.add('hidden'),4000);}
+let toastTimer;
+function toast(msg){
+ if(workstationLocked)return;
+ const box=$('#toast');
+ box.textContent=msg;box.classList.remove('hidden');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>box.classList.add('hidden'),4000);
+}
 let appDialogStack=[];
 const registeredDialogs=new WeakSet();
 function topAppDialog(){appDialogStack=appDialogStack.filter(d=>d.open);return appDialogStack[appDialogStack.length-1];}
@@ -873,24 +895,7 @@ async function refresh(){
  if($('#utility').open&&$('#away-people')){const departmentId=$('#away-people').dataset.department,kind=$('[data-away-kind][aria-pressed="true"]')?.dataset.awayKind||'',focused=document.activeElement?.dataset.awayKind;showOffDuty(departmentId,kind);if(focused!==undefined)($$('[data-away-kind]').find(b=>b.dataset.awayKind===focused)||$('[data-away-kind]'))?.focus({preventScroll:true});}else if($('#utility').open&&$('#on-duty-rotation-list'))showOnDutyRotations();const d=$('#detail');if(d.open&&d.dataset.entity){if(find(d.dataset.entity,d.dataset.id))await detail(d.dataset.entity,d.dataset.id);else d.close();}}
 function go(k){const target=k==='people'?'data/people':k;if(location.hash==='#'+target)render();else location.hash=target;}
 let startupError='';
-// Routes identify a view. A legacy view can belong to a different sidebar group.
-function resolveWorkspace(hash){
- const route=hash.slice(1).split('/');
- const [key,part]=route;
- const page=key==='people'?'data':Object.hasOwn(pages,key)?key:'dashboard';
- let dataTab='exchange';
- if(key==='people')dataTab=['activities','flow','training'].includes(part)?part:'people';
- if(key==='data'&&['people','departments','buildings','activities','flow','training','backups','history','settings'].includes(part))dataTab=part;
- const personnelTab=page==='rotations'?'rotations':
-  page==='data'&&['people','activities','flow','training'].includes(dataTab)?dataTab:'';
- const section=personnelTab?(personnelTab==='training'?'training':'people'):
-  page==='data'&&dataTab==='departments'?'departments':
-  page==='data'&&dataTab==='buildings'?'beds':page;
- const rotationCurrent=page==='rotations'&&part==='current';
- const title=rotationCurrent?'当前轮转人员':section==='training'?'业务培训':
-  section==='people'?'人员管理':pages[section][0];
- return {route,page,dataTab,personnelTab,section,rotationCurrent,title};
-}
+function resolveWorkspace(hash){return workspaces.resolve(hash);}
 function selectSection(section){
  for(const link of $$('#nav a')){
   const active=link.dataset.section===section;
@@ -924,15 +929,15 @@ $('#sidebar').addEventListener('keydown',event=>{
  if(typeof next==='number'){event.preventDefault();links[next].focus();}
 });
 function render(){
- const current=resolveWorkspace(location.hash);
- const {route,section,title}=current;
- ({page,dataTab,personnelTab,rotationCurrent}=current);
- const [bedSection,bedConfigQuery]=route[1]?.split('?')||[];
- bedQuery=page==='beds'?bedConfigQuery||'':'';
- selectSection(section);
- $('#page-title').textContent=title;
- if(!schemas.departments||!state.stats||startupError){
-  $('#breadcrumb').textContent='工作空间 / '+title;
+ if(workstationLocked)return;
+ const current=workspaces?.resolve(location.hash);
+ if(current){
+  ({page,dataTab,personnelTab,rotationCurrent}=current);
+  selectSection(current.section);
+  $('#page-title').textContent=current.title;
+ }
+ if(!current||!schemas.departments||!state.stats||startupError){
+  $('#breadcrumb').textContent=current?'工作空间 / '+current.title:'工作空间';
   $('#page-subtitle').textContent='';
   $('.top-actions').classList.add('hidden');
   $('#actions').replaceChildren();
@@ -942,6 +947,9 @@ function render(){
   }else $('#content').innerHTML='<p class="panel-body" role="status">正在读取本地资料…</p>';
   return;
  }
+ const {route,section,title}=current;
+ const [bedSection,bedConfigQuery]=route[1]?.split('?')||[];
+ bedQuery=page==='beds'?bedConfigQuery||'':'';
  document.body.classList.toggle('maintenance-layout',page==='data');
  document.body.classList.toggle('contacts-layout',page==='contacts');
  document.body.classList.toggle('dashboard-layout',page==='dashboard');
@@ -959,14 +967,13 @@ function render(){
   renderedRoute=location.hash;
  }
  document.body.classList.toggle('personnel-layout',!!personnelTab&&section!=='training');
- const officePage=page==='office',localDate=today(),backupPage=section==='data'&&['backups','history','settings'].includes(dataTab);
- const currentOnly=officePage||backupPage||section==='training'||section==='consultations'||section==='technology';
+ const officePage=page==='office',localDate=today(),currentOnly=current.currentOnly;
  const exportView=section==='data'&&dataTab==='exchange';
  $('.top-actions').classList.toggle('hidden',currentOnly);
  $('.date-label').textContent=exportView?'导出快照日期':'查看日期';
  $('#weekday').textContent='周'+'日一二三四五六'[new Date(state.date+'T12:00:00').getDay()];
  $('#today').hidden=state.date===localDate;
- $('#page-subtitle').textContent=officePage?'当前办公台账 · 今天 '+localDate:pages[page][2];
+ $('#page-subtitle').textContent=officePage?'当前办公台账 · 今天 '+localDate:current.subtitle;
  $('#breadcrumb').textContent='工作空间 / '+title;
  $('#footer-date').textContent=currentOnly?'本机今天 '+localDate:(exportView?'导出快照日期 ':'数据日期 ')+state.date;
  if(rotationCurrent)$('#page-subtitle').textContent='按查看日期列出正在轮转的在职人员，每人一行。';
@@ -976,7 +983,7 @@ function render(){
  $('#actions').replaceChildren();
  departmentWorkspace.renderTools();
  showPlanNotice();
- if(page==='technology')loadWorkspace('technology');
+ if(page!=='data'&&workspaces.has(page))loadWorkspace(page);
  else if(personnelTab)renderPersonnel();else if(page==='consultations')ConsultationUI.render();else if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else if(page==='beds'&&bedSection==='workspace')renderWardWorkspace();else if(page==='beds'&&bedTab==='config'&&new URLSearchParams(bedConfigQuery).get('section')==='approved')renderApprovedBedsConfig();else renderList();
  if(page!=='dashboard'&&overviewOrigin){
   $('#breadcrumb').textContent='';
@@ -987,22 +994,30 @@ function render(){
  }
  OfficeTrip.link();
 }
-async function loadWorkspace(name){
+function loadWorkspace(name){
  const route=location.hash,host=$('#content');
  const loading=document.createElement('p');
  loading.className='panel-body';loading.setAttribute('role','status');loading.textContent='正在读取本机台账…';
  host.replaceChildren(loading);
- try{
-  const workspace=name==='technology'?await import('/technology.js'):await import('/data-tools.js');
-  if(workstationLocked||route!==location.hash||!loading.isConnected)return;
-  await workspace.render(loading);
- }catch(error){
+ return workspaces.mount(name,loading,error=>{
   if(workstationLocked||route!==location.hash)return;
   host.innerHTML=empty('页面暂时无法打开',error.message,'<button type="button" data-retry-workspace>重新加载</button>');
   $('[data-retry-workspace]').onclick=render;
- }
+ });
 }
-function renderDashboard(){departmentWorkspace.render();}
+function renderDashboard(){
+ departmentWorkspace.render();
+ const entry=document.createElement('button');
+ entry.type='button';entry.dataset.go='quality';entry.id='quality-home';
+ entry.textContent='病历质控';
+ $('#actions').append(entry);
+ api('/api/quality/overview').then(counts=>{
+  if(!entry.isConnected||workstationLocked)return;
+  const n=counts.check+counts.review+counts.verify;
+  if(n)entry.append(' · 待办 '+n);
+  entry.title='当前待直抽 '+counts.check+'、待审阅 '+counts.review+'、待复核 '+counts.verify+' 条，含其他月份';
+ }).catch(()=>{entry.title='暂时无法读取待办数，点击进入病历质控重试';});
+}
 // The header always refers to today's selector. Retain only the rows needed by the two lists.
 let notice=null,noticeRequest=0,noticeFailed=false,midnightTimer;
 function noticeProjection(view){
@@ -1461,9 +1476,9 @@ function renderData(){
  const sections=[['exchange','导入导出'],['backups','备份恢复'],['history','历史与纠错'],['settings','系统设置']];
  const tabs=sections.map(([key,label])=>`<button type="button" data-go="data/${key}" class="${key===dataTab?'active':''}" aria-pressed="${key===dataTab}">${label}</button>`).join('');
  if(dataTab==='history'||dataTab==='settings')loadWorkspace('data');
- else renderDataTools();
+ else backupUI.renderDataTools();
  $('#content').insertAdjacentHTML('afterbegin',`<div class="tabs data-tabs" role="group" aria-label="数据管理分区">${tabs}</div>`);
- if(dataTab!=='settings')backupReminder($('#content'));
+ if(dataTab!=='settings')backupUI.backupReminder($('#content'));
 }
 function listRows(k){
  const queryText=query.toLowerCase(),metrics=state.medical_metrics;
@@ -1742,7 +1757,7 @@ function renderList(){
  const bedSubtitles={wards:'维护病区档案。',beds:'按床号维护开放床位。',allocations:'按病区和科室维护数量台账。',summary:'对照开放张数和已登记床号。',config:'维护楼幢。'};
  const bedPlaceholders={wards:'搜索病区或别称',beds:'搜索床号、房间或科室',allocations:'搜索病区或科室'};
  if(page==='beds'){
-  $('#page-subtitle').textContent=bedSubtitles[bedTab]||pages.beds[2];
+  $('#page-subtitle').textContent=bedSubtitles[bedTab]||resolveWorkspace('#beds').subtitle;
  }
  if(page==='beds'&&bedTab==='summary'){
   $('#actions').innerHTML=`<a class="export-link" href="/api/report?kind=beds&date=${state.date}">↓ 导出床位汇总 Excel</a>`;
@@ -1767,7 +1782,7 @@ function renderList(){
  const pagination=['people','beds'].includes(k)&&!rotationCurrent
   ?'<div id="list-pagination" class="row-actions hidden" role="group" aria-label="列表分页"><button type="button" class="quiet small" data-list-page="-1">上一页</button><span role="status" data-page-count></span><button type="button" class="quiet small" data-list-page="1">下一页</button></div>'
   :'';
- const searchPlaceholder=page==='beds'&&bedPlaceholders[k]?bedPlaceholders[k]:`搜索${schemas[k].label}、名称或号码…`;
+ const searchPlaceholder=k==='people'?'姓名、工号或兼任身份…':page==='beds'&&bedPlaceholders[k]?bedPlaceholders[k]:`搜索${schemas[k].label}、名称或号码…`;
  $('#content').innerHTML=(page==='beds'?bedViewSwitch()+bedTabs():'')+(buildingConfig?bedConfigTabs('buildings'):'')+(rotationCurrent?`<div class="notice">当前轮转人员 · ${state.stats.rotating} 人 · 查看日期 ${state.date}。每人一行，只列在职且当前处于有效轮转阶段的人员；完整阶段安排请查看全部轮转计划。</div>`:'')+`<section class="panel"><div class="toolbar"><input id="search" class="search" placeholder="${searchPlaceholder}" value="${esc(query)}" aria-label="搜索"><select id="filter" aria-label="分类筛选"><option value="">全部${k==='beds'?'病区':k==='departments'?'类别':['people','rotations','allocations','activities'].includes(k)?'科室':'分组'}</option>${options.map(([v,t])=>`<option value="${esc(v)}" ${v===filter?'selected':''}>${esc(t)}</option>`).join('')}</select>${['people','beds'].includes(k)&&!rotationCurrent?'<button data-action="bulk">批量调科</button>':''}${k==='beds'?'<button type="button" class="quiet" data-action="generate-beds">批量建立床位</button>':''}${k==='rotations'?'<button data-action="copy-rotations">复制轮转计划</button><button data-action="rotation-month">科室接收安排</button>':''}${['people','contacts','departments','wards','rotations'].includes(k)&&!rotationCurrent?`<select id="status-filter" aria-label="状态筛选"><option value="">全部状态</option>${k==='people'?`<option value="目前在岗" ${statusFilter==='目前在岗'?'selected':''}>目前在岗</option>`:''}${(schemas[k].fields.find(f=>f.key==='status')?.options||[]).map(v=>`<option value="${esc(v)}" ${statusFilter===v?'selected':''}>${k==='people'&&v==='在职'?'在职（含退休返聘）':esc(v)}</option>`).join('')}</select>`:''}${k==='people'?`<select id="grade-filter" aria-label="职称筛选"><option value="">全部职称</option>${gradeLevels.map(v=>`<option ${gradeFilter===v?'selected':''}>${v}</option>`).join('')}</select>`:''}<span class="count" id="row-count"></span>${pagination}</div>
  ${pagination?'<div class="selection-tools"><span role="status" id="selection-count"></span><button class="link small" type="button" id="select-results"></button><button class="link small" type="button" id="clear-selection">清空选择</button></div>':''}
  <div id="list-table"></div></section>`;
@@ -1846,6 +1861,19 @@ function syncTableSelection(){
   updateSelection();
  };
 }
+// On narrow ledgers the same cells reflow below the row identity and its actions.
+function prepareLedger(table,identityColumns=1){
+ if(!table)return;
+ table.parentElement.classList.add('record-ledger');
+ const labels=[...table.tHead.rows[0].cells].map(th=>th.textContent.replace(/ [↑↓]$/,''));
+ for(const row of table.tBodies[0].rows){
+  for(let i=identityColumns;i<labels.length-1;i++)row.cells[i].dataset.label=labels[i];
+ }
+ table.addEventListener('focusin',event=>{
+  const row=event.target.closest('tbody tr');
+  if(row&&event.target.matches(':focus-visible'))revealWorkspaceFocus(event.target,null,row);
+ });
+}
 function drawTable(){const focusedSort=document.activeElement?.dataset.sort;const k=entity();visibleRows=listRows(k);if(k==='contacts')visibleRows=contactsUI.filterRows(visibleRows);if(sortKey)visibleRows.sort((a,b)=>String(a[sortKey]??'').localeCompare(String(b[sortKey]??''),'zh-CN',{numeric:true})*(sortAsc?1:-1));$('#row-count').textContent=`${visibleRows.length} ${rotationCurrent?'人':'条记录'}`;
  if(page==='beds')renderBedScope();
  const exportButton=$('[data-action="export"]');if(exportButton)exportButton.disabled=visibleRows.length===0;
@@ -1871,21 +1899,28 @@ function drawTable(){const focusedSort=document.activeElement?.dataset.sort;cons
  }
  if(!visibleRows.length){syncTableSelection();$('#list-table').innerHTML=empty(query||filter?'没有匹配的记录':'还没有'+schemas[k].label+'资料','可以手动新增，或下载模板填写后导入。',buttonNew(k));return;}
  $('#list-table').innerHTML=`<div class="table-wrap"><table ${personnelTab?`data-personnel-table="${k}"`:''}><thead><tr>${['beds','people'].includes(k)&&!rotationCurrent?'<th><label class="select-hit"><input type="checkbox" id="select-all" aria-label="选择本页" title="选择本页"></label></th>':''}${displayColumns.map(([h,key])=>`<th data-column="${key}" ${sortKey===key?`aria-sort="${sortAsc?'ascending':'descending'}"`:''}><button class="quiet small" data-sort="${key}">${h}${sortKey===key?(sortAsc?' ↑':' ↓'):''}</button></th>`).join('')}<th>操作</th></tr></thead><tbody>${displayedRows.map(r=>`<tr>${['beds','people'].includes(k)&&!rotationCurrent?`<td><label class="select-hit"><input type="checkbox" class="selection" data-select="${esc(r.id)}" ${selected.has(r.id)?'checked':''} aria-label="选择 ${esc(r.name||r.number)}"></label></td>`:''}${displayColumns.map(([,key])=>`<td data-column="${key}">${cell(k,r,key)}</td>`).join('')}<td><div class="row-actions"><button class="link" data-detail="${r._person?'people':k}" data-id="${esc(r.id)}">详情</button><button class="quiet small" data-edit="${r._person?'people':k}" data-id="${esc(r.id)}">编辑</button></div></td></tr>`).join('')}</tbody></table></div>`;
+ if(k==='people')prepareLedger($('#list-table [data-personnel-table="people"]'),3);
  if(focusedSort)$$('[data-sort]').find(b=>b.dataset.sort===focusedSort)?.focus({preventScroll:true});
  syncTableSelection();
 }
-function cell(k,r,key){if(['phone','short_phone'].includes(key))return `<span class="phone">${esc(r[key]||'—')}</span>`+(k==='contacts'&&key==='phone'&&r.extra?`<span class="subtext phone-purpose">${esc(r.extra)}</span>`:'');if(k==='beds'&&['building','floor'].includes(key))return esc(find('wards',r.ward)?.[key]||'—');if(['name','number'].includes(key))return `<button class="link" data-detail="${r._person?'people':k}" data-id="${esc(r.id)}">${esc(r[key])}</button>`;if(k==='departments'&&key==='locations')return esc([...(r.inpatient_locations||[]),r.locations].filter(Boolean).join('；')||'—');if(key==='status')return statusBadge(r)+(k==='people'?personActivityBadges(r)+(r.needs_completion?badge('资料待补充','amber'):''):'');if(key==='current_status')return badge(r[key],r[key]==='到期未确认'?'amber':'');
+function cell(k,r,key){if(['phone','short_phone'].includes(key))return `<span class="phone">${esc(r[key]||'—')}</span>`+(k==='contacts'&&key==='phone'&&r.extra?`<span class="subtext phone-purpose">${esc(r.extra)}</span>`:'');if(k==='beds'&&['building','floor'].includes(key))return esc(find('wards',r.ward)?.[key]||'—');if(['name','number'].includes(key))return `<button class="link" data-detail="${r._person?'people':k}" data-id="${esc(r.id)}">${esc(r[key])}</button>`;if(k==='departments'&&key==='locations')return esc([...(r.inpatient_locations||[]),r.locations].filter(Boolean).join('；')||'—');
+ if(key==='status'){
+  if(k!=='people')return statusBadge(r);
+  const role=r.qc_role?`<small class="subtext">${esc(r.qc_role)}</small>`:'';
+  return statusBadge(r)+personActivityBadges(r)+(r.needs_completion?badge('资料待补充','amber'):'')+role;
+ }
+ if(key==='current_status')return badge(r[key],r[key]==='到期未确认'?'amber':'');
  if(k==='activities'&&key==='person'){
   const p=find('people',r.person);
   return ref('people',r.person)+`<small class="subtext">${esc(p?.employee_no)} · ${esc(departmentPath(p?.current_department)||'未定科')}</small>`;
  }
  if(k==='activities'&&key==='destination')return esc(activityDestination(r));
  if(key==='current_department')return ref('departments',r[key])+(r.rotation_label?' '+badge(r.rotation_label,'amber'):'');if(key==='department')return ref('departments',r[key])+(k==='contacts'&&!r[key]?esc(r.group||''): '');if(key==='parent')return ref('departments',r[key]);if(key==='director'||key==='person')return ref('people',r[key]);if(key==='ward')return ref('wards',r[key]);return esc(r[key]||'—');}
-function fieldInput(f,value,view=state){let control='';if(f.kind==='select'||f.kind==='ref'||f.options&&f.key==='position'){let opts=f.kind==='select'||f.key==='position'?f.options.map(x=>[x,x]):(view.data[f.options]||[]).map(x=>[x.id,(x.employee_no?x.employee_no+' · ':'')+(f.options==='departments'?departmentPath(x.id,view):(x.name||x.number))+(x.status==='停用'?'（停用）':'')]);if(f.kind==='ref'&&value&&![UNASSIGNED,MOBILE].includes(value)&&!opts.some(([v])=>v===String(value)))opts.push([String(value),name(f.options,value)+'（该日期尚未建档）']);if(f.key==='position'&&value&&!opts.some(([v])=>v===String(value)))opts.push([String(value),String(value)+'（原有资料）']);control=`<select name="${f.key}" ${f.required?'required':''}><option value="">${f.key==='position'?'未填写':'请选择'}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(value)===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;}else if(f.kind==='textarea')control=`<textarea name="${f.key}">${esc(value)}</textarea>`;else control=`<input name="${f.key}" type="${f.kind==='date'?'date':f.kind==='number'?'number':'text'}" value="${esc(value)}" ${f.required?'required':''} ${f.kind==='number'?'min="0" step="1"':''}>`;
+function fieldInput(f,value,view=state){let control='';if(f.kind==='select'||f.kind==='ref'||f.options&&f.key==='position'){let opts=f.kind==='select'||f.key==='position'?f.options.map(x=>[x,x]):(view.data[f.options]||[]).map(x=>[x.id,(x.employee_no?x.employee_no+' · ':'')+(f.options==='departments'?departmentPath(x.id,view):(x.name||x.number))+(x.status==='停用'?'（停用）':'')]);if(f.kind==='ref'&&value&&![UNASSIGNED,MOBILE].includes(value)&&!opts.some(([v])=>v===String(value)))opts.push([String(value),name(f.options,value)+'（该日期尚未建档）']);if(f.key==='position'&&value&&!opts.some(([v])=>v===String(value)))opts.push([String(value),String(value)+'（原有资料）']);control=`<select name="${f.key}" ${f.required?'required':''}><option value="">${f.key==='position'?'未填写':f.key==='qc_role'?'无兼任':'请选择'}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(value)===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;}else if(f.kind==='textarea')control=`<textarea name="${f.key}">${esc(value)}</textarea>`;else control=`<input name="${f.key}" type="${f.kind==='date'?'date':f.kind==='number'?'number':'text'}" value="${esc(value)}" ${f.required?'required':''} ${f.kind==='number'?'min="0" step="1"':''}>`;
  return `<label class="field ${f.kind==='textarea'?'full':''}"><span>${f.label}${f.required?' *':''}</span>${control}</label>`;}
 const personChangeModes={
  department:{label:'调整科室',fields:['department','completed_date'],help:'调整人员正式所属科室；轮转期间换科请维护轮转计划，正式定科仍使用“正式定科”入口。'},
- professional:{label:'职称／职务变更',fields:['title','grade','position'],help:'核对具体职称（聘）、职称级别和职务；职务可留空。'},
+ professional:{label:'职称／职务变更',fields:['title','grade','position','qc_role'],help:'核对职称、职务和兼任身份。兼任科室质控员时保留原职务。'},
  status:{label:'在职状态变更',fields:['status'],help:'请选择在职、退休返聘、退休或离职。退休返聘计入在职。退休／离职不删除档案；如担任负责人或仍有未结束安排，请先处理关联记录。'}
 };
 function personChangeActions(person){return `<section class="person-change-actions" aria-label="人员变动"><div><h3>人员变动</h3><p>选择本次维护事项，核对生效日期后保存。</p></div><div class="actions"><button data-person-change="department" data-id="${esc(person.id)}">调整科室</button><button data-person-change="professional" data-id="${esc(person.id)}">职称／职务</button><button data-person-change="status" data-id="${esc(person.id)}">${isEmployed(person)?'退休／离职':'在职状态'}</button></div></section>`;}
@@ -1899,27 +1934,29 @@ function editorFields(k,initial,view=state,compact=false,moreOpen=false,personCh
  }
  if(k==='departments'&&f.key==='director'){
   const scope=(view.data.departments||[]).find(d=>d.id===editorContext?.id)?.leader_scope_department_ids||[];
-  const choices=(view.data.people||[]).filter(p=>isEmployed(p)&&scope.includes(p.department));
+  const choices=(view.data.people||[]).filter(p=>isEmployed(p)&&!p.qc_role&&scope.includes(p.department));
   return fieldInput(f,initial.director||'',{...view,data:{...view.data,people:choices}});
  }
  if(k==='departments'&&f.key==='parent'){
   const choices=(view.data.departments||[]).filter(d=>!d.parent&&d.id!==editorContext?.id);
   return fieldInput({...f},initial.parent||'',{...view,data:{...view.data,departments:choices}});
  }
+ if(k==='people'&&f.key==='qc_role')return fieldInput(f,initial.qc_role||'',view).replace('</label>','<small>限在职或退休返聘医生。科主任及科室负责人不兼任。</small></label>');
  if(k==='people'&&f.key==='completed_date')return fieldInput(f,initial[f.key]??'',view).replace('</label>','<small>填写实际正式定科日期，可早于本次生效日期。补录旧日期不回溯修改科室历史；未定科可留空。</small></label>');
  return fieldInput(f,initial[f.key]??'',view);
  };
  const mode=k==='people'?personChangeModes[personChange]:null;
  if(mode){
   const person=editorContext.row||{},department=(view.data.departments||[]).find(d=>d.id===person.department);
-  return `<div class="field full person-change-context"><strong>${esc(person.name)} · ${esc(person.employee_no)}</strong><span>基准所属科室：${esc(department?.name||(person.department===UNASSIGNED?'未定科':'待补充'))} · 在职状态：${esc(person.status)}</span><p>${esc(mode.help)}</p></div>`+mode.fields.map(key=>draw(fields.find(f=>f.key===key))).join('')+`<details id="person-more" class="field full more-person-fields" ${moreOpen?'open':''}><summary>其他档案资料（保留原值，可展开核对）</summary><div class="form-grid">${fields.filter(f=>!mode.fields.includes(f.key)).map(draw).join('')}</div></details>`;
+  const primary=initial.qc_role&&!mode.fields.includes('qc_role')?[...mode.fields,'qc_role']:mode.fields;
+  return `<div class="field full person-change-context"><strong>${esc(person.name)} · ${esc(person.employee_no)}</strong><span>基准所属科室：${esc(department?.name||(person.department===UNASSIGNED?'未定科':'待补充'))} · 在职状态：${esc(person.status)}</span><p>${esc(mode.help)}</p></div>`+primary.map(key=>draw(fields.find(f=>f.key===key))).join('')+`<details id="person-more" class="field full more-person-fields" ${moreOpen?'open':''}><summary>其他档案资料（保留原值，可展开核对）</summary><div class="form-grid">${fields.filter(f=>!primary.includes(f.key)).map(draw).join('')}</div></details>`;
  }
  if(k==='people'&&compact){
-  const common=['employee_no','name','category','department','completed_date','title','grade','position','status','phone','short_phone'];
+  const common=['employee_no','name','category','department','completed_date','title','grade','position','status','qc_role','phone','short_phone'];
   return '<h3 class="field full">基本与常用信息</h3>'+common.map(key=>draw(fields.find(f=>f.key===key))).join('')+`<details id="person-more" class="field full more-person-fields" ${moreOpen?'open':''}><summary>更多档案：专业、学历、轮转及备注</summary><div class="form-grid">${fields.filter(f=>!common.includes(f.key)).map(draw).join('')}</div></details>`;
  }
  if(k==='people'){
-  const basic=['employee_no','name','category','department','completed_date','position','status','phone','short_phone'];
+  const basic=['employee_no','name','category','department','completed_date','position','status','qc_role','phone','short_phone'];
   return '<h3 class="field full">基本资料</h3>'+basic.map(key=>draw(fields.find(f=>f.key===key))).join('')+'<h3 class="field full">专业、联系与轮转资料</h3>'+fields.filter(f=>!basic.includes(f.key)).map(draw).join('');
  }
  if(k==='contacts')return '<p id="contact-editor-help" class="field full">公用电话：填写电话名称、联系人及所属科室；例如“仓库电话”、联系人“张某”。个人电话：姓名填在名称中，已有人员档案可关联。多个部门可以共用同一号码。其他部门／分组仅用于尚未建立科室的临时归类，别名请在科室资料维护。</p>'+['kind','name','contact_name','department','phone','short_phone','extra','person','group','status','notes'].map(key=>draw(fields.find(f=>f.key===key))).join('');
@@ -2198,7 +2235,7 @@ function selectHTML(k,id,required=true){return `<select id="${esc(id)}" ${requir
 async function bulk(){
  const k=entity(),rows=visibleRows.filter(r=>selected.has(r.id));
  if(!rows.length)return toast('请先勾选需要调整的记录');
- const label=(r,view)=>k==='people'?r.employee_no+' · '+r.name:viewName('wards',r.ward,view)+' · 床号 '+r.number;
+ const label=(r,view)=>k==='people'?r.employee_no+' · '+r.name+(r.qc_role?' · 保留'+r.qc_role+'身份':''):viewName('wards',r.ward,view)+' · 床号 '+r.number;
  const preview=(records,view)=>records.map(r=>'<li>'+esc(label(r,view))+' · '+esc(viewName('departments',r.department,view))+'</li>').join('');
  utility('批量调科',`<p>已选择 ${rows.length} 条${schemas[k].label}记录。请核对全部已选对象及生效日。</p>
    <ol class="checklist" id="bulk-preview" tabindex="0" aria-label="已选记录">${preview(rows,state)}</ol>
@@ -2337,102 +2374,7 @@ function importPreviewHTML(k,p,filename,at){
   ${errors.length||lines.length?`<div class="checklist" tabindex="0" aria-label="预检明细">${errors.join('')}${lines.join('')}</div>`:''}
   ${!errors.length&&count?'<p class="actions"><button type="button" class="primary" id="import-commit">确认导入</button></p>':''}`;
 }
-async function restoreFile(file){return keepUtilityOpen(async()=>{
- if(workstationLocked)throw Error('请重新登录');
- const response=await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-App-Token':token},body:file,signal:workstationRequests.signal});
- if(response.status===401){lockWorkstation();throw Error('请重新登录');}
- const result=await response.json();
- if(workstationLocked)throw Error('请重新登录');
- if(!response.ok)throw Error(result.error||'备份恢复失败，请重试');return result;
-});}
 async function fileBase64(file,maxMB=10){return keepUtilityOpen(async()=>{if(file.size>maxMB*1024*1024)throw Error('文件不能超过 '+maxMB+' MB');return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('文件读取失败'));r.readAsDataURL(file);});});}
-const backupContents='人员、科室、病区与床位、通讯录、全部历史、办公事项、培训、会诊、医疗技术与授权、附件和审计';
-const backupScope=`包含${backupContents}。仅会诊原档单独加密，整库备份请妥善保管。`;
-async function backupReminder(container){
- if(!container||workstationLocked)return;
- const list=document.createElement('div');
- list.className='notice backup-warning';list.hidden=true;list.setAttribute('role','status');
- container.prepend(list);
- try{
-  const {warnings}=await api('/api/backup/status');
-  if(!list.isConnected||workstationLocked||!warnings.length)return;
-  list.textContent=warnings.join(' ');
-  const settings=document.createElement('button');
-  settings.type='button';settings.className='link';settings.dataset.go='data/settings';settings.textContent='查看备份设置';
-  list.append(' ',settings);list.hidden=false;
- }catch{
-  if(list.isConnected&&!workstationLocked){list.textContent='暂时无法核对上次备份时间，请检查本机备份。';list.hidden=false;}
- }
-}
-async function downloadBackup(button){
- if(button.disabled)return;
- button.disabled=true;
- try{
-  const result=await api('/api/backup',{}),link=document.createElement('a');
-  link.href='/api/backup/download?name='+encodeURIComponent(result.name);
-  link.download=result.name;link.click();toast('完整业务备份已建立');
-  if(page==='data'&&dataTab==='backups')loadBackups();
- }finally{button.disabled=false;}
-}
-async function loadBackups(){
- const target=$('#backup-list');
- if(!target)return;
- try{
-  const rows=await api('/api/backups');
-  if(!target.isConnected)return;
-  target.innerHTML=rows.map(r=>`<div class="activity">${r.valid
-    ?`<a href="/api/backup/download?name=${encodeURIComponent(r.name)}${r.packed?'&amp;packed=1':''}" download>${esc(r.name)}</a>${r.packed?'<span class="small">合并为完整文件下载</span>':''}`
-    :`<span>${esc(r.name)}</span><strong>校验失败，无法下载</strong>`}
-    <small>${Math.ceil(r.size/1024)} KB</small></div>`).join('')||'<p>尚无备份。</p>';
- }catch(error){if(target.isConnected)target.textContent=error.message;}
-}
-function showRestore(){
- utility('恢复完整业务备份',`<p>先校验文件并备份当前业务库，再整库替换。无法只恢复某一天。登录密码保持不变。</p>
-   <p>会诊原档随备份恢复。调阅时请使用制作该备份时的独立原档密码，登录密码不能替代。</p>
-   <label>选择完整业务备份 <input type="file" id="restore-file" accept=".sqlite3"></label>
-   <button id="restore-confirm" class="danger">核对并恢复</button>`);
- const button=$('#restore-confirm');
- button.onclick=async()=>{
-  const file=$('#restore-file').files[0];
-  if(!file)return toast('请选择备份文件');
-  if(!confirm(`使用“${file.name}”恢复完整业务库？\n将先备份当前资料，再替换全部业务资料，包括${backupContents}。登录密码不变，会诊原档请使用备份对应的原档密码。`))return;
-  button.disabled=true;
-  try{await restoreFile(file);location.reload();}
-  catch(error){toast(error.message);button.disabled=false;}
- };
-}
-function renderDataTools(){
- const reports=`<section class="panel"><div class="panel-head"><h3>医疗汇总报表</h3></div>
-   <div class="panel-body"><p>报表快照日期 ${state.date}。仅用于导出汇总，不影响完整备份与恢复。</p>
-    <div class="calendar-row"><a href="/api/report?kind=departments&date=${state.date}">导出科室人员汇总</a><a href="/api/report?kind=beds&date=${state.date}">导出床位分配汇总</a></div>
-    <p>首次建档日期 ${esc(state.earliest||'尚未建档')} · 当前数据版本 ${state.revision}</p></div></section>`;
- if(dataTab==='backups'){
-  $('#page-subtitle').textContent='完整业务库的备份与恢复不受查看日期限制。';
-  $('#content').innerHTML=`<div class="settings-grid"><section class="panel"><div class="panel-head"><h3>备份与恢复</h3></div>
-    <div class="panel-body"><p>${backupScope}</p><div class="actions"><button class="primary" data-action="backup">下载完整业务备份</button>
-    <button data-action="restore">从备份恢复</button></div>
-    <p>每日首次使用自动备份，保留最近 30 份有效日备份。手动备份不会自动清理。</p>
-    <p>当天保留完整文件，历史日备份复用相同数据块。换机请下载完整文件。<button type="button" class="link" data-go="data/settings">设置外部副本</button></p>
-    <p>备份会保留历史关联。恢复时若仍有记录引用已停用的病区等对象，系统会提示冲突并保留当前库。</p>
-    <div id="backup-list" aria-live="polite">正在校验备份…</div></div></section>${reports}</div>`;
-  loadBackups();
-  return;
- }
- const kinds=['buildings','departments','people','wards','allocations','beds','rotations','contacts','activities'];
- $('#page-subtitle').textContent='按资料类型下载模板、预检导入或导出快照。导入的生效日期在预检时单独核对。';
- $('#content').innerHTML=`<div class="settings-grid exchange-grid"><section class="panel">
-   <div class="panel-head"><h3>Excel 数据交换</h3><span class="small">导出快照 ${state.date}</span></div>
-   <div class="panel-body">${kinds.map(k=>`<div class="exchange-row" data-exchange="${k}">
-    <strong>${esc(schemas[k].label)}</strong>
-    <a href="/api/export?entity=${k}&template=1&date=${state.date}" aria-label="下载${esc(schemas[k].label)}模板">模板</a>
-    <button class="quiet small" data-import="${k}" aria-label="${esc(schemas[k].label)}导入">预检导入</button>
-    <a href="/api/export?entity=${k}&date=${state.date}" aria-label="导出${esc(schemas[k].label)}快照">导出</a></div>`).join('')}</div></section>
-   <div class="exchange-more">${reports}<section class="panel"><div class="panel-head"><h3>旧办公站迁入</h3></div>
-   <div class="panel-body"><p>旧站 JSON 只迁入办公记录，不含附件原文。整库恢复请使用完整业务备份。</p>
-   <div class="actions"><button data-office="import">迁入旧办公站 JSON</button><button data-go="data/backups">备份与恢复</button></div></div></section>
-   <section class="panel"><div class="panel-head"><h3>全院核定床位</h3><span data-approved-beds>${approvedBedValue()}</span></div>
-    <div class="panel-body"><button type="button" data-go="beds/config?section=approved">维护核定床位</button></div></section></div></div>`;
-}
 function generateBeds(){utility('批量建立床位',`<p>按连续数字生成床号，同一楼幢内重复时整批拒绝。可分房间逐批创建。</p><label>床号前缀 <input id="bed-prefix" placeholder="例如 A-"></label><label>起始编号 <input id="bed-first" type="number" min="0" value="1"></label><label>数量（最多 500） <input id="bed-count" type="number" min="1" max="500" value="10"></label><label>数字位数 <input id="bed-width" type="number" min="1" max="8" value="3"></label><label>病区 ${selectHTML('wards','bed-ward')}</label><label>科室 ${selectHTML('departments','bed-dept')}</label><label>房间 <input id="bed-room"></label><label>生效日期 <input id="bed-date" type="date" value="${state.date}"></label><button class="primary" id="bed-generate">生成并保存</button>`);$('#bed-generate').onclick=async()=>{try{const n=Number($('#bed-count').value),first=Number($('#bed-first').value),width=Number($('#bed-width').value);if(!Number.isInteger(n)||n<1||n>500||!Number.isInteger(first)||first<0||width<1||width>8)throw Error('编号、数量或位数不正确');const changes=Array.from({length:n},(_,i)=>({entity:'beds',effective:$('#bed-date').value,data:{number:$('#bed-prefix').value+String(first+i).padStart(width,'0'),ward:$('#bed-ward').value,department:$('#bed-dept').value,room:$('#bed-room').value,notes:''}}));await api('/api/save',{changes,revision:state.revision,reason:'批量建立床位'});$('#utility').close();await refresh();toast('床位已建立');}catch(e){toast(e.message);}};}
 function shiftPlanDate(value,days){
  const day=new Date(value+'T12:00:00Z');
@@ -2627,8 +2569,18 @@ function restoreOverview(origin){
  ($('#content '+origin.focus)||$('#main-content')).focus({preventScroll:true});
 }
 async function navigate(){
+ if(workstationLocked)return;
+ if(!workspaces||!state.stats||startupError)return render();
  const route=location.hash;
+ // A deliberate switch back from maintenance keeps the selected ward. A3 navigation starts at the page.
+ const restoreWard=route==='#beds/workspace'&&wardWorkspace.date===state.date&&
+  document.activeElement?.matches('.bed-view-switch [data-go="beds/workspace"]')?wardWorkspace.ward:null;
+ if(!workspaces.canLeave(toast)){
+  history.replaceState(history.state,'',renderedRoute);
+  return;
+ }
  if(!OfficeTrip.guard(route))return;
+ workspaces.release();
  const returning=resolveWorkspace(route).page==='dashboard'&&overviewOrigin;
  if(returning){
   departmentWorkspace.applyOverviewState(returning.view);
@@ -2650,7 +2602,13 @@ async function navigate(){
  }else render();
  departmentWorkspace.afterNavigation();
  if(returning)restoreOverview(returning);
- else if(overviewOrigin)window.scrollTo(0,0);
+ else if(restoreWard){
+  const ward=$('.ward-directory-row[aria-pressed="true"]');
+  if(ward?.dataset.wardSelect===restoreWard&&!$('dialog[open]')){
+   ward.focus({preventScroll:true});
+   revealWorkspaceFocus(ward);
+  }
+ }else if(overviewOrigin)window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',navigate);
 $('#sidebar').addEventListener('click',event=>{
@@ -2699,7 +2657,19 @@ document.addEventListener('click',event=>{
 for(const type of ['input','change'])document.addEventListener(type,event=>{
  if(event.target.closest('#utility')&&!event.target.hasAttribute('data-tr-filter')&&event.target.matches('input:not([type=month]),textarea,select'))$('#utility').appDirty=true;
 });
-window.addEventListener('beforeunload',e=>{if(!workstationLocked&&editorDirty){e.preventDefault();e.returnValue='';}});
+function exitState({ignoreUtility=false}={}){
+ const office=OfficeUI.exitState(),visit=workspaces?.state(),dialog=$('#utility');
+ return {
+  busy:Boolean(office.busy||TrainingUI.busy()||ConsultationUI.busy()||visit?.busy||backupUI?.busy()||
+   editorContext?.busy||dialog?.open&&dialog.appPending),
+  dirty:Boolean(office.dirty||visit?.dirty||editorDirty||!ignoreUtility&&dialog?.open&&dialog.appDirty),
+ };
+}
+window.addEventListener('beforeunload',event=>{
+ if(workstationLocked)return;
+ const {busy,dirty}=exitState();
+ if(busy||dirty){event.preventDefault();event.returnValue='';}
+});
 document.addEventListener('change',e=>{
  if(e.target.dataset.select){
   e.target.checked?selected.add(e.target.dataset.select):selected.delete(e.target.dataset.select);
@@ -2771,20 +2741,31 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(rotationCurrent)await downloadExcel('/api/report',{kind:'rotating',date,ids},'汇总-'+date+'.xlsx');
   else await downloadExcel('/api/export',{entity:k,date,ids},schemas[k].label+'-'+date+'.xlsx');
   break;
- }case 'bulk':await bulk();break;case 'generate-beds':generateBeds();break;case 'copy-rotations':copyRotations();break;case 'rotation-month':rotationMonth();break;case 'bed-summary':bedSummary();break;case 'backup':await downloadBackup(b);break;case 'restore':showRestore();break;}
+ }case 'bulk':await bulk();break;case 'generate-beds':generateBeds();break;case 'copy-rotations':copyRotations();break;case 'rotation-month':rotationMonth();break;case 'bed-summary':bedSummary();break;case 'backup':await backupUI.downloadBackup(b);break;case 'restore':backupUI.showRestore();break;}
  }catch(err){toast(err.message);}});
-$('#shutdown').onclick=async()=>{if(!confirm('确定退出本地服务？下次双击程序即可重新打开。'))return;try{await api('/api/shutdown',{});document.body.innerHTML='<main><h1>程序已退出</h1><p>数据已保存，可以关闭此网页。下次双击启动程序即可继续使用。</p></main>';}catch(e){toast(e.message);}};
-$('#logout').onclick=async()=>{
- if(editorDirty&&!confirm('有未保存的内容，确定退出登录？'))return;
- try{await api('/api/auth/logout',{});editorDirty=false;location.replace('/');}catch(e){toast(e.message);}
-};
+let exiting=false;
+async function exitWorkspace(action){
+ if(exiting||workstationLocked||!confirmExit||!confirmExit(action,exitState(),toast))return;
+ exiting=true;
+ document.body.inert=true;
+ try{
+  await api(action==='logout'?'/api/auth/logout':'/api/shutdown',{});
+  if(workstationLocked)return;
+  clearWorkstation();
+  if(action==='logout')location.replace('/');
+  else document.body.innerHTML='<main><h1>程序已退出</h1><p>可以关闭此网页。下次双击启动程序即可继续使用。</p></main>';
+ }catch(error){toast(error.message);}
+ finally{document.body.inert=false;exiting=false;}
+}
+$('#shutdown').onclick=()=>exitWorkspace('shutdown');
+$('#logout').onclick=()=>exitWorkspace('logout');
 $('#change-password').onclick=()=>{
  utility('修改管理员密码',`<form id="password-form"><label class="field"><span>当前密码</span><input id="old-password" type="password" autocomplete="current-password" required maxlength="256"></label><label class="field"><span>新密码（至少 10 个字符）</span><input id="new-password" type="password" autocomplete="new-password" required minlength="10" maxlength="256"></label><label class="field"><span>确认新密码</span><input id="repeat-password" type="password" autocomplete="new-password" required maxlength="256"></label><p id="password-error" class="form-error" role="alert"></p><p class="small">修改后，其他已登录窗口需要重新登录。</p><button type="submit" class="primary">保存新密码</button></form>`);
  $('#password-form').onsubmit=async event=>{
   event.preventDefault();const error=$('#password-error'),button=event.target.querySelector('button');error.textContent='';
   if($('#new-password').value!==$('#repeat-password').value){error.textContent='两次输入的新密码不一致';return;}
   button.disabled=true;
-  try{await api('/api/auth/password',{old_password:$('#old-password').value,password:$('#new-password').value});event.target.reset();editorDirty=false;location.reload();}catch(e){error.textContent=e.message;}finally{button.disabled=false;}
+  try{await api('/api/auth/password',{old_password:$('#old-password').value,password:$('#new-password').value});event.target.reset();$('#utility').appDirty=false;location.reload();}catch(e){error.textContent=e.message;}finally{button.disabled=false;}
  };
 };
 const SESSION_ACTIVITY_INTERVAL = 60000;
@@ -2907,12 +2888,18 @@ function scheduleSessionDeadline() {
 
 function lockWorkstation() {
  if (workstationLocked) return;
- workstationLocked = true;
- clearTimeout(sessionDeadlineTimer);
- clearInterval(sessionStatusTimer);
- workstationRequests.abort();
  setSessionReview(true);
  sessionReview.firstElementChild.textContent = '工作台已锁定，未提交的草稿已丢弃。';
+ clearWorkstation();
+ location.replace('/locked');
+}
+function clearWorkstation() {
+ workstationLocked = true;
+ clearTimeout(sessionDeadlineTimer);
+ clearTimeout(toastTimer);
+ clearInterval(sessionStatusTimer);
+ workstationRequests.abort();
+ workspaces?.release();
  renderSessionWarning(null);
  editorDirty = false;
  editorContext = null;
@@ -2940,7 +2927,6 @@ function lockWorkstation() {
  for (const target of ['#content','#form-fields','#detail-content','#utility-content','#toast']) {
   $(target).replaceChildren();
  }
- location.replace('/locked');
 }
 
 async function fetchSession(mode) {
@@ -3019,9 +3005,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) revi
 async function startWorkspace(){
  render();
  try{
+  // Bookmarks determine the heading even while bootstrap is pending or needs a retry.
+  const registry=await import('/workspaces.js');
+  if(workstationLocked)return;
+  workspaces=registry.createWorkspaces($$('#nav a'));
+  confirmExit=registry.confirmExit;
+  render();
   const [{createContactsUI},b]=await Promise.all([import('/contacts.js'),api('/api/bootstrap')]);
   if(workstationLocked)return;
-  contactsUI=createContactsUI({esc,view:()=>state,search:q=>getSearchSession().search(q,{includeInactive:true}),draw:drawTable,detail,showDialog:showAppDialog,departmentLink:id=>ref('departments',id),searchText:contactSearchText,sort:()=>({key:sortKey,asc:sortAsc}),badge:statusBadge,empty,newButton:()=>buttonNew('contacts')});
+  workspaces.register(b.workspaces);
+  const dataTools=await workspaces.load('data');
+  if(workstationLocked)return;
+  backupUI=dataTools.createBackupUI(b.backupModules);
+  contactsUI=createContactsUI({esc,revealWorkspaceFocus,view:()=>state,search:q=>getSearchSession().search(q,{includeInactive:true}),draw:drawTable,detail,showDialog:showAppDialog,departmentLink:id=>ref('departments',id),searchText:contactSearchText,sort:()=>({key:sortKey,asc:sortAsc}),badge:statusBadge,empty,newButton:()=>buttonNew('contacts')});
   schemas=b.schemas;
   schemas.people.fields.find(f=>f.key==='completed_date').label='正式定科日期';
   token=b.token;

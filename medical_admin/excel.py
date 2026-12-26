@@ -52,6 +52,7 @@ def workbook(entity, rows, state, at, template=False):
         if f['kind']=='ref':tip+='；填写工号' if f['options']=='people' else '；填写正式名称'
         if entity=='people' and f['key']=='department':tip+='；未定科人员明确填写“未定科”，其余科室须先建立'
         if entity=='people' and f['key']=='position':tip+='；可留空'
+        if entity=='people' and f['key']=='qc_role':tip+='；仅在职或退休返聘医生，科主任及科室负责人不兼任。空白保留原值，撤销请在人员管理选择“无兼任”'
         if f['kind']=='select' or f['key']=='position':tip+='；'+ ' / '.join(f['options'])
         guide.append([f['label'],tip])
     if template:
