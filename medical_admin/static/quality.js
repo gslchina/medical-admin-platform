@@ -410,13 +410,13 @@ export function create(loading){
   download(await call('export',{ids}),r.month+'-病历质控-任务'+r.task+'-明细'+ids[0]);
  }
 
- async function detail(id,back,slot){
+ async function detail(id,back,slot,receipt=null){
   const item=await call('detail',{id});
   const group=sourceForTask(item).filter(ready).sort((a,b)=>a.id-b.id);
   const events=group.filter(r=>r.ref===item.ref);
   const editable=ready(item)&&direct(item);
   const leave=()=>{if(canLeave())back()};
-  const top=split(button('‹ 返回',leave,'link'),line(note(item.month+' · '+modes[item.mode]+' #'+item.task),tag(item)));
+  const top=split(button('‹ 返回',leave,'link'),line(note(item.month+' · '+modes[item.mode]+' #'+item.task),receipt,tag(item)));
   const audit=el('details','',el('summary','','办理记录 · '+item.history.length),
    table(['时间','医务科操作','说明'],item.history.map(h=>[h.at.slice(0,16).replace('T',' '),verbs[h.action],h.note||'—'])));
   const facts=panel(head(titles[item.kind]+' · '+item.ref,audit),
@@ -538,8 +538,15 @@ export function create(loading){
    await call(action,{...version(item),...body});dirty=false;
    await load();
    const stay=['rectify','reply','redo'].includes(action);
-   if(stay)await detail(id,back,slot);
-   toast(verbs[action]+'已保存');
+   const receipt=action==='reply'?el('span','mq-note'):null;
+   if(receipt)receipt.setAttribute('role','status');
+   if(stay)await detail(id,back,slot,receipt);
+   const message=verbs[action]+'已保存';
+   if(receipt){
+    // The previous step's floating notice can still cover the last line of proof.
+    $('#toast').classList.add('hidden');
+    receipt.textContent=message;
+   }else toast(message);
    if(!stay)back();
   }
   if(item.state==='submitted'){

@@ -41,6 +41,34 @@ class ReplyComparisonBrowser(unittest.TestCase):
         expect(self.page.get_by_label('原因分析', exact=True)).to_be_visible()
         expect(self.tip).to_have_count(0)
 
+    def test_receipt_does_not_mask_the_proof_after_saving_a_reply(self):
+        self.prepare()
+        page = self.page
+        page.set_viewport_size(dict(width=512, height=384))
+        for index, proof in enumerate(('合成索引甲', '合成索引乙', '合成索引乙')):
+            self.reply(proof)
+            receipt = page.locator('#quality-workspace [role=status]').filter(has_text='登记科室回报已保存')
+            page.get_by_text('科室回报 · 医务科登记', exact=True).evaluate(
+                "e=>e.scrollIntoView({block:'center'})")
+            line = page.get_by_text('落实及佐证　' + proof, exact=True)
+            self.assertTrue(line.evaluate("""e => {
+                const text = document.createRange();
+                text.selectNodeContents(e);
+                const toast = document.querySelector('#toast').getBoundingClientRect();
+                return [...text.getClientRects()].every(r =>
+                    r.bottom <= innerHeight && r.top >= document.querySelector('.topbar').getBoundingClientRect().bottom &&
+                    (r.bottom <= toast.top || r.top >= toast.bottom || r.right <= toast.left || r.left >= toast.right));
+            }"""))
+            expect(receipt).to_have_count(1)
+            expect(page.locator('#toast')).to_be_hidden()
+            if index < 2:
+                self.redo('请补充材料')
+                expect(receipt).to_have_count(0)
+        self.fill('复核意见', '核对无误')
+        self.click('复核通过并销号')
+        expect(receipt).to_have_count(0)
+        expect(page.locator('#toast')).to_have_text('核验销号已保存')
+
     def test_incomplete_comparison_never_says_unchanged(self):
         self.prepare()
         self.reply('合成索引甲')
