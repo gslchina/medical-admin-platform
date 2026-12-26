@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>医务工作台 · 五组办理记录对照</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,CanvasText);--paper:var(--background,Canvas);--dim:color-mix(in srgb,var(--ink) 72%,var(--paper));--line:var(--border,color-mix(in srgb,var(--ink) 18%,var(--paper)));--blue:color-mix(in srgb,var(--chart-1,LinkText) 73%,var(--ink));--soft:color-mix(in srgb,var(--blue) 8%,var(--paper));--cool:color-mix(in srgb,var(--ink) 4%,var(--paper));--r:var(--radius,10px)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.6 var(--font-sans,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif);font-variant-numeric:tabular-nums lining-nums}
+main{max-width:850px;margin:0 auto;padding:6px 0;overflow-wrap:anywhere}
+fieldset{border:0;min-inline-size:0;margin:0;padding:0}legend,.pick{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden}
+nav{display:flex;flex-wrap:wrap;gap:4px;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:7px}
+label{cursor:pointer;border-radius:var(--r);padding:9px 5px;flex:1 1 95px;text-align:center;font-size:14px;font-weight:600;min-height:42px;white-space:nowrap}
+label:hover{background:var(--cool);color:var(--ink)}
+.pick:focus-visible+label{outline:2px solid var(--blue);outline-offset:1px}.pick:checked+label{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 35%,transparent);background:var(--soft);color:var(--blue)}
+section{display:none}nav:has(#r1:checked)~#p1,nav:has(#r2:checked)~#p2,nav:has(#r3:checked)~#p3,nav:has(#r4:checked)~#p4,nav:has(#r5:checked)~#p5{display:block}
+h2{font-size:clamp(18px,3.8vw,23px);margin:14px 0 5px;font-weight:680;line-height:1.42;letter-spacing:.01em}
+p{margin:5px 0 12px}.muted,footer{color:var(--dim);font-size:13px}strong,.hl{color:var(--blue);font-weight:670}.caption{font-size:13px;color:var(--dim);margin:10px 0 4px}
+footer{margin-top:12px;display:flex;flex-wrap:wrap;gap:3px 14px;justify-content:space-between;font-size:12px}
+.seq{display:grid;grid-template-columns:minmax(72px,1.22fr) repeat(6,minmax(0,1fr));align-items:center;gap:6px 5px;margin:7px 0;font-size:14px}
+.seq>span{text-align:center;font-size:13px;color:var(--dim)}
+.seq>b,.seq>i{display:grid;place-items:center;font:600 15px/1 var(--font-mono,ui-monospace,monospace);min-height:40px;background:var(--cool);border-radius:calc(var(--r)*.75)}
+.seq>b.hl{border:1.5px solid var(--blue);background:var(--soft);font-weight:760}
+.seq>i{font-style:normal;color:var(--dim);background:transparent;border:1px dashed var(--line)}
+.seq>em{font-style:normal;font-weight:580}
+.take{border-left:3px solid var(--blue);margin:15px 0 6px;padding:1px 0 1px 12px;font-size:14px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin:10px 0}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;font-weight:550;color:var(--dim)}th:first-child,td:first-child{padding-left:0}td:last-child{padding-right:0}
+.bars{display:flex;align-items:center;gap:8px;min-width:0}.bars b{min-width:2.2em}.bars i{height:11px;border-radius:4px;background:var(--blue);width:var(--size)}
+#p2 th:first-child{width:26%}#p3 th:first-child{width:23%}#p3 th:last-child{width:23%}#p4 th:first-child{width:33%}#p5 th:first-child{width:36%}
+@supports not selector(:has(*)){section{display:block}nav{display:none}}
+@media(max-width:510px){main{font-size:14px}label{flex:1 0 28%;font-size:13px;padding:8px 3px;min-height:39px}table{font-size:13px}th,td{padding:7px 4px}.seq{column-gap:3px;grid-template-columns:65px repeat(6,minmax(0,1fr))}.seq>em,.seq>span{font-size:12px}.seq>b,.seq>i{font-size:13px;min-height:36px}.take{padding-left:9px}footer{font-size:12px}.bars{gap:5px}}
+@media print{nav,legend{display:none}section{display:block;break-inside:avoid}main{max-width:none}.take{font-size:13px}}
+</style></head>
+<body><main><fieldset><legend>选择要看的合成核对场景</legend>
+<nav aria-label="复核场景">
+<input class="pick" type="radio" id="r1" name="case" aria-controls="p1" checked><label for="r1">待办顺序</label>
+<input class="pick" type="radio" id="r2" name="case" aria-controls="p2"><label for="r2">整改回报</label>
+<input class="pick" type="radio" id="r3" name="case" aria-controls="p3"><label for="r3">会诊缺件</label>
+<input class="pick" type="radio" id="r4" name="case" aria-controls="p4"><label for="r4">培训依据</label>
+<input class="pick" type="radio" id="r5" name="case" aria-controls="p5"><label for="r5">导入范围</label>
+</nav>
+<section id="p1" aria-labelledby="h1">
+<h2 id="h1">同一条急件，从第 1 位移到了第 6 位</h2>
+<p class="muted">数字是合成明细代号。01 的截止日为 11 月 30 日，其他五条都在 12 月到期。</p>
+<div class="seq" role="img" aria-label="摘要按截止日显示 01 到 05，展开全部按任务编号倒序显示 06 到 01。最早到期的 01 从首位移到第六位。">
+<span>位置</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+<em>首页前五</em><b class="hl">01</b><b>02</b><b>03</b><b>04</b><b>05</b><i>—</i>
+<em>展开全部</em><b>06</b><b>05</b><b>04</b><b>03</b><b>02</b><b class="hl">01</b>
+</div>
+<p class="caption">首页按期限优先，全部按任务编号倒序。另两条仍在等待的明细均未混入。</p>
+<p class="take"><strong>建议验收</strong>　同一筛选范围下，展开后先对照前五条的编号和顺序，再看总数。</p>
+</section>
+<section id="p2" aria-labelledby="h2">
+<h2 id="h2">退回再报后，只有佐证位置变了</h2>
+<p class="muted">合成库保留两次回报。当前详情提供最新内容，历史列表对两次回报的说明相同。</p>
+<table aria-label="根据两次历史快照整理的对照"><thead><tr><th>复核字段</th><th>第一次回报</th><th>第二次回报</th></tr></thead>
+<tbody><tr><td>原因</td><td>合成原因</td><td>合成原因</td></tr><tr><td>措施</td><td>合成措施</td><td>合成措施</td></tr>
+<tr><td>佐证位置</td><td>索引甲</td><td><strong>索引乙</strong></td></tr></tbody></table>
+<p class="caption">上次意见为“补充材料”。再次回报后仍待复核，明确复核通过后才销号。</p>
+<p class="take"><strong>建议评审</strong>　把退回意见和变动字段放在一起看。对照来自合成快照，产品页面尚未提供这张比较表。</p>
+</section>
+<section id="p3" aria-labelledby="h3">
+<h2 id="h3">补了 3 件，月报为什么还显示 1 场待补？</h2>
+<p class="muted">3 月举行的一场多学科会诊邀请两家医院，每家各需两件原档。4 月归档不改变举行月份。</p>
+<table aria-label="逐步补件后，材料和场次采用不同单位"><thead><tr><th>已有材料</th><th>还缺的原档</th><th>待补场次</th></tr></thead><tbody>
+<tr><td>0 件</td><td><div class="bars"><b>4 件</b><i aria-hidden="true" style="--size:72%"></i></div></td><td>1 场</td></tr>
+<tr><td>3 件</td><td><div class="bars"><b>1 件</b><i aria-hidden="true" style="--size:18%"></i></div></td><td>1 场</td></tr>
+<tr><td>4 件</td><td><div class="bars"><b>0 件</b><i aria-hidden="true" style="--size:0%"></i></div></td><td>0 场</td></tr>
+</tbody></table>
+<p class="caption">全院只计 1 场，同时属于 MDT 和外请两个分项。四张申请单中实际讨论 3 例次。</p>
+<p class="take"><strong>建议评审</strong>　月报保留按场统计，在明细里说明哪家医院还差哪件材料。</p>
+</section>
+<section id="p4" aria-labelledby="h4">
+<h2 id="h4">登记了 3 人次，只能确认 1 人完成</h2>
+<p class="muted">应到名单有两人。第一场只报人数，第二场录入其中一人的姓名和合格成绩。</p>
+<table aria-label="培训依据与个人授权"><thead><tr><th>累计结果</th><th>第一场后</th><th>第二场及考核后</th></tr></thead><tbody>
+<tr><td>实到人次</td><td>2</td><td>3</td></tr><tr><td>已登记姓名</td><td>0 人</td><td>1 人</td></tr>
+<tr><td>完成 / 待核</td><td>0 人 / 2 人</td><td><strong>1 人 / 1 人</strong></td></tr>
+<tr><td>有效技术授权</td><td>0 条</td><td>0 条</td></tr>
+</tbody></table><p class="take"><strong>保留现有规则</strong>　缺名单不能推断缺席。课程合格只提供依据，项目准入仍待定，个人授权仍需独立决定。</p>
+</section>
+<section id="p5" aria-labelledby="h5">
+<h2 id="h5">表格行数和实际变更条数可以不同</h2>
+<p class="muted">三次独立的通讯录导入预检，使用同一个合成工号。没有执行写入。</p>
+<table aria-label="通讯录不同输入预检结果"><thead><tr><th>源表内容</th><th>输入行</th><th>预检结果</th></tr></thead><tbody>
+<tr><td>号码和备注一起改</td><td>1 行</td><td><strong>2 条变更</strong><br>联系人及人员档案</td></tr>
+<tr><td>号码、分机互补或相同</td><td>3 行</td><td><strong>1 条变更</strong><br>同一人员档案</td></tr>
+<tr><td>同工号的号码冲突</td><td>3 行</td><td><strong>整批阻断</strong><br>定位第 2、3、4 行</td></tr>
+</tbody></table><p class="take"><strong>保留现有规则</strong>　写入前分别核对源行、受影响的对象和冲突原因。修正后重新预检。</p>
+</section>
+</fieldset>
+<footer><span>医务工作台 · 2026 年 12 月 26 日改动前的合成核对</span><span>只读研究 · 不含业务资料</span></footer>
+</main></body></html>

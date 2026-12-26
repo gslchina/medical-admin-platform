@@ -1,0 +1,6731 @@
+{
+  "task": "people-summary-20261226",
+  "parent": "pm-delivery-20261226-work",
+  "date": "2026-12-26",
+  "scope": "Q-V3 人员摘要与原详情办理。开发自查，未做全站、Windows、读屏器或用户终验。只使用本机隔离临时库。",
+  "head": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+  "files": {
+    "medical_admin/static/app.js": "c989c2c8fa22b61bc86da5c6f36149672c8dfc1db3ed8fae1bf91951e718be21",
+    "medical_admin/static/style.css": "bc449987555a2d9f99594df9d7a779a57e6a27b1660983bf09c456af29b0246d",
+    "tests/browser_people_summary.py": "baed85bd01d75c8809f45c65f332b82b6b783044919f45b8dfa68edbe3aeaf0b"
+  },
+  "handoff": {
+    "expected": {
+      "medical_admin/static/app.js": "c12b9ee0c40b05c5a659d1d37e2abbb9179399858daf8401f44c8209f10e5586",
+      "medical_admin/static/style.css": "98d683628bde025998129ded69bdfb227a0093f484ff3794717da7752347114c",
+      "medical_admin/static/index.html": "9fb601e509cfb31adac8e5e01a58f7bab8e3791b166823a16cffbb89a207f787",
+      "medical_admin/static/login.html": "f37089c65cdf552be88b7de27c240095d5f5b6b844225a0661e3105018778758",
+      "tests/browser_overdue_plan.py": "39283c2d023d4179cbf7dae6a04bc3622a16b25d77339ff106a7462b1b67d747",
+      "tests/browser_brand_icon.py": "88971dac40cd46e7ff20c0d1728690b5578951ee4620a2d865e4eca11333c2c6"
+    },
+    "matchedBefore": true,
+    "observedAfter": {
+      "medical_admin/static/app.js": "c989c2c8fa22b61bc86da5c6f36149672c8dfc1db3ed8fae1bf91951e718be21",
+      "medical_admin/static/style.css": "bc449987555a2d9f99594df9d7a779a57e6a27b1660983bf09c456af29b0246d",
+      "medical_admin/static/index.html": "9fb601e509cfb31adac8e5e01a58f7bab8e3791b166823a16cffbb89a207f787",
+      "medical_admin/static/login.html": "f37089c65cdf552be88b7de27c240095d5f5b6b844225a0661e3105018778758",
+      "tests/browser_overdue_plan.py": "4268fa8ef63010e5c7cb52a0c77a2a54318a12fa22e8bff9b0ea650021227aa2",
+      "tests/browser_brand_icon.py": "88971dac40cd46e7ff20c0d1728690b5578951ee4620a2d865e4eca11333c2c6"
+    },
+    "note": "交接自总览首版。四份源码和两份普通测试改前均匹配。交接后总控仅在 browser_overdue_plan.py 第 48 行起新增 38 行另一个用例，未变更本次选测的三个用例。"
+  },
+  "version": {
+    "before": {
+      "head": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+      "inputs": 305,
+      "sha256": "6d583b1c1c3bbed13e035ef0a90a369607d0e438cc2e46c3715858f170d03cde",
+      "deliveryDiff": [
+        "docs/使用说明.md",
+        "medical_admin/static/app.js",
+        "medical_admin/static/index.html",
+        "medical_admin/static/login.html",
+        "medical_admin/static/style.css"
+      ]
+    },
+    "after": {
+      "head": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+      "inputs": 306,
+      "sha256": "7b7a451a725ee6e6384d782796eba44cb70bf08b60ce94aa30c50cc73512a868",
+      "deliveryDiff": [
+        "docs/使用说明.md",
+        "medical_admin/static/app.js",
+        "medical_admin/static/index.html",
+        "medical_admin/static/login.html",
+        "medical_admin/static/quality.css",
+        "medical_admin/static/quality.js",
+        "medical_admin/static/style.css"
+      ]
+    },
+    "note": "全工作区含并行质控文件，仅标识核对时点。独立证据以 files 和选测用例为准。"
+  },
+  "preflight": {
+    "exit": 1,
+    "problems": [
+      "1 个路径超出 INTEGRATED_SOURCE，暂存或提交前须核对保护范围"
+    ],
+    "outside_scope": [
+      "medical_admin/static/login.html"
+    ],
+    "errors": [],
+    "unchanged": true,
+    "note": "既有登录文件范围提醒已报总控，本专项未变更。all 与 lifecycle 仅查同版，旧记录 #11、#6 不用于替代本次测试。"
+  },
+  "checks": {
+    "nodeSyntax": true,
+    "diffCheck": true,
+    "css": {
+      "page": 41,
+      "baseline": 60,
+      "allowed": true
+    },
+    "syntheticOnly": true
+  },
+  "environment": {
+    "python": "3.13.12",
+    "browser": "159.0.8154.113",
+    "platform": "macOS",
+    "clock": "2026-11-16T12:00:00+08:00",
+    "testsClock": "原工作流测试使用运行日及相对历史日，四宽对照另固定于 2026-11-16。"
+  },
+  "commands": {
+    "main": ".venv/bin/python -B -m unittest -v browser_person_archive.StaffArchive.test_resigned_doctor_clear_filters_keeps_number_and_does_not_offer_duplicate browser_person_archive.StaffArchive.test_retired_doctor_history_is_searchable_after_status_edit browser_person_archive.StaffArchive.test_on_duty_and_employed_coverage_stay_distinct browser_personnel_workspace.PersonnelWorkspace.test_personnel_pages_keep_old_routes_and_fit_all_controls_at_1024 browser_personnel_workspace.PersonnelWorkspace.test_department_context_survives_personnel_tabs_date_change_and_return browser_personnel_workspace.PersonnelWorkspace.test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope browser_task_visibility.TaskVisibility.test_person_number_name_and_actions_stay_together browser_visual_v3.WorkbenchVisuals.test_record_focus_and_selection_outlast_hover_and_reflow browser_operation_safety.OperationSafety.test_people_select_page_filter_clear_and_commit_match_preview browser_operation_safety.OperationSafety.test_beds_select_only_visible_page_then_individual_toggle browser_inspector_role.InspectorRoleBrowser.test_edit_filter_transfer_and_end_inspector_duty browser_inspector_role.InspectorRoleBrowser.test_professional_action_is_independent_of_director browser_workbench_navigation.WorkbenchNavigation.test_dated_people_lists_and_return_to_each_actual_trigger browser_1b_idle_session.IdleSessionBrowser.test_medical_warning_accessible_in_dirty_editor_and_lock_discards_draft browser_workflow.WorkflowBrowser.test_existing_person_editor_prioritizes_common_fields_without_losing_archive browser_workflow.WorkflowBrowser.test_new_person_and_settlement_keep_full_editor browser_workflow.WorkflowBrowser.test_settled_person_edit browser_workflow.WorkflowBrowser.test_person_change_department_uses_today_baseline_and_keeps_archive browser_workflow.WorkflowBrowser.test_person_change_professional_reloads_date_without_losing_mode browser_workflow.WorkflowBrowser.test_person_change_retirement_keeps_history_and_no_preset browser_workflow.WorkflowBrowser.test_person_change_director_retirement_refused_without_writes browser_workflow.WorkflowBrowser.test_person_change_invalid_folded_field_is_revealed browser_workflow.WorkflowBrowser.test_person_editor_explicit_leader_checkbox_is_in_confirmation_batch browser_workflow.WorkflowBrowser.test_filtered_export_matches_visible_people_and_contacts browser_workflow.WorkflowBrowser.test_backdrop_closes_only_top_dialog_and_clean_editor browser_workflow.WorkflowBrowser.test_edit_confirmation_dialog_return_escape_and_save browser_workflow.WorkflowBrowser.test_edit_confirmation_conflict_returns_to_form browser_workflow.WorkflowBrowser.test_edit_confirmation_saving_blocks_duplicate_and_escape browser_workflow.WorkflowBrowser.test_named_navigation_dialogs_and_keyboard_sort_focus browser_overdue_plan.OverduePlan.test_one_person_two_items_historical_view_and_notice_after_extension browser_overdue_plan.OverduePlan.test_keyboard_cancel_and_dirty_form_retain_focus_and_values browser_overdue_plan.OverduePlan.test_midnight_and_lock_invalidate_old_preview",
+    "shared": ".venv/bin/python -B -m unittest -v browser_contacts_v2.ContactsV2.test_ledger_drawer_geometry_focus_and_dirty_cancel browser_workflow.WorkflowBrowser.test_rollup_bed_maintenance_keeps_child_owner_and_returns_parent browser_workflow.WorkflowBrowser.test_bed_adjustment_returns_to_selected_department browser_visual_v3.WorkbenchVisuals.test_ward_workspace_reopens_at_selected_ward_after_maintenance",
+    "new": ".venv/bin/python -B -m unittest -v browser_people_summary",
+    "designBefore": ".venv/bin/python -B .agents/skills/workbench-design/scripts/review.py people --stress",
+    "designAfter": ".venv/bin/python -B .agents/skills/workbench-design/scripts/review.py people --stress --before workbench-design-lclb87v5"
+  },
+  "logDirectory": "people-summary-20261226-ir79pwfv",
+  "tests": {
+    "baseline": {
+      "tests": 32,
+      "durationSeconds": 38.678,
+      "result": "OK",
+      "failed": [],
+      "log": "baseline.log",
+      "sha256": "22830ccbb90b28b83f8d4e129d6a281627537e2d34c2bf61288d1b1de19b07d8"
+    },
+    "sharedBefore": {
+      "tests": 4,
+      "durationSeconds": 6.149,
+      "result": "OK",
+      "failed": [],
+      "log": "sharedBefore.log",
+      "sha256": "696b16372d07ed42ac4280210b1040a4e9e054cca92e4350f37f1089d83e1631"
+    },
+    "red": {
+      "tests": 7,
+      "durationSeconds": 30.942,
+      "result": "FAILED (failures=2, errors=5)",
+      "failed": [
+        "ERROR: test_dated_identity_rotation_filters_sort_and_route (browser_people_summary.PeopleSummary.test_dated_identity_rotation_filters_sort_and_route)",
+        "ERROR: test_lock_drops_personal_view_state_before_navigation (browser_people_summary.PeopleSummary.test_lock_drops_personal_view_state_before_navigation)",
+        "ERROR: test_long_row_narrow_fallback_and_focus (browser_people_summary.PeopleSummary.test_long_row_narrow_fallback_and_focus)",
+        "ERROR: test_page_selection_and_batch_preview_are_separate (browser_people_summary.PeopleSummary.test_page_selection_and_batch_preview_are_separate)",
+        "ERROR: test_professional_form_confirm_and_return_one_layer_at_a_time (browser_people_summary.PeopleSummary.test_professional_form_confirm_and_return_one_layer_at_a_time)",
+        "FAIL: test_cancel_and_late_editor_do_not_reopen_another_person (browser_people_summary.PeopleSummary.test_cancel_and_late_editor_do_not_reopen_another_person)",
+        "FAIL: test_same_name_keyboard_and_original_details (browser_people_summary.PeopleSummary.test_same_name_keyboard_and_original_details)"
+      ],
+      "log": "red.log",
+      "sha256": "c33510b336b83264577086f9d783ec13e51ddd947067bdb9271a63cac99ed099"
+    },
+    "summary1": {
+      "tests": 5,
+      "durationSeconds": 5.124,
+      "result": "OK",
+      "failed": [],
+      "log": "summary1.log",
+      "sha256": "681567ed1ff90571946eb3cb814b56c6e1ac443ea1a62dd59f320e68be727b3c"
+    },
+    "first": {
+      "tests": 7,
+      "durationSeconds": 7.272,
+      "result": "OK",
+      "failed": [],
+      "log": "first.log",
+      "sha256": "8381e656fd39d93c27993e9622b42f070bcefedf997379f05b4c44cca30752f8"
+    },
+    "trial": {
+      "tests": 32,
+      "durationSeconds": 43.366,
+      "result": "FAILED (failures=1, errors=1)",
+      "failed": [
+        "ERROR: test_settled_person_edit (browser_workflow.WorkflowBrowser.test_settled_person_edit)",
+        "FAIL: test_edit_confirmation_saving_blocks_duplicate_and_escape (browser_workflow.WorkflowBrowser.test_edit_confirmation_saving_blocks_duplicate_and_escape)"
+      ],
+      "log": "trial.log",
+      "sha256": "aa7dc001969a95f1a52f4c187775366a96a925b56daea718adf5f917bbad66d2"
+    },
+    "trial2": {
+      "tests": 32,
+      "durationSeconds": 40.672,
+      "result": "OK",
+      "failed": [],
+      "log": "trial2.log",
+      "sha256": "aff8b5e9c1679357eab5ed6d954d922ecaf6846766c7e0418ddc1db9cb253abb"
+    },
+    "edgeTests1": {
+      "tests": 11,
+      "durationSeconds": 21.691,
+      "result": "FAILED (failures=3)",
+      "failed": [
+        "FAIL: test_deep_keyboard_return_and_resize_keep_the_current_row (browser_people_summary.PeopleSummary.test_deep_keyboard_return_and_resize_keep_the_current_row)",
+        "FAIL: test_detail_review_conflict_keeps_draft_and_returns_to_same_action (browser_people_summary.PeopleSummary.test_detail_review_conflict_keeps_draft_and_returns_to_same_action)",
+        "FAIL: test_lock_clears_person_name_from_related_department_return (browser_people_summary.PeopleSummary.test_lock_clears_person_name_from_related_department_return)"
+      ],
+      "log": "edgeTests1.log",
+      "sha256": "582dbb91ea4c3c36566a31256044a45281d0a57af15309bb0f83dade31c99199"
+    },
+    "edgeTests2": {
+      "tests": 11,
+      "durationSeconds": 12.131,
+      "result": "OK",
+      "failed": [],
+      "log": "edgeTests2.log",
+      "sha256": "7ec4bbdbcabcb552de55b51d348293f03a798ada092d9589bfae1ad4e3cb7d54"
+    },
+    "savedCase1": {
+      "tests": 2,
+      "durationSeconds": 8.162,
+      "result": "FAILED (failures=1)",
+      "failed": [
+        "FAIL: test_saved_person_refresh_failure_does_not_offer_stale_detail (browser_people_summary.PeopleSummary.test_saved_person_refresh_failure_does_not_offer_stale_detail)"
+      ],
+      "log": "savedCase1.log",
+      "sha256": "61b92b96b161a0d964bdc9e4e7eccf3baf0480908dd560d574f629c8d01ed00e"
+    },
+    "finalRegression": {
+      "tests": 32,
+      "durationSeconds": 43.286,
+      "result": "FAILED (failures=2)",
+      "failed": [
+        "FAIL: test_professional_action_is_independent_of_director (browser_inspector_role.InspectorRoleBrowser.test_professional_action_is_independent_of_director)",
+        "FAIL: test_person_change_retirement_keeps_history_and_no_preset (browser_workflow.WorkflowBrowser.test_person_change_retirement_keeps_history_and_no_preset)"
+      ],
+      "log": "finalRegression.log",
+      "sha256": "18f9cf2f0ebf7540c10b4b2adfa3bf3894ba2521c78fc1642c97543d711ef540"
+    },
+    "raceRed": {
+      "tests": 1,
+      "durationSeconds": 2.106,
+      "result": "FAILED (failures=1)",
+      "failed": [
+        "FAIL: test_inflight_detail_save_keeps_one_busy_drawer_until_commit (browser_people_summary.PeopleSummary.test_inflight_detail_save_keeps_one_busy_drawer_until_commit)"
+      ],
+      "log": "raceRed.log",
+      "sha256": "54fbc4ffa82ee93593b76756b0906c3196bd0e8f426192fdb393655adf48dc9f"
+    },
+    "reviewTests": {
+      "tests": 14,
+      "durationSeconds": 14.121,
+      "result": "OK",
+      "failed": [],
+      "log": "reviewTests.log",
+      "sha256": "75472e6b3d6d1153ef41d30d4f0e262bf3f953f6b4eda23e29a02a9d771c574d"
+    },
+    "reviewRegression": {
+      "tests": 32,
+      "durationSeconds": 42.876,
+      "result": "OK",
+      "failed": [],
+      "log": "reviewRegression.log",
+      "sha256": "61c4d69409a2ca95785cf959b09440097aa3bddca267f61557e5440401a6c32f"
+    },
+    "reviewShared": {
+      "tests": 4,
+      "durationSeconds": 5.757,
+      "result": "OK",
+      "failed": [],
+      "log": "reviewShared.log",
+      "sha256": "b58f1e696cafa762d955ed646e491308cb3e212003964c28bb341f4dc7b6a911"
+    }
+  },
+  "firstFailures": [
+    "按交接清单核对时，初次将两份普通测试也算作源码，改为按路径分组，四份源码与两份普通测试均匹配。",
+    "red 的五项等待超时均为改前没有摘要入口，另两项为详情叠层、同名复选框未区分工号。",
+    "trial 的直接编辑过早关闭，生效日不可见、在途保存被误判完成。保留列表直接编辑原确认逻辑。",
+    "aftercase1 在 1440 × 900、200% 下锁定后用原登录辅助方法等待展开导航，实际已折叠。重新登录前恢复 1920 物理宽，再切回各档实测。跨页勾选用表头实际 Tab 后按空格。",
+    "edgeTests1 未恢复深行焦点、确认无工号、锁定仍有返回姓名。修正并复测。1440 展开时四字姓名曾折行，列宽由 64 调为 76 CSS 像素。最窄输入框下缘留出 8 像素。",
+    "savedCase1 在保存成功后读回失败仍展示旧详情。现退回搜索并提示重新加载，不重试写入。",
+    "finalRegression 是中间轮。职务和退休原测试偶发提前读取，raceRed 明确挂起请求后复现。详情链路改为同一编辑抽屉内核对，保存完成后再关闭。最终看 reviewTests、reviewRegression、reviewShared。"
+  ],
+  "design": {
+    "beforeFolder": "workbench-design-lclb87v5",
+    "afterFolder": "workbench-design-hfpsf0m4",
+    "before": {
+      "config": {
+        "pages": [
+          "people"
+        ],
+        "stress": true,
+        "clock": "2026-11-16T12:00:00+08:00",
+        "platform": "darwin",
+        "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+        "browser": "159.0.8154.113"
+      },
+      "rows": [
+        {
+          "key": "people-1920-100",
+          "size": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              1920,
+              1080
+            ],
+            "dpr": 1,
+            "scale": 1,
+            "overflow": 0,
+            "height": 11294,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 1,
+            "pixels": [
+              1920,
+              11294
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1440-100",
+          "size": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              1440,
+              900
+            ],
+            "dpr": 1,
+            "scale": 1,
+            "overflow": 0,
+            "height": 11290,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 1,
+            "pixels": [
+              1440,
+              11290
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1280-100",
+          "size": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              1280,
+              720
+            ],
+            "dpr": 1,
+            "scale": 1,
+            "overflow": 0,
+            "height": 15760,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 1,
+            "pixels": [
+              1280,
+              15760
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1024-100",
+          "size": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              1024,
+              768
+            ],
+            "dpr": 1,
+            "scale": 1,
+            "overflow": 0,
+            "height": 15815,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 1,
+            "pixels": [
+              1024,
+              15815
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1920-200",
+          "size": [
+            1920,
+            1080
+          ],
+          "zoom": 2,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              960,
+              540
+            ],
+            "dpr": 2,
+            "scale": 1,
+            "overflow": 0,
+            "height": 27930,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 2,
+            "pixels": [
+              1920,
+              55861
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1440-200",
+          "size": [
+            1440,
+            900
+          ],
+          "zoom": 2,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              720,
+              450
+            ],
+            "dpr": 2,
+            "scale": 1,
+            "overflow": 0,
+            "height": 34330,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 2,
+            "pixels": [
+              1440,
+              68660
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1280-200",
+          "size": [
+            1280,
+            720
+          ],
+          "zoom": 2,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              640,
+              360
+            ],
+            "dpr": 2,
+            "scale": 1,
+            "overflow": 0,
+            "height": 34381,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 2,
+            "pixels": [
+              1280,
+              68763
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1024-200",
+          "size": [
+            1024,
+            768
+          ],
+          "zoom": 2,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              512,
+              384
+            ],
+            "dpr": 2,
+            "scale": 1,
+            "overflow": 0,
+            "height": 39610,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 2,
+            "pixels": [
+              1024,
+              79220
+            ]
+          },
+          "issues": []
+        }
+      ],
+      "complete": true,
+      "images": {
+        "people-1920-100.png": "358cb8d1bed9b3934151d4638e422b6c7d1172f918415d9eefd121ffa5d83114",
+        "people-1920-100-full.png": "29d1d52bcd74b042afa592159b4c0affbe710c3111a18ce76e8a0fedebc55246",
+        "people-1440-100.png": "7653f61d3dff45a61d1846d3381c1e4c3f487e911a6b991d689d1bbb936fddf7",
+        "people-1440-100-full.png": "c0c65fa48e6834c887babfdf84c0f67858112b53ef29ad94e7cc7b74db5eb59f",
+        "people-1280-100.png": "990a33fea41eea2ed22fb262f5e48efe3acbbfb05c32fd5bffc37c0619d5668c",
+        "people-1280-100-full.png": "e487db28fda3078109f043f72fc92581e0f2cf1fba9ab90ae63787c806e9b86c",
+        "people-1024-100.png": "0b899419390d51972abe9a76899ee2efe118231b3512cc91a1c5d9815e44e940",
+        "people-1024-100-full.png": "4260164aee70e033dfe34ef90069ed745f727f79c4f050f6c3feffac7a2caaf1",
+        "people-1920-200.png": "b7e49dbe42dab935db838a5e0f5af56ffc5eb754cf81e79550c143fe137c7656",
+        "people-1920-200-full.png": "0d1e04dfd0486fddc4ddce8d255ccf0d1a283c8e2df266b88163e90b5c19bb3c",
+        "people-1440-200.png": "975c058d4769f35829caf748ed40718137fe902022f165eb5f0844d43b33487a",
+        "people-1440-200-full.png": "a4d8742ac7fe1c40fa9a35320351ae77aac4408a21ffcfbea16dc8ea4491b893",
+        "people-1280-200.png": "a004cfc31b260ecc6e45a86c016a0aa9686b1802b47805be27dbd486446f9a8c",
+        "people-1280-200-full.png": "03628b6176cf2a789764e7c993651df427e99105039bf58b358abe95e6d58c6e",
+        "people-1024-200.png": "699b9804dacc331e425b8a5937640943924af3895ee7a11f7d022729888d3bca",
+        "people-1024-200-full.png": "ba7601a4c39951302183786c9e744b958960935bc5a45f1aeb484f6cd69dbccd"
+      },
+      "before": null
+    },
+    "after": {
+      "config": {
+        "pages": [
+          "people"
+        ],
+        "stress": true,
+        "clock": "2026-11-16T12:00:00+08:00",
+        "platform": "darwin",
+        "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+        "browser": "159.0.8154.113"
+      },
+      "rows": [
+        {
+          "key": "people-1920-100",
+          "size": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              1920,
+              1080
+            ],
+            "dpr": 1,
+            "scale": 1,
+            "overflow": 0,
+            "height": 11294,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 1,
+            "pixels": [
+              1920,
+              11294
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1440-100",
+          "size": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              1440,
+              900
+            ],
+            "dpr": 1,
+            "scale": 1,
+            "overflow": 0,
+            "height": 11290,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 1,
+            "pixels": [
+              1440,
+              11290
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1280-100",
+          "size": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              1280,
+              720
+            ],
+            "dpr": 1,
+            "scale": 1,
+            "overflow": 0,
+            "height": 15760,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 1,
+            "pixels": [
+              1280,
+              15760
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1024-100",
+          "size": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              1024,
+              768
+            ],
+            "dpr": 1,
+            "scale": 1,
+            "overflow": 0,
+            "height": 15815,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 1,
+            "pixels": [
+              1024,
+              15815
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1920-200",
+          "size": [
+            1920,
+            1080
+          ],
+          "zoom": 2,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              960,
+              540
+            ],
+            "dpr": 2,
+            "scale": 1,
+            "overflow": 0,
+            "height": 27930,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 2,
+            "pixels": [
+              1920,
+              55861
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1440-200",
+          "size": [
+            1440,
+            900
+          ],
+          "zoom": 2,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              720,
+              450
+            ],
+            "dpr": 2,
+            "scale": 1,
+            "overflow": 0,
+            "height": 34330,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 2,
+            "pixels": [
+              1440,
+              68660
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1280-200",
+          "size": [
+            1280,
+            720
+          ],
+          "zoom": 2,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              640,
+              360
+            ],
+            "dpr": 2,
+            "scale": 1,
+            "overflow": 0,
+            "height": 34381,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 2,
+            "pixels": [
+              1280,
+              68763
+            ]
+          },
+          "issues": []
+        },
+        {
+          "key": "people-1024-200",
+          "size": [
+            1024,
+            768
+          ],
+          "zoom": 2,
+          "page": "people",
+          "full": true,
+          "state": {
+            "css": [
+              512,
+              384
+            ],
+            "dpr": 2,
+            "scale": 1,
+            "overflow": 0,
+            "height": 39610,
+            "visible": true,
+            "hints": [],
+            "active": [
+              "people"
+            ],
+            "metrics": 0,
+            "split": false,
+            "fourDigits": false,
+            "zoom": 2,
+            "pixels": [
+              1024,
+              79220
+            ]
+          },
+          "issues": []
+        }
+      ],
+      "complete": true,
+      "images": {
+        "people-1920-100.png": "b256247689a12e25c92dd901de555201ed4650825f1fac6dd19d718fc8b03ac3",
+        "people-1920-100-full.png": "fff1ffd3664e18e929efb70e8ba3539faff7dbf26245a7a2d61b882efe33a1bd",
+        "people-1440-100.png": "c57a490ead2c1b11d909e2ef13582c32bb900be587b64f9b70671e2746ecaa4f",
+        "people-1440-100-full.png": "f046319cfdffbeff6551c0187470f64102e9f1d070707dd7b692f1a99db29f84",
+        "people-1280-100.png": "bd64d5ac4f32e497fa57c663f054eedabc24fe56f016ccd6502013965c0911aa",
+        "people-1280-100-full.png": "e487db28fda3078109f043f72fc92581e0f2cf1fba9ab90ae63787c806e9b86c",
+        "people-1024-100.png": "0b899419390d51972abe9a76899ee2efe118231b3512cc91a1c5d9815e44e940",
+        "people-1024-100-full.png": "4260164aee70e033dfe34ef90069ed745f727f79c4f050f6c3feffac7a2caaf1",
+        "people-1920-200.png": "b7e49dbe42dab935db838a5e0f5af56ffc5eb754cf81e79550c143fe137c7656",
+        "people-1920-200-full.png": "c125594ea3425d49fc7b9be0f0e757102afc78c4bfbf9a80563f6d7282d3103a",
+        "people-1440-200.png": "975c058d4769f35829caf748ed40718137fe902022f165eb5f0844d43b33487a",
+        "people-1440-200-full.png": "a4d8742ac7fe1c40fa9a35320351ae77aac4408a21ffcfbea16dc8ea4491b893",
+        "people-1280-200.png": "a004cfc31b260ecc6e45a86c016a0aa9686b1802b47805be27dbd486446f9a8c",
+        "people-1280-200-full.png": "03628b6176cf2a789764e7c993651df427e99105039bf58b358abe95e6d58c6e",
+        "people-1024-200.png": "699b9804dacc331e425b8a5937640943924af3895ee7a11f7d022729888d3bca",
+        "people-1024-200-full.png": "ba7601a4c39951302183786c9e744b958960935bc5a45f1aeb484f6cd69dbccd"
+      },
+      "before": "workbench-design-lclb87v5"
+    },
+    "note": "同配置、实际浏览器倍率。两轮各有 8 个首屏及 8 个整页，核对尺寸、PNG 头尾和 SHA-256。1280 常规首屏仅 (1255,249) 像素蓝通道由 253 变为 254。两个超大整页触发 Pillow 像素量警告，未关闭保护。"
+  },
+  "matrix": {
+    "beforeFolder": "checks-3ugf6sof",
+    "afterFolder": "checks-wp_pyiry",
+    "setup": "项目 review.fixture(stress=True)，临时合成 1000 人。2026-11-01 起修改工号 000000、000001、000200 为同名，000002、000150 为相同的长姓名与长职称。000001 从 11-01 到 11-20 轮转到合成康复医学科。按工号升序。每轮使用不同临时 ID，每个场景按当轮 ID 核对。",
+    "method": "Chrome 临时 profile 的 default_zoom_level = log(倍率,1.2)。同时核对 CDP cssVisualViewport.zoom、CSS 视口、DPR 及物理像素。每宽先核九列及工号升序，000001 详情至编辑正反 Tab，000002 职称核对并返回。宽屏核摘要同名切换和深行。每档核表头 200、跨页 201 的实际预览、全选 1000、清空、搜索后锁定。各次不写正式资料。",
+    "notes": "focus 的四项依次为控件持焦、键盘焦点可见、中心命中及完整处于视口。initialHit 只表示未滚动首行编辑中心。layers.ids 记录打开的原生对话框，review 是仍然打开的编辑器中的核对步骤。counts 仅 201 逐项进入预览，其他为勾选计数。输入边界单位为 CSS 像素。actions 表示原头部按钮。",
+    "before": [
+      {
+        "css": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1614,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 12,
+        "firstRowTop": 424.2,
+        "rowHeight": 53.8,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            866.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            56,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1920-100",
+        "after": false,
+        "pixels": [
+          1920,
+          1080
+        ],
+        "zoom": 1,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              535,
+              54,
+              850,
+              972
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                false
+              ],
+              [
+                "登记人员安排",
+                false
+              ],
+              [
+                "安排轮转",
+                false
+              ],
+              [
+                "正式定科",
+                false
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                536,
+                134,
+                848,
+                1430,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                536,
+                1036,
+                848,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor",
+              "detail"
+            ],
+            "overlay": [
+              535,
+              157,
+              850,
+              767
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                536,
+                237,
+                848,
+                597,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                560,
+                626,
+                800,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                536,
+                845,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor",
+              "detail",
+              "edit-confirm"
+            ],
+            "overlay": [
+              535,
+              365,
+              850,
+              350
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                536,
+                445,
+                848,
+                192,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                536,
+                637,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1920-100-list.png",
+            "sha256": "16a1a94ae4e9bc804bd9146c6bcd948b44b4d3072c2956b3c239ddb20f8f7156",
+            "bytes": 294836
+          },
+          "same": {
+            "file": "people-1920-100-same.png",
+            "sha256": "0cee01f1003e7e733eadf9334ba0f92a097b001bbe5e747eea5a6bb9e9dec335",
+            "bytes": 295159
+          },
+          "detail": {
+            "file": "people-1920-100-detail.png",
+            "sha256": "fe746c562dce186401bdc7c1a17350e2e2745da5794c65c99919b72d21bf3344",
+            "bytes": 263721
+          },
+          "editor": {
+            "file": "people-1920-100-editor.png",
+            "sha256": "32a86d28669e43f8626f44f4d3612eab599fb5570719899f0fd5a4cba9848ad3",
+            "bytes": 279747
+          },
+          "review": {
+            "file": "people-1920-100-review.png",
+            "sha256": "7b9625c92a3dd4be30a260a8d755be05b9d2fd5998df641bdb3f7ea48d4cdc1d",
+            "bytes": 259686
+          }
+        }
+      },
+      {
+        "css": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1172,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 8,
+        "firstRowTop": 420.2,
+        "rowHeight": 53.8,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            424.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            56,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1440-100",
+        "after": false,
+        "pixels": [
+          1440,
+          900
+        ],
+        "zoom": 1,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              295,
+              45,
+              850,
+              810
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                false
+              ],
+              [
+                "登记人员安排",
+                false
+              ],
+              [
+                "安排轮转",
+                false
+              ],
+              [
+                "正式定科",
+                false
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                296,
+                125,
+                848,
+                1430,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                296,
+                1027,
+                848,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor",
+              "detail"
+            ],
+            "overlay": [
+              295,
+              67,
+              850,
+              767
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                296,
+                147,
+                848,
+                597,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                320,
+                536,
+                800,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                296,
+                755,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor",
+              "detail",
+              "edit-confirm"
+            ],
+            "overlay": [
+              295,
+              275,
+              850,
+              350
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                296,
+                355,
+                848,
+                192,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                296,
+                547,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1440-100-list.png",
+            "sha256": "89645259fffa28e486c72d3184e3b06fd3092f2620fc7aaa98b2b7c3f5fc7182",
+            "bytes": 245704
+          },
+          "same": {
+            "file": "people-1440-100-same.png",
+            "sha256": "c58bb4a308a887226062a2990faf9948e1fe4c74a87f03138786fc8000262b46",
+            "bytes": 245695
+          },
+          "detail": {
+            "file": "people-1440-100-detail.png",
+            "sha256": "ab4d01fd50f173080a3b77d63b80895492ff7ddd8073517ef6bb7588dc724bac",
+            "bytes": 203288
+          },
+          "editor": {
+            "file": "people-1440-100-editor.png",
+            "sha256": "e78e065e234ac77fd4aa036686775b5fa9faa4b3e464f0c08ef1206eb8451af5",
+            "bytes": 213832
+          },
+          "review": {
+            "file": "people-1440-100-review.png",
+            "sha256": "f29781ea3507f407e6f70745021db7d368ea15fa60d9c0180e67be6a0cd10510",
+            "bytes": 197669
+          }
+        }
+      },
+      {
+        "css": [
+          1280,
+          720
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1034,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 4,
+        "firstRowTop": 412.2,
+        "rowHeight": 76.2,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            286.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            56,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1280-100",
+        "after": false,
+        "pixels": [
+          1280,
+          720
+        ],
+        "zoom": 1,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              215,
+              36,
+              850,
+              648
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                false
+              ],
+              [
+                "登记人员安排",
+                false
+              ],
+              [
+                "安排轮转",
+                false
+              ],
+              [
+                "正式定科",
+                false
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                216,
+                116,
+                848,
+                1430,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                216,
+                1018,
+                848,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor",
+              "detail"
+            ],
+            "overlay": [
+              215,
+              36,
+              850,
+              648
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                216,
+                116,
+                848,
+                597,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                240,
+                505,
+                800,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                216,
+                606,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor",
+              "detail",
+              "edit-confirm"
+            ],
+            "overlay": [
+              215,
+              185,
+              850,
+              350
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                216,
+                265,
+                848,
+                192,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                216,
+                457,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1280-100-list.png",
+            "sha256": "f6a048f80b2ea1586c1645d1414834aace4bbbdd71329c78b830c8426eea76cd",
+            "bytes": 176998
+          },
+          "same": {
+            "file": "people-1280-100-same.png",
+            "sha256": "91575ea6c11f466fa2ba178be2efac43449d7d614999e2c29f646fecfdd0d5af",
+            "bytes": 176935
+          },
+          "detail": {
+            "file": "people-1280-100-detail.png",
+            "sha256": "af6f7b99b529cb244eac540e1ec79ad7f4b1a17e7ce0220060efd39caa85696e",
+            "bytes": 158429
+          },
+          "editor": {
+            "file": "people-1280-100-editor.png",
+            "sha256": "d3f3b4039e9f6c0389b8ba2606f3532dc39c43bf0120254b6fec0f9eff897640",
+            "bytes": 155274
+          },
+          "review": {
+            "file": "people-1280-100-review.png",
+            "sha256": "0c1c02db9d67c28834b016f592f0207e7a9845372b53dece7aba2a52fe0f123d",
+            "bytes": 127481
+          }
+        }
+      },
+      {
+        "css": [
+          1024,
+          768
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 810,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 3,
+        "firstRowTop": 467,
+        "rowHeight": 76.2,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            263.4,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            52.8,
+            44.8
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1024-100",
+        "after": false,
+        "pixels": [
+          1024,
+          768
+        ],
+        "zoom": 1,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              87,
+              38,
+              850,
+              691
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                false
+              ],
+              [
+                "登记人员安排",
+                false
+              ],
+              [
+                "安排轮转",
+                false
+              ],
+              [
+                "正式定科",
+                false
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                88,
+                118,
+                848,
+                1430,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                88,
+                1021,
+                848,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor",
+              "detail"
+            ],
+            "overlay": [
+              87,
+              38,
+              850,
+              691
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                88,
+                118,
+                848,
+                597,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                112,
+                508,
+                800,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                88,
+                652,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor",
+              "detail",
+              "edit-confirm"
+            ],
+            "overlay": [
+              87,
+              209,
+              850,
+              350
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                88,
+                289,
+                848,
+                192,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                88,
+                481,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1024-100-list.png",
+            "sha256": "167f733142a7da841a12ddd6c9a3923f49a147dbdd270d7d3a3e7890631b37ab",
+            "bytes": 162188
+          },
+          "same": {
+            "file": "people-1024-100-same.png",
+            "sha256": "9cf74e3d93c593873daf648cea62402a7fe5473e57f0df78aa725f7c9df6a238",
+            "bytes": 162273
+          },
+          "detail": {
+            "file": "people-1024-100-detail.png",
+            "sha256": "eabc03e2b3fce00adc617718e39f829b102c2a126a72c6e6639fe3e67804c6f7",
+            "bytes": 142543
+          },
+          "editor": {
+            "file": "people-1024-100-editor.png",
+            "sha256": "7b7507fc432df2adca48fe43936e1fa8c4ad683777d4537a3cf8b5023165cb46",
+            "bytes": 153058
+          },
+          "review": {
+            "file": "people-1024-100-review.png",
+            "sha256": "01bc14b6eeb2fbac5e63341442d845896a95315e95ea3685a24501264f5837d6",
+            "bytes": 133291
+          }
+        }
+      },
+      {
+        "css": [
+          960,
+          540
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 746,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 419,
+        "rowHeight": 137,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            199.4,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            56,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1920-200",
+        "after": false,
+        "pixels": [
+          1920,
+          1080
+        ],
+        "zoom": 2,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              55,
+              27,
+              850,
+              486
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                false
+              ],
+              [
+                "登记人员安排",
+                false
+              ],
+              [
+                "安排轮转",
+                false
+              ],
+              [
+                "正式定科",
+                false
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                56,
+                107,
+                848,
+                1430,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                56,
+                1010,
+                848,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor",
+              "detail"
+            ],
+            "overlay": [
+              55,
+              27,
+              850,
+              486
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                56,
+                107,
+                848,
+                597,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                80,
+                496,
+                800,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                56,
+                435,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor",
+              "detail",
+              "edit-confirm"
+            ],
+            "overlay": [
+              55,
+              95,
+              850,
+              350
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                56,
+                175,
+                848,
+                192,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                56,
+                367,
+                848,
+                77,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1920-200-list.png",
+            "sha256": "3d35668b054524e864a011e5593a17bb6c6c15830c55ce050bacc5ba14f26398",
+            "bytes": 225653
+          },
+          "same": {
+            "file": "people-1920-200-same.png",
+            "sha256": "2dea9925b248e03d99cf6d635af30cacf6c44648c1e6ff9063576ce8bc08c020",
+            "bytes": 242435
+          },
+          "detail": {
+            "file": "people-1920-200-detail.png",
+            "sha256": "23dd2a55a8600de0ded274b4d6976be2da6a2d4faf10c8fb9c5b4f378390f366",
+            "bytes": 206670
+          },
+          "editor": {
+            "file": "people-1920-200-editor.png",
+            "sha256": "4c0fc16cea92b9d56c246e936ff41b3c89e26c1c1095a1ef46b612c28fbc642e",
+            "bytes": 182760
+          },
+          "review": {
+            "file": "people-1920-200-review.png",
+            "sha256": "084cc6ba4ee17708b4e694c33b9e39ef1dad6b797a0072d4cecd09bd9e61cad8",
+            "bytes": 144306
+          }
+        }
+      },
+      {
+        "css": [
+          720,
+          450
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 690,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 424.6,
+        "rowHeight": 169,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            192,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            64,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1440-200",
+        "after": false,
+        "pixels": [
+          1440,
+          900
+        ],
+        "zoom": 2,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              9,
+              14,
+              702,
+              423
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                false
+              ],
+              [
+                "登记人员安排",
+                false
+              ],
+              [
+                "安排轮转",
+                false
+              ],
+              [
+                "正式定科",
+                false
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                10,
+                92,
+                700,
+                2181,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                10,
+                1761,
+                700,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor",
+              "detail"
+            ],
+            "overlay": [
+              9,
+              14,
+              702,
+              423
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                10,
+                -22,
+                700,
+                853,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                28,
+                541,
+                664,
+                1371,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                10,
+                363,
+                700,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor",
+              "detail",
+              "edit-confirm"
+            ],
+            "overlay": [
+              9,
+              47,
+              702,
+              356
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                10,
+                125,
+                700,
+                204,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                10,
+                329,
+                700,
+                73,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1440-200-list.png",
+            "sha256": "9869df2287764e417d663dac2123fa0ddaf4fefa385d1e03319af6bf03c7b982",
+            "bytes": 136694
+          },
+          "same": {
+            "file": "people-1440-200-same.png",
+            "sha256": "8c794c265ac98bf1d4fc8935f6e86617a864f013832ca1c1f566653e13823900",
+            "bytes": 136542
+          },
+          "detail": {
+            "file": "people-1440-200-detail.png",
+            "sha256": "0eb895f96033b231cf0f58066a6dcd3b04f261be4a3bbc13c8e41947f960bf81",
+            "bytes": 116031
+          },
+          "editor": {
+            "file": "people-1440-200-editor.png",
+            "sha256": "66d4b54f45a3657db0463dde2a1f4a90934876bea95a78bad165f337bcebda55",
+            "bytes": 90884
+          },
+          "review": {
+            "file": "people-1440-200-review.png",
+            "sha256": "6ee5c7b57f6b53d07078fda43323b7747ea65518ddfc0d86f93ed3a7b6ff8371",
+            "bytes": 93256
+          }
+        }
+      },
+      {
+        "css": [
+          640,
+          360
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 614,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 476.2,
+        "rowHeight": 169,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            244,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            64,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1280-200",
+        "after": false,
+        "pixels": [
+          1280,
+          720
+        ],
+        "zoom": 2,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              9,
+              11,
+              622,
+              338
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                false
+              ],
+              [
+                "登记人员安排",
+                false
+              ],
+              [
+                "安排轮转",
+                false
+              ],
+              [
+                "正式定科",
+                false
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                10,
+                89,
+                620,
+                2181,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                10,
+                1758,
+                620,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor",
+              "detail"
+            ],
+            "overlay": [
+              9,
+              11,
+              622,
+              338
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                10,
+                -15,
+                620,
+                873,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                28,
+                548,
+                584,
+                1371,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                10,
+                275,
+                620,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor",
+              "detail",
+              "edit-confirm"
+            ],
+            "overlay": [
+              9,
+              11,
+              622,
+              338
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                10,
+                89,
+                620,
+                186,
+                0,
+                18
+              ],
+              [
+                "dialog-foot",
+                10,
+                275,
+                620,
+                73,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1280-200-list.png",
+            "sha256": "8874dff86bca5a89328c99e78ecdfd0d19d358616f7dd1031b7a2c91d5f7ffd8",
+            "bytes": 102955
+          },
+          "same": {
+            "file": "people-1280-200-same.png",
+            "sha256": "bca03ca30c47f13ce30c830b90afd4ec08c6487b83f073f4bd55ad76214814a5",
+            "bytes": 83543
+          },
+          "detail": {
+            "file": "people-1280-200-detail.png",
+            "sha256": "c13900696b66da602e9934be395a0cb0e1a6cae95d8472c895aacb96c87ce711",
+            "bytes": 105843
+          },
+          "editor": {
+            "file": "people-1280-200-editor.png",
+            "sha256": "7bf26aaccc2e7d0a8bea6e49949516962de878f345e960d06206a5fd8103caf3",
+            "bytes": 66356
+          },
+          "review": {
+            "file": "people-1280-200-review.png",
+            "sha256": "bf30f98235be1b36f528878713e850ee9333e4904536ea5ebaffaadafe60bc44",
+            "bytes": 81498
+          }
+        }
+      },
+      {
+        "css": [
+          512,
+          384
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 486,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 585.8,
+        "rowHeight": 194.6,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            244,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            64,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1024-200",
+        "after": false,
+        "pixels": [
+          1024,
+          768
+        ],
+        "zoom": 2,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              9,
+              12,
+              494,
+              361
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                false
+              ],
+              [
+                "登记人员安排",
+                false
+              ],
+              [
+                "安排轮转",
+                false
+              ],
+              [
+                "正式定科",
+                false
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                10,
+                90,
+                492,
+                2181,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                10,
+                1759,
+                492,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor",
+              "detail"
+            ],
+            "overlay": [
+              9,
+              12,
+              494,
+              361
+            ],
+            "overflow": 0,
+            "footers": 0,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                10,
+                -24,
+                492,
+                894,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                28,
+                560,
+                456,
+                1389,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                10,
+                298,
+                492,
+                73,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor",
+              "detail",
+              "edit-confirm"
+            ],
+            "overlay": [
+              9,
+              14,
+              494,
+              356
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                10,
+                92,
+                492,
+                204,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                10,
+                296,
+                492,
+                73,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1024-200-list.png",
+            "sha256": "15c42fa54679887b974ff449baf5328a6345095fef0689a3893f33a7e8db1a26",
+            "bytes": 89913
+          },
+          "same": {
+            "file": "people-1024-200-same.png",
+            "sha256": "a39bef774bf927523ea3ae9a949c3950216776fe7de10b98d04fafb3bdf2c0c2",
+            "bytes": 80775
+          },
+          "detail": {
+            "file": "people-1024-200-detail.png",
+            "sha256": "d33e4a0f45950d730cc8299d2a74ebca5469880bde27a21f50e0bb61c9052d1f",
+            "bytes": 103174
+          },
+          "editor": {
+            "file": "people-1024-200-editor.png",
+            "sha256": "178a2fe0271fe9e55df28db26f0a1c2c27a1343b7a0b6aef84906c26fde9d64b",
+            "bytes": 66543
+          },
+          "review": {
+            "file": "people-1024-200-review.png",
+            "sha256": "a493b37022a4630d45d2685d844b1424f19a35ccd2914c678dcfae10918e7f6a",
+            "bytes": 81890
+          }
+        }
+      }
+    ],
+    "after": [
+      {
+        "css": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1614,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 12,
+        "firstRowTop": 424.2,
+        "rowHeight": 53.8,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            866.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            56,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1920-100",
+        "after": true,
+        "pixels": [
+          1920,
+          1080
+        ],
+        "zoom": 1,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "summaryOpen": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "fullTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "summaryBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "summaryClose": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "deepClose": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "deepBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "deepCheck": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "crossPage": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              1280,
+              0,
+              640,
+              1080
+            ],
+            "head": [
+              1281,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                true
+              ],
+              [
+                "登记人员安排",
+                true
+              ],
+              [
+                "安排轮转",
+                true
+              ],
+              [
+                "正式定科",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                1281,
+                65,
+                638,
+                953,
+                0,
+                441
+              ],
+              [
+                "dialog-foot",
+                1281,
+                1018,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              1280,
+              0,
+              640,
+              1080
+            ],
+            "head": [
+              1281,
+              1,
+              638,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                1281,
+                75,
+                638,
+                931,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                1301,
+                599,
+                598,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                1281,
+                1018,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              1280,
+              0,
+              640,
+              1080
+            ],
+            "head": [
+              1281,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                1281,
+                65,
+                638,
+                953,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                1281,
+                1018,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1920-100-list.png",
+            "sha256": "8c12275a3032b68c129a6004b0182677656f5128638ffd6c655e7127486f28dd",
+            "bytes": 305352
+          },
+          "same": {
+            "file": "people-1920-100-same.png",
+            "sha256": "36722175d21b679e85001c1570718c52b1d850f9a9cdeb0e01a1d8b756ee14ff",
+            "bytes": 305703
+          },
+          "detail": {
+            "file": "people-1920-100-detail.png",
+            "sha256": "0b3a1a150ad9a6e18df9233ae32bc9e191a0890ddfb45c4d2df888f4db8b006f",
+            "bytes": 339248
+          },
+          "editor": {
+            "file": "people-1920-100-editor.png",
+            "sha256": "94ec2d518f0cc8929d02a6b79d043a3855ae467a9e803a1f4024c1b9745a8564",
+            "bytes": 341568
+          },
+          "review": {
+            "file": "people-1920-100-review.png",
+            "sha256": "4a31fd3c3374549f928663564a17032f50ac5dee9087ef17b75aa0fc53821075",
+            "bytes": 272459
+          },
+          "summary": {
+            "file": "people-1920-100-summary.png",
+            "sha256": "fc5041b1e6e7deb10cb7cf74f64a7f919fa7d4570538b81d94dda07dc52088ad",
+            "bytes": 338547
+          },
+          "rotation": {
+            "file": "people-1920-100-rotation.png",
+            "sha256": "5d2a60c0b1e521f2bc16b471fd8090ea0b1c8924c8bd1fbf4e6944755ed075d7",
+            "bytes": 334268
+          },
+          "long": {
+            "file": "people-1920-100-long.png",
+            "sha256": "be009694b40f39a8cc023bbf5789f553e44b3280e169ea61c06bfa8a65bdfbd8",
+            "bytes": 352766
+          },
+          "deep": {
+            "file": "people-1920-100-deep.png",
+            "sha256": "4554ce014447a11f3b95ef33dd528c97582b1dddaca5fe02e3b426eac88f69a4",
+            "bytes": 409169
+          },
+          "batch": {
+            "file": "people-1920-100-batch.png",
+            "sha256": "b2a7590e1c75c552fa5611e528b9eca431fa92b91924eeeb9c0cf918cdc02da6",
+            "bytes": 288957
+          },
+          "locked": {
+            "file": "people-1920-100-locked.png",
+            "sha256": "2f3f3fc84d3f673bad4db1d965045ae0b496f58b04515f0a8c8c7cd218dc7c29",
+            "bytes": 386402
+          }
+        },
+        "identityVisible": true,
+        "input": {
+          "visible": true,
+          "topGap": 222,
+          "bottomGap": 668,
+          "focused": true
+        },
+        "allowed": true,
+        "open": {
+          "rect": [
+            1567,
+            379,
+            320,
+            453
+          ],
+          "overflow": 0,
+          "table": [
+            273,
+            379,
+            1294,
+            10822
+          ],
+          "tableOverflow": 0,
+          "triggerCount": 1,
+          "sticky": 68,
+          "firstNameHeight": 44,
+          "dataColumns": [
+            48,
+            134,
+            134,
+            72,
+            207,
+            246,
+            134,
+            155,
+            164
+          ],
+          "n": 200,
+          "windowOverflow": 0,
+          "visible": true,
+          "nine": true,
+          "hit": [
+            true,
+            true
+          ]
+        },
+        "identityLabel": "选择 合成同名，工号 000000",
+        "sameLabel": "选择 合成同名，工号 000001",
+        "long": {
+          "rect": [
+            1567,
+            379,
+            320,
+            510
+          ],
+          "overflow": 0,
+          "table": [
+            273,
+            379,
+            1294,
+            10822
+          ],
+          "tableOverflow": 0,
+          "triggerCount": 1,
+          "sticky": 68,
+          "firstNameHeight": 44,
+          "dataColumns": [
+            48,
+            134,
+            134,
+            72,
+            207,
+            246,
+            134,
+            155,
+            164
+          ],
+          "n": 200,
+          "windowOverflow": 0,
+          "visible": true,
+          "nine": true,
+          "hit": [
+            true,
+            true
+          ]
+        },
+        "beforeDeep": 558.484375,
+        "deep": {
+          "rect": [
+            1567,
+            68,
+            320,
+            510
+          ],
+          "overflow": 0,
+          "table": [
+            273,
+            -7572,
+            1294,
+            10822
+          ],
+          "tableOverflow": 0,
+          "triggerCount": 1,
+          "sticky": 68,
+          "firstNameHeight": 44,
+          "dataColumns": [
+            48,
+            134,
+            134,
+            72,
+            207,
+            246,
+            134,
+            155,
+            164
+          ],
+          "n": 200,
+          "windowOverflow": 0,
+          "visible": true,
+          "nine": true,
+          "hit": [
+            true,
+            true
+          ]
+        },
+        "afterDeep": 558.0625,
+        "beforeCheck": 572.0625,
+        "afterCheck": 572.484375,
+        "counts": [
+          200,
+          201,
+          1000,
+          0
+        ],
+        "clear": {
+          "search": true,
+          "summary": true,
+          "rows": true,
+          "detail": true,
+          "edit": true
+        }
+      },
+      {
+        "css": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1172,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 8,
+        "firstRowTop": 420.2,
+        "rowHeight": 53.8,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            424.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            56,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1440-100",
+        "after": true,
+        "pixels": [
+          1440,
+          900
+        ],
+        "zoom": 1,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "summaryOpen": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "fullTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "summaryBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "summaryClose": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "deepClose": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "deepBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "deepCheck": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "crossPage": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              800,
+              0,
+              640,
+              900
+            ],
+            "head": [
+              801,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                true
+              ],
+              [
+                "登记人员安排",
+                true
+              ],
+              [
+                "安排轮转",
+                true
+              ],
+              [
+                "正式定科",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                801,
+                65,
+                638,
+                773,
+                0,
+                621
+              ],
+              [
+                "dialog-foot",
+                801,
+                838,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              800,
+              0,
+              640,
+              900
+            ],
+            "head": [
+              801,
+              1,
+              638,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                801,
+                75,
+                638,
+                751,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                821,
+                522,
+                598,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                801,
+                838,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              800,
+              0,
+              640,
+              900
+            ],
+            "head": [
+              801,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                801,
+                65,
+                638,
+                773,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                801,
+                838,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1440-100-list.png",
+            "sha256": "268ae736d215e815a9d6dc1d5ff98e53322ff9678fb3ecbba48b398c8af3353b",
+            "bytes": 251014
+          },
+          "same": {
+            "file": "people-1440-100-same.png",
+            "sha256": "bc49ea7b57f36325a014d27b66e9ed12603937047ccada5de07a17c9f264dff0",
+            "bytes": 251311
+          },
+          "detail": {
+            "file": "people-1440-100-detail.png",
+            "sha256": "46d67548d3e4107baf98e46b2af02f1e95cb8f577f30ed39308eddb3bf16c34b",
+            "bytes": 293609
+          },
+          "editor": {
+            "file": "people-1440-100-editor.png",
+            "sha256": "fd490c4c8d3f5378dc78d8c66478f52f03d3cd2de2b07a2acc6ed4d65bdb7e39",
+            "bytes": 300890
+          },
+          "review": {
+            "file": "people-1440-100-review.png",
+            "sha256": "49dc9a4e8aca3dbdcb1644cbb28b4a617483081361589bffa58ab3b92c2e88cd",
+            "bytes": 232275
+          },
+          "summary": {
+            "file": "people-1440-100-summary.png",
+            "sha256": "4cb5944b2ae1913cf144326599c8ab837c886e74f249daab2bc0b6ecbbd0ee2f",
+            "bytes": 242708
+          },
+          "rotation": {
+            "file": "people-1440-100-rotation.png",
+            "sha256": "1b5b1332d24f0bd3fae91653c38900ac51efe24f78f539d4b4bc1ca71717a667",
+            "bytes": 237682
+          },
+          "long": {
+            "file": "people-1440-100-long.png",
+            "sha256": "972fc8baa57154189b2ab376580e3f11c4a66cd81b8bb04587d5060b4b9a7531",
+            "bytes": 257794
+          },
+          "deep": {
+            "file": "people-1440-100-deep.png",
+            "sha256": "5234f9b74a7dd77fe6a2cb3f5363b4207ca14bc516f3e16d39f11b6962cfb2d5",
+            "bytes": 281381
+          },
+          "batch": {
+            "file": "people-1440-100-batch.png",
+            "sha256": "8c5d6983b7f31a59913724f5b894f8989e3c68a1bc754a7e921b74b4d59e604d",
+            "bytes": 237519
+          },
+          "locked": {
+            "file": "people-1440-100-locked.png",
+            "sha256": "b4f8ee1c2face06136be1463cdb67eb0b64789648c6cadb6a6330987005b1d4f",
+            "bytes": 367616
+          }
+        },
+        "identityVisible": true,
+        "input": {
+          "visible": true,
+          "topGap": 196,
+          "bottomGap": 514,
+          "focused": true
+        },
+        "allowed": true,
+        "open": {
+          "rect": [
+            1127,
+            375,
+            288,
+            453
+          ],
+          "overflow": 0,
+          "table": [
+            243,
+            375,
+            884,
+            15332
+          ],
+          "tableOverflow": 0,
+          "triggerCount": 1,
+          "sticky": 68,
+          "firstNameHeight": 44,
+          "dataColumns": [
+            48,
+            84,
+            76,
+            56,
+            141,
+            133,
+            76,
+            106,
+            164
+          ],
+          "n": 200,
+          "windowOverflow": 0,
+          "visible": true,
+          "nine": true,
+          "hit": [
+            true,
+            true
+          ]
+        },
+        "identityLabel": "选择 合成同名，工号 000000",
+        "sameLabel": "选择 合成同名，工号 000001",
+        "long": {
+          "rect": [
+            1127,
+            375,
+            288,
+            510
+          ],
+          "overflow": 0,
+          "table": [
+            243,
+            375,
+            884,
+            15332
+          ],
+          "tableOverflow": 0,
+          "triggerCount": 1,
+          "sticky": 68,
+          "firstNameHeight": 44,
+          "dataColumns": [
+            48,
+            84,
+            76,
+            56,
+            141,
+            133,
+            76,
+            106,
+            164
+          ],
+          "n": 200,
+          "windowOverflow": 0,
+          "visible": true,
+          "nine": true,
+          "hit": [
+            true,
+            true
+          ]
+        },
+        "beforeDeep": 468.0625,
+        "deep": {
+          "rect": [
+            1127,
+            68,
+            288,
+            510
+          ],
+          "overflow": 0,
+          "table": [
+            243,
+            -11053,
+            884,
+            15332
+          ],
+          "tableOverflow": 0,
+          "triggerCount": 1,
+          "sticky": 68,
+          "firstNameHeight": 44,
+          "dataColumns": [
+            48,
+            84,
+            76,
+            56,
+            141,
+            133,
+            76,
+            106,
+            164
+          ],
+          "n": 200,
+          "windowOverflow": 0,
+          "visible": true,
+          "nine": true,
+          "hit": [
+            true,
+            true
+          ]
+        },
+        "afterDeep": 467.625,
+        "beforeCheck": 481.625,
+        "afterCheck": 482.0625,
+        "counts": [
+          200,
+          201,
+          1000,
+          0
+        ],
+        "clear": {
+          "search": true,
+          "summary": true,
+          "rows": true,
+          "detail": true,
+          "edit": true
+        }
+      },
+      {
+        "css": [
+          1280,
+          720
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1034,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 4,
+        "firstRowTop": 412.2,
+        "rowHeight": 76.2,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            286.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            56,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1280-100",
+        "after": true,
+        "pixels": [
+          1280,
+          720
+        ],
+        "zoom": 1,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "crossPage": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              640,
+              0,
+              640,
+              720
+            ],
+            "head": [
+              641,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                true
+              ],
+              [
+                "登记人员安排",
+                true
+              ],
+              [
+                "安排轮转",
+                true
+              ],
+              [
+                "正式定科",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                641,
+                65,
+                638,
+                593,
+                0,
+                801
+              ],
+              [
+                "dialog-foot",
+                641,
+                658,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              640,
+              0,
+              640,
+              720
+            ],
+            "head": [
+              641,
+              1,
+              638,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                641,
+                75,
+                638,
+                571,
+                0,
+                45
+              ],
+              [
+                "form-grid",
+                661,
+                464,
+                598,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                641,
+                658,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              640,
+              0,
+              640,
+              720
+            ],
+            "head": [
+              641,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                641,
+                65,
+                638,
+                593,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                641,
+                658,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1280-100-list.png",
+            "sha256": "a976416f190db3405d125b53a59851d49b50f2246713e462fba0549a460e1e61",
+            "bytes": 174763
+          },
+          "same": {
+            "file": "people-1280-100-same.png",
+            "sha256": "8a75ca55e8bb98ef354a2a09519288543038b4adffb3614752ba14553733defc",
+            "bytes": 175153
+          },
+          "detail": {
+            "file": "people-1280-100-detail.png",
+            "sha256": "669cda389ed8efd1acea8bae777c5afeba26f9298ed58c013650f3ed07ca86de",
+            "bytes": 204027
+          },
+          "editor": {
+            "file": "people-1280-100-editor.png",
+            "sha256": "62c8076795300d4ecd41d75bfc58dbbafa6703d757f46e2a81e556fab26074ea",
+            "bytes": 213886
+          },
+          "review": {
+            "file": "people-1280-100-review.png",
+            "sha256": "5dddb735522b46d42e407f4cae13eaa752bf3a9897473a099e8944856a00fc9f",
+            "bytes": 154040
+          },
+          "batch": {
+            "file": "people-1280-100-batch.png",
+            "sha256": "70ee3c2b77532c4b877f46b3f90418c91ace7bcf320dbd1f5f1b124006097adb",
+            "bytes": 160855
+          },
+          "locked": {
+            "file": "people-1280-100-locked.png",
+            "sha256": "fc5a5036880a8ca1e0cffad86a86a16297dd769d55c1a6033dfd130c5457b64a",
+            "bytes": 332436
+          }
+        },
+        "identityVisible": true,
+        "input": {
+          "visible": true,
+          "topGap": 177,
+          "bottomGap": 353,
+          "focused": true
+        },
+        "allowed": false,
+        "counts": [
+          200,
+          201,
+          1000,
+          0
+        ],
+        "clear": {
+          "search": true,
+          "summary": true,
+          "rows": true,
+          "detail": true,
+          "edit": true
+        }
+      },
+      {
+        "css": [
+          1024,
+          768
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 810,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 3,
+        "firstRowTop": 467,
+        "rowHeight": 76.2,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            263.4,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            52.8,
+            44.8
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1024-100",
+        "after": true,
+        "pixels": [
+          1024,
+          768
+        ],
+        "zoom": 1,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "crossPage": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              384,
+              0,
+              640,
+              768
+            ],
+            "head": [
+              385,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                true
+              ],
+              [
+                "登记人员安排",
+                true
+              ],
+              [
+                "安排轮转",
+                true
+              ],
+              [
+                "正式定科",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                385,
+                65,
+                638,
+                641,
+                0,
+                753
+              ],
+              [
+                "dialog-foot",
+                385,
+                706,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              384,
+              0,
+              640,
+              768
+            ],
+            "head": [
+              385,
+              1,
+              638,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                385,
+                75,
+                638,
+                619,
+                0,
+                0
+              ],
+              [
+                "form-grid",
+                405,
+                465,
+                598,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                385,
+                706,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              384,
+              0,
+              640,
+              768
+            ],
+            "head": [
+              385,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                385,
+                65,
+                638,
+                641,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                385,
+                706,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1024-100-list.png",
+            "sha256": "3cb685022f53a687a7a8363aa6df784c45fbc1f1c4b3ff0e215a40bbac3f7863",
+            "bytes": 159856
+          },
+          "same": {
+            "file": "people-1024-100-same.png",
+            "sha256": "ba5284f2f07c54c6a049765d0b7273aa19ba479486be7ac00dd319909f6869c8",
+            "bytes": 160261
+          },
+          "detail": {
+            "file": "people-1024-100-detail.png",
+            "sha256": "6491c938a62e3d71eee97aaed2f8ae0a0f2868ba7df214da445556897df2a302",
+            "bytes": 166462
+          },
+          "editor": {
+            "file": "people-1024-100-editor.png",
+            "sha256": "dd22ab72c4dd059e4fb10c3f77fa84f98b1dd603ea1d3b80b7e078cb32b12747",
+            "bytes": 178958
+          },
+          "review": {
+            "file": "people-1024-100-review.png",
+            "sha256": "f5cadba4850b1635ae81596f2cc57a14fed2051af70dac4d88d59cdfa70e1018",
+            "bytes": 112718
+          },
+          "batch": {
+            "file": "people-1024-100-batch.png",
+            "sha256": "88c08176278543fa19fd7492454717c08ddcb957177bbab8a096f280a6d12100",
+            "bytes": 159231
+          },
+          "locked": {
+            "file": "people-1024-100-locked.png",
+            "sha256": "225fcd9ad65ff2d63c39ee27261a84375d6a09f75e3ee815757e7a3c7cc6e2fa",
+            "bytes": 260653
+          }
+        },
+        "identityVisible": true,
+        "input": {
+          "visible": true,
+          "topGap": 178,
+          "bottomGap": 401,
+          "focused": true
+        },
+        "allowed": false,
+        "counts": [
+          200,
+          201,
+          1000,
+          0
+        ],
+        "clear": {
+          "search": true,
+          "summary": true,
+          "rows": true,
+          "detail": true,
+          "edit": true
+        }
+      },
+      {
+        "css": [
+          960,
+          540
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 746,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 419,
+        "rowHeight": 137,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            199.4,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            56,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1920-200",
+        "after": true,
+        "pixels": [
+          1920,
+          1080
+        ],
+        "zoom": 2,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "crossPage": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              320,
+              0,
+              640,
+              540
+            ],
+            "head": [
+              321,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                true
+              ],
+              [
+                "登记人员安排",
+                true
+              ],
+              [
+                "安排轮转",
+                true
+              ],
+              [
+                "正式定科",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                321,
+                65,
+                638,
+                413,
+                0,
+                981
+              ],
+              [
+                "dialog-foot",
+                321,
+                478,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              320,
+              0,
+              640,
+              540
+            ],
+            "head": [
+              321,
+              1,
+              638,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                321,
+                75,
+                638,
+                391,
+                0,
+                225
+              ],
+              [
+                "form-grid",
+                341,
+                464,
+                598,
+                760,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                321,
+                478,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              320,
+              0,
+              640,
+              540
+            ],
+            "head": [
+              321,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                321,
+                65,
+                638,
+                413,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                321,
+                478,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1920-200-list.png",
+            "sha256": "3d35668b054524e864a011e5593a17bb6c6c15830c55ce050bacc5ba14f26398",
+            "bytes": 225653
+          },
+          "same": {
+            "file": "people-1920-200-same.png",
+            "sha256": "2dea9925b248e03d99cf6d635af30cacf6c44648c1e6ff9063576ce8bc08c020",
+            "bytes": 242435
+          },
+          "detail": {
+            "file": "people-1920-200-detail.png",
+            "sha256": "824a1e7068742cfcbb74f4910fec6e6f094b199e4a5550c1ae411bc1f77f6998",
+            "bytes": 239889
+          },
+          "editor": {
+            "file": "people-1920-200-editor.png",
+            "sha256": "e4741437b51110bd2cde4b893e78116bee89cbe9e9d10889500c45f74c5b82b5",
+            "bytes": 230785
+          },
+          "review": {
+            "file": "people-1920-200-review.png",
+            "sha256": "bb1877c8aae728bc01409e19d2a2f27881db289da3f356e0de2e5d833a2b1015",
+            "bytes": 166963
+          },
+          "batch": {
+            "file": "people-1920-200-batch.png",
+            "sha256": "8b442003cd2503b3baff753502e12667568277ae99986f82652940a97fdcaa9a",
+            "bytes": 225628
+          },
+          "locked": {
+            "file": "people-1920-200-locked.png",
+            "sha256": "c9c5cbb97c7e33bb61ec6106e7c43030d048de942d08e9a647a42d0629b38832",
+            "bytes": 66028
+          }
+        },
+        "identityVisible": true,
+        "input": {
+          "visible": true,
+          "topGap": 177,
+          "bottomGap": 173,
+          "focused": true
+        },
+        "allowed": false,
+        "counts": [
+          200,
+          201,
+          1000,
+          0
+        ],
+        "clear": {
+          "search": true,
+          "summary": true,
+          "rows": true,
+          "detail": true,
+          "edit": true
+        }
+      },
+      {
+        "css": [
+          720,
+          450
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 690,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 424.6,
+        "rowHeight": 169,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            192,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            64,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1440-200",
+        "after": true,
+        "pixels": [
+          1440,
+          900
+        ],
+        "zoom": 2,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "crossPage": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              80,
+              0,
+              640,
+              450
+            ],
+            "head": [
+              81,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                true
+              ],
+              [
+                "登记人员安排",
+                true
+              ],
+              [
+                "安排轮转",
+                true
+              ],
+              [
+                "正式定科",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                81,
+                65,
+                638,
+                323,
+                0,
+                1777
+              ],
+              [
+                "dialog-foot",
+                81,
+                388,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              80,
+              0,
+              640,
+              450
+            ],
+            "head": [
+              81,
+              1,
+              638,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                81,
+                75,
+                638,
+                301,
+                0,
+                572
+              ],
+              [
+                "form-grid",
+                101,
+                638,
+                598,
+                1371,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                81,
+                388,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              80,
+              0,
+              640,
+              450
+            ],
+            "head": [
+              81,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                81,
+                65,
+                638,
+                323,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                81,
+                388,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1440-200-list.png",
+            "sha256": "66906db78b219604896a8493f639a18e3dd8e59f4b494a4edf00d27b2dea8ea9",
+            "bytes": 136184
+          },
+          "same": {
+            "file": "people-1440-200-same.png",
+            "sha256": "ae19229b97b51a778e49e9a83173a67171c62d68b16a7a867c0ebe9301eda430",
+            "bytes": 136028
+          },
+          "detail": {
+            "file": "people-1440-200-detail.png",
+            "sha256": "34b06bb059eccad75689cd23e0d9c61ac0f258311c226351cb8202195a68aa85",
+            "bytes": 135743
+          },
+          "editor": {
+            "file": "people-1440-200-editor.png",
+            "sha256": "0ecf9c0426379611abc9b7d5cfb9ce121fddd50fa14b04cb20660f26431043b8",
+            "bytes": 125213
+          },
+          "review": {
+            "file": "people-1440-200-review.png",
+            "sha256": "505f8699da8d0b2416ea685f6af7e7fe37d52527558f353e594ee2c53c176845",
+            "bytes": 107257
+          },
+          "batch": {
+            "file": "people-1440-200-batch.png",
+            "sha256": "ffb75c2d4fe6c68106e0570ed750bf1ecb0963c5ee0ff8894dcf22d6d70420dc",
+            "bytes": 130958
+          },
+          "locked": {
+            "file": "people-1440-200-locked.png",
+            "sha256": "37e6fc4bc0a778ad6c1aec5eb0fed87910fd2a51f16588a454f1946860fa5fe2",
+            "bytes": 61927
+          }
+        },
+        "identityVisible": true,
+        "input": {
+          "visible": true,
+          "topGap": 168,
+          "bottomGap": 89,
+          "focused": true
+        },
+        "allowed": false,
+        "counts": [
+          200,
+          201,
+          1000,
+          0
+        ],
+        "clear": {
+          "search": true,
+          "summary": true,
+          "rows": true,
+          "detail": true,
+          "edit": true
+        }
+      },
+      {
+        "css": [
+          640,
+          360
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 614,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 476.2,
+        "rowHeight": 169,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            244,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            64,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1280-200",
+        "after": true,
+        "pixels": [
+          1280,
+          720
+        ],
+        "zoom": 2,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "crossPage": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              0,
+              0,
+              640,
+              360
+            ],
+            "head": [
+              1,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                true
+              ],
+              [
+                "登记人员安排",
+                true
+              ],
+              [
+                "安排轮转",
+                true
+              ],
+              [
+                "正式定科",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                1,
+                65,
+                638,
+                233,
+                0,
+                1867
+              ],
+              [
+                "dialog-foot",
+                1,
+                298,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              0,
+              0,
+              640,
+              360
+            ],
+            "head": [
+              1,
+              1,
+              638,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                1,
+                75,
+                638,
+                211,
+                0,
+                662
+              ],
+              [
+                "form-grid",
+                21,
+                628,
+                598,
+                1371,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                1,
+                298,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              0,
+              0,
+              640,
+              360
+            ],
+            "head": [
+              1,
+              1,
+              638,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                1,
+                65,
+                638,
+                233,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                1,
+                298,
+                638,
+                61,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1280-200-list.png",
+            "sha256": "db03d0c243940b04323472e3654e3f8a5c6c4d8899bc8ff0b5736aad1ef4cba9",
+            "bytes": 102495
+          },
+          "same": {
+            "file": "people-1280-200-same.png",
+            "sha256": "f75be724cf62b843230d1725695072144f6d84b7d7353dc95ca74b91f02f90c1",
+            "bytes": 83082
+          },
+          "detail": {
+            "file": "people-1280-200-detail.png",
+            "sha256": "727be47b2a340314410bac7a5ad48b8812f747fe264fa60243489b8728702d7e",
+            "bytes": 121087
+          },
+          "editor": {
+            "file": "people-1280-200-editor.png",
+            "sha256": "f20a46db2fff86cd80250da7c20e1a94ba338ceb33de8971125215f1b4bf71b7",
+            "bytes": 107726
+          },
+          "review": {
+            "file": "people-1280-200-review.png",
+            "sha256": "2b2df38a78b23f9ae94faf13935f1a51de562947d98fc559561e6c09ace79b21",
+            "bytes": 95811
+          },
+          "batch": {
+            "file": "people-1280-200-batch.png",
+            "sha256": "50c971d170b7dc28c8d79c379ce03b40801530a769e2580c5f043325468ba44b",
+            "bytes": 95868
+          },
+          "locked": {
+            "file": "people-1280-200-locked.png",
+            "sha256": "40d12c299cfc7539c44c67312e1474a44f9d528b4a73cae017f6223c6ab2c838",
+            "bytes": 44705
+          }
+        },
+        "identityVisible": true,
+        "input": {
+          "visible": true,
+          "topGap": 159,
+          "bottomGap": 8,
+          "focused": true
+        },
+        "allowed": false,
+        "counts": [
+          200,
+          201,
+          1000,
+          0
+        ],
+        "clear": {
+          "search": true,
+          "summary": true,
+          "rows": true,
+          "detail": true,
+          "edit": true
+        }
+      },
+      {
+        "css": [
+          512,
+          384
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 486,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号 ↑",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 585.8,
+        "rowHeight": 194.6,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            244,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            64,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1024-200",
+        "after": true,
+        "pixels": [
+          1024,
+          768
+        ],
+        "zoom": 2,
+        "focus": {
+          "editTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailTab": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "reviewBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "editorBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "detailBack": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          },
+          "crossPage": {
+            "focused": true,
+            "focusVisible": true,
+            "hit": true,
+            "inWindow": true
+          }
+        },
+        "layers": {
+          "detail": {
+            "ids": [
+              "detail"
+            ],
+            "overlay": [
+              0,
+              0,
+              512,
+              384
+            ],
+            "head": [
+              1,
+              1,
+              510,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "编辑资料",
+                true
+              ],
+              [
+                "登记人员安排",
+                true
+              ],
+              [
+                "安排轮转",
+                true
+              ],
+              [
+                "正式定科",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "detail-content",
+                1,
+                75,
+                510,
+                247,
+                0,
+                1853
+              ],
+              [
+                "dialog-foot",
+                1,
+                322,
+                510,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "editor": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              0,
+              0,
+              512,
+              384
+            ],
+            "head": [
+              1,
+              1,
+              510,
+              74
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "取消",
+                true
+              ],
+              [
+                "核对并保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "form-grid",
+                1,
+                75,
+                510,
+                235,
+                0,
+                659
+              ],
+              [
+                "form-grid",
+                21,
+                653,
+                470,
+                1389,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                1,
+                322,
+                510,
+                61,
+                0,
+                0
+              ]
+            ]
+          },
+          "review": {
+            "ids": [
+              "editor"
+            ],
+            "overlay": [
+              0,
+              0,
+              512,
+              384
+            ],
+            "head": [
+              1,
+              1,
+              510,
+              64
+            ],
+            "overflow": 0,
+            "footers": 1,
+            "controls": [
+              [
+                "×",
+                true
+              ],
+              [
+                "返回修改",
+                true
+              ],
+              [
+                "确认保存",
+                true
+              ]
+            ],
+            "areas": [
+              [
+                "edit-preview",
+                1,
+                65,
+                510,
+                257,
+                0,
+                0
+              ],
+              [
+                "dialog-foot",
+                1,
+                322,
+                510,
+                61,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "png": {
+          "list": {
+            "file": "people-1024-200-list.png",
+            "sha256": "7499456120d931abd6fea50a295af8569c8b434a4e51ead1b0a9b6be4358c8d5",
+            "bytes": 89442
+          },
+          "same": {
+            "file": "people-1024-200-same.png",
+            "sha256": "1269b22152cedb1728ada9f8b226235200e9d2d88c2a19436eec25baba6fd77f",
+            "bytes": 80313
+          },
+          "detail": {
+            "file": "people-1024-200-detail.png",
+            "sha256": "0e15a803e55b7566a63ac642c7a4a5204ac0aec9a29bc747a12aeb5a08ab0f30",
+            "bytes": 120258
+          },
+          "editor": {
+            "file": "people-1024-200-editor.png",
+            "sha256": "732bcd5f42a46f1f1b56ebd3cc32bca5351b3aefac39097e9d65da9985ea0f96",
+            "bytes": 108063
+          },
+          "review": {
+            "file": "people-1024-200-review.png",
+            "sha256": "f019d71eb3689a83f302eef7b3814860bade1c7af8a1b514b0365d9b15dd866f",
+            "bytes": 90073
+          },
+          "batch": {
+            "file": "people-1024-200-batch.png",
+            "sha256": "33fe70d4e2995e3d8cef9a4fdd5dd10fd2862a7eb279e29c66229d6d6a2d01c4",
+            "bytes": 94945
+          },
+          "locked": {
+            "file": "people-1024-200-locked.png",
+            "sha256": "044814c4b7d28b2428af76bc7aca2c6c65ce8042810bec58243f9512b427557b",
+            "bytes": 47630
+          }
+        },
+        "identityVisible": true,
+        "input": {
+          "visible": true,
+          "topGap": 183,
+          "bottomGap": 8,
+          "focused": true
+        },
+        "allowed": false,
+        "counts": [
+          200,
+          201,
+          1000,
+          0
+        ],
+        "clear": {
+          "search": true,
+          "summary": true,
+          "rows": true,
+          "detail": true,
+          "edit": true
+        }
+      }
+    ],
+    "keyboardSamples": 62,
+    "supplementalLock": {
+      "cleared": true,
+      "reset": true,
+      "removed": true,
+      "noWrite": true
+    }
+  },
+  "gallery": {
+    "file": "人员摘要.html",
+    "sha256": "85262c8d2a14561aeae1a1608b6328c69812aeae3b4a197573403b52330dd30a",
+    "images": [
+      {
+        "stage": "before",
+        "key": "people-1440-100",
+        "scene": "list",
+        "sha256": "89645259fffa28e486c72d3184e3b06fd3092f2620fc7aaa98b2b7c3f5fc7182",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1440-100",
+        "scene": "rotation",
+        "sha256": "1b5b1332d24f0bd3fae91653c38900ac51efe24f78f539d4b4bc1ca71717a667",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1920-100",
+        "scene": "long",
+        "sha256": "be009694b40f39a8cc023bbf5789f553e44b3280e169ea61c06bfa8a65bdfbd8",
+        "pixels": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1440-100",
+        "scene": "deep",
+        "sha256": "5234f9b74a7dd77fe6a2cb3f5363b4207ca14bc516f3e16d39f11b6962cfb2d5",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "stage": "before",
+        "key": "people-1280-100",
+        "scene": "editor",
+        "sha256": "d3f3b4039e9f6c0389b8ba2606f3532dc39c43bf0120254b6fec0f9eff897640",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1280-100",
+        "scene": "editor",
+        "sha256": "62c8076795300d4ecd41d75bfc58dbbafa6703d757f46e2a81e556fab26074ea",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "stage": "before",
+        "key": "people-1024-100",
+        "scene": "detail",
+        "sha256": "eabc03e2b3fce00adc617718e39f829b102c2a126a72c6e6639fe3e67804c6f7",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1024-100",
+        "scene": "detail",
+        "sha256": "6491c938a62e3d71eee97aaed2f8ae0a0f2868ba7df214da445556897df2a302",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1920-200",
+        "scene": "same",
+        "sha256": "2dea9925b248e03d99cf6d635af30cacf6c44648c1e6ff9063576ce8bc08c020",
+        "pixels": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1440-200",
+        "scene": "same",
+        "sha256": "ae19229b97b51a778e49e9a83173a67171c62d68b16a7a867c0ebe9301eda430",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1280-200",
+        "scene": "batch",
+        "sha256": "50c971d170b7dc28c8d79c379ce03b40801530a769e2580c5f043325468ba44b",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1024-200",
+        "scene": "batch",
+        "sha256": "33fe70d4e2995e3d8cef9a4fdd5dd10fd2862a7eb279e29c66229d6d6a2d01c4",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "stage": "before",
+        "key": "people-1024-200",
+        "scene": "review",
+        "sha256": "a493b37022a4630d45d2685d844b1424f19a35ccd2914c678dcfae10918e7f6a",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1024-200",
+        "scene": "review",
+        "sha256": "f019d71eb3689a83f302eef7b3814860bade1c7af8a1b514b0365d9b15dd866f",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1024-200",
+        "scene": "editor",
+        "sha256": "732bcd5f42a46f1f1b56ebd3cc32bca5351b3aefac39097e9d65da9985ea0f96",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "stage": "after",
+        "key": "people-1024-200",
+        "scene": "locked",
+        "sha256": "044814c4b7d28b2428af76bc7aca2c6c65ce8042810bec58243f9512b427557b",
+        "pixels": [
+          1024,
+          768
+        ]
+      }
+    ]
+  },
+  "ownerFollowUp": "总控按组合版核对共享脚本及站点，单独记录同版全量和用户终验。"
+}

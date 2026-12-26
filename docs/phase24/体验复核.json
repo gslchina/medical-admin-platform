@@ -1,0 +1,727 @@
+{
+  "date": "2026-12-26",
+  "task": "product-check-20261226",
+  "parent": "pm-delivery-20261226-work",
+  "review": "阶段24 总览第一版合成证据复核。联验前需复测窄屏办理对象，阶段25两项为提示建议。",
+  "reference": "主规范 3.5 §2.1、§2.2、§3.3、§3.4、§3.7、§8、D9 和阶段17的返回路径",
+  "baseline": {
+    "head": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+    "phase23_inputs_sha256": "95edcfe506f00512ff4bb0049d6429a08f3da671e16b987b64ddc87aa890dfc2",
+    "phase24_working_tree": {
+      "medical_admin/static/app.js": "c12b9ee0c40b05c5a659d1d37e2abbb9179399858daf8401f44c8209f10e5586",
+      "medical_admin/static/style.css": "98d683628bde025998129ded69bdfb227a0093f484ff3794717da7752347114c",
+      "medical_admin/static/index.html": "9fb601e509cfb31adac8e5e01a58f7bab8e3791b166823a16cffbb89a207f787",
+      "medical_admin/static/login.html": "f37089c65cdf552be88b7de27c240095d5f5b6b844225a0661e3105018778758",
+      "tests/browser_overdue_plan.py": "39283c2d023d4179cbf7dae6a04bc3622a16b25d77339ff106a7462b1b67d747",
+      "tests/browser_brand_icon.py": "88971dac40cd46e7ff20c0d1728690b5578951ee4620a2d865e4eca11333c2c6"
+    },
+    "source_hashes_match_at_initial_review": true,
+    "app_date": "2026-11-16",
+    "historical_view": "2026-11-12",
+    "source_reports_sha256": {
+      "docs/phase17/交互评审与核对.md": "facb5e984ddd142e4badad40ddc37b271056fce68311c0b88570157a92b8dce9",
+      "docs/phase23/成熟医务系统对照研究.md": "b7f57bee61e23552413c4c4a08db11a38cf2b769e39c8ed0343076b4ac12b6a0",
+      "docs/phase23/合成复核与来源核对.md": "0bd6624b57b774d2dcaeab2c46102a79aff67e876957b7f094be6f7452922af9",
+      "docs/phase24/总览办理.md": "977590f591b737ba9ef23edc2778a429fc8939a662575a97b081e2355d9fd810",
+      "docs/phase24/总览办理.json": "eced96a02f340ed88649b68ef61a8e72abcfca7bdbfd8b1ca5622258702ad5ed",
+      "docs/phase25/质控复核与月报.md": "ba7ae5bb478666e86dc9a25857af660d75f4e6a34a170b6c47a8c6d05d1b82d2",
+      "docs/phase25/人员与资源核对.json": "a5e3522a1db52dfb5bacd3333518a13b07dc11fedfd216a2ca20f3ccca686b15",
+      "docs/phase25/导入与技术核对.json": "2686cdb836185f712f0691b72a51e23ff47b535c13f37b73369b786b0fcd2854"
+    }
+  },
+  "capture": {
+    "root_basename": "workbench-20261226.GFKIEqjv",
+    "folders": {
+      "old": "overview-cdp-old",
+      "after": "overview-cdp"
+    },
+    "measure_sha256": {
+      "old": "e2019a387cbb9a6c41930965dfff2cb0f4b8d7348499ead25d3ce944848d4c30",
+      "after": "b1ff1c962e9d251df320ecbe50fc66874e202383b2cf1180cbd6c748af137095"
+    },
+    "pinned_equal_to_phase24_old_after": true,
+    "old_png": 8,
+    "after_png": 104,
+    "local_comparison_only": true,
+    "python": "3.13.12",
+    "pillow": "13.0.0"
+  },
+  "outcome": {
+    "object_recognition": "needs_retest",
+    "path_and_return": "pass_for_supplied_samples",
+    "preview_dates": "visible_in_16_of_16",
+    "post_save_remaining": "培训返回后保留进修一条，焦点在关闭按钮",
+    "cleared": "进修延期后到期项清空，回原总览。焦点在仍保留的今日需核对 1 人",
+    "joint_acceptance": false,
+    "user_acceptance": false,
+    "product_changes_in_this_review": false,
+    "tests_from_owner_only": {
+      "before": 26,
+      "after": 70
+    }
+  },
+  "focus": {
+    "ordered_stops": {
+      "list": "button:×",
+      "item0": "button:核对",
+      "choose0": "button:登记返回",
+      "editor0": "input:returned",
+      "submit0": "button:核对并保存",
+      "preview0": "button:edit-confirm-save",
+      "remaining": "button:×",
+      "item1": "button:核对",
+      "choose1": "button:延期",
+      "editor1": "input:end",
+      "submit1": "button:核对并保存",
+      "preview1": "button:edit-confirm-save",
+      "done": "button:今日需核对1 人"
+    },
+    "images_tested": 112,
+    "after_corner_hits": 416,
+    "ring_rgb": [
+      29,
+      78,
+      216
+    ],
+    "ring_css_offset_from_each_edge": 3,
+    "ring_fractions": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "ring_hits_old": 96,
+    "ring_hits_after": 1248,
+    "min_gap_css": 4,
+    "central_824x316_pixel_sha256_100pct": {
+      "preview0": "892397b47dcaa76c8d158ccd5e5c318d25b167d478acad41f61d04ce483a47b0",
+      "preview1": "b3701b169ee34ca1ffaa9c7fc6f4ec978ebdea9d1aa2cf1f1c8e227f465a1d3d"
+    }
+  },
+  "identity_scan": {
+    "method": "仅对合成窄屏样本，名单 x=[42,164) CSS px，姓名 y=[149,171)，工号 y=[180,194)，取 RGB 三通道都低于 156 的文字像素行。扣除实际弹窗滚动，对照裁切顶边与 item0 原图。",
+    "measurements": {
+      "1440": {
+        "list_to_item0_scroll_css": 82.5,
+        "clip_top_css": 13.5,
+        "name": {
+          "before_css_y": [
+            154.0,
+            168.5
+          ],
+          "after_css_y": [
+            71.5,
+            86.0
+          ],
+          "fully_inside": true
+        },
+        "employee_no": {
+          "before_css_y": [
+            184.0,
+            192.5
+          ],
+          "after_css_y": [
+            101.5,
+            110.0
+          ],
+          "fully_inside": true
+        }
+      },
+      "1280": {
+        "list_to_item0_scroll_css": 167,
+        "clip_top_css": 10.796875,
+        "name": {
+          "before_css_y": [
+            151.5,
+            166.0
+          ],
+          "after_css_y": [
+            -15.5,
+            -1.0
+          ],
+          "fully_inside": false
+        },
+        "employee_no": {
+          "before_css_y": [
+            181.5,
+            190.0
+          ],
+          "after_css_y": [
+            14.5,
+            23.0
+          ],
+          "fully_inside": true
+        }
+      },
+      "1024": {
+        "list_to_item0_scroll_css": 196,
+        "clip_top_css": 11.5234375,
+        "name": {
+          "before_css_y": [
+            152.0,
+            166.5
+          ],
+          "after_css_y": [
+            -44.0,
+            -29.5
+          ],
+          "fully_inside": false
+        },
+        "employee_no": {
+          "before_css_y": [
+            182.0,
+            190.5
+          ],
+          "after_css_y": [
+            -14.0,
+            -5.5
+          ],
+          "fully_inside": false
+        }
+      }
+    }
+  },
+  "matrix": [
+    {
+      "id": "1920-1",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "scale_percent": 100,
+      "css": [
+        1920,
+        1080
+      ],
+      "complete_arrangements_initial": 2,
+      "complete_arrangements_after_first_save": 1,
+      "identity_at_training_focus": "name_and_employee_no",
+      "check_css_wh": [
+        [
+          62,
+          44.0
+        ],
+        [
+          62,
+          44.0
+        ]
+      ],
+      "dialog_scroll_css": {
+        "item0": 0,
+        "preview0": 0,
+        "item1": 0,
+        "preview1": 0
+      },
+      "original_scroll_css": [
+        70,
+        88
+      ],
+      "returned_scroll_css": [
+        70,
+        88
+      ],
+      "min_focus_clearance_css": 11.5,
+      "confirmed_in_synthetic_run": 2,
+      "files": {
+        "list": "1920-1-list.png",
+        "item0": "1920-1-item0.png",
+        "preview0": "1920-1-preview0.png",
+        "remaining": "1920-1-remaining.png",
+        "item1": "1920-1-item1.png",
+        "preview1": "1920-1-preview1.png",
+        "done": "1920-1-done.png"
+      }
+    },
+    {
+      "id": "1440-1",
+      "pixels": [
+        1440,
+        900
+      ],
+      "scale_percent": 100,
+      "css": [
+        1440,
+        900
+      ],
+      "complete_arrangements_initial": 2,
+      "complete_arrangements_after_first_save": 1,
+      "identity_at_training_focus": "name_and_employee_no",
+      "check_css_wh": [
+        [
+          62,
+          44.0
+        ],
+        [
+          62,
+          44.0
+        ]
+      ],
+      "dialog_scroll_css": {
+        "item0": 0,
+        "preview0": 0,
+        "item1": 0,
+        "preview1": 0
+      },
+      "original_scroll_css": [
+        70,
+        89
+      ],
+      "returned_scroll_css": [
+        70,
+        89
+      ],
+      "min_focus_clearance_css": 11.5,
+      "confirmed_in_synthetic_run": 2,
+      "files": {
+        "list": "1440-1-list.png",
+        "item0": "1440-1-item0.png",
+        "preview0": "1440-1-preview0.png",
+        "remaining": "1440-1-remaining.png",
+        "item1": "1440-1-item1.png",
+        "preview1": "1440-1-preview1.png",
+        "done": "1440-1-done.png"
+      }
+    },
+    {
+      "id": "1280-1",
+      "pixels": [
+        1280,
+        720
+      ],
+      "scale_percent": 100,
+      "css": [
+        1280,
+        720
+      ],
+      "complete_arrangements_initial": 2,
+      "complete_arrangements_after_first_save": 1,
+      "identity_at_training_focus": "name_and_employee_no",
+      "check_css_wh": [
+        [
+          62,
+          44.0
+        ],
+        [
+          62,
+          44.0
+        ]
+      ],
+      "dialog_scroll_css": {
+        "item0": 0,
+        "preview0": 0,
+        "item1": 0,
+        "preview1": 0
+      },
+      "original_scroll_css": [
+        70,
+        90
+      ],
+      "returned_scroll_css": [
+        70,
+        90
+      ],
+      "min_focus_clearance_css": 7.5,
+      "confirmed_in_synthetic_run": 2,
+      "files": {
+        "list": "1280-1-list.png",
+        "item0": "1280-1-item0.png",
+        "preview0": "1280-1-preview0.png",
+        "remaining": "1280-1-remaining.png",
+        "item1": "1280-1-item1.png",
+        "preview1": "1280-1-preview1.png",
+        "done": "1280-1-done.png"
+      }
+    },
+    {
+      "id": "1024-1",
+      "pixels": [
+        1024,
+        768
+      ],
+      "scale_percent": 100,
+      "css": [
+        1024,
+        768
+      ],
+      "complete_arrangements_initial": 2,
+      "complete_arrangements_after_first_save": 1,
+      "identity_at_training_focus": "name_and_employee_no",
+      "check_css_wh": [
+        [
+          62,
+          44.0
+        ],
+        [
+          62,
+          44.0
+        ]
+      ],
+      "dialog_scroll_css": {
+        "item0": 0,
+        "preview0": 0,
+        "item1": 0,
+        "preview1": 0
+      },
+      "original_scroll_css": [
+        70,
+        90
+      ],
+      "returned_scroll_css": [
+        70,
+        90
+      ],
+      "min_focus_clearance_css": 7.5,
+      "confirmed_in_synthetic_run": 2,
+      "files": {
+        "list": "1024-1-list.png",
+        "item0": "1024-1-item0.png",
+        "preview0": "1024-1-preview0.png",
+        "remaining": "1024-1-remaining.png",
+        "item1": "1024-1-item1.png",
+        "preview1": "1024-1-preview1.png",
+        "done": "1024-1-done.png"
+      }
+    },
+    {
+      "id": "1920-2",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "scale_percent": 200,
+      "css": [
+        960,
+        540
+      ],
+      "complete_arrangements_initial": 2,
+      "complete_arrangements_after_first_save": 1,
+      "identity_at_training_focus": "name_and_employee_no",
+      "check_css_wh": [
+        [
+          62,
+          44.0
+        ],
+        [
+          62,
+          44.0
+        ]
+      ],
+      "dialog_scroll_css": {
+        "item0": 0,
+        "preview0": 0,
+        "item1": 0,
+        "preview1": 0
+      },
+      "original_scroll_css": [
+        70,
+        89.5
+      ],
+      "returned_scroll_css": [
+        70,
+        89.5
+      ],
+      "min_focus_clearance_css": 7.5,
+      "confirmed_in_synthetic_run": 2,
+      "files": {
+        "list": "1920-2-list.png",
+        "item0": "1920-2-item0.png",
+        "preview0": "1920-2-preview0.png",
+        "remaining": "1920-2-remaining.png",
+        "item1": "1920-2-item1.png",
+        "preview1": "1920-2-preview1.png",
+        "done": "1920-2-done.png"
+      }
+    },
+    {
+      "id": "1440-2",
+      "pixels": [
+        1440,
+        900
+      ],
+      "scale_percent": 200,
+      "css": [
+        720,
+        450
+      ],
+      "complete_arrangements_initial": 2,
+      "complete_arrangements_after_first_save": 1,
+      "identity_at_training_focus": "name_and_employee_no",
+      "check_css_wh": [
+        [
+          66,
+          44.0
+        ],
+        [
+          66,
+          44.0
+        ]
+      ],
+      "dialog_scroll_css": {
+        "item0": 82.5,
+        "preview0": 0,
+        "item1": 39,
+        "preview1": 0
+      },
+      "original_scroll_css": [
+        70,
+        89.5
+      ],
+      "returned_scroll_css": [
+        70,
+        89.5
+      ],
+      "min_focus_clearance_css": 7.5,
+      "confirmed_in_synthetic_run": 2,
+      "files": {
+        "list": "1440-2-list.png",
+        "item0": "1440-2-item0.png",
+        "preview0": "1440-2-preview0.png",
+        "remaining": "1440-2-remaining.png",
+        "item1": "1440-2-item1.png",
+        "preview1": "1440-2-preview1.png",
+        "done": "1440-2-done.png"
+      }
+    },
+    {
+      "id": "1280-2",
+      "pixels": [
+        1280,
+        720
+      ],
+      "scale_percent": 200,
+      "css": [
+        640,
+        360
+      ],
+      "complete_arrangements_initial": 0,
+      "complete_arrangements_after_first_save": 0,
+      "identity_at_training_focus": "employee_no_only",
+      "check_css_wh": [
+        [
+          66,
+          44.0
+        ],
+        [
+          66,
+          44.0
+        ]
+      ],
+      "dialog_scroll_css": {
+        "item0": 167,
+        "preview0": 0,
+        "item1": 128,
+        "preview1": 0
+      },
+      "original_scroll_css": [
+        70,
+        86.5
+      ],
+      "returned_scroll_css": [
+        70,
+        86.5
+      ],
+      "min_focus_clearance_css": 4,
+      "confirmed_in_synthetic_run": 2,
+      "files": {
+        "list": "1280-2-list.png",
+        "item0": "1280-2-item0.png",
+        "preview0": "1280-2-preview0.png",
+        "remaining": "1280-2-remaining.png",
+        "item1": "1280-2-item1.png",
+        "preview1": "1280-2-preview1.png",
+        "done": "1280-2-done.png"
+      }
+    },
+    {
+      "id": "1024-2",
+      "pixels": [
+        1024,
+        768
+      ],
+      "scale_percent": 200,
+      "css": [
+        512,
+        384
+      ],
+      "complete_arrangements_initial": 0,
+      "complete_arrangements_after_first_save": 0,
+      "identity_at_training_focus": "neither",
+      "check_css_wh": [
+        [
+          66,
+          44.0
+        ],
+        [
+          66,
+          44.0
+        ]
+      ],
+      "dialog_scroll_css": {
+        "item0": 196,
+        "preview0": 0,
+        "item1": 131,
+        "preview1": 0
+      },
+      "original_scroll_css": [
+        70,
+        86.5
+      ],
+      "returned_scroll_css": [
+        70,
+        86.5
+      ],
+      "min_focus_clearance_css": 4,
+      "confirmed_in_synthetic_run": 2,
+      "files": {
+        "list": "1024-2-list.png",
+        "item0": "1024-2-item0.png",
+        "preview0": "1024-2-preview0.png",
+        "remaining": "1024-2-remaining.png",
+        "item1": "1024-2-item1.png",
+        "preview1": "1024-2-preview1.png",
+        "done": "1024-2-done.png"
+      }
+    }
+  ],
+  "proposal": {
+    "qc": {
+      "scope": "同一待复核明细相邻回报，核实中间的退回整改和版本。保留已有退回意见与本次三项。",
+      "field_labels": {
+        "cause": "原因",
+        "measures": "措施",
+        "proof": "落实及佐证位置"
+      },
+      "example_fields": [
+        "proof"
+      ],
+      "message": "较上次仅“落实及佐证位置”有变化。仍需医务科复核。",
+      "states": [
+        "首次回报",
+        "可比较且有变化",
+        "可比较且三项相同",
+        "无法比较"
+      ],
+      "send_old_values": false,
+      "auto_decide": false
+    },
+    "people_import": {
+      "employee_no": "0001",
+      "source_rows": [
+        2,
+        4
+      ],
+      "updates": 2,
+      "error_scope_in_original": "整批",
+      "writable_changes": 0,
+      "message": "第 2、4 行都要更新工号 0001。整批未写入。请合并为一行后重新预检。",
+      "counterexample": "一行无变化、另一行更新，调换顺序均可预检为一条；不得按工号出现次数阻断。",
+      "people_200pct_specific_retest": "pending"
+    },
+    "shared_import_layout": {
+      "fixture": "通讯录主号冲突，行 2、3、4。不可当成人员重复更新的截图。",
+      "initial_200pct": [
+        {
+          "px": [
+            1920,
+            1080
+          ],
+          "css": [
+            960,
+            540
+          ],
+          "headline_hits": 3,
+          "error_hits": 0,
+          "tab_hits": [
+            3,
+            3
+          ],
+          "direct_hits": [
+            3,
+            3
+          ],
+          "complete_source_rows": 0
+        },
+        {
+          "px": [
+            1440,
+            900
+          ],
+          "css": [
+            720,
+            450
+          ],
+          "headline_hits": 0,
+          "error_hits": 0,
+          "tab_hits": [
+            3,
+            3
+          ],
+          "direct_hits": [
+            3,
+            3
+          ],
+          "complete_source_rows": 0
+        },
+        {
+          "px": [
+            1280,
+            720
+          ],
+          "css": [
+            640,
+            360
+          ],
+          "headline_hits": 0,
+          "error_hits": 0,
+          "tab_hits": [
+            3,
+            3
+          ],
+          "direct_hits": [
+            3,
+            3
+          ],
+          "complete_source_rows": 0
+        },
+        {
+          "px": [
+            1024,
+            768
+          ],
+          "css": [
+            512,
+            384
+          ],
+          "headline_hits": 0,
+          "error_hits": 0,
+          "tab_hits": [
+            3,
+            3
+          ],
+          "direct_hits": [
+            3,
+            3
+          ],
+          "complete_source_rows": 0
+        }
+      ]
+    }
+  },
+  "handoff": {
+    "lead": "项目总控",
+    "retest": "200% 下相邻同名不同工号、同人两条同去向，逐条比对姓名、工号、起止、四角、返回与轮次。原版保留。",
+    "limits": "本轮仅复核分项证据。未运行应用或整站，未实测读屏器、组合版及正式提示。"
+  },
+  "evidence_notes": {
+    "observation": "名单完整条数与身份辨认按实图记录。焦点、尺寸、哈希和位移由只读命令核算。完整安排包含类型、去向、起止和按钮。",
+    "preflight": [
+      "dev_check.py --plan 误传两份 docs 路径，退出 2，改用 coordination.py plan 通过。",
+      "dev_check.py 退出 1，提醒登录页超出 INTEGRATED_SOURCE，已按图标决定分开跟进。"
+    ],
+    "first_failures": [
+      "初次 Git 查询使用不存在的 overview* 通配，改查实际路径。",
+      "初次等宽并排预览中不同纵横比无法组行，保留原图比例仅为小预览补空白。",
+      "滚动前后行底色变化，整块像素不相等。身份判断用文字范围、实际位移和可见原图交叉核对。"
+    ],
+    "source_limits": "同名图只有 list。原图均为合成样本，截图与量测由总控提供。严禁将首版结果移作组合版验收。"
+  }
+}

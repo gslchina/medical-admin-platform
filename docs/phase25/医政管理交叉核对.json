@@ -1,0 +1,2400 @@
+{
+  "task": "medical-link-20261226",
+  "parent": "pm-delivery-20261226-work",
+  "recordDate": "2026-12-26",
+  "module": "医政管理",
+  "scope": "原版定向实测与反例。临时合成，单独验收。无产品修改、口径决定、真实资质核定、联合验收或用户确认。",
+  "report": "医政管理交叉核对.md",
+  "commandBlock": "报告末尾的完整复核命令，打印结果对应本文件 observations。重放按关系和读数核对，独立临时库的 ID 各自生成。",
+  "basis": [
+    "../phase23/合成复核与来源核对.md",
+    "../phase23/成熟医务系统对照研究.md",
+    "../phase23/送测清单.json",
+    "../research/医务业务与政策/医政管理.md",
+    "../research/医务业务与政策/人员与资源.md"
+  ],
+  "version": {
+    "headAtStart": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+    "sourceDigest": "95edcfe506f00512ff4bb0049d6429a08f3da671e16b987b64ddc87aa890dfc2",
+    "inputsAtStart": 302,
+    "deliveryChangesAtStart": 0,
+    "sameInputsPriorCheck": {
+      "number": 11,
+      "head": "879728e95a409bb399f304581eff1a2f40c61a2a",
+      "match": false,
+      "reason": "登记的 HEAD、索引与本批起点不同。仅用于追溯，未复用为本批验收。"
+    },
+    "originalArchive": "dist/workbench-20261226-before-95edcfe506f0/dev-inputs.zip",
+    "sha256": "e3b827c5bbddb8424e0bac29aaec043349447986069582ab6af2d4db3c74dab8",
+    "filesRead": 52,
+    "comparisonToGitBlobs": {
+      "commit": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+      "identical": 28,
+      "onlyLineEndings": 24,
+      "other": 0,
+      "testedOriginalBytes": true
+    },
+    "parallelSnapshot": {
+      "at": "2026-12-26T03:28:17Z",
+      "head": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+      "index": "5c0e1ee91a3d9790dd8518dfeb7071f34d98a686bac507b48a868cee39412182",
+      "sourceDigest": "6d583b1c1c3bbed13e035ef0a90a369607d0e438cc2e46c3715858f170d03cde",
+      "fileCount": 305,
+      "deliveryChanges": [
+        "docs/使用说明.md",
+        "medical_admin/static/app.js",
+        "medical_admin/static/index.html",
+        "medical_admin/static/login.html",
+        "medical_admin/static/style.css"
+      ],
+      "usedForTest": false
+    }
+  },
+  "runs": [
+    {
+      "command": ".venv/bin/python -B tools/dev_check.py",
+      "exit": 0,
+      "phase": "开工预检"
+    },
+    {
+      "command": ".venv/bin/python -B tools/verify.py version",
+      "exit": 0,
+      "phase": "开工核对版本"
+    },
+    {
+      "command": ".venv/bin/python -B tools/verify.py all --check",
+      "exit": 1,
+      "phase": "开工查登记结果",
+      "reason": "HEAD 与索引已变，未运行全站"
+    },
+    {
+      "command": "原版隔离副本内 unittest.defaultTestLoader.loadTestsFromNames，详见 observations.baseline.tests",
+      "exit": 0,
+      "phase": "开工定向基线",
+      "passed": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "command": ".venv/bin/python -B tools/verify.py version --json",
+      "exit": 1,
+      "phase": "并行期间",
+      "reason": "交付输入已有变更，见 version.parallelSnapshot"
+    },
+    {
+      "command": ".venv/bin/python -B tools/verify.py all --check --json",
+      "exit": 1,
+      "phase": "并行期间",
+      "reason": "第 11 次记录与在改工作区的 HEAD、索引和摘要不同"
+    },
+    {
+      "command": "医政管理交叉核对.md 完整复核命令",
+      "exit": 0,
+      "phase": "原版跨模块场景自查",
+      "existingTests": 13,
+      "syntheticStores": 9,
+      "isolatedBrowserContexts": 6,
+      "expectedRejections": 13
+    }
+  ],
+  "firstFailure": {
+    "command": "tools/verify.py all --check",
+    "exit": 1,
+    "reason": "核对登记结果时 HEAD、索引已变。此前全量不能原样复用，见 runs。未观察到原版定向用例失败。",
+    "recovery": "按清单验证存档和逐文件摘要，隔离执行。保留现有工作区。"
+  },
+  "evidence": [
+    {
+      "path": "consultation",
+      "research": [
+        "MA-001",
+        "MA-002",
+        "MA-003",
+        "MA-006"
+      ],
+      "fact": "已归档后缺项 4、1、0。三月待补场次 1、1、0。三次均从同一改期后的办公事项核对。"
+    },
+    {
+      "path": "archiveCounterexample",
+      "research": [
+        "MA-003"
+      ],
+      "fact": "第六份留存后仍缺一项。补正确类别后缺零项。审批和办公状态另核。"
+    },
+    {
+      "path": "schedule / cancelledPage / outgoing",
+      "research": [
+        "MA-001",
+        "MA-004"
+      ],
+      "fact": "实绩归实际月，待确认及取消归计划月。已取消的有缺项记录可进入当月待补。外出报告按人员另核。"
+    },
+    {
+      "path": "originalTraining / crossCheck",
+      "research": [
+        "HR-007",
+        "HR-008",
+        "HR-010",
+        "MA-007",
+        "MA-009",
+        "MA-010"
+      ],
+      "fact": "同名人员成绩、分科准入与逐项授权分别核对。期限内手工决定可关联待核者的任务。"
+    },
+    {
+      "path": "twoProjects",
+      "research": [
+        "MA-010"
+      ],
+      "fact": "两条授权可对应一人，终止只影响其中一个项目。"
+    },
+    {
+      "path": "sameTitle",
+      "research": [
+        "MA-009",
+        "HR-010"
+      ],
+      "fact": "同名任务以完整 ID 可区分，界面由培训标题与工号无法唯一确定被引用项。"
+    }
+  ],
+  "handoff": [
+    {
+      "task": "office-link-20261226",
+      "revision": 221,
+      "result": "独立浏览器按默认类别留存会增加乙院邀请证明版本，第 4 份仍缺 1 项，第 5 份改选钉钉审批原档才清零。"
+    },
+    {
+      "task": "people-link-20261226",
+      "revision": 204,
+      "result": "独立四条决定，8 月 9 日终止后剩一条，10 日截止当天仍有效，11 日零条。样本与本批五条决定分别计数。"
+    }
+  ],
+  "limitations": [
+    "原版工作区合成业务与 1440×900 单档原界面。未做全量或改后组合核验、真实机构流程、资质判定、正式服务、跨机和完整视觉验收。",
+    "观察到界面信息不足。没有用户误操作率、制度适用性或更改统计范围的证据。",
+    "同一情景内按完整人员、任务、项目和决定 ID 交叉，禁止跨临时库拼接。"
+  ],
+  "observations": {
+    "sourceDigest": "95edcfe506f00512ff4bb0049d6429a08f3da671e16b987b64ddc87aa890dfc2",
+    "devInputsSHA256": "e3b827c5bbddb8424e0bac29aaec043349447986069582ab6af2d4db3c74dab8",
+    "extracted": 52,
+    "python": "3.13.12",
+    "programs": {
+      "medical_admin/__init__.py": "e62fa93f9aff54f9866ba321a6a1559f97922de1edf4b32baf921ac3d4fb00be",
+      "medical_admin/attachments.py": "30e7cd9c1f30980f08167ea870613be9e1b826e1863200f8bc8c8a4fc975c054",
+      "medical_admin/auth.py": "d15cf84f4870a0cef861ac090bc7de972f01588e7cc29277019612e8de3226dd",
+      "medical_admin/backup.py": "6908466da00a204f4258a023b8ca98d85fba9b54c4af5ebe1309bc4932c250ef",
+      "medical_admin/brief.py": "09c73d9f875372632a4bb064530f7a6e6ba93fb0156a83a0f5e2a930bb63da2f",
+      "medical_admin/db.py": "fb3e12355a3d40831c1120174e2a571a669878bb951e257145d424e8cc6123c7",
+      "medical_admin/excel.py": "642f455834cb1b8c09461b11d7d9de367c69f68a1527d37a68f1ca3745b4dc14",
+      "medical_admin/metrics.py": "7dd56d60ebf117bf541b13f27dabb461e1398cd378409b0150139195fad74815",
+      "medical_admin/migrations.py": "0514a60d99e0b43d0e694ef48a883dd228b817aa0bbc773d90eade21ed3a8f30",
+      "medical_admin/modules.py": "985d737964266dfc6e6810efda3059f4a288245dbff0929c15c7fd1cd37b03ce",
+      "medical_admin/office.py": "4695bb48e3e1eafbc0a0ba9a6f00c2c35b28a65c1221623a1ce2155785d03db5",
+      "medical_admin/quality.py": "0ecf1cbfba862e5621a8be5f87fc24bd43eb03fcd66e843d0ab2e503308d9cdc",
+      "medical_admin/quality_cases.py": "d6bc34838c435fd8851719daba308f6fed1563b87ff0e95d0a31be93e5b5dc0f",
+      "medical_admin/quality_vte.py": "8fbfbcf790f2c96e55c50d5278ae7db51ffb4e6bb734fdb0ec4f8b290920e653",
+      "medical_admin/schema.py": "d49e894d348b535fc385e51c07c5c4b08478e667914118ad3a74318341e632bc",
+      "medical_admin/server.py": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2",
+      "medical_admin/static/app.js": "ebc51dcc9998347a7d187d7aa4fdeb343ef812b667dbecc646d289c16146847e",
+      "medical_admin/static/contacts.css": "b35a44b39dd47a34d41f54d441840c650beb64682b660efd23134fdce7bfdc46",
+      "medical_admin/static/contacts.js": "c59a635ed4e8f76f9e8b4a20a621541adb6c0fcdbe842e1362ae952ece7445ef",
+      "medical_admin/static/data-tools.js": "8338e80535e72443356b28ef3d0692b442e41f2f94f0ece273fffa584bf4aa2f",
+      "medical_admin/static/images/login-hero.png": "b1002a7256a2f7666e2cbc8804f242048a0b9f0172f43f7d65dcb29865193f25",
+      "medical_admin/static/index.html": "b5d998e21620ed76df7a55aedaa06f3ff83bb9a3e8ee46c4a4073d1d3ccdc137",
+      "medical_admin/static/login.css": "616c82b1e749ca05b6ffec6bbfd4274a422c259ebd5be8612d094dfbf7952213",
+      "medical_admin/static/login.html": "8b7b34d7d39364d9c45922069c408af61d22098c775328ceb1532317e7587bcd",
+      "medical_admin/static/login.js": "50f2d90cbf94a8da708e20586332164493ff20074c2b223d2ee1f8db552016ff",
+      "medical_admin/static/office.css": "01adf7b0a6678c0c5f682e3b52322cae83c11fdfed7c03c1ebd553cd78632880",
+      "medical_admin/static/office.js": "99fa638fe4b1774c708e0a196ffa96c385115a9a282363b71c65469b4ede0444",
+      "medical_admin/static/personnel-portraits.png": "cf31d645d92380d769c4ea34cb9c81367af071b34329ee6de92cf07a16cde7a0",
+      "medical_admin/static/pinyin-pro.LICENSE.txt": "824f6069c5a59b0c1650d0fb9f8d091866c6019eb761c8e658dfc03f001eabd2",
+      "medical_admin/static/pinyin-pro.js": "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc",
+      "medical_admin/static/quality-dispatch.js": "96810681aefa805a8c2688ac718472e86fb16b3f507542fdf4078efca92cdb23",
+      "medical_admin/static/quality-ui.js": "ed6e737dada71a71229bdc332f6eaf44fff3d4870349d6bf57bed89389543377",
+      "medical_admin/static/quality.css": "163a80b3ecd2c04f4212652e94c573cce1033846cb9630d17943ab85907947c7",
+      "medical_admin/static/quality.js": "9b4b45edcf4f4db58a20a6d6ddee8a0cb4266bb3634789542219c9115871fb0b",
+      "medical_admin/static/search.js": "057015ea214ea405d294a7525de21bc48c212198d7b4f4217f562684a9e9f462",
+      "medical_admin/static/style.css": "63fc63115deb1eb8a2b0997dcfe625f19679feb27ddeb0f247bcc0f0720a3e81",
+      "medical_admin/static/technology.js": "07e9c7eb027c61a7d2f24dec451e1f462d5749f9adf9ed5f3e038bfdb5a54931",
+      "medical_admin/static/workspaces.css": "a5027c1641ec63ce402d5912a1613955106985f29c0f47e45570164ee58fe994",
+      "medical_admin/static/workspaces.js": "ac5b0d64c0d61ae8db79a804f3fb82b4b516a277546b1ee1e6391ec0aaee595d",
+      "medical_admin/technology.py": "5bbddd5e781040a2ec66a6123fb2696ce31e7cd1afe5d8aa363bc70ece0c8ad2",
+      "qc_portal/__init__.py": "1c2bbc3354a83b4f40786942243c5c78c4e27c1ae359e675ec1cc88dcaa4814e",
+      "qc_portal/exchange.py": "68d5413f3f14b1439157799ff3c954c9b9d31ea74a8bd0232d2a125a48c29695",
+      "qc_portal/forms.py": "7c0b72e5acc28b2a8ce8f8f6fc06e8c9c5cc1a6840f4a5ee28d9076f50613486",
+      "qc_portal/jiangsu.json": "7ea0ad174415229a105f6f7995c4861d1642ba78763bd91c5ae0e50b54210172",
+      "qc_portal/planning.py": "74c58ee64e818a058eda57fae822037bd79c2445001b0dbe4dd96a546c7d5e2d",
+      "qc_portal/static/forms.css": "9fca6bb2dadf35b5176ea98f17050662286cfc8cd21d78556d18f2a90659aae0",
+      "qc_portal/static/forms.js": "1182b6e4414aafd8d6713ff932e667f8758b4596c5c1ee20c910b4e371f7eda8",
+      "tests/test_consultations.py": "dd6acb1b5baecf63a38a8445d327f92a9de65386f9afdf97d1eef581c3d043dd",
+      "tests/test_technology.py": "cf43b1c24b983c6159f99e77393093911396793013747f4ea2464f58ba7f602f",
+      "tests/test_training.py": "7a23e4dce52a2cb641e25ce96a0c44fd749509910521ed8cd8ecd478e14e7252",
+      "tests/test_http.py": "bf7f6a701b0a7a2b04d680347910bfb38927439e43a3c4de9f60ec55b5c33962",
+      "tests/test_integrated_office.py": "94545d7854fda543a16db716a17f3b63cf467d7986fea360d1afc8326df3aaf5"
+    },
+    "baseline": {
+      "tests": [
+        "test_consultations.ConsultationHTTP.test_actual_month_one_event_many_cases_and_invitations",
+        "test_consultations.ConsultationHTTP.test_moves_pending_cancelled_and_repeat_case",
+        "test_consultations.ConsultationHTTP.test_outgoing_return_reports_by_person_and_separate_from_approval",
+        "test_consultations.ConsultationHTTP.test_archives_separate_proof_approval_history_and_name_protection",
+        "test_consultations.ConsultationHTTP.test_bad_archive_write_does_not_initialize_or_rebind_material",
+        "test_consultations.ConsultationHTTP.test_late_addition_after_conflicting_save_is_rejected_and_history_preserved",
+        "test_integrated_office.OfficeLinks.test_create_edit_legacy_client_conflict_and_unlink",
+        "test_training.TrainingTest.test_two_batches_guests_retakes_and_history",
+        "test_training.TrainingTest.test_planned_only_totals_partial_and_retired_person_kept",
+        "test_training.TrainingTest.test_period_uses_assessment_dates_handles_backfills_and_deduplicates_across_tasks",
+        "test_technology.TechnologyLedger.test_two_departments_one_catalog_review_status_annual_drill_and_revision",
+        "test_technology.TechnologyLedger.test_graded_authorization_timeline_review_and_termination_are_append_only",
+        "test_technology.TechnologyLedger.test_material_links_are_references_and_cannot_grant_privileges"
+      ],
+      "run": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "chrome": "159.0.8154.113",
+      "playwright": "1.66.1",
+      "viewport": [
+        1440,
+        900
+      ],
+      "runs": [
+        {
+          "route": "consultations",
+          "day": "2026-04-06",
+          "errors": []
+        },
+        {
+          "route": "consultations",
+          "day": "2026-04-06",
+          "errors": []
+        },
+        {
+          "route": "consultations",
+          "day": "2026-04-06",
+          "errors": []
+        },
+        {
+          "route": "consultations",
+          "day": "2026-05-03",
+          "errors": []
+        },
+        {
+          "route": "technology",
+          "day": "2026-08-10",
+          "errors": []
+        },
+        {
+          "route": "technology",
+          "day": "2026-08-10",
+          "errors": []
+        }
+      ]
+    },
+    "consultation": {
+      "event": "C-bab45e0e-1e74-42f2-b915-844786364336",
+      "department": "a77beb60-8a4f-4f0f-b832-1261e376d5ea",
+      "partners": [
+        {
+          "hospital": "合成甲院",
+          "experts": "",
+          "approval": "已通过",
+          "method": "纸质",
+          "reference": "",
+          "notice": "",
+          "id": "c069c727-ddb0-4c08-bd7a-17263bb5f07c"
+        },
+        {
+          "hospital": "合成乙院",
+          "experts": "",
+          "approval": "已通过",
+          "method": "钉钉",
+          "reference": "",
+          "notice": "",
+          "id": "f3450583-2c63-47c2-bd37-4af259d075f4"
+        }
+      ],
+      "actual": "2026-03-31",
+      "planned": "2026-03-24",
+      "archived": "2026-04-06",
+      "beforeArchive": [
+        "会诊资料待归档",
+        "合成甲院 · 邀请证明",
+        "合成甲院 · 纸质审批原档",
+        "合成乙院 · 邀请证明",
+        "合成乙院 · 钉钉审批原档"
+      ],
+      "officeID": "O-e70e3774-15ee-4c46-aab7-d96ebc553d19",
+      "linked": {
+        "kind": "consultations",
+        "key": "2026-03"
+      },
+      "changedDeadline": [
+        "2026-03-31",
+        "2026-04-10"
+      ],
+      "states": [
+        {
+          "step": "A0",
+          "missing": [
+            "合成甲院 · 邀请证明",
+            "合成甲院 · 纸质审批原档",
+            "合成乙院 · 邀请证明",
+            "合成乙院 · 钉钉审批原档"
+          ],
+          "files": 0,
+          "approvals": [
+            "已通过",
+            "已通过"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 1
+          },
+          "marchMissingIDs": [
+            "C-bab45e0e-1e74-42f2-b915-844786364336"
+          ],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 8
+        },
+        {
+          "step": "A3",
+          "missing": [
+            "合成乙院 · 钉钉审批原档"
+          ],
+          "files": 3,
+          "approvals": [
+            "已通过",
+            "已通过"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 1
+          },
+          "marchMissingIDs": [
+            "C-bab45e0e-1e74-42f2-b915-844786364336"
+          ],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 11
+        },
+        {
+          "step": "A4",
+          "missing": [],
+          "files": 4,
+          "approvals": [
+            "已通过",
+            "已通过"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "marchMissingIDs": [],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 12
+        }
+      ],
+      "negative": [],
+      "screens": [
+        {
+          "remaining": 4,
+          "officeTrip": {
+            "id": "O-e70e3774-15ee-4c46-aab7-d96ebc553d19",
+            "fromMonth": "2026-04",
+            "targetMonth": "2026-03",
+            "pendingEvents": 1,
+            "matchedSourceAndFocus": true,
+            "draftRestored": true,
+            "stillOpen": true
+          },
+          "aprilStatus": "全部月份 1 条",
+          "aprilMetric": "2026-04 · 材料待补 0 条",
+          "marchMetric": "材料待补 1",
+          "filtered": "2026-03 · 材料待补 1 条",
+          "cases": "2026-03 · 讨论例次 3 例次",
+          "row": "待补 4 项",
+          "detail": [
+            "合成甲院 · 邀请证明",
+            "合成甲院 · 纸质审批原档",
+            "合成乙院 · 邀请证明",
+            "合成乙院 · 钉钉审批原档"
+          ],
+          "upload": {},
+          "report": "实际举行 1 场，其中 MDT 1 场，讨论 3 例次。 科室 场次 MDT 例次 含外请 外出 全院 1 1 3 1 0 合成甲科 1 1 3 1 0 按计划日期另列待确认 0 场、已取消 0 场。当前材料待补 1 场。 已举行按实际日期统计。MDT 同场外请计入两个分项，全院只计一场。讨论例次不代表去重人数。 导出月报 CSV",
+          "csv": {
+            "name": "2026-03-会诊月报.csv",
+            "sha256": "50dcc40d86efae2930b93c4f64a1b73831635c7054a238f4389f4fa9c29bad00",
+            "rows": [
+              [
+                "2026-03 会诊月报"
+              ],
+              [
+                "科室",
+                "场次",
+                "MDT",
+                "例次",
+                "含外请",
+                "外出"
+              ],
+              [
+                "全院",
+                "1",
+                "1",
+                "3",
+                "1",
+                "0"
+              ],
+              [
+                "合成甲科",
+                "1",
+                "1",
+                "3",
+                "1",
+                "0"
+              ],
+              [],
+              [
+                "计划待确认",
+                "0"
+              ],
+              [
+                "已取消",
+                "0"
+              ],
+              [
+                "材料待补",
+                "1"
+              ],
+              [
+                "MDT 与外请可重叠，全院按实际举行场次去重。"
+              ]
+            ]
+          }
+        },
+        {
+          "remaining": 1,
+          "officeTrip": {
+            "id": "O-e70e3774-15ee-4c46-aab7-d96ebc553d19",
+            "fromMonth": "2026-04",
+            "targetMonth": "2026-03",
+            "pendingEvents": 1,
+            "matchedSourceAndFocus": true,
+            "draftRestored": true,
+            "stillOpen": true
+          },
+          "aprilStatus": "全部月份 1 条",
+          "aprilMetric": "2026-04 · 材料待补 0 条",
+          "marchMetric": "材料待补 1",
+          "filtered": "2026-03 · 材料待补 1 条",
+          "cases": "2026-03 · 讨论例次 3 例次",
+          "row": "待补 1 项",
+          "detail": [
+            "合成乙院 · 钉钉审批原档"
+          ],
+          "upload": {
+            "default": "邀请证明",
+            "choices": [
+              "邀请证明",
+              "钉钉审批原档",
+              "随附材料",
+              "联系凭证",
+              "审批截图"
+            ]
+          },
+          "report": "实际举行 1 场，其中 MDT 1 场，讨论 3 例次。 科室 场次 MDT 例次 含外请 外出 全院 1 1 3 1 0 合成甲科 1 1 3 1 0 按计划日期另列待确认 0 场、已取消 0 场。当前材料待补 1 场。 已举行按实际日期统计。MDT 同场外请计入两个分项，全院只计一场。讨论例次不代表去重人数。 导出月报 CSV",
+          "csv": {
+            "name": "2026-03-会诊月报.csv",
+            "sha256": "50dcc40d86efae2930b93c4f64a1b73831635c7054a238f4389f4fa9c29bad00",
+            "rows": [
+              [
+                "2026-03 会诊月报"
+              ],
+              [
+                "科室",
+                "场次",
+                "MDT",
+                "例次",
+                "含外请",
+                "外出"
+              ],
+              [
+                "全院",
+                "1",
+                "1",
+                "3",
+                "1",
+                "0"
+              ],
+              [
+                "合成甲科",
+                "1",
+                "1",
+                "3",
+                "1",
+                "0"
+              ],
+              [],
+              [
+                "计划待确认",
+                "0"
+              ],
+              [
+                "已取消",
+                "0"
+              ],
+              [
+                "材料待补",
+                "1"
+              ],
+              [
+                "MDT 与外请可重叠，全院按实际举行场次去重。"
+              ]
+            ]
+          }
+        },
+        {
+          "remaining": 0,
+          "officeTrip": {
+            "id": "O-e70e3774-15ee-4c46-aab7-d96ebc553d19",
+            "fromMonth": "2026-04",
+            "targetMonth": "2026-03",
+            "pendingEvents": 0,
+            "matchedSourceAndFocus": true,
+            "draftRestored": true,
+            "stillOpen": true
+          },
+          "aprilStatus": "全部月份 0 条",
+          "aprilMetric": "2026-04 · 材料待补 0 条",
+          "marchMetric": "材料待补 0",
+          "filtered": "2026-03 · 材料待补 0 条",
+          "cases": "2026-03 · 讨论例次 3 例次",
+          "row": "已归档",
+          "detail": [],
+          "upload": {},
+          "report": "实际举行 1 场，其中 MDT 1 场，讨论 3 例次。 科室 场次 MDT 例次 含外请 外出 全院 1 1 3 1 0 合成甲科 1 1 3 1 0 按计划日期另列待确认 0 场、已取消 0 场。当前材料待补 0 场。 已举行按实际日期统计。MDT 同场外请计入两个分项，全院只计一场。讨论例次不代表去重人数。 导出月报 CSV",
+          "csv": {
+            "name": "2026-03-会诊月报.csv",
+            "sha256": "3ac290facd90efa8c2c930008ea7a615ee2e7fdbb39cf571adb1be2460b8d48d",
+            "rows": [
+              [
+                "2026-03 会诊月报"
+              ],
+              [
+                "科室",
+                "场次",
+                "MDT",
+                "例次",
+                "含外请",
+                "外出"
+              ],
+              [
+                "全院",
+                "1",
+                "1",
+                "3",
+                "1",
+                "0"
+              ],
+              [
+                "合成甲科",
+                "1",
+                "1",
+                "3",
+                "1",
+                "0"
+              ],
+              [],
+              [
+                "计划待确认",
+                "0"
+              ],
+              [
+                "已取消",
+                "0"
+              ],
+              [
+                "材料待补",
+                "0"
+              ],
+              [
+                "MDT 与外请可重叠，全院按实际举行场次去重。"
+              ]
+            ]
+          }
+        }
+      ],
+      "versions": [
+        {
+          "id": "ec35145b-ba97-42ce-9937-1de647d5ce57",
+          "partner": "c069c727-ddb0-4c08-bd7a-17263bb5f07c",
+          "slot": "邀请证明"
+        },
+        {
+          "id": "2af9c19e-fda7-42e5-8045-759482982112",
+          "partner": "c069c727-ddb0-4c08-bd7a-17263bb5f07c",
+          "slot": "纸质审批原档"
+        },
+        {
+          "id": "3106b4c0-4724-4ad1-8b83-cc949d33aaae",
+          "partner": "f3450583-2c63-47c2-bd37-4af259d075f4",
+          "slot": "邀请证明"
+        },
+        {
+          "id": "7086e90c-7eaa-4e1b-a7d6-3e4a1d2252b8",
+          "partner": "f3450583-2c63-47c2-bd37-4af259d075f4",
+          "slot": "钉钉审批原档"
+        }
+      ],
+      "people": [
+        "ca583d3b-2e40-4aa2-8522-0ab2d43727ac",
+        "bbde3e20-a7c8-43d3-8223-a82692ed4283"
+      ],
+      "cases": [
+        {
+          "number": "0001",
+          "discussed": true
+        },
+        {
+          "number": "0002",
+          "discussed": true
+        },
+        {
+          "number": "0003",
+          "discussed": true
+        },
+        {
+          "number": "0004",
+          "discussed": false
+        }
+      ]
+    },
+    "archiveCounterexample": {
+      "event": "C-c50d09ef-b2ae-4074-9bad-4e34bb8d9c68",
+      "department": "1dc99c1b-fb45-487e-88f1-30a026249b96",
+      "partners": [
+        {
+          "hospital": "合成甲院",
+          "experts": "",
+          "approval": "已通过",
+          "method": "纸质",
+          "reference": "",
+          "notice": "",
+          "id": "ff3bec0f-2dd7-48eb-8b6c-72d4b4001e72"
+        },
+        {
+          "hospital": "合成乙院",
+          "experts": "",
+          "approval": "已通过",
+          "method": "钉钉",
+          "reference": "",
+          "notice": "",
+          "id": "5a689f7b-3d34-4a7f-9d56-b0da70ca1222"
+        }
+      ],
+      "actual": "2026-03-31",
+      "planned": "2026-03-24",
+      "archived": "2026-04-06",
+      "beforeArchive": [
+        "会诊资料待归档",
+        "合成甲院 · 邀请证明",
+        "合成甲院 · 纸质审批原档",
+        "合成乙院 · 邀请证明",
+        "合成乙院 · 钉钉审批原档"
+      ],
+      "officeID": "O-f62ed173-0cce-447c-9731-bfca0606b3f0",
+      "linked": {
+        "kind": "consultations",
+        "key": "2026-03"
+      },
+      "changedDeadline": [
+        "2026-03-31",
+        "2026-04-10"
+      ],
+      "states": [
+        {
+          "step": "A0",
+          "missing": [
+            "合成甲院 · 邀请证明",
+            "合成甲院 · 纸质审批原档",
+            "合成乙院 · 邀请证明",
+            "合成乙院 · 钉钉审批原档"
+          ],
+          "files": 0,
+          "approvals": [
+            "已通过",
+            "已通过"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 1
+          },
+          "marchMissingIDs": [
+            "C-c50d09ef-b2ae-4074-9bad-4e34bb8d9c68"
+          ],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 8
+        },
+        {
+          "step": "A3",
+          "missing": [
+            "合成乙院 · 钉钉审批原档"
+          ],
+          "files": 3,
+          "approvals": [
+            "已通过",
+            "已通过"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 1
+          },
+          "marchMissingIDs": [
+            "C-c50d09ef-b2ae-4074-9bad-4e34bb8d9c68"
+          ],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 11
+        },
+        {
+          "step": "supplement",
+          "missing": [
+            "合成乙院 · 钉钉审批原档"
+          ],
+          "files": 6,
+          "approvals": [
+            "已通过",
+            "已通过"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 1
+          },
+          "marchMissingIDs": [
+            "C-c50d09ef-b2ae-4074-9bad-4e34bb8d9c68"
+          ],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 14
+        },
+        {
+          "step": "afterRejected",
+          "missing": [
+            "合成乙院 · 钉钉审批原档"
+          ],
+          "files": 6,
+          "approvals": [
+            "已通过",
+            "已通过"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 1
+          },
+          "marchMissingIDs": [
+            "C-c50d09ef-b2ae-4074-9bad-4e34bb8d9c68"
+          ],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 14
+        },
+        {
+          "step": "A4",
+          "missing": [],
+          "files": 7,
+          "approvals": [
+            "已通过",
+            "已通过"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "marchMissingIDs": [],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 15
+        },
+        {
+          "step": "approvalIndependent",
+          "missing": [],
+          "files": 7,
+          "approvals": [
+            "已通过",
+            "待审批"
+          ],
+          "march": {
+            "held": 1,
+            "mdt": 1,
+            "cases": 3,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "marchMissingIDs": [],
+          "april": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "discussionIndices": [
+            0,
+            1,
+            2
+          ],
+          "officeStatus": "待处理",
+          "related": {
+            "kind": "consultations",
+            "key": "2026-03"
+          },
+          "revision": 16
+        }
+      ],
+      "negative": [
+        {
+          "case": "乙院途径错配",
+          "exception": "ValidationError",
+          "message": "请核对会诊医院、审批途径和原档类别",
+          "stateUnchanged": true,
+          "revision": 14
+        },
+        {
+          "case": "不存在的院际编号",
+          "exception": "ValidationError",
+          "message": "请核对会诊医院、审批途径和原档类别",
+          "stateUnchanged": true,
+          "revision": 14
+        },
+        {
+          "case": "过期修订号",
+          "exception": "Conflict",
+          "message": "会诊资料已变化，请刷新后重试",
+          "stateUnchanged": true,
+          "revision": 14
+        },
+        {
+          "case": "重绑已存材料的医院",
+          "exception": "ValidationError",
+          "message": "已有原档的医院不能移除或换名，请保留原归属",
+          "stateUnchanged": true,
+          "revision": 14
+        },
+        {
+          "case": "同场重复申请单",
+          "exception": "ValidationError",
+          "message": "同一场的申请单编号不能重复",
+          "stateUnchanged": true,
+          "revision": 14
+        }
+      ],
+      "screens": [],
+      "versions": [
+        {
+          "id": "00a5cb3a-6e2c-4e9c-9614-c0f30d5579f7",
+          "partner": "ff3bec0f-2dd7-48eb-8b6c-72d4b4001e72",
+          "slot": "邀请证明"
+        },
+        {
+          "id": "55e9fb05-cd32-4d6d-b83f-dda90cf80055",
+          "partner": "ff3bec0f-2dd7-48eb-8b6c-72d4b4001e72",
+          "slot": "纸质审批原档"
+        },
+        {
+          "id": "fdcdb9d5-f3f2-42a6-81c3-6b33ca1bed35",
+          "partner": "5a689f7b-3d34-4a7f-9d56-b0da70ca1222",
+          "slot": "邀请证明"
+        },
+        {
+          "id": "4159a635-4b51-4a95-904d-4e702db306a6",
+          "partner": "5a689f7b-3d34-4a7f-9d56-b0da70ca1222",
+          "slot": "审批截图"
+        },
+        {
+          "id": "acb574a3-b7bf-4b0e-88fe-ab49e28f3546",
+          "partner": "ff3bec0f-2dd7-48eb-8b6c-72d4b4001e72",
+          "slot": "联系凭证"
+        },
+        {
+          "id": "4de01383-f8c1-43a4-94d2-16e9bde3c553",
+          "partner": "5a689f7b-3d34-4a7f-9d56-b0da70ca1222",
+          "slot": "邀请证明"
+        },
+        {
+          "id": "1f4c66d2-6516-420f-b878-e777e6d0c95c",
+          "partner": "5a689f7b-3d34-4a7f-9d56-b0da70ca1222",
+          "slot": "钉钉审批原档"
+        }
+      ],
+      "people": [
+        "5e009456-fbe5-4a74-bbb4-4faba2bfe270",
+        "12134eb9-f4d7-45ff-9eb1-b8672bef4bc5"
+      ],
+      "cases": [
+        {
+          "number": "0001",
+          "discussed": true
+        },
+        {
+          "number": "0002",
+          "discussed": true
+        },
+        {
+          "number": "0003",
+          "discussed": true
+        },
+        {
+          "number": "0004",
+          "discussed": false
+        }
+      ],
+      "versionsReadable": true,
+      "manualClose": {
+        "office": "已完成",
+        "approval": "待审批",
+        "eventUnchanged": true
+      }
+    },
+    "schedule": {
+      "actualApril": "C-c6f0ffdc-b065-435f-9f81-31e2aaf80887",
+      "movedToMay": "C-0ae83754-0e1e-4f04-ae53-566e2d6478d7",
+      "mayBeforeCancel": {
+        "counts": {
+          "held": 0,
+          "mdt": 0,
+          "cases": 0,
+          "incoming": 0,
+          "outgoing": 0,
+          "pending": 1,
+          "cancelled": 0,
+          "missing": 1
+        },
+        "ids": {
+          "pending": [
+            "C-0ae83754-0e1e-4f04-ae53-566e2d6478d7"
+          ],
+          "missing": [
+            "C-0ae83754-0e1e-4f04-ae53-566e2d6478d7"
+          ]
+        }
+      },
+      "afterCancel": {
+        "march": {
+          "counts": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 0
+          },
+          "ids": {}
+        },
+        "april": {
+          "counts": {
+            "held": 1,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 1,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 0,
+            "missing": 1
+          },
+          "ids": {
+            "held": [
+              "C-c6f0ffdc-b065-435f-9f81-31e2aaf80887"
+            ],
+            "incoming": [
+              "C-c6f0ffdc-b065-435f-9f81-31e2aaf80887"
+            ],
+            "missing": [
+              "C-c6f0ffdc-b065-435f-9f81-31e2aaf80887"
+            ]
+          }
+        },
+        "may": {
+          "counts": {
+            "held": 0,
+            "mdt": 0,
+            "cases": 0,
+            "incoming": 0,
+            "outgoing": 0,
+            "pending": 0,
+            "cancelled": 1,
+            "missing": 1
+          },
+          "ids": {
+            "cancelled": [
+              "C-0ae83754-0e1e-4f04-ae53-566e2d6478d7"
+            ],
+            "missing": [
+              "C-0ae83754-0e1e-4f04-ae53-566e2d6478d7"
+            ]
+          }
+        }
+      },
+      "cancelledMissing": [
+        "合成丙院 · 邀请证明",
+        "合成丙院 · 纸质审批原档"
+      ]
+    },
+    "cancelledPage": {
+      "event": "C-b8fa52d5-15ff-428d-a862-5a11cf41d8a5",
+      "status": "已取消 通知 0 / 0 科",
+      "missing": "待补 2 项",
+      "report": "实际举行 0 场，其中 MDT 0 场，讨论 0 例次。 科室 场次 MDT 例次 含外请 外出 全院 0 0 0 0 0 按计划日期另列待确认 0 场、已取消 1 场。当前材料待补 1 场。 已举行按实际日期统计。MDT 同场外请计入两个分项，全院只计一场。讨论例次不代表去重人数。 导出月报 CSV"
+    },
+    "outgoing": {
+      "event": "C-5fd13695-90e9-4da2-8eae-e946afa89752",
+      "initial": [
+        {
+          "person": "684fffe9-c551-4030-b6b6-4ec64fc54b38",
+          "returned": "2026-03-31",
+          "department_report": "2026-04-01",
+          "office_report": "2026-04-02"
+        },
+        {
+          "person": "654c7321-ec50-4e5c-ab8e-4071b7284aa4",
+          "returned": "",
+          "department_report": "",
+          "office_report": ""
+        }
+      ],
+      "final": [
+        {
+          "person": "684fffe9-c551-4030-b6b6-4ec64fc54b38",
+          "returned": "2026-03-31",
+          "department_report": "2026-04-01",
+          "office_report": "2026-04-02"
+        },
+        {
+          "person": "654c7321-ec50-4e5c-ab8e-4071b7284aa4",
+          "returned": "2026-04-01",
+          "department_report": "2026-04-02",
+          "office_report": "2026-04-02"
+        }
+      ],
+      "negative": {
+        "case": "乙报告早于返院",
+        "exception": "ValidationError",
+        "message": "报告不能早于实际返院日期",
+        "stateUnchanged": true,
+        "revision": 3
+      },
+      "dueByStep": [
+        [
+          "654c7321-ec50-4e5c-ab8e-4071b7284aa4"
+        ],
+        [
+          "654c7321-ec50-4e5c-ab8e-4071b7284aa4"
+        ],
+        []
+      ],
+      "missing": [
+        "合成协作医院 · 邀请证明",
+        "合成协作医院 · 钉钉审批原档"
+      ],
+      "march": {
+        "held": 1,
+        "mdt": 0,
+        "cases": 0,
+        "incoming": 0,
+        "outgoing": 1,
+        "pending": 0,
+        "cancelled": 0,
+        "missing": 1
+      },
+      "april": {
+        "held": 0,
+        "mdt": 0,
+        "cases": 0,
+        "incoming": 0,
+        "outgoing": 0,
+        "pending": 0,
+        "cancelled": 0,
+        "missing": 0
+      }
+    },
+    "originalTraining": {
+      "course": "T-2cfcffed-44a9-47a2-8268-615f7570caba",
+      "catalog": "MT-aee7cf2f93ea4862ac65dcce61f9ffa5",
+      "project": "MT-75de7c28865e4591bdce132dc9e9917e",
+      "people": [
+        {
+          "person": "dfa6093c-3af1-43e0-9bda-174191e3799e",
+          "number": "000",
+          "name": "同名人员",
+          "department": "7cba06c3-c000-4cfb-8700-9f7060683c75"
+        },
+        {
+          "person": "ff784cbc-b759-455a-9470-0c0aa3fa2641",
+          "number": "001",
+          "name": "同名人员",
+          "department": "2e0fa20c-cd65-4313-995c-974d098a50d1"
+        }
+      ],
+      "stages": [
+        {
+          "step": "numberOnly",
+          "when": "2026-07-01",
+          "expectedIDs": [
+            "dfa6093c-3af1-43e0-9bda-174191e3799e",
+            "ff784cbc-b759-455a-9470-0c0aa3fa2641"
+          ],
+          "events": 1,
+          "visits": 2,
+          "incomplete": 1,
+          "lists": {
+            "attendees": [],
+            "check": [
+              "dfa6093c-3af1-43e0-9bda-174191e3799e",
+              "ff784cbc-b759-455a-9470-0c0aa3fa2641"
+            ],
+            "covered": [],
+            "untested": [],
+            "retake": [],
+            "completed": [],
+            "makeup": [],
+            "leave": [],
+            "guests": []
+          },
+          "admission": "待定",
+          "authorizationCount": 0,
+          "activeIDs": []
+        },
+        {
+          "step": "named",
+          "when": "2026-07-02",
+          "expectedIDs": [
+            "dfa6093c-3af1-43e0-9bda-174191e3799e",
+            "ff784cbc-b759-455a-9470-0c0aa3fa2641"
+          ],
+          "events": 2,
+          "visits": 3,
+          "incomplete": 1,
+          "lists": {
+            "attendees": [
+              "dfa6093c-3af1-43e0-9bda-174191e3799e"
+            ],
+            "check": [
+              "ff784cbc-b759-455a-9470-0c0aa3fa2641"
+            ],
+            "covered": [
+              "dfa6093c-3af1-43e0-9bda-174191e3799e"
+            ],
+            "untested": [
+              "dfa6093c-3af1-43e0-9bda-174191e3799e"
+            ],
+            "retake": [],
+            "completed": [],
+            "makeup": [],
+            "leave": [],
+            "guests": []
+          },
+          "admission": "待定",
+          "authorizationCount": 0,
+          "activeIDs": []
+        },
+        {
+          "step": "pass",
+          "when": "2026-07-04",
+          "expectedIDs": [
+            "dfa6093c-3af1-43e0-9bda-174191e3799e",
+            "ff784cbc-b759-455a-9470-0c0aa3fa2641"
+          ],
+          "events": 2,
+          "visits": 3,
+          "incomplete": 1,
+          "lists": {
+            "attendees": [
+              "dfa6093c-3af1-43e0-9bda-174191e3799e"
+            ],
+            "check": [
+              "ff784cbc-b759-455a-9470-0c0aa3fa2641"
+            ],
+            "covered": [
+              "dfa6093c-3af1-43e0-9bda-174191e3799e"
+            ],
+            "untested": [],
+            "retake": [],
+            "completed": [
+              "dfa6093c-3af1-43e0-9bda-174191e3799e"
+            ],
+            "makeup": [],
+            "leave": [],
+            "guests": []
+          },
+          "admission": "待定",
+          "authorizationCount": 0,
+          "activeIDs": []
+        }
+      ],
+      "negative": [],
+      "periods": {},
+      "checks": {},
+      "attempts": [
+        {
+          "score": "90",
+          "person": "dfa6093c-3af1-43e0-9bda-174191e3799e",
+          "subject": "知识核对",
+          "date": "2026-07-04",
+          "result": "合格",
+          "created": "2026-07-04T10:00:00+08:00"
+        }
+      ]
+    },
+    "crossCheck": {
+      "course": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+      "catalog": "MT-a8beb2077b834be29a435b01fea71f8d",
+      "project": "MT-bd793ee4266a4fce803d3f996eb72dec",
+      "people": [
+        {
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "number": "000",
+          "name": "同名人员",
+          "department": "26a79dc3-8820-407b-a4d9-9239d6dd4da3"
+        },
+        {
+          "person": "580f18b0-785d-4cc7-9637-6fda9d47c69b",
+          "number": "001",
+          "name": "同名人员",
+          "department": "aadd6a40-157b-45dd-85f9-74ac2a0c2de3"
+        }
+      ],
+      "stages": [
+        {
+          "step": "numberOnly",
+          "when": "2026-07-01",
+          "expectedIDs": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "events": 1,
+          "visits": 2,
+          "incomplete": 1,
+          "lists": {
+            "attendees": [],
+            "check": [
+              "580f18b0-785d-4cc7-9637-6fda9d47c69b",
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "covered": [],
+            "untested": [],
+            "retake": [],
+            "completed": [],
+            "makeup": [],
+            "leave": [],
+            "guests": []
+          },
+          "admission": "待定",
+          "authorizationCount": 0,
+          "activeIDs": []
+        },
+        {
+          "step": "named",
+          "when": "2026-07-02",
+          "expectedIDs": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "events": 2,
+          "visits": 3,
+          "incomplete": 1,
+          "lists": {
+            "attendees": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "check": [
+              "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+            ],
+            "covered": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "untested": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "retake": [],
+            "completed": [],
+            "makeup": [],
+            "leave": [],
+            "guests": []
+          },
+          "admission": "待定",
+          "authorizationCount": 0,
+          "activeIDs": []
+        },
+        {
+          "step": "failed",
+          "when": "2026-07-31",
+          "expectedIDs": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "events": 2,
+          "visits": 3,
+          "incomplete": 1,
+          "lists": {
+            "attendees": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "check": [
+              "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+            ],
+            "covered": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "untested": [],
+            "retake": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "completed": [],
+            "makeup": [],
+            "leave": [],
+            "guests": []
+          },
+          "admission": "待定",
+          "authorizationCount": 0,
+          "activeIDs": []
+        },
+        {
+          "step": "passedResit",
+          "when": "2026-08-01",
+          "expectedIDs": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "events": 2,
+          "visits": 3,
+          "incomplete": 1,
+          "lists": {
+            "attendees": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "check": [
+              "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+            ],
+            "covered": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "untested": [],
+            "retake": [],
+            "completed": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "makeup": [],
+            "leave": [],
+            "guests": []
+          },
+          "admission": "待定",
+          "authorizationCount": 0,
+          "activeIDs": []
+        },
+        {
+          "step": "earlierBackfill",
+          "when": "2026-08-02",
+          "expectedIDs": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "events": 2,
+          "visits": 3,
+          "incomplete": 1,
+          "lists": {
+            "attendees": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "check": [
+              "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+            ],
+            "covered": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "untested": [],
+            "retake": [],
+            "completed": [
+              "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+            ],
+            "makeup": [],
+            "leave": [],
+            "guests": []
+          },
+          "admission": "待定",
+          "authorizationCount": 0,
+          "activeIDs": []
+        }
+      ],
+      "negative": [
+        {
+          "case": "同名乙无签到时给乙记成绩",
+          "exception": "ValidationError",
+          "message": "请核对应考项目、参训名单和考核日期。已有成绩须保留对应场次与人员",
+          "stateUnchanged": true,
+          "revision": 7
+        },
+        {
+          "case": "甲仅有总数时点的成绩早于具名签到",
+          "exception": "ValidationError",
+          "message": "请核对应考项目、参训名单和考核日期。已有成绩须保留对应场次与人员",
+          "stateUnchanged": true,
+          "revision": 7
+        },
+        {
+          "case": "准入缺决定日期",
+          "exception": "ValidationError",
+          "message": "请一起核对准入结果和日期",
+          "stateUnchanged": true,
+          "revision": 11
+        },
+        {
+          "case": "引用不存在的培训任务",
+          "exception": "ValidationError",
+          "message": "请选择有效的培训记录",
+          "stateUnchanged": true,
+          "revision": 14
+        },
+        {
+          "case": "覆盖已有决定",
+          "exception": "ValidationError",
+          "message": "逐项授权只能追加变更，不能覆盖历史",
+          "stateUnchanged": true,
+          "revision": 15
+        },
+        {
+          "case": "同人同项目同日重复决定",
+          "exception": "ValidationError",
+          "message": "同人同项目请按生效日顺序登记，每日一条",
+          "stateUnchanged": true,
+          "revision": 15
+        },
+        {
+          "case": "借复核修改范围",
+          "exception": "ValidationError",
+          "message": "复核或终止请沿用原授权范围和手术级别，范围调整请登记变更",
+          "stateUnchanged": true,
+          "revision": 15
+        }
+      ],
+      "periods": {
+        "2026-07-01/2026-07-31": {
+          "events": 2,
+          "visits": 3,
+          "attendees": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+          ],
+          "subjects": [
+            {
+              "subject": "知识核对",
+              "passed": 0,
+              "failed": 1
+            }
+          ]
+        },
+        "2026-08-01/2026-08-31": {
+          "events": 0,
+          "visits": 0,
+          "attendees": [],
+          "subjects": [
+            {
+              "subject": "知识核对",
+              "passed": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "2026-07-01/2026-08-31": {
+          "events": 2,
+          "visits": 3,
+          "attendees": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+          ],
+          "subjects": [
+            {
+              "subject": "知识核对",
+              "passed": 1,
+              "failed": 0
+            }
+          ]
+        }
+      },
+      "checks": {
+        "2026-07-31": {
+          "active": {
+            "count": 0,
+            "ids": []
+          },
+          "decisionByPerson": {},
+          "activeAndCurrentCompleted": [],
+          "activeAndCurrentToCheck": [],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-08-03": {
+          "active": {
+            "count": 0,
+            "ids": []
+          },
+          "decisionByPerson": {},
+          "activeAndCurrentCompleted": [],
+          "activeAndCurrentToCheck": [],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-08-04": {
+          "active": {
+            "count": 0,
+            "ids": []
+          },
+          "decisionByPerson": {},
+          "activeAndCurrentCompleted": [],
+          "activeAndCurrentToCheck": [],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-08-05": {
+          "active": {
+            "count": 1,
+            "ids": [
+              "MT-f21946d9fb23470782bd6072d7d00301"
+            ]
+          },
+          "decisionByPerson": {
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba": "MT-f21946d9fb23470782bd6072d7d00301"
+          },
+          "activeAndCurrentCompleted": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+          ],
+          "activeAndCurrentToCheck": [],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-08-06": {
+          "active": {
+            "count": 2,
+            "ids": [
+              "MT-f21946d9fb23470782bd6072d7d00301",
+              "MT-7f982965ac5643acae02a17322c228c8"
+            ]
+          },
+          "decisionByPerson": {
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba": "MT-f21946d9fb23470782bd6072d7d00301",
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b": "MT-7f982965ac5643acae02a17322c228c8"
+          },
+          "activeAndCurrentCompleted": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+          ],
+          "activeAndCurrentToCheck": [
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-08-08": {
+          "active": {
+            "count": 2,
+            "ids": [
+              "MT-c891b63860974eb3ad19eed0f1d86f2c",
+              "MT-7f982965ac5643acae02a17322c228c8"
+            ]
+          },
+          "decisionByPerson": {
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba": "MT-c891b63860974eb3ad19eed0f1d86f2c",
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b": "MT-7f982965ac5643acae02a17322c228c8"
+          },
+          "activeAndCurrentCompleted": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+          ],
+          "activeAndCurrentToCheck": [
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-08-09": {
+          "active": {
+            "count": 2,
+            "ids": [
+              "MT-1beaedfd5de146c090ad5f0b7f525008",
+              "MT-7f982965ac5643acae02a17322c228c8"
+            ]
+          },
+          "decisionByPerson": {
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba": "MT-1beaedfd5de146c090ad5f0b7f525008",
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b": "MT-7f982965ac5643acae02a17322c228c8"
+          },
+          "activeAndCurrentCompleted": [
+            "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+          ],
+          "activeAndCurrentToCheck": [
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-08-10": {
+          "active": {
+            "count": 1,
+            "ids": [
+              "MT-7f982965ac5643acae02a17322c228c8"
+            ]
+          },
+          "decisionByPerson": {
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b": "MT-7f982965ac5643acae02a17322c228c8"
+          },
+          "activeAndCurrentCompleted": [],
+          "activeAndCurrentToCheck": [
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-08-31": {
+          "active": {
+            "count": 1,
+            "ids": [
+              "MT-7f982965ac5643acae02a17322c228c8"
+            ]
+          },
+          "decisionByPerson": {
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b": "MT-7f982965ac5643acae02a17322c228c8"
+          },
+          "activeAndCurrentCompleted": [],
+          "activeAndCurrentToCheck": [
+            "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+          ],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        },
+        "2026-09-01": {
+          "active": {
+            "count": 0,
+            "ids": []
+          },
+          "decisionByPerson": {},
+          "activeAndCurrentCompleted": [],
+          "activeAndCurrentToCheck": [],
+          "currentAdmission": "准入",
+          "annualDecisions": 5
+        }
+      },
+      "originalAndResit": [
+        {
+          "score": "58",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "subject": "知识核对",
+          "date": "2026-07-31",
+          "result": "未合格",
+          "created": "2026-07-31T10:00:00+08:00"
+        },
+        {
+          "score": "90",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "subject": "知识核对",
+          "date": "2026-08-01",
+          "result": "合格",
+          "created": "2026-08-01T10:00:00+08:00"
+        }
+      ],
+      "afterBackfill": [
+        {
+          "score": "58",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "subject": "知识核对",
+          "date": "2026-07-31",
+          "result": "未合格",
+          "created": "2026-07-31T10:00:00+08:00"
+        },
+        {
+          "score": "90",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "subject": "知识核对",
+          "date": "2026-08-01",
+          "result": "合格",
+          "created": "2026-08-01T10:00:00+08:00"
+        },
+        {
+          "score": "58",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "subject": "知识核对",
+          "date": "2026-07-15",
+          "result": "未合格",
+          "created": "2026-08-02T10:00:00+08:00"
+        }
+      ],
+      "periodsUnchangedAfterBackfill": true,
+      "otherProject": "MT-25866e18cb584ed48045594623f7c19a",
+      "admissions": [
+        {
+          "date": "2026-08-02",
+          "technical": "通过",
+          "ethics": "待审",
+          "first": "待定",
+          "second": "待定",
+          "decisions": 0
+        },
+        {
+          "date": "2026-08-03",
+          "technical": "通过",
+          "ethics": "通过",
+          "first": "待定",
+          "second": "待定",
+          "decisions": 0
+        },
+        {
+          "date": "2026-08-04",
+          "technical": "通过",
+          "ethics": "通过",
+          "first": "准入",
+          "second": "待定",
+          "decisions": 0
+        }
+      ],
+      "decisions": [
+        {
+          "id": "MT-f21946d9fb23470782bd6072d7d00301",
+          "project": "MT-bd793ee4266a4fce803d3f996eb72dec",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "training": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+          "decision": "授权",
+          "scope": "范围甲",
+          "effective": "2026-08-05",
+          "until": "2026-08-31"
+        },
+        {
+          "id": "MT-7f982965ac5643acae02a17322c228c8",
+          "project": "MT-bd793ee4266a4fce803d3f996eb72dec",
+          "person": "580f18b0-785d-4cc7-9637-6fda9d47c69b",
+          "training": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+          "decision": "授权",
+          "scope": "范围乙",
+          "effective": "2026-08-06",
+          "until": "2026-08-31"
+        },
+        {
+          "id": "MT-c891b63860974eb3ad19eed0f1d86f2c",
+          "project": "MT-bd793ee4266a4fce803d3f996eb72dec",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "training": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+          "decision": "变更",
+          "scope": "范围丙",
+          "effective": "2026-08-08",
+          "until": "2026-08-31"
+        },
+        {
+          "id": "MT-1beaedfd5de146c090ad5f0b7f525008",
+          "project": "MT-bd793ee4266a4fce803d3f996eb72dec",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "training": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+          "decision": "复核",
+          "scope": "范围丙",
+          "effective": "2026-08-09",
+          "until": "2026-08-31"
+        },
+        {
+          "id": "MT-e5617e035d594c99874708b0dbd9a7bb",
+          "project": "MT-bd793ee4266a4fce803d3f996eb72dec",
+          "person": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "training": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+          "decision": "终止",
+          "scope": "范围丙",
+          "effective": "2026-08-10",
+          "until": ""
+        }
+      ],
+      "annual": {
+        "projects": {
+          "count": 2,
+          "ids": [
+            "MT-bd793ee4266a4fce803d3f996eb72dec",
+            "MT-25866e18cb584ed48045594623f7c19a"
+          ]
+        },
+        "first": {
+          "count": 0,
+          "ids": []
+        },
+        "filed": {
+          "count": 0,
+          "ids": []
+        },
+        "evaluations": {
+          "count": 0,
+          "ids": []
+        },
+        "achievements": {
+          "count": 0,
+          "ids": []
+        },
+        "authorizations": {
+          "count": 5,
+          "ids": [
+            "MT-f21946d9fb23470782bd6072d7d00301",
+            "MT-7f982965ac5643acae02a17322c228c8",
+            "MT-c891b63860974eb3ad19eed0f1d86f2c",
+            "MT-1beaedfd5de146c090ad5f0b7f525008",
+            "MT-e5617e035d594c99874708b0dbd9a7bb"
+          ]
+        },
+        "admitted": {
+          "count": 1,
+          "ids": [
+            "MT-bd793ee4266a4fce803d3f996eb72dec"
+          ]
+        },
+        "catalog": {
+          "count": 1,
+          "ids": [
+            "MT-a8beb2077b834be29a435b01fea71f8d"
+          ]
+        }
+      },
+      "trainingReferences": [
+        {
+          "id": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+          "title": "合成业务课"
+        }
+      ],
+      "projects": [
+        {
+          "id": "MT-bd793ee4266a4fce803d3f996eb72dec",
+          "department": "26a79dc3-8820-407b-a4d9-9239d6dd4da3",
+          "technology": "MT-a8beb2077b834be29a435b01fea71f8d",
+          "owner": "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba",
+          "training": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+          "technical": "通过",
+          "technical_on": "2026-08-02",
+          "ethics": "通过",
+          "ethics_on": "2026-08-03",
+          "admission": "准入",
+          "admitted": "2026-08-04"
+        },
+        {
+          "id": "MT-25866e18cb584ed48045594623f7c19a",
+          "department": "aadd6a40-157b-45dd-85f9-74ac2a0c2de3",
+          "technology": "MT-a8beb2077b834be29a435b01fea71f8d",
+          "owner": "580f18b0-785d-4cc7-9637-6fda9d47c69b",
+          "training": "T-29b0f387-f7db-438e-8515-199fdc241d1b",
+          "technical": "待审",
+          "technical_on": "",
+          "ethics": "待审",
+          "ethics_on": "",
+          "admission": "待定",
+          "admitted": ""
+        }
+      ],
+      "differentYear": {
+        "on": "2026-08-06",
+        "year": 2025,
+        "decisions": 0,
+        "active": 2
+      },
+      "screens": {
+        "owners": [
+          "同名人员",
+          "同名人员"
+        ],
+        "projects": [
+          {
+            "负责人": "同名人员 · 000 · 合成甲科",
+            "关联培训任务": "合成业务课 · 241d1b",
+            "准入决定": "准入",
+            "决定日期": "2026-08-04"
+          },
+          {
+            "负责人": "同名人员 · 001 · 合成乙科",
+            "关联培训任务": "合成业务课 · 241d1b",
+            "准入决定": "待定",
+            "决定日期": "—"
+          }
+        ],
+        "onAugust6": [
+          {
+            "person": "同名人员 001",
+            "project": "合成技术 合成甲科",
+            "decision": "MT-7f982965ac5643acae02a17322c228c8",
+            "status": "有效"
+          },
+          {
+            "person": "同名人员 000",
+            "project": "合成技术 合成甲科",
+            "decision": "MT-f21946d9fb23470782bd6072d7d00301",
+            "status": "有效"
+          }
+        ],
+        "placeholder": "技术、编号、科室或人员",
+        "search": {
+          "同名人员": [
+            {
+              "person": "同名人员 001",
+              "project": "合成技术 合成甲科",
+              "decision": "MT-7f982965ac5643acae02a17322c228c8",
+              "status": "有效"
+            },
+            {
+              "person": "同名人员 000",
+              "project": "合成技术 合成甲科",
+              "decision": "MT-f21946d9fb23470782bd6072d7d00301",
+              "status": "有效"
+            }
+          ],
+          "000": [
+            {
+              "person": "同名人员 001",
+              "project": "合成技术 合成甲科",
+              "decision": "MT-7f982965ac5643acae02a17322c228c8",
+              "status": "有效"
+            },
+            {
+              "person": "同名人员 000",
+              "project": "合成技术 合成甲科",
+              "decision": "MT-f21946d9fb23470782bd6072d7d00301",
+              "status": "有效"
+            }
+          ],
+          "001": [
+            {
+              "person": "同名人员 001",
+              "project": "合成技术 合成甲科",
+              "decision": "MT-7f982965ac5643acae02a17322c228c8",
+              "status": "有效"
+            }
+          ]
+        },
+        "byProjectDepartment": {
+          "26a79dc3-8820-407b-a4d9-9239d6dd4da3": [
+            "MT-7f982965ac5643acae02a17322c228c8",
+            "MT-f21946d9fb23470782bd6072d7d00301"
+          ],
+          "aadd6a40-157b-45dd-85f9-74ac2a0c2de3": []
+        },
+        "detail": {
+          "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba": {
+            "person": "同名人员 · 000 · 合成甲科",
+            "project": "合成技术 · 合成甲科",
+            "course": "合成业务课 · 241d1b",
+            "history": [
+              "2026-08-05 · 授权 · 范围甲 · 有效",
+              "2026-08-08 · 变更 · 范围丙 · 未生效",
+              "2026-08-09 · 复核 · 范围丙 · 未生效",
+              "2026-08-10 · 终止 · 范围丙 · 未生效"
+            ]
+          },
+          "580f18b0-785d-4cc7-9637-6fda9d47c69b": {
+            "person": "同名人员 · 001 · 合成乙科",
+            "project": "合成技术 · 合成甲科",
+            "course": "合成业务课 · 241d1b",
+            "history": [
+              "2026-08-06 · 授权 · 范围乙 · 有效"
+            ]
+          }
+        },
+        "onAugust10": [
+          {
+            "person": "同名人员 001",
+            "project": "合成技术 合成甲科",
+            "decision": "MT-7f982965ac5643acae02a17322c228c8",
+            "status": "有效"
+          }
+        ],
+        "annualCSV": {
+          "name": "2026-医疗技术年度汇总.csv",
+          "sha256": "8c9609c8d937e9e3a5be1cd5e4c2a489b8659f7479a3420d23882c42e2d671d7",
+          "rows": [
+            [
+              "年度",
+              "统计项",
+              "数量",
+              "说明"
+            ],
+            [
+              "2026",
+              "申报技术",
+              "1",
+              "同一技术跨科只计一次"
+            ],
+            [
+              "2026",
+              "分科申报",
+              "2",
+              "按申报日期"
+            ],
+            [
+              "2026",
+              "准入",
+              "1",
+              "按准入决定日期"
+            ],
+            [
+              "2026",
+              "首次开展",
+              "0",
+              "按首例日期"
+            ],
+            [
+              "2026",
+              "完成备案",
+              "0",
+              "按备案日期"
+            ],
+            [
+              "2026",
+              "跟踪评价",
+              "0",
+              "按评价日期"
+            ],
+            [
+              "2026",
+              "成果申报",
+              "0",
+              "按成果申报日期"
+            ],
+            [
+              "2026",
+              "授权及变更",
+              "5",
+              "含复核和终止，按生效日期"
+            ]
+          ]
+        },
+        "annualRows": [
+          {
+            "person": "同名人员 000",
+            "project": "合成技术 合成甲科",
+            "decision": "MT-e5617e035d594c99874708b0dbd9a7bb",
+            "status": "终止"
+          },
+          {
+            "person": "同名人员 000",
+            "project": "合成技术 合成甲科",
+            "decision": "MT-1beaedfd5de146c090ad5f0b7f525008",
+            "status": "已变更"
+          },
+          {
+            "person": "同名人员 000",
+            "project": "合成技术 合成甲科",
+            "decision": "MT-c891b63860974eb3ad19eed0f1d86f2c",
+            "status": "已变更"
+          },
+          {
+            "person": "同名人员 001",
+            "project": "合成技术 合成甲科",
+            "decision": "MT-7f982965ac5643acae02a17322c228c8",
+            "status": "有效"
+          },
+          {
+            "person": "同名人员 000",
+            "project": "合成技术 合成甲科",
+            "decision": "MT-f21946d9fb23470782bd6072d7d00301",
+            "status": "已变更"
+          }
+        ],
+        "inTraining": {
+          "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba": "合成业务课 合成甲科 · 常规培训 同名人员 · 000 · 2026-07-02 · 完成",
+          "580f18b0-785d-4cc7-9637-6fda9d47c69b": "合成业务课 合成甲科 · 常规培训 同名人员 · 001 · 应到 · 待核"
+        },
+        "groups": {
+          "待核": "同名人员 · 001",
+          "完成": "同名人员 · 000"
+        },
+        "attemptsLatestEntryFirst": [
+          "同名人员 · 000 · 知识核对 考核日 2026-07-15 · 登记于 2026-08-02T10:00:00+08:00 未合格 58",
+          "同名人员 · 000 · 知识核对 考核日 2026-08-01 · 登记于 2026-08-01T10:00:00+08:00 合格 90",
+          "同名人员 · 000 · 知识核对 考核日 2026-07-31 · 登记于 2026-07-31T10:00:00+08:00 未合格 58"
+        ]
+      },
+      "separateLaterAssessment": {
+        "day": "2026-08-11",
+        "retake": [
+          "d9a6b3ff-d32d-4d77-b8ca-eb59a4eb19ba"
+        ],
+        "toCheck": [
+          "580f18b0-785d-4cc7-9637-6fda9d47c69b"
+        ],
+        "historyAndProjectsUnchanged": true,
+        "onAugust6": {
+          "count": 2,
+          "ids": [
+            "MT-f21946d9fb23470782bd6072d7d00301",
+            "MT-7f982965ac5643acae02a17322c228c8"
+          ]
+        },
+        "onAugust11": {
+          "count": 1,
+          "ids": [
+            "MT-7f982965ac5643acae02a17322c228c8"
+          ]
+        }
+      }
+    },
+    "twoProjects": {
+      "person": "a48d1bf3-1126-4d8f-ac35-13a046d29cc7",
+      "catalog": "MT-2e6c01661e36479487871d318f04b86a",
+      "projects": [
+        "MT-3acc749e8aa74e4e85412d44a7ecc7e9",
+        "MT-7a318ed44fd5411b93a817a1af32e6e5"
+      ],
+      "grants": [
+        "MT-765e136309484cbb97286d331c5bb276",
+        "MT-1e4a0195cb4143ccb54a701beffbbae4"
+      ],
+      "firstProjectTerminatedBy": "MT-137a97124c9948aa88d286002a48aab8",
+      "days": {
+        "2026-08-04": {
+          "active": [],
+          "people": []
+        },
+        "2026-08-05": {
+          "active": [
+            "MT-765e136309484cbb97286d331c5bb276",
+            "MT-1e4a0195cb4143ccb54a701beffbbae4"
+          ],
+          "people": [
+            "a48d1bf3-1126-4d8f-ac35-13a046d29cc7"
+          ]
+        },
+        "2026-08-10": {
+          "active": [
+            "MT-1e4a0195cb4143ccb54a701beffbbae4"
+          ],
+          "people": [
+            "a48d1bf3-1126-4d8f-ac35-13a046d29cc7"
+          ]
+        }
+      }
+    },
+    "sameTitle": {
+      "project": "MT-51af7f3d28f54a159588c25d4a842bc4",
+      "person": "cb994018-978b-4d43-8bae-0c906c4e752b",
+      "task": "T-8091f203-88ff-4bbb-8285-f76823e51a07",
+      "otherTask": "T-1da7ba8e-5afe-4c6d-9c94-3606ac6f7ee3",
+      "reference": "合成同题培训 · e51a07",
+      "hasLink": false,
+      "bothRows": [
+        "合成同题培训 合成甲科 · 常规培训 同名人员 · 000 · 2026-07-02 · 完成",
+        "合成同题培训 合成甲科 · 常规培训 同名人员 · 000 · 2026-07-02 · 待补考"
+      ],
+      "details": [
+        {
+          "id": "T-1da7ba8e-5afe-4c6d-9c94-3606ac6f7ee3",
+          "state": "完成",
+          "suffixVisible": false
+        },
+        {
+          "id": "T-8091f203-88ff-4bbb-8285-f76823e51a07",
+          "state": "待补考",
+          "suffixVisible": false
+        }
+      ],
+      "searchLabel": "搜索主题、来源或承办人",
+      "bySuffix": "0 项"
+    },
+    "tempRemoved": true
+  }
+}

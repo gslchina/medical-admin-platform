@@ -1,0 +1,3996 @@
+{
+  "date": "2026-12-26",
+  "appDate": "2026-11-16",
+  "asof": "2026-11-12",
+  "head": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+  "files": {
+    "medical_admin/static/app.js": "c12b9ee0c40b05c5a659d1d37e2abbb9179399858daf8401f44c8209f10e5586",
+    "medical_admin/static/style.css": "98d683628bde025998129ded69bdfb227a0093f484ff3794717da7752347114c",
+    "medical_admin/static/index.html": "9fb601e509cfb31adac8e5e01a58f7bab8e3791b166823a16cffbb89a207f787",
+    "medical_admin/static/login.html": "f37089c65cdf552be88b7de27c240095d5f5b6b844225a0661e3105018778758",
+    "tests/browser_overdue_plan.py": "39283c2d023d4179cbf7dae6a04bc3622a16b25d77339ff106a7462b1b67d747",
+    "tests/browser_brand_icon.py": "88971dac40cd46e7ff20c0d1728690b5578951ee4620a2d865e4eca11333c2c6"
+  },
+  "baselineTests": 26,
+  "tests": 70,
+  "old": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "zoom": 1,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 426.703125,
+            "bottom": 466.703125,
+            "left": 1320,
+            "right": 1360,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 406.703125,
+            "dlgBottom": 673.28125,
+            "scrollY": 70
+          },
+          "file": "1920-1-list.png",
+          "sha": "e078562c91e803dbb11242887e26e28ed3822e033c2f2d072c5f2642c122f088"
+        }
+      },
+      "original": [
+        70,
+        88
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "zoom": 1,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 336.703125,
+            "bottom": 376.703125,
+            "left": 1080,
+            "right": 1120,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 316.703125,
+            "dlgBottom": 583.28125,
+            "scrollY": 70
+          },
+          "file": "1440-1-list.png",
+          "sha": "cc7cbc16afe17ea15c41a0816437cc8d5b3b7f7e6a1cc746de513dce1bbff5fd"
+        }
+      },
+      "original": [
+        70,
+        89
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "zoom": 1,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 246.703125,
+            "bottom": 286.703125,
+            "left": 1000,
+            "right": 1040,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 226.703125,
+            "dlgBottom": 493.28125,
+            "scrollY": 70
+          },
+          "file": "1280-1-list.png",
+          "sha": "3c8e8adec66bb1098b984b0ec01383fe11c8953d0f16b2ed2d7c743aa20a0b4b"
+        }
+      },
+      "original": [
+        70,
+        90
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "zoom": 1,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 270.703125,
+            "bottom": 310.703125,
+            "left": 872,
+            "right": 912,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 250.703125,
+            "dlgBottom": 517.28125,
+            "scrollY": 70
+          },
+          "file": "1024-1-list.png",
+          "sha": "119765685130e61bf93ddcf2fe4a580ddf50c67eaab534a8cca3a73569805d6f"
+        }
+      },
+      "original": [
+        70,
+        90
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "zoom": 2,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 156.703125,
+            "bottom": 196.703125,
+            "left": 840,
+            "right": 880,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 136.703125,
+            "dlgBottom": 403.296875,
+            "scrollY": 70
+          },
+          "file": "1920-2-list.png",
+          "sha": "ce2c2a95a286a0d079b34712f7dfc65e5e0d9d432fec716ce96967939af14e3d"
+        }
+      },
+      "original": [
+        70,
+        89.5
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "zoom": 2,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 83.9140625,
+            "bottom": 127.9140625,
+            "left": 648,
+            "right": 692,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 66.9140625,
+            "dlgBottom": 383.0859375,
+            "scrollY": 70
+          },
+          "file": "1440-2-list.png",
+          "sha": "dab0718db40ebd3543676d2137760d81858f35a5a9d7466aba5f4223f6e032fa"
+        }
+      },
+      "original": [
+        70,
+        89.5
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "zoom": 2,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 38.9140625,
+            "bottom": 82.9140625,
+            "left": 568,
+            "right": 612,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 21.9140625,
+            "dlgBottom": 338.0859375,
+            "scrollY": 70
+          },
+          "file": "1280-2-list.png",
+          "sha": "f85ee0814f04e180bf74ded7fa429f551ee014e8bbec4b0401ace83ac76bf8b0"
+        }
+      },
+      "original": [
+        70,
+        86.5
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "zoom": 2,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 28.5234375,
+            "bottom": 72.5234375,
+            "left": 440,
+            "right": 484,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-list.png",
+          "sha": "9b17dd7b318422e94d497abced4947ae163710c6a47b28f9c672375a03afc8a9"
+        }
+      },
+      "original": [
+        70,
+        86.5
+      ]
+    }
+  ],
+  "after": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "zoom": 1,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 341.8125,
+            "bottom": 381.8125,
+            "left": 1320,
+            "right": 1360,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 321.8125,
+            "dlgBottom": 758.171875,
+            "scrollY": 70
+          },
+          "file": "1920-1-list.png",
+          "sha": "085b0250ed312ea124202213d6b76b111713a6c9c7ef4f5edf3895c102577b76"
+        },
+        "item0": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 606.78125,
+            "bottom": 650.78125,
+            "left": 1282,
+            "right": 1344,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 321.8125,
+            "dlgBottom": 758.171875,
+            "scrollY": 70
+          },
+          "file": "1920-1-item0.png",
+          "sha": "2fda19c55428e6234ffc8196e015f1d3667adba628b784dab3ca61adfe90effe"
+        },
+        "choose0": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:登记返回",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 644.875,
+            "bottom": 688.875,
+            "left": 560,
+            "right": 650,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 368.109375,
+            "dlgBottom": 711.875,
+            "scrollY": 70
+          },
+          "file": "1920-1-choose0.png",
+          "sha": "bd8dac87247c6cbf8a3927b3becc2789718244b6b8bfc133a7610a6c3d224f51"
+        },
+        "editor0": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:returned",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 528.953125,
+            "bottom": 571.34375,
+            "left": 560,
+            "right": 951.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 274.96875,
+            "dlgBottom": 805.03125,
+            "scrollY": 70
+          },
+          "file": "1920-1-editor0.png",
+          "sha": "d5a587f6e15f60dc3fb46cbd51211f67ef8ce3fae51f68e51946c0a307fa0f49"
+        },
+        "submit0": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 744.03125,
+            "bottom": 788.03125,
+            "left": 1256,
+            "right": 1360,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 274.96875,
+            "dlgBottom": 805.03125,
+            "scrollY": 70
+          },
+          "file": "1920-1-submit0.png",
+          "sha": "b48bf9583dc797bc122ecce027ae19b68704bec2c8bb4b3896a79c28f435294b"
+        },
+        "preview0": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 651.984375,
+            "bottom": 695.984375,
+            "left": 1270,
+            "right": 1360,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 367.015625,
+            "dlgBottom": 712.984375,
+            "scrollY": 70
+          },
+          "file": "1920-1-preview0.png",
+          "sha": "0348035a0454d87773c4bd6055b49a99b333234635350dd98b0194057827fba4"
+        },
+        "remaining": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 372.515625,
+            "bottom": 412.515625,
+            "left": 1320,
+            "right": 1360,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 352.515625,
+            "dlgBottom": 727.484375,
+            "scrollY": 70
+          },
+          "file": "1920-1-remaining.png",
+          "sha": "16db1015e98fb848ad63e389cd47dd2d6eab2d9af881a969563146d9fd756c82"
+        },
+        "item1": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 576.09375,
+            "bottom": 620.09375,
+            "left": 1282,
+            "right": 1344,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 352.515625,
+            "dlgBottom": 727.484375,
+            "scrollY": 70
+          },
+          "file": "1920-1-item1.png",
+          "sha": "ac44a9280059f075bdd37f547df99db2e70db688365a976ec9e9feb80e8d6257"
+        },
+        "choose1": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:延期",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 644.875,
+            "bottom": 688.875,
+            "left": 662,
+            "right": 724,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 368.109375,
+            "dlgBottom": 711.875,
+            "scrollY": 70
+          },
+          "file": "1920-1-choose1.png",
+          "sha": "5ff2cf3927a98e719e0b82fff160b746789522c35d7f854ac7eb5ace5871b157"
+        },
+        "editor1": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:end",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 528.953125,
+            "bottom": 571.34375,
+            "left": 560,
+            "right": 951.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 274.96875,
+            "dlgBottom": 805.03125,
+            "scrollY": 70
+          },
+          "file": "1920-1-editor1.png",
+          "sha": "234e606f544ce48a623d194fbc00e39384e81caccda93025348de786c2d2936d"
+        },
+        "submit1": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 744.03125,
+            "bottom": 788.03125,
+            "left": 1256,
+            "right": 1360,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 274.96875,
+            "dlgBottom": 805.03125,
+            "scrollY": 70
+          },
+          "file": "1920-1-submit1.png",
+          "sha": "3fee1e74a5fc012536ccf2fad2e6531082adb8ab8da40cb69a5a583dd7cb8afd"
+        },
+        "preview1": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 651.984375,
+            "bottom": 695.984375,
+            "left": 1270,
+            "right": 1360,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 367.015625,
+            "dlgBottom": 712.984375,
+            "scrollY": 70
+          },
+          "file": "1920-1-preview1.png",
+          "sha": "3cdeb124f75197d814e6e3a44e28b0d67611dad5fa36c108a2e8fa7c66d064df"
+        },
+        "done": {
+          "viewport": [
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 0,
+          "dialogOverflow": 0,
+          "focus": "button:今日需核对1 人",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 11.5,
+            "bottom": 55.5,
+            "left": 1559,
+            "right": 1686,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": null,
+            "dlgBottom": null,
+            "scrollY": 70
+          },
+          "file": "1920-1-done.png",
+          "sha": "fb3030fea7140be286fe4e74aa9866f7e5f10f5f53d499b83ba5777dd05ad220"
+        }
+      },
+      "original": [
+        70,
+        88
+      ],
+      "tabs": [
+        [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "_reason",
+          "取消"
+        ],
+        [
+          "end",
+          "end",
+          "end",
+          "end",
+          "_reason",
+          "取消"
+        ]
+      ],
+      "returned": [
+        70,
+        88
+      ],
+      "checkedWrites": 2
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "zoom": 1,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 251.8125,
+            "bottom": 291.8125,
+            "left": 1080,
+            "right": 1120,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 231.8125,
+            "dlgBottom": 668.171875,
+            "scrollY": 70
+          },
+          "file": "1440-1-list.png",
+          "sha": "d11fc69792222b6c94ce0b4eff0c557aca64753a0dee755c20111ee7328fddd0"
+        },
+        "item0": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 516.78125,
+            "bottom": 560.78125,
+            "left": 1042,
+            "right": 1104,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 231.8125,
+            "dlgBottom": 668.171875,
+            "scrollY": 70
+          },
+          "file": "1440-1-item0.png",
+          "sha": "c3d1bf9757426b73829be76877624a400865a5f9d650c57bc8c285c886adbc00"
+        },
+        "choose0": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:登记返回",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 554.875,
+            "bottom": 598.875,
+            "left": 320,
+            "right": 410,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 278.109375,
+            "dlgBottom": 621.875,
+            "scrollY": 70
+          },
+          "file": "1440-1-choose0.png",
+          "sha": "65743705d688fec9f6da933295b756cb95005978cae2147b327edfda174f49b0"
+        },
+        "editor0": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:returned",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 438.953125,
+            "bottom": 481.34375,
+            "left": 320,
+            "right": 711.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 184.96875,
+            "dlgBottom": 715.03125,
+            "scrollY": 70
+          },
+          "file": "1440-1-editor0.png",
+          "sha": "27c66186ca4f90865d0f3c5946d1bcfaff96641b1442d393ae66f15aca01047b"
+        },
+        "submit0": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 654.03125,
+            "bottom": 698.03125,
+            "left": 1016,
+            "right": 1120,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 184.96875,
+            "dlgBottom": 715.03125,
+            "scrollY": 70
+          },
+          "file": "1440-1-submit0.png",
+          "sha": "840ab7a9280adc001423886c0d5cf357037ab3abb9ccb73440f41cf8e28543fa"
+        },
+        "preview0": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 561.984375,
+            "bottom": 605.984375,
+            "left": 1030,
+            "right": 1120,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 277.015625,
+            "dlgBottom": 622.984375,
+            "scrollY": 70
+          },
+          "file": "1440-1-preview0.png",
+          "sha": "cd0a75b147b5f10800050d4379486bc642d70ab2a0134dc92d7552bc44bc9b5e"
+        },
+        "remaining": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 282.515625,
+            "bottom": 322.515625,
+            "left": 1080,
+            "right": 1120,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 262.515625,
+            "dlgBottom": 637.484375,
+            "scrollY": 70
+          },
+          "file": "1440-1-remaining.png",
+          "sha": "d2c255572f181b99c89ce3d8851aa34caa480bed974e4c82741a92b956739211"
+        },
+        "item1": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 486.09375,
+            "bottom": 530.09375,
+            "left": 1042,
+            "right": 1104,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 262.515625,
+            "dlgBottom": 637.484375,
+            "scrollY": 70
+          },
+          "file": "1440-1-item1.png",
+          "sha": "75d66f49fdf671cfdf652ce676916c5abba5c5087ec3082ae4da0cde7c4483ee"
+        },
+        "choose1": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:延期",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 554.875,
+            "bottom": 598.875,
+            "left": 422,
+            "right": 484,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 278.109375,
+            "dlgBottom": 621.875,
+            "scrollY": 70
+          },
+          "file": "1440-1-choose1.png",
+          "sha": "48b28ba97af6deb51c0012a08c555bda3bdfb08dbd57bd817fe4eeb4cb0c9687"
+        },
+        "editor1": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:end",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 438.953125,
+            "bottom": 481.34375,
+            "left": 320,
+            "right": 711.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 184.96875,
+            "dlgBottom": 715.03125,
+            "scrollY": 70
+          },
+          "file": "1440-1-editor1.png",
+          "sha": "fa3d655bdfe02e04e6a6235e846cc51656fd1d096b4f017a4b1f76ca37564508"
+        },
+        "submit1": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 654.03125,
+            "bottom": 698.03125,
+            "left": 1016,
+            "right": 1120,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 184.96875,
+            "dlgBottom": 715.03125,
+            "scrollY": 70
+          },
+          "file": "1440-1-submit1.png",
+          "sha": "3814ff12950d24c2d61081952cd2d86edc1e5dc44cc0b8f93fd3865b03e54b1e"
+        },
+        "preview1": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 561.984375,
+            "bottom": 605.984375,
+            "left": 1030,
+            "right": 1120,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 277.015625,
+            "dlgBottom": 622.984375,
+            "scrollY": 70
+          },
+          "file": "1440-1-preview1.png",
+          "sha": "d607e797a779a5e1707a348965d630ebb5562f3f197a0b27bca767b4242e61d1"
+        },
+        "done": {
+          "viewport": [
+            1440,
+            900
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 0,
+          "dialogOverflow": 0,
+          "focus": "button:今日需核对1 人",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 11.5,
+            "bottom": 55.5,
+            "left": 1087,
+            "right": 1214,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": null,
+            "dlgBottom": null,
+            "scrollY": 70
+          },
+          "file": "1440-1-done.png",
+          "sha": "bc1c493ab7ab0d4a1a789c261673a45a52722ad268b663e484b3a087076f7da2"
+        }
+      },
+      "original": [
+        70,
+        89
+      ],
+      "tabs": [
+        [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "_reason",
+          "取消"
+        ],
+        [
+          "end",
+          "end",
+          "end",
+          "end",
+          "_reason",
+          "取消"
+        ]
+      ],
+      "returned": [
+        70,
+        89
+      ],
+      "checkedWrites": 2
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "zoom": 1,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 161.8125,
+            "bottom": 201.8125,
+            "left": 1000,
+            "right": 1040,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 141.8125,
+            "dlgBottom": 578.171875,
+            "scrollY": 70
+          },
+          "file": "1280-1-list.png",
+          "sha": "ca54358054ecf4ea6634162d2a53baeedb38ee92a019264078880f9d734f1eb3"
+        },
+        "item0": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 426.78125,
+            "bottom": 470.78125,
+            "left": 962,
+            "right": 1024,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 141.8125,
+            "dlgBottom": 578.171875,
+            "scrollY": 70
+          },
+          "file": "1280-1-item0.png",
+          "sha": "daa8a914b4b22259bcfc3c7a521e1fc0ff9a189157a01cd367e29ed4c50b7c35"
+        },
+        "choose0": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:登记返回",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 464.875,
+            "bottom": 508.875,
+            "left": 240,
+            "right": 330,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 188.109375,
+            "dlgBottom": 531.875,
+            "scrollY": 70
+          },
+          "file": "1280-1-choose0.png",
+          "sha": "5af66a6956f0105ed9cfad7d90ca1550bb34386eef995b410fb451df6e372668"
+        },
+        "editor0": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:returned",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 348.953125,
+            "bottom": 391.34375,
+            "left": 240,
+            "right": 631.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 94.96875,
+            "dlgBottom": 625.03125,
+            "scrollY": 70
+          },
+          "file": "1280-1-editor0.png",
+          "sha": "025af46586032a4057bbba6bde0c89acd15759578ca4e95febe16013f99ea37e"
+        },
+        "submit0": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 564.03125,
+            "bottom": 608.03125,
+            "left": 936,
+            "right": 1040,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 94.96875,
+            "dlgBottom": 625.03125,
+            "scrollY": 70
+          },
+          "file": "1280-1-submit0.png",
+          "sha": "1d23460fde2f442fcb0069698e61ac6c94e1fe9089427367db76d34ffe10ee62"
+        },
+        "preview0": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 471.984375,
+            "bottom": 515.984375,
+            "left": 950,
+            "right": 1040,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 187.015625,
+            "dlgBottom": 532.984375,
+            "scrollY": 70
+          },
+          "file": "1280-1-preview0.png",
+          "sha": "8b16ac56889a75a15ab20bab6b90819b6daa477ed98412c6f61da4ebd945dca8"
+        },
+        "remaining": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 192.515625,
+            "bottom": 232.515625,
+            "left": 1000,
+            "right": 1040,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 172.515625,
+            "dlgBottom": 547.484375,
+            "scrollY": 70
+          },
+          "file": "1280-1-remaining.png",
+          "sha": "5544f559ff37ef9b94f06288fbfceccee022b212da532bdad9509476fb40506a"
+        },
+        "item1": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 396.09375,
+            "bottom": 440.09375,
+            "left": 962,
+            "right": 1024,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 172.515625,
+            "dlgBottom": 547.484375,
+            "scrollY": 70
+          },
+          "file": "1280-1-item1.png",
+          "sha": "19eceac2e8bc784f4054d2c5acd6643935e58c3798a943088921854ca6f7db58"
+        },
+        "choose1": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:延期",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 464.875,
+            "bottom": 508.875,
+            "left": 342,
+            "right": 404,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 188.109375,
+            "dlgBottom": 531.875,
+            "scrollY": 70
+          },
+          "file": "1280-1-choose1.png",
+          "sha": "eeb0eac5d6875819704d3b856a0b728c6892db516e201437b576edb3bbc3779a"
+        },
+        "editor1": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:end",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 348.953125,
+            "bottom": 391.34375,
+            "left": 240,
+            "right": 631.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 94.96875,
+            "dlgBottom": 625.03125,
+            "scrollY": 70
+          },
+          "file": "1280-1-editor1.png",
+          "sha": "63ea80b96868834e2aefa8eaba6ff4e4bf8eaad87a523d47cb9c9324a0c3f011"
+        },
+        "submit1": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 564.03125,
+            "bottom": 608.03125,
+            "left": 936,
+            "right": 1040,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 94.96875,
+            "dlgBottom": 625.03125,
+            "scrollY": 70
+          },
+          "file": "1280-1-submit1.png",
+          "sha": "d67de5bf8a4f23e79bb7eb366f9c10a8716393487e2cbcbc20c1b3a19f4bbfa9"
+        },
+        "preview1": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 471.984375,
+            "bottom": 515.984375,
+            "left": 950,
+            "right": 1040,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 187.015625,
+            "dlgBottom": 532.984375,
+            "scrollY": 70
+          },
+          "file": "1280-1-preview1.png",
+          "sha": "bc8cb9d19d5902e56d9fa379449a8e14e4f0ea61a99a66779c471dea32dd1303"
+        },
+        "done": {
+          "viewport": [
+            1280,
+            720
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 0,
+          "dialogOverflow": 0,
+          "focus": "button:今日需核对1 人",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 7.5,
+            "bottom": 51.5,
+            "left": 935,
+            "right": 1062,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": null,
+            "dlgBottom": null,
+            "scrollY": 70
+          },
+          "file": "1280-1-done.png",
+          "sha": "ad4ed1eb54d3710ecc3765b229b99b134f097308a10ebccd20e4bf55c083c7fc"
+        }
+      },
+      "original": [
+        70,
+        90
+      ],
+      "tabs": [
+        [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "_reason",
+          "取消"
+        ],
+        [
+          "end",
+          "end",
+          "end",
+          "end",
+          "_reason",
+          "取消"
+        ]
+      ],
+      "returned": [
+        70,
+        90
+      ],
+      "checkedWrites": 2
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "zoom": 1,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 185.8125,
+            "bottom": 225.8125,
+            "left": 872,
+            "right": 912,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 165.8125,
+            "dlgBottom": 602.171875,
+            "scrollY": 70
+          },
+          "file": "1024-1-list.png",
+          "sha": "aa8364ea8fd4a25332115a2e6092bf168bea86488cef2dc1718ec16a1ac67274"
+        },
+        "item0": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 450.78125,
+            "bottom": 494.78125,
+            "left": 834,
+            "right": 896,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 165.8125,
+            "dlgBottom": 602.171875,
+            "scrollY": 70
+          },
+          "file": "1024-1-item0.png",
+          "sha": "0c21b38b4b19b82ab27ca5f0857124d8c6f3801d12828035f204f6c9bbb3e2cd"
+        },
+        "choose0": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:登记返回",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 488.875,
+            "bottom": 532.875,
+            "left": 112,
+            "right": 202,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 212.109375,
+            "dlgBottom": 555.875,
+            "scrollY": 70
+          },
+          "file": "1024-1-choose0.png",
+          "sha": "cf515ee29f4da48efe32d18e39d45cf241831f1c51e505596eed8dee5be3d793"
+        },
+        "editor0": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:returned",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 372.953125,
+            "bottom": 415.34375,
+            "left": 112,
+            "right": 503.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 118.96875,
+            "dlgBottom": 649.03125,
+            "scrollY": 70
+          },
+          "file": "1024-1-editor0.png",
+          "sha": "b22b01aa4c4639496ae7a53df26794a7fa8dd928f4628bff6bd3b29bf002a49d"
+        },
+        "submit0": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 588.03125,
+            "bottom": 632.03125,
+            "left": 808,
+            "right": 912,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 118.96875,
+            "dlgBottom": 649.03125,
+            "scrollY": 70
+          },
+          "file": "1024-1-submit0.png",
+          "sha": "21e369228158ca2db0a8bcbd6e57f0af780d485fba68bf320b438933ea441d8f"
+        },
+        "preview0": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 495.984375,
+            "bottom": 539.984375,
+            "left": 822,
+            "right": 912,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 211.015625,
+            "dlgBottom": 556.984375,
+            "scrollY": 70
+          },
+          "file": "1024-1-preview0.png",
+          "sha": "6c8fb93bb39209b88ad269b9815370e2b348bb2864474b14fba61c17d73c1a8e"
+        },
+        "remaining": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 216.515625,
+            "bottom": 256.515625,
+            "left": 872,
+            "right": 912,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 196.515625,
+            "dlgBottom": 571.484375,
+            "scrollY": 70
+          },
+          "file": "1024-1-remaining.png",
+          "sha": "6bb3e23003d72dfb9b755b966b40d2692a30eab2293061a302a48eea523409f0"
+        },
+        "item1": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 420.09375,
+            "bottom": 464.09375,
+            "left": 834,
+            "right": 896,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 196.515625,
+            "dlgBottom": 571.484375,
+            "scrollY": 70
+          },
+          "file": "1024-1-item1.png",
+          "sha": "4fe4bf708a6d5bf5e69fec5b5a14c24e5a1e416881b079751a99d0f06f1fd81a"
+        },
+        "choose1": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:延期",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 488.875,
+            "bottom": 532.875,
+            "left": 214,
+            "right": 276,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 212.109375,
+            "dlgBottom": 555.875,
+            "scrollY": 70
+          },
+          "file": "1024-1-choose1.png",
+          "sha": "ad575d2c0025de2985a36efac3f93ab37649370af8379e7bc580726465522720"
+        },
+        "editor1": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:end",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 372.953125,
+            "bottom": 415.34375,
+            "left": 112,
+            "right": 503.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 118.96875,
+            "dlgBottom": 649.03125,
+            "scrollY": 70
+          },
+          "file": "1024-1-editor1.png",
+          "sha": "daaeb8cda2bb18544987137a6b769c0566794d3db98c54e0e0a538d322bd37ea"
+        },
+        "submit1": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 588.03125,
+            "bottom": 632.03125,
+            "left": 808,
+            "right": 912,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 118.96875,
+            "dlgBottom": 649.03125,
+            "scrollY": 70
+          },
+          "file": "1024-1-submit1.png",
+          "sha": "f7db47a5e512699881671e2ea9138b120fba4b302ad038a3ab625b02afb8c3b4"
+        },
+        "preview1": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 495.984375,
+            "bottom": 539.984375,
+            "left": 822,
+            "right": 912,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 211.015625,
+            "dlgBottom": 556.984375,
+            "scrollY": 70
+          },
+          "file": "1024-1-preview1.png",
+          "sha": "30bad438e96928617678d8bf6d716b1c10369df8e442c1f8365ce1dbb0c2ab74"
+        },
+        "done": {
+          "viewport": [
+            1024,
+            768
+          ],
+          "dpr": 1,
+          "pageOverflow": 0,
+          "dialogs": 0,
+          "dialogOverflow": 0,
+          "focus": "button:今日需核对1 人",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 1,
+          "bounds": {
+            "top": 7.5,
+            "bottom": 51.5,
+            "left": 763,
+            "right": 890,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": null,
+            "dlgBottom": null,
+            "scrollY": 70
+          },
+          "file": "1024-1-done.png",
+          "sha": "99039c41e7bbebd05f5c12992ccc55cb4642c40ca2f3c65f6d54a6be4f9299cb"
+        }
+      },
+      "original": [
+        70,
+        90
+      ],
+      "tabs": [
+        [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "_reason",
+          "取消"
+        ],
+        [
+          "end",
+          "end",
+          "end",
+          "end",
+          "_reason",
+          "取消"
+        ]
+      ],
+      "returned": [
+        70,
+        90
+      ],
+      "checkedWrites": 2
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "zoom": 2,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 71.8046875,
+            "bottom": 111.8046875,
+            "left": 840,
+            "right": 880,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 51.8046875,
+            "dlgBottom": 488.1953125,
+            "scrollY": 70
+          },
+          "file": "1920-2-list.png",
+          "sha": "84a15ff2194dfd233b6577321e9fa0c6be8a5bb2b0737b6b289897993edef0bb"
+        },
+        "item0": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 336.796875,
+            "bottom": 380.796875,
+            "left": 802,
+            "right": 864,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 51.8046875,
+            "dlgBottom": 488.1953125,
+            "scrollY": 70
+          },
+          "file": "1920-2-item0.png",
+          "sha": "01a97155edf0a041124b342b685c2794faa987adc4f36adb8175b2d154be49a2"
+        },
+        "choose0": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:登记返回",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 374.890625,
+            "bottom": 418.890625,
+            "left": 80,
+            "right": 170,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 98.1015625,
+            "dlgBottom": 441.890625,
+            "scrollY": 70
+          },
+          "file": "1920-2-choose0.png",
+          "sha": "5fcf0d0906a4a82bdaab59f36604cd4ce3cd02914c362ac3d5d8bba766f82367"
+        },
+        "editor0": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:returned",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 280.984375,
+            "bottom": 323.3828125,
+            "left": 80,
+            "right": 471.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 27,
+            "dlgBottom": 513,
+            "scrollY": 70
+          },
+          "file": "1920-2-editor0.png",
+          "sha": "11c0de1d022008f1402986cda4ea80f5a7f42caf7d2ec2aff73c0e7b2f0ae5c4"
+        },
+        "submit0": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 44,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 452,
+            "bottom": 496,
+            "left": 776,
+            "right": 880,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 27,
+            "dlgBottom": 513,
+            "scrollY": 70
+          },
+          "file": "1920-2-submit0.png",
+          "sha": "36b3e447a144f783700d6d99b5b8cd6927e9e1cb387886fe5fc70780de8db6ce"
+        },
+        "preview0": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 381.9921875,
+            "bottom": 425.9921875,
+            "left": 790,
+            "right": 880,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 97.0078125,
+            "dlgBottom": 442.9921875,
+            "scrollY": 70
+          },
+          "file": "1920-2-preview0.png",
+          "sha": "328babf78487a201ae0de2accdbb77fb2b5e1a91ff49f30c73f8ecf41d0bee5a"
+        },
+        "remaining": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 102.5,
+            "bottom": 142.5,
+            "left": 840,
+            "right": 880,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 82.5,
+            "dlgBottom": 457.4921875,
+            "scrollY": 70
+          },
+          "file": "1920-2-remaining.png",
+          "sha": "7dbcc53c6a50d0bf8bb9a1d4403d099ff2449d047cd5ebdd9ece93d228bb1f5c"
+        },
+        "item1": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 306.09375,
+            "bottom": 350.09375,
+            "left": 802,
+            "right": 864,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 82.5,
+            "dlgBottom": 457.4921875,
+            "scrollY": 70
+          },
+          "file": "1920-2-item1.png",
+          "sha": "3467702235f1ae714925e8de5cfb9e43362d3c9317133576459d927c6539fb5f"
+        },
+        "choose1": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:延期",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 374.890625,
+            "bottom": 418.890625,
+            "left": 182,
+            "right": 244,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 98.1015625,
+            "dlgBottom": 441.890625,
+            "scrollY": 70
+          },
+          "file": "1920-2-choose1.png",
+          "sha": "454d41da7e9bfc507859c58d05ca2cc167f1aa1ff65039f5869bc527c600e616"
+        },
+        "editor1": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:end",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 280.984375,
+            "bottom": 323.3828125,
+            "left": 80,
+            "right": 471.5,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 27,
+            "dlgBottom": 513,
+            "scrollY": 70
+          },
+          "file": "1920-2-editor1.png",
+          "sha": "3ca71f32e574192ff724049462520892ae060c3949cd61d7ec5a59c966d9ef0e"
+        },
+        "submit1": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 44,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 452,
+            "bottom": 496,
+            "left": 776,
+            "right": 880,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 27,
+            "dlgBottom": 513,
+            "scrollY": 70
+          },
+          "file": "1920-2-submit1.png",
+          "sha": "7ebaf7856854457fe1f54db7636d1521baf44d25a2d3a6c837e4c5b8642275da"
+        },
+        "preview1": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 381.9921875,
+            "bottom": 425.9921875,
+            "left": 790,
+            "right": 880,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 97.0078125,
+            "dlgBottom": 442.9921875,
+            "scrollY": 70
+          },
+          "file": "1920-2-preview1.png",
+          "sha": "b7c6711a91e6cfe1e8dbddd026606a5e0dec56e91c5318005c9956f9683ed0ec"
+        },
+        "done": {
+          "viewport": [
+            960,
+            540
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 0,
+          "dialogOverflow": 0,
+          "focus": "button:今日需核对1 人",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 7.5,
+            "bottom": 51.5,
+            "left": 722,
+            "right": 849,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": null,
+            "dlgBottom": null,
+            "scrollY": 70
+          },
+          "file": "1920-2-done.png",
+          "sha": "5e1cbad30768f303751155dd9b66d564e91268556ffac1cc88f71cffc3321d7d"
+        }
+      },
+      "original": [
+        70,
+        89.5
+      ],
+      "tabs": [
+        [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "_reason",
+          "取消"
+        ],
+        [
+          "end",
+          "end",
+          "end",
+          "end",
+          "_reason",
+          "取消"
+        ]
+      ],
+      "returned": [
+        70,
+        89.5
+      ],
+      "checkedWrites": 2
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "zoom": 2,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 30.5,
+            "bottom": 74.5,
+            "left": 648,
+            "right": 692,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 13.5,
+            "dlgBottom": 436.5,
+            "scrollY": 70
+          },
+          "file": "1440-2-list.png",
+          "sha": "8ab98638197c3b64dc84a14f34fa5adf5e704e2539ae39aff82a33e4d65dc87a"
+        },
+        "item0": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 82.5,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 296.765625,
+            "bottom": 340.765625,
+            "left": 610,
+            "right": 676,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 13.5,
+            "dlgBottom": 436.5,
+            "scrollY": 70
+          },
+          "file": "1440-2-item0.png",
+          "sha": "3eb7adf82548aee57b97a833ca123beeaf2b2651fe57ccd5ac2e3973374e73b3"
+        },
+        "choose0": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:登记返回",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 333.6875,
+            "bottom": 377.6875,
+            "left": 28,
+            "right": 126,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 52.3125,
+            "dlgBottom": 397.6875,
+            "scrollY": 70
+          },
+          "file": "1440-2-choose0.png",
+          "sha": "e32c87c2895442d9b52c8388680e04ffe19060ef40fd115d43c2807ad05d06aa"
+        },
+        "editor0": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:returned",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 260.484375,
+            "bottom": 306.078125,
+            "left": 28,
+            "right": 692,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 13.5,
+            "dlgBottom": 436.5,
+            "scrollY": 70
+          },
+          "file": "1440-2-editor0.png",
+          "sha": "b00ccd15ae0a17a751c5911cdc31a69d3ab2d33000358e875310fff603270029"
+        },
+        "submit0": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 183.5,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 377.5,
+            "bottom": 421.5,
+            "left": 579,
+            "right": 693,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 13.5,
+            "dlgBottom": 436.5,
+            "scrollY": 70
+          },
+          "file": "1440-2-submit0.png",
+          "sha": "4d0ebea94b38cf6ab1ece7034eedcae30ee64781d066fae5d5e6d92c1513143d"
+        },
+        "preview0": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 335.1875,
+            "bottom": 379.1875,
+            "left": 595,
+            "right": 693,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 55.8125,
+            "dlgBottom": 394.1875,
+            "scrollY": 70
+          },
+          "file": "1440-2-preview0.png",
+          "sha": "c8369d62152aad4a194780faf82946b4cbfd7553ac32c70e1a594483d41be66d"
+        },
+        "remaining": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 30.5,
+            "bottom": 74.5,
+            "left": 648,
+            "right": 692,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 13.5,
+            "dlgBottom": 436.5,
+            "scrollY": 70
+          },
+          "file": "1440-2-remaining.png",
+          "sha": "7d87cb7641e4982b866d99062dc0aebecb6c05d3e66153dea7faf957f77cba60"
+        },
+        "item1": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 39,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 301.265625,
+            "bottom": 345.265625,
+            "left": 610,
+            "right": 676,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 13.5,
+            "dlgBottom": 436.5,
+            "scrollY": 70
+          },
+          "file": "1440-2-item1.png",
+          "sha": "b7001ce2b6e0bb3b5bce00357a4ab56fa95da9d6906c725cba0947b18c23fc9c"
+        },
+        "choose1": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:延期",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 333.6875,
+            "bottom": 377.6875,
+            "left": 138,
+            "right": 204,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 52.3125,
+            "dlgBottom": 397.6875,
+            "scrollY": 70
+          },
+          "file": "1440-2-choose1.png",
+          "sha": "f2b1292d175a9f9864d0b14a6ee8ee8eaf91d69d54ed2cd9bbfa8e6e17c26d99"
+        },
+        "editor1": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:end",
+          "focusVisible": true,
+          "dialogScroll": 16,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 244.484375,
+            "bottom": 290.078125,
+            "left": 28,
+            "right": 692,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 13.5,
+            "dlgBottom": 436.5,
+            "scrollY": 70
+          },
+          "file": "1440-2-editor1.png",
+          "sha": "abae3b3ae12c3bf8781bd8817e429a892ce039964631c708b68f96cf3b667db3"
+        },
+        "submit1": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 183.5,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 377.5,
+            "bottom": 421.5,
+            "left": 579,
+            "right": 693,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 13.5,
+            "dlgBottom": 436.5,
+            "scrollY": 70
+          },
+          "file": "1440-2-submit1.png",
+          "sha": "16c8089f7f579fac42769633f08e5d35020b4b9616246702485081f22ca271ff"
+        },
+        "preview1": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 335.1875,
+            "bottom": 379.1875,
+            "left": 595,
+            "right": 693,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 55.8125,
+            "dlgBottom": 394.1875,
+            "scrollY": 70
+          },
+          "file": "1440-2-preview1.png",
+          "sha": "9c3737f44ebbc6a9fd732a0e23613c3cac0df91668ddc556b01e94c986f6c873"
+        },
+        "done": {
+          "viewport": [
+            720,
+            450
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 0,
+          "dialogOverflow": 0,
+          "focus": "button:今日需核对1 人",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 7.5,
+            "bottom": 51.5,
+            "left": 561,
+            "right": 610,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": null,
+            "dlgBottom": null,
+            "scrollY": 70
+          },
+          "file": "1440-2-done.png",
+          "sha": "bf13c7b83cde7511f6aee94b0d4544d9b97a2f77a7ce48506368b3ecc7d075fc"
+        }
+      },
+      "original": [
+        70,
+        89.5
+      ],
+      "tabs": [
+        [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "_reason",
+          "取消"
+        ],
+        [
+          "end",
+          "end",
+          "end",
+          "end",
+          "_reason",
+          "取消"
+        ]
+      ],
+      "returned": [
+        70,
+        89.5
+      ],
+      "checkedWrites": 2
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "zoom": 2,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 27.796875,
+            "bottom": 71.796875,
+            "left": 568,
+            "right": 612,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-list.png",
+          "sha": "aa41b89feedb00a3a005f359faa587f46e3a642a8d862506584560faff4340f4"
+        },
+        "item0": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 167,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 209.5625,
+            "bottom": 253.5625,
+            "left": 530,
+            "right": 596,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-item0.png",
+          "sha": "3d898887c4fdddd93690bfb0ba2987bca76416e903f0fa06a8e5fe878933df8c"
+        },
+        "choose0": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:登记返回",
+          "focusVisible": true,
+          "dialogScroll": 7,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 285.171875,
+            "bottom": 329.171875,
+            "left": 28,
+            "right": 126,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-choose0.png",
+          "sha": "32df35078a0e9ea489f997525ae110697bb7f6b94fdfafa9ee5f3f1ac446a064"
+        },
+        "editor0": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:returned",
+          "focusVisible": true,
+          "dialogScroll": 45,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 212.78125,
+            "bottom": 258.375,
+            "left": 28,
+            "right": 612,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-editor0.png",
+          "sha": "b1f03349cfaa57cd5346c61e3c292e741466e8aa1b09376646bfa874010dcebb"
+        },
+        "submit0": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 268,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 290.1953125,
+            "bottom": 334.1953125,
+            "left": 499,
+            "right": 613,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-submit0.png",
+          "sha": "e0c56e42aeb315f52d5daf5082a1ba5c04a219f89da3367efc149c2baa47bb6c"
+        },
+        "preview0": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 290.1875,
+            "bottom": 334.1875,
+            "left": 515,
+            "right": 613,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.8125,
+            "dlgBottom": 349.1875,
+            "scrollY": 70
+          },
+          "file": "1280-2-preview0.png",
+          "sha": "aa62760d99eef9be6e1f43b18591273122bfa9dc9cc2a473e2588b8dd4344a2e"
+        },
+        "remaining": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 27.796875,
+            "bottom": 71.796875,
+            "left": 568,
+            "right": 612,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-remaining.png",
+          "sha": "6a43219648968e61b6fb0f8bbf00b7463685ebb1a00c2fe124358cbccbb20b8a"
+        },
+        "item1": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 128,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 209.5625,
+            "bottom": 253.5625,
+            "left": 530,
+            "right": 596,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-item1.png",
+          "sha": "934341cb07075f796f4b74eb4fc1e907726f26e76c8299580f391f67b79f3ca5"
+        },
+        "choose1": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:延期",
+          "focusVisible": true,
+          "dialogScroll": 7,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 285.171875,
+            "bottom": 329.171875,
+            "left": 138,
+            "right": 204,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-choose1.png",
+          "sha": "94e2d08d494294bb36bd78373480b644572dfb04578d89b1ee21d31f31c2c8a6"
+        },
+        "editor1": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:end",
+          "focusVisible": true,
+          "dialogScroll": 143,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 114.78125,
+            "bottom": 160.375,
+            "left": 28,
+            "right": 612,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-editor1.png",
+          "sha": "3c3a179832013cd4a9f684fc05ff8c6820313134f33e9ac597821599da87b72d"
+        },
+        "submit1": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 268,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 290.1953125,
+            "bottom": 334.1953125,
+            "left": 499,
+            "right": 613,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.796875,
+            "dlgBottom": 349.1953125,
+            "scrollY": 70
+          },
+          "file": "1280-2-submit1.png",
+          "sha": "e752226ae4faa0013d975f311912f1e352f2b84240af3f6b0f08e776331c272e"
+        },
+        "preview1": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 290.1875,
+            "bottom": 334.1875,
+            "left": 515,
+            "right": 613,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 10.8125,
+            "dlgBottom": 349.1875,
+            "scrollY": 70
+          },
+          "file": "1280-2-preview1.png",
+          "sha": "e0201e073f1f935c80dd77abd627eaf0647832bccce59aac17f5a8877b90fa6b"
+        },
+        "done": {
+          "viewport": [
+            640,
+            360
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 0,
+          "dialogOverflow": 0,
+          "focus": "button:今日需核对1 人",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 4,
+            "bottom": 48,
+            "left": 500,
+            "right": 545,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": null,
+            "dlgBottom": null,
+            "scrollY": 70
+          },
+          "file": "1280-2-done.png",
+          "sha": "ef59f198b103862ed723d9bf14f5325048ca5200f15192540a6c1b29d2f255a2"
+        }
+      },
+      "original": [
+        70,
+        86.5
+      ],
+      "tabs": [
+        [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "_reason",
+          "取消"
+        ],
+        [
+          "end",
+          "end",
+          "end",
+          "end",
+          "_reason",
+          "取消"
+        ]
+      ],
+      "returned": [
+        70,
+        86.5
+      ],
+      "checkedWrites": 2
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "zoom": 2,
+      "errors": [],
+      "stages": {
+        "list": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 28.5234375,
+            "bottom": 72.5234375,
+            "left": 440,
+            "right": 484,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-list.png",
+          "sha": "a1b5489c485deef4512f35dfcd1a39cde91fc37cbd273f0b4864acc5b4517f9d"
+        },
+        "item0": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 196,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 219.6796875,
+            "bottom": 263.6796875,
+            "left": 402,
+            "right": 468,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-item0.png",
+          "sha": "b8361800d2ddaf2dc800efd0063b0aacf204167735bb23dd3593e15f3ebc9b22"
+        },
+        "choose0": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:登记返回",
+          "focusVisible": true,
+          "dialogScroll": 10,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 308.4921875,
+            "bottom": 352.4921875,
+            "left": 28,
+            "right": 126,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-choose0.png",
+          "sha": "0f734e57fb9c5bb9fc7257b05b29df18c465a3d38a5bc02d17008bba07b070b6"
+        },
+        "editor0": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:returned",
+          "focusVisible": true,
+          "dialogScroll": 22.5,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 236.0078125,
+            "bottom": 281.6015625,
+            "left": 28,
+            "right": 484,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-editor0.png",
+          "sha": "1da1ff70c030cc3dac9ee64faf437f761e77cf94b0fbc8494d5d46aa34914627"
+        },
+        "submit0": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 265,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 313.4765625,
+            "bottom": 357.4765625,
+            "left": 371,
+            "right": 485,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-submit0.png",
+          "sha": "96740e00e0e3b3847d876f00f87f2014cdd4211a4c2bab0f59e78e10196a2567"
+        },
+        "preview0": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 313.4765625,
+            "bottom": 357.4765625,
+            "left": 387,
+            "right": 485,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-preview0.png",
+          "sha": "45f76b8ce9fb7e0d20dae42d0bf40482578486e4c79f2139341e07122b391812"
+        },
+        "remaining": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:×",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 28.5234375,
+            "bottom": 72.5234375,
+            "left": 440,
+            "right": 484,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-remaining.png",
+          "sha": "43736ee6d27263b1b2b908108574a54245b9efd46369fb23309db6341728cdbf"
+        },
+        "item1": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对",
+          "focusVisible": true,
+          "dialogScroll": 131,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 220.0859375,
+            "bottom": 264.0859375,
+            "left": 402,
+            "right": 468,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-item1.png",
+          "sha": "24c5deaca51f3847eab31ffc8f534353e07e89c999370819f29d7464d76d1eef"
+        },
+        "choose1": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:延期",
+          "focusVisible": true,
+          "dialogScroll": 10,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 308.4921875,
+            "bottom": 352.4921875,
+            "left": 138,
+            "right": 204,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-choose1.png",
+          "sha": "d1bd6773dee28c98c052905c0ff29275ab50c3907acc43ea59fe8ca8f117f7d8"
+        },
+        "editor1": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "input:end",
+          "focusVisible": true,
+          "dialogScroll": 128.5,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 130.0078125,
+            "bottom": 175.6015625,
+            "left": 28,
+            "right": 484,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-editor1.png",
+          "sha": "610a4174cfa05bd4773cba856f04027537226fae3c08e0a410dca3da0e4cd0fe"
+        },
+        "submit1": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:核对并保存",
+          "focusVisible": true,
+          "dialogScroll": 265,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 313.4765625,
+            "bottom": 357.4765625,
+            "left": 371,
+            "right": 485,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-submit1.png",
+          "sha": "132cc6ef58636e5f4e076e85859342cd1e9d05006a88fb9e19114dd0f9a8190b"
+        },
+        "preview1": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 1,
+          "dialogOverflow": 0,
+          "focus": "button:edit-confirm-save",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "datesAboveFold": true,
+          "bounds": {
+            "top": 313.4765625,
+            "bottom": 357.4765625,
+            "left": 387,
+            "right": 485,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": 11.5234375,
+            "dlgBottom": 372.4765625,
+            "scrollY": 70
+          },
+          "file": "1024-2-preview1.png",
+          "sha": "d48fc56371bdb927bcd2589fa1da7d273efe652c396afefccefe7000576910e9"
+        },
+        "done": {
+          "viewport": [
+            512,
+            384
+          ],
+          "dpr": 2,
+          "pageOverflow": 0,
+          "dialogs": 0,
+          "dialogOverflow": 0,
+          "focus": "button:今日需核对1 人",
+          "focusVisible": true,
+          "dialogScroll": 0,
+          "scrolls": [],
+          "zoom": 2,
+          "bounds": {
+            "top": 4,
+            "bottom": 48,
+            "left": 372,
+            "right": 417,
+            "hits": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "dlgTop": null,
+            "dlgBottom": null,
+            "scrollY": 70
+          },
+          "file": "1024-2-done.png",
+          "sha": "d417264d230fc46c832b72404b54e5f70d66f9b7f8ae9ebadb7be25e9fb2c16d"
+        }
+      },
+      "original": [
+        70,
+        86.5
+      ],
+      "tabs": [
+        [
+          "returned",
+          "returned",
+          "returned",
+          "returned",
+          "_reason",
+          "取消"
+        ],
+        [
+          "end",
+          "end",
+          "end",
+          "end",
+          "_reason",
+          "取消"
+        ]
+      ],
+      "returned": [
+        70,
+        86.5
+      ],
+      "checkedWrites": 2
+    }
+  ]
+}

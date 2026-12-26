@@ -1,0 +1,1234 @@
+{
+  "date": "2026-12-26",
+  "task": "maintenance-link-20261226",
+  "parent": "pm-delivery-20261226-work",
+  "scope": "original only, synthetic, no product edits",
+  "baseline": {
+    "head": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+    "index": "5c0e1ee91a3d9790dd8518dfeb7071f34d98a686bac507b48a868cee39412182",
+    "digest": "95edcfe506f00512ff4bb0049d6429a08f3da671e16b987b64ddc87aa890dfc2",
+    "delivery_changes": [],
+    "files": 302,
+    "matches_phase23_inventory": true,
+    "checked_sha256": {
+      "medical_admin/excel.py": "642f455834cb1b8c09461b11d7d9de367c69f68a1527d37a68f1ca3745b4dc14",
+      "medical_admin/db.py": "fb3e12355a3d40831c1120174e2a571a669878bb951e257145d424e8cc6123c7",
+      "medical_admin/server.py": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2",
+      "medical_admin/quality.py": "0ecf1cbfba862e5621a8be5f87fc24bd43eb03fcd66e843d0ab2e503308d9cdc",
+      "medical_admin/quality_cases.py": "d6bc34838c435fd8851719daba308f6fed1563b87ff0e95d0a31be93e5b5dc0f",
+      "medical_admin/static/app.js": "ebc51dcc9998347a7d187d7aa4fdeb343ef812b667dbecc646d289c16146847e",
+      "medical_admin/static/quality.js": "9b4b45edcf4f4db58a20a6d6ddee8a0cb4266bb3634789542219c9115871fb0b",
+      "medical_admin/static/index.html": "b5d998e21620ed76df7a55aedaa06f3ff83bb9a3e8ee46c4a4073d1d3ccdc137",
+      "medical_admin/static/login.html": "8b7b34d7d39364d9c45922069c408af61d22098c775328ceb1532317e7587bcd",
+      "medical_admin/static/style.css": "63fc63115deb1eb8a2b0997dcfe625f19679feb27ddeb0f247bcc0f0720a3e81",
+      "medical_admin/static/login.css": "616c82b1e749ca05b6ffec6bbfd4274a422c259ebd5be8612d094dfbf7952213",
+      "tests/test_excel_import_preview.py": "0a478dcf099c67d2fe913eaf209d378a21cd191bd8943c3c67f563f95d5dc3d4",
+      "tests/browser_excel_import_preview.py": "44e15933aa9846c48b0a9d766dfecfd5cfb7e6269568c717ae18cc610e7c72cc",
+      "tests/test_quality_cases.py": "eae3312fd73d30dfaa1f4b573e687480cb05db246335772657ee7ffd08bafe1f",
+      "tests/test_quality.py": "582e1df697e855c033d829416ddbc6a6e67b07c70ae4da40207b0badff44c9a0",
+      "tests/test_web_security.py": "31b0968d400919fdc16ef2e54bdbe26032cb580314b3b659e16581ebbaf6f354",
+      "tests/phase0_support.py": "b4e958b84a7f4662679649d07e41e875c0d95bf9790c80a010ef0fd64cd9246a"
+    },
+    "dev_check_exit": 0,
+    "verify_version_exit": 0,
+    "unchanged_after_checks": true
+  },
+  "runtime": {
+    "python": "3.13.12",
+    "chrome": "159.0.8154.113",
+    "playwright": "1.66.1",
+    "openpyxl": "3.1.5",
+    "os": "26.2",
+    "arch": "arm64",
+    "import_clock_utc_offset": "2026-12-10T12:00:00+08:00"
+  },
+  "targeted_unittest": {
+    "exit": 0,
+    "passed": [
+      "test_excel_import_preview.ExcelImportPreview.test_conflicting_numbers_report_all_rows_even_if_one_matches_original",
+      "test_excel_import_preview.ExcelImportPreview.test_duplicate_new_contacts_report_all_rows_by_employee_even_without_numbers",
+      "test_excel_import_preview.ExcelImportPreview.test_identifies_assigned_people_and_departments_without_technical_ids",
+      "test_excel_import_preview.ExcelImportPreview.test_invalid_contact_cannot_contribute_to_a_save",
+      "test_excel_import_preview.ExcelImportPreview.test_new_contact_reports_first_later_link_after_same_day_corrections",
+      "test_excel_import_preview.ExcelImportPreview.test_one_source_row_can_change_two_records",
+      "test_excel_import_preview.ExcelImportPreview.test_phone_only_update_is_visible_and_preserves_other_dates",
+      "test_excel_import_preview.ExcelImportPreview.test_same_or_complementary_numbers_share_one_person_update",
+      "test_excel_import_preview.ExcelImportPreview.test_unlinked_phone_changes_stay_on_the_contact",
+      "test_excel_import_preview.ExcelImportPreview.test_whitespace_is_blank_but_zero_is_a_value",
+      "test_quality_cases.WorkbenchCases.test_offline_remediation_preserves_history_and_filters_old_versions",
+      "test_quality_cases.WorkbenchCases.test_multiple_returns_do_not_resubmit_unchecked_prior_answers",
+      "test_quality.QualityHTTP.test_auth_new_data_and_pre_quality_restore",
+      "test_web_security.WebSecurity.test_headers_cover_normal_redirect_and_standard_errors",
+      "test_web_security.WebSecurity.test_denied_headers_are_also_protected",
+      "browser_excel_import_preview.ExcelImportBrowser.test_mixed_row_separates_contact_and_profile_and_preserves_literal_text",
+      "browser_excel_import_preview.ExcelImportBrowser.test_conflicting_numbers_block_unrelated_valid_row_and_show_source_lines",
+      "browser_excel_import_preview.ExcelImportBrowser.test_sheet_date_and_failed_preview_discard_old_confirmation",
+      "browser_excel_import_preview.ExcelImportBrowser.test_all_nine_imports_invalidate_same_name_replacements",
+      "browser_excel_import_preview.ExcelImportBrowser.test_revision_conflict_keeps_other_edit_and_requires_fresh_preview",
+      "browser_excel_import_preview.ExcelImportBrowser.test_late_preview_cannot_replace_newer_result_or_write_old_file"
+    ]
+  },
+  "contact_import": {
+    "cases": {
+      "one_to_two": {
+        "rows": [
+          2
+        ],
+        "statuses": [
+          "更新"
+        ],
+        "changes": [
+          "contacts",
+          "people"
+        ],
+        "errors": [],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 1 行 · 待保存 2 条（联系人 1 条，人员档案 1 条）",
+        "confirm": true,
+        "revision_unchanged": true,
+        "row_diffs": [
+          [
+            [
+              "contacts",
+              "notes"
+            ],
+            [
+              "people",
+              "phone"
+            ],
+            [
+              "people",
+              "short_phone"
+            ]
+          ]
+        ]
+      },
+      "three_to_one": {
+        "rows": [
+          2,
+          3,
+          4
+        ],
+        "statuses": [
+          "更新",
+          "更新",
+          "更新"
+        ],
+        "changes": [
+          "people"
+        ],
+        "errors": [],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 3 行 · 待保存 1 条（联系人 0 条，人员档案 1 条）",
+        "confirm": true,
+        "revision_unchanged": true,
+        "row_diffs": [
+          [
+            [
+              "people",
+              "phone"
+            ]
+          ],
+          [
+            [
+              "people",
+              "short_phone"
+            ]
+          ],
+          [
+            [
+              "people",
+              "short_phone"
+            ]
+          ]
+        ]
+      },
+      "conflict": {
+        "rows": [
+          2,
+          3,
+          4
+        ],
+        "statuses": [
+          "冲突",
+          "冲突",
+          "冲突"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "2、3、4",
+            "message": "工号 0001 的主号不一致，请核对后重新预检"
+          }
+        ],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 3 行 · 发现 1 处错误，请修正后整批重新预检",
+        "confirm": false,
+        "revision_unchanged": true
+      },
+      "corrected": {
+        "rows": [
+          2,
+          3,
+          4
+        ],
+        "statuses": [
+          "更新",
+          "更新",
+          "更新"
+        ],
+        "changes": [
+          "people"
+        ],
+        "errors": [],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 3 行 · 待保存 1 条（联系人 0 条，人员档案 1 条）",
+        "confirm": true,
+        "revision_unchanged": true
+      },
+      "unchanged": {
+        "rows": [
+          2
+        ],
+        "statuses": [
+          "无变化"
+        ],
+        "changes": [],
+        "errors": [],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 1 行 · 待保存 0 条",
+        "confirm": false,
+        "revision_unchanged": true
+      },
+      "two_conflicts": {
+        "rows": [
+          2,
+          3
+        ],
+        "statuses": [
+          "冲突",
+          "冲突"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "2、3",
+            "message": "工号 0001 的主号不一致，请核对后重新预检"
+          },
+          {
+            "row": "2、3",
+            "message": "工号 0001 的分机不一致，请核对后重新预检"
+          }
+        ],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 2 行 · 发现 2 处错误，请修正后整批重新预检",
+        "confirm": false,
+        "revision_unchanged": true
+      },
+      "gap": {
+        "rows": [
+          2,
+          4,
+          5
+        ],
+        "statuses": [
+          "冲突",
+          "冲突",
+          "冲突"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "2、4、5",
+            "message": "工号 0001 的主号不一致，请核对后重新预检"
+          }
+        ],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 3 行 · 发现 1 处错误，请修正后整批重新预检",
+        "confirm": false,
+        "revision_unchanged": true
+      },
+      "mixed_block": {
+        "rows": [
+          2,
+          3,
+          4
+        ],
+        "statuses": [
+          "冲突",
+          "新增",
+          "冲突"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "2、4",
+            "message": "工号 0001 的主号不一致，请核对后重新预检"
+          }
+        ],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 3 行 · 发现 1 处错误，请修正后整批重新预检",
+        "confirm": false,
+        "revision_unchanged": true
+      },
+      "duplicate_note": {
+        "rows": [
+          2,
+          3
+        ],
+        "statuses": [
+          "更新",
+          "更新"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "整批",
+            "message": "同一批次中不能重复修改同一条记录"
+          }
+        ],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 2 行 · 发现 1 处错误，请修正后整批重新预检",
+        "confirm": false,
+        "revision_unchanged": true
+      },
+      "invalid_ref": {
+        "rows": [
+          2,
+          3
+        ],
+        "statuses": [
+          "更新",
+          "错误"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": 3,
+            "message": "关联人员未找到唯一对应记录：9999；请先维护对应资料，并核对名称及生效日期"
+          }
+        ],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 2 行 · 发现 1 处错误，请修正后整批重新预检",
+        "confirm": false,
+        "revision_unchanged": true
+      },
+      "late_conflict": {
+        "rows": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "statuses": [
+          "冲突",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "新增",
+          "冲突",
+          "冲突"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "2、19、20",
+            "message": "工号 0001 的主号不一致，请核对后重新预检"
+          }
+        ],
+        "shown": "通讯录 · 同名合成.xlsx 工作表 院内电话 · 2026-12-10 生效 识别 19 行 · 发现 1 处错误，请修正后整批重新预检",
+        "confirm": false,
+        "revision_unchanged": true
+      }
+    },
+    "permutations": 3,
+    "previews_no_write": true,
+    "one_row_saved": 2,
+    "effective_2026_12": {
+      "09": [
+        "0011",
+        "0071",
+        ""
+      ],
+      "10": [
+        "0012",
+        "0072",
+        "合成备注"
+      ],
+      "19": [
+        "0012",
+        "0072",
+        "合成备注"
+      ],
+      "20": [
+        "0011",
+        "0090",
+        "合成备注"
+      ]
+    },
+    "replay": {
+      "rows": [
+        2
+      ],
+      "statuses": [
+        "无变化"
+      ],
+      "changes": [],
+      "errors": []
+    },
+    "date_values": [
+      "phone",
+      "short_phone",
+      "notes"
+    ],
+    "ui_commits": [
+      {
+        "zoom": 1,
+        "width": 1024,
+        "action": "keyboard_enter",
+        "requests": 1,
+        "changed": [
+          "people"
+        ],
+        "repeat_changes": 0
+      },
+      {
+        "zoom": 2,
+        "width": 1024,
+        "action": "keyboard_enter",
+        "requests": 1,
+        "changed": [
+          "people"
+        ],
+        "repeat_changes": 0
+      }
+    ],
+    "eight_viewports_passed": [
+      "same name invalidation",
+      "no commit on conflict",
+      "sheet and date invalidate",
+      "cancel retains file",
+      "discard closes",
+      "no preview writes"
+    ]
+  },
+  "people_import": {
+    "cases": {
+      "two_existing": {
+        "rows": [
+          2,
+          3,
+          4
+        ],
+        "statuses": [
+          "更新",
+          "新增",
+          "更新"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "整批",
+            "message": "同一批次中不能重复修改同一条记录"
+          }
+        ],
+        "confirm": false,
+        "visible_technical_field": false,
+        "shot": "two_existing.png",
+        "sha256": "e7c48c3c93083a7cf5c3844cc8e3da8f6e2a70ee07f831a0103edc63f4f190cf"
+      },
+      "same_edit_twice": {
+        "rows": [
+          2,
+          3,
+          4
+        ],
+        "statuses": [
+          "更新",
+          "新增",
+          "更新"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "整批",
+            "message": "同一批次中不能重复修改同一条记录"
+          }
+        ],
+        "confirm": false,
+        "visible_technical_field": false,
+        "shot": "same_edit_twice.png",
+        "sha256": "7a8c43151f5370c94eacc1c2a8458de053bb6e26073b2e9037ff9f1557848de2"
+      },
+      "two_new": {
+        "rows": [
+          2,
+          3,
+          4
+        ],
+        "statuses": [
+          "新增",
+          "无变化",
+          "新增"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "整批",
+            "message": "2026-12-10：人员的employee_no重复：0003"
+          }
+        ],
+        "confirm": false,
+        "visible_technical_field": true,
+        "shot": "two_new.png",
+        "sha256": "e4451234e8ad9386eb3226222edb65f38a65feb9a3fc99742489828abf247dbd"
+      },
+      "same_change_gap": {
+        "rows": [
+          2,
+          4
+        ],
+        "statuses": [
+          "更新",
+          "更新"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "整批",
+            "message": "同一批次中不能重复修改同一条记录"
+          }
+        ],
+        "confirm": false,
+        "visible_technical_field": false,
+        "shot": "same_change_gap.png",
+        "sha256": "733a6aed19cfe784f21df64a64491d2fddbfec103cd2c865189add676a839fc2"
+      },
+      "masked_by_reference": {
+        "rows": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "statuses": [
+          "更新",
+          "新增",
+          "更新",
+          "错误"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": 5,
+            "message": "所属科室未找到唯一对应记录：不存在科室；请先维护对应资料，并核对名称及生效日期"
+          }
+        ],
+        "confirm": false,
+        "visible_technical_field": false,
+        "shot": "masked_by_reference.png",
+        "sha256": "5d000301eb4e4135c99772c5f745aa86dc956a13e2a6546dab637daf0126d624"
+      },
+      "reference_fixed": {
+        "rows": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "statuses": [
+          "更新",
+          "新增",
+          "更新",
+          "新增"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "整批",
+            "message": "同一批次中不能重复修改同一条记录"
+          }
+        ],
+        "confirm": false,
+        "visible_technical_field": false,
+        "shot": "reference_fixed.png",
+        "sha256": "c34a90d7f109971977a999f97e9f1d727f33dae0fdadcc9f950efcc4199cfb2c"
+      },
+      "future_only": {
+        "rows": [
+          2
+        ],
+        "statuses": [
+          "新增"
+        ],
+        "changes": [],
+        "errors": [
+          {
+            "row": "整批",
+            "message": "2026-12-20：人员的employee_no重复：0005"
+          }
+        ],
+        "confirm": false,
+        "visible_technical_field": true,
+        "shot": "future_only.png",
+        "sha256": "034e36d96980abb2fe70e9aeafd6290d74b0b67fd1eb34c38410e50cf58c88d5"
+      },
+      "same_name_different_numbers": {
+        "rows": [
+          2,
+          3
+        ],
+        "statuses": [
+          "新增",
+          "新增"
+        ],
+        "changes": [
+          "people",
+          "people"
+        ],
+        "errors": [],
+        "confirm": true,
+        "visible_technical_field": false,
+        "shot": "same_name_different_numbers.png",
+        "sha256": "4d3372cd17fb47c3d82487f8155123ff51f511b87c3d4eea681dec3ab57db9d4"
+      },
+      "correction_all_valid": {
+        "rows": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "statuses": [
+          "更新",
+          "新增",
+          "无变化",
+          "新增"
+        ],
+        "changes": [
+          "people",
+          "people",
+          "people"
+        ],
+        "errors": [],
+        "confirm": true,
+        "visible_technical_field": false,
+        "shot": "correction_all_valid.png",
+        "sha256": "e56270a825409df4b8d82445da7584a33139117412c08ef752ac2a2774de5039"
+      },
+      "update_and_unchanged": {
+        "rows": [
+          2,
+          3
+        ],
+        "statuses": [
+          "更新",
+          "无变化"
+        ],
+        "changes": [
+          "people"
+        ],
+        "errors": [],
+        "confirm": true,
+        "visible_technical_field": false,
+        "shot": "update_and_unchanged.png",
+        "sha256": "3004d9aea5cc919d13a01f9b8083e4c4d4c7ce17818d1723be19ced96e23f8f1"
+      },
+      "unchanged_and_update": {
+        "rows": [
+          2,
+          3
+        ],
+        "statuses": [
+          "无变化",
+          "更新"
+        ],
+        "changes": [
+          "people"
+        ],
+        "errors": [],
+        "confirm": true,
+        "visible_technical_field": false,
+        "shot": "unchanged_and_update.png",
+        "sha256": "38a42f20eea2667f268a1f80ae80622ad01af2321a35dcb8b49875c9a080715f"
+      }
+    },
+    "no_preview_writes": true,
+    "same_name_recheck": true,
+    "explicit_save_case": "unchanged_and_update",
+    "saved": 1
+  },
+  "contact_browser": {
+    "stages": 38,
+    "errors": [],
+    "fresh": [
+      {
+        "px": [
+          1920,
+          1080
+        ],
+        "zoom_percent": 100,
+        "css": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "headline_hits": 3,
+        "error_hits": 3,
+        "tab_hits": [
+          3,
+          3
+        ],
+        "direct_hits": [
+          3,
+          3
+        ],
+        "active_before": "import-preview",
+        "active_tab": "checklist",
+        "active_scroll": "import-preview",
+        "first_error_top": 653,
+        "fresh_scroll_y": 0,
+        "complete_source_rows": 2,
+        "screenshots": {
+          "results/first-preview-xm5psbb8/1920-100-fresh.png": "6398183fd7a627fa243e32fa9aaa364eaa99cdcb73ef02b039a99549051a4669",
+          "results/first-preview-xm5psbb8/1920-100-tab.png": "292dfd1aff10d37f48438f6d241c87a09a27abaf37915e67030138f887c9b542",
+          "results/direct-scroll-__rizb5w/1920-100-direct.png": "6398183fd7a627fa243e32fa9aaa364eaa99cdcb73ef02b039a99549051a4669"
+        }
+      },
+      {
+        "px": [
+          1440,
+          900
+        ],
+        "zoom_percent": 100,
+        "css": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "headline_hits": 3,
+        "error_hits": 3,
+        "tab_hits": [
+          3,
+          3
+        ],
+        "direct_hits": [
+          3,
+          3
+        ],
+        "active_before": "import-preview",
+        "active_tab": "checklist",
+        "active_scroll": "import-preview",
+        "first_error_top": 563,
+        "fresh_scroll_y": 0,
+        "complete_source_rows": 2,
+        "screenshots": {
+          "results/first-preview-xm5psbb8/1440-100-fresh.png": "8bd94b4cdb6c0f7b153281757ffa2d78b670a6f2134e2e8829b1981ced083557",
+          "results/first-preview-xm5psbb8/1440-100-tab.png": "5efe262a9d5dadd869cd66d028ea5a17983cdf42729ebd4b321ec24b653626ca",
+          "results/direct-scroll-__rizb5w/1440-100-direct.png": "8bd94b4cdb6c0f7b153281757ffa2d78b670a6f2134e2e8829b1981ced083557"
+        }
+      },
+      {
+        "px": [
+          1280,
+          720
+        ],
+        "zoom_percent": 100,
+        "css": [
+          1280,
+          720
+        ],
+        "dpr": 1,
+        "headline_hits": 3,
+        "error_hits": 3,
+        "tab_hits": [
+          3,
+          3
+        ],
+        "direct_hits": [
+          3,
+          3
+        ],
+        "active_before": "import-preview",
+        "active_tab": "checklist",
+        "active_scroll": "import-preview",
+        "first_error_top": 535,
+        "fresh_scroll_y": 11,
+        "complete_source_rows": 1,
+        "screenshots": {
+          "results/first-preview-xm5psbb8/1280-100-fresh.png": "c97c0e8adde615b5c9ed2280fb5b6543dd810f4e0be657e2d80f4298344db386",
+          "results/first-preview-xm5psbb8/1280-100-tab.png": "b9eb1b34a0a51ad3a79284929964b815ba137f41942089c542a8314ca22c378a",
+          "results/direct-scroll-__rizb5w/1280-100-direct.png": "d47abe08d5e3d39551aba64a5c7e6582818fea62aab974720313b7c73f75154e"
+        }
+      },
+      {
+        "px": [
+          1024,
+          768
+        ],
+        "zoom_percent": 100,
+        "css": [
+          1024,
+          768
+        ],
+        "dpr": 1,
+        "headline_hits": 3,
+        "error_hits": 3,
+        "tab_hits": [
+          3,
+          3
+        ],
+        "direct_hits": [
+          3,
+          3
+        ],
+        "active_before": "import-preview",
+        "active_tab": "checklist",
+        "active_scroll": "import-preview",
+        "first_error_top": 537,
+        "fresh_scroll_y": 0,
+        "complete_source_rows": 2,
+        "screenshots": {
+          "results/first-preview-xm5psbb8/1024-100-fresh.png": "06a0b6745276f989573b3794870162cd952de468f4a54583f5d8a0fbee02128b",
+          "results/first-preview-xm5psbb8/1024-100-tab.png": "f47bc5c8108dd48c3ee0903d25fdb9f363352a60f0c2022416472663b531066f",
+          "results/direct-scroll-__rizb5w/1024-100-direct.png": "7e1a8a16b078676bd01c6a2bcd7aad25512bace166f1cd60200ce61c6b6c0dca"
+        }
+      },
+      {
+        "px": [
+          1920,
+          1080
+        ],
+        "zoom_percent": 200,
+        "css": [
+          960,
+          540
+        ],
+        "dpr": 2,
+        "headline_hits": 3,
+        "error_hits": 0,
+        "tab_hits": [
+          3,
+          3
+        ],
+        "direct_hits": [
+          3,
+          3
+        ],
+        "active_before": "import-preview",
+        "active_tab": "checklist",
+        "active_scroll": "import-preview",
+        "first_error_top": 526,
+        "fresh_scroll_y": 420.5,
+        "complete_source_rows": 0,
+        "screenshots": {
+          "results/first-preview-xm5psbb8/1920-200-fresh.png": "3a4e9764ac2958e6549397552ddb82db39ea9151a60c3688025c70711f13db1a",
+          "results/first-preview-xm5psbb8/1920-200-tab.png": "db76f5765d668a3a01e1641ce6f3f342d4c313468b7df8e8120b5e7d8c5c036f",
+          "results/direct-scroll-__rizb5w/1920-200-direct.png": "275f1c5ffd1b1f8bf170ed5d1fbd719a7ae5162dedcca8facf2f60f64c53395a"
+        }
+      },
+      {
+        "px": [
+          1440,
+          900
+        ],
+        "zoom_percent": 200,
+        "css": [
+          720,
+          450
+        ],
+        "dpr": 2,
+        "headline_hits": 0,
+        "error_hits": 0,
+        "tab_hits": [
+          3,
+          3
+        ],
+        "direct_hits": [
+          3,
+          3
+        ],
+        "active_before": "import-preview",
+        "active_tab": "checklist",
+        "active_scroll": "import-preview",
+        "first_error_top": 533,
+        "fresh_scroll_y": 442.5,
+        "complete_source_rows": 0,
+        "screenshots": {
+          "results/first-preview-xm5psbb8/1440-200-fresh.png": "41a235519194b7bb98d859b63fd4026cd0c9cf211a6ed01a463aaae85c826857",
+          "results/first-preview-xm5psbb8/1440-200-tab.png": "0adc8f0bf1b8d1b4c3c4d145c9402bd467f11baa162c3c9442d671c763445d00",
+          "results/direct-scroll-__rizb5w/1440-200-direct.png": "44b26d814131e4241492a4687bc3747e44316c8cb429166a025c197f8be378d7"
+        }
+      },
+      {
+        "px": [
+          1280,
+          720
+        ],
+        "zoom_percent": 200,
+        "css": [
+          640,
+          360
+        ],
+        "dpr": 2,
+        "headline_hits": 0,
+        "error_hits": 0,
+        "tab_hits": [
+          3,
+          3
+        ],
+        "direct_hits": [
+          3,
+          3
+        ],
+        "active_before": "import-preview",
+        "active_tab": "checklist",
+        "active_scroll": "import-preview",
+        "first_error_top": 446,
+        "fresh_scroll_y": 507,
+        "complete_source_rows": 0,
+        "screenshots": {
+          "results/first-preview-xm5psbb8/1280-200-fresh.png": "b342646bd2fcc641e4204f5d733cd2c59532227667482cad9f6c3a489e6e8d02",
+          "results/first-preview-xm5psbb8/1280-200-tab.png": "f46fbcc3121eae4e518107e1f9a3a6a5ab1d711a161b3debc790d9975b0cbf67",
+          "results/direct-scroll-__rizb5w/1280-200-direct.png": "4ba4aa815d4f8cf772b84d546d0f3674fde543c78d8ebbe6614a712eb7f1d1b4"
+        }
+      },
+      {
+        "px": [
+          1024,
+          768
+        ],
+        "zoom_percent": 200,
+        "css": [
+          512,
+          384
+        ],
+        "dpr": 2,
+        "headline_hits": 0,
+        "error_hits": 0,
+        "tab_hits": [
+          3,
+          3
+        ],
+        "direct_hits": [
+          3,
+          3
+        ],
+        "active_before": "import-preview",
+        "active_tab": "checklist",
+        "active_scroll": "import-preview",
+        "first_error_top": 469,
+        "fresh_scroll_y": 526,
+        "complete_source_rows": 0,
+        "screenshots": {
+          "results/first-preview-xm5psbb8/1024-200-fresh.png": "0f42de379e888aaefa02fcf429073cb5366fba3c803b7d40f1d5915eb8d5cd78",
+          "results/first-preview-xm5psbb8/1024-200-tab.png": "fffa26d85507eb9c388cfd4580cb27292ff4f37c9a86169aa935dc2c3627e6e9",
+          "results/direct-scroll-__rizb5w/1024-200-direct.png": "1eb1d8a229ebd3c14682cdd8ad9a09944bd062c2e7540bcac0fb23e592e588a1"
+        }
+      }
+    ],
+    "hits": "At element center X, sample top+2px, middle and bottom-2px with elementFromPoint. 3 means all sampled points hit the expected element or child.",
+    "fresh_shot_method": "Page.captureScreenshot fromSurface=true captureBeyondViewport=false, native zoom checked. Prior page.screenshot with page scroll offset not used for 200% visibility.",
+    "dialog_x_overflow_max": 0,
+    "list_x_overflow_max": 0,
+    "late_row_visible_after_end_and_scroll": [
+      true,
+      true
+    ]
+  },
+  "quality": {
+    "original": {
+      "actions": [
+        "direct",
+        "submit",
+        "rectify",
+        "reply",
+        "redo",
+        "reply"
+      ],
+      "revision_sequence": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "same_clock": true,
+      "history_fields": [
+        "action",
+        "at",
+        "note",
+        "revision"
+      ],
+      "reply_notes": [
+        "医务科登记线下回报",
+        "医务科登记线下回报"
+      ],
+      "proof_history": [
+        "索引甲",
+        "索引乙"
+      ],
+      "proof_visible": "索引乙",
+      "prior_value_visible": false,
+      "after_second": "replied",
+      "redo_note": "补充材料",
+      "verify_while_waiting": "rejected",
+      "stale_review": "rejected",
+      "after_manual": "verified",
+      "feedback_after_manual": "合成复核完成",
+      "redo_after_verified": "rejected"
+    },
+    "offline_only": {
+      "proof_only": {
+        "status": "changed",
+        "redo": "补充材料",
+        "previous": {
+          "proof": "索引甲"
+        }
+      },
+      "after_verification": {
+        "status": "outside_review"
+      },
+      "first_after_inspection_return": {
+        "status": "first"
+      },
+      "same": {
+        "status": "unchanged",
+        "redo": "请对照",
+        "previous": {}
+      },
+      "measures_only": {
+        "status": "changed",
+        "redo": "第三轮只改措施",
+        "previous": {
+          "measures": "合成措施"
+        }
+      },
+      "cause_only": {
+        "status": "changed",
+        "redo": "第四轮只改原因",
+        "previous": {
+          "cause": "合成原因"
+        }
+      },
+      "three_fields": {
+        "status": "changed",
+        "redo": "第五轮三项改变",
+        "previous": {
+          "cause": "原因二",
+          "measures": "措施二",
+          "proof": "索引甲"
+        }
+      },
+      "latest_only": {
+        "status": "changed",
+        "redo": "第六轮只对照上次",
+        "previous": {
+          "proof": "索引丙"
+        }
+      },
+      "simulated_bad_history": {
+        "count": 7,
+        "result": "unavailable",
+        "sample_values_exported": false
+      },
+      "unrelated_key_omitted": true
+    },
+    "http": {
+      "detail": "replied",
+      "list_has_private_reply_fields": false,
+      "only_counts_in_overview": true,
+      "without_token": 403,
+      "wrong_revision_verify": 409,
+      "after_logout": 401,
+      "read_only_version_stable": true,
+      "verify_queue_before": 1,
+      "verify_queue_after": 0,
+      "after_manual": "verified"
+    }
+  },
+  "icon": {
+    "source": "medical_admin/static/index.html .brand svg",
+    "shape_count": 2,
+    "svg_sha256": "1864ad1a1244b1280730944e34cdf4a6b9957522b401e4e50c4654ceafd033e3",
+    "csp": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'",
+    "original": {
+      "login": {
+        "http": 200,
+        "declared_icons": 0,
+        "same_csp": true,
+        "file": "login.html"
+      },
+      "shell": {
+        "http": 200,
+        "declared_icons": 0,
+        "same_csp": true,
+        "file": "index.html"
+      },
+      "locked": {
+        "http": 200,
+        "declared_icons": 0,
+        "same_csp": true,
+        "file": "login.html"
+      }
+    },
+    "isolated_documents": {
+      "login": {
+        "type": "image/svg+xml",
+        "fields": 1,
+        "scheme": "data",
+        "width": 40,
+        "height": 40,
+        "raster": [
+          {
+            "side": 16,
+            "blue": 119,
+            "light": 25,
+            "empty": 112
+          },
+          {
+            "side": 32,
+            "blue": 473,
+            "light": 78,
+            "empty": 472
+          }
+        ],
+        "violations": [],
+        "requests": [
+          "/lab-check-login"
+        ]
+      },
+      "shell": {
+        "type": "image/svg+xml",
+        "fields": 1,
+        "scheme": "data",
+        "width": 40,
+        "height": 40,
+        "raster": [
+          {
+            "side": 16,
+            "blue": 119,
+            "light": 25,
+            "empty": 112
+          },
+          {
+            "side": 32,
+            "blue": 473,
+            "light": 78,
+            "empty": 472
+          }
+        ],
+        "violations": [],
+        "requests": [
+          "/lab-check-shell"
+        ]
+      },
+      "locked": {
+        "type": "image/svg+xml",
+        "fields": 1,
+        "scheme": "data",
+        "width": 40,
+        "height": 40,
+        "raster": [
+          {
+            "side": 16,
+            "blue": 119,
+            "light": 25,
+            "empty": 112
+          },
+          {
+            "side": 32,
+            "blue": 473,
+            "light": 78,
+            "empty": 472
+          }
+        ],
+        "violations": [],
+        "requests": [
+          "/lab-check-locked"
+        ]
+      }
+    },
+    "external": [],
+    "errors": [],
+    "scope": "In-memory standalone test documents. No changes to the two HTML files or HTTP policy.",
+    "chrome": "159.0.8154.113",
+    "computed_colors": [
+      "rgb(29, 78, 216)",
+      "rgb(255, 255, 255)"
+    ],
+    "direct_favicon_status": 404
+  },
+  "first_failures": [
+    {
+      "step": "icon-first",
+      "exit": 1,
+      "error": "Phase0 safety guard: private path outside temporary sandbox",
+      "cause": "relative path on test TemporaryDirectory cleanup",
+      "recheck": "ran from lab/tmp with same guard, passed"
+    },
+    {
+      "step": "import-ui-first",
+      "exit": 1,
+      "error": "#utility still visible on close",
+      "cause": "unsaved changes prompt dismissed by default",
+      "recheck": "dismiss retained selection, explicit accept closed dialog, no writes"
+    },
+    {
+      "step": "evidence pre-write",
+      "exit": 1,
+      "error": "collector own live log changed during hashing",
+      "recheck": "explicit closed test logs and independent digest verification"
+    }
+  ],
+  "temporary": {
+    "lab": "/private/tmp/medical-maintenance-20261226.2MO8L3DS",
+    "source": "/private/tmp/medical-maintenance-20261226.2MO8L3DS/source",
+    "personnel_png_folder": "results/people-8zi_bcix",
+    "sha256": {
+      "inputs.json": "4fffbef42c4c32db4e3ac9694a29c4f1eaa09973d33c98aed01c37a1490dc441",
+      "import_data.py": "30a2a5393c397fd3cac86be65184fd1e4aeb3cce1e8b79f519013f0f826b94a8",
+      "import_ui.py": "15ef32def0aa53f0e9f2cfd5faff491dcd9c77a1ae0ec647a5e142e80d90ba10",
+      "people_check.py": "02603ced213f6690e7a74829124ce423c3e1d7abfe2ba9ef9760840b94416279",
+      "reply_check.py": "94a9e29c4f545cfe03e01ea9e6c40de4b4df80222ffd25b25f1f16b6ba0d9e0c",
+      "first_preview.py": "254f46b08cb333a2cee4742dcfe9a0c82c0854c322f0e3ee850141e784053ad0",
+      "direct_scroll.py": "55cb4fbdfc8c8dfd76ed8cf06452951a006d2d89e1ec9c80f7b4c45aa56a01fe",
+      "icon_check.py": "7b98f988b8782bcd3ac9678be25cb23a0bfd3dc4542750cc739ba39b782912fc",
+      "results/baseline.log": "efb4609c784023ce9c379c19ff74931469902e73c97c8a35a89166f3fee7469a",
+      "results/import-data-first.log": "65af6bc842f29986ff9e6e15da71a0edb0a3652cdba1898cfb6379dc39ba5340",
+      "results/import-ui-first.log": "77e8acbc956663332932de87df9d2c42f3680008572131451e252b32fea26e5e",
+      "results/import-ui-retest.log": "a493ab6de48b191d39ae3673a25f16bd032fbe3c97f7e2e0f3850e2d2c4be6a7",
+      "results/people-first.log": "78c6e2fa5e3fb081357e023e1d039eea1f687480f629ae4d2ed6db23124e41ff",
+      "results/first-preview.log": "93bf9a34cb045b4417485cbd27a439d6ea581c7927781ec677e85fa746a5943f",
+      "results/direct-scroll.log": "75d519a6666e6188dba50be17b4f2cb2c7f7b3842191a0a8b76bfc6954c17479",
+      "results/reply-first.log": "ca94fe9682078b26708b78b8c4c13e2649852ede7fdf166986abbcb85203cc69",
+      "results/icon-first.log": "11532bf9e1f88f2add03c4ad86f2c8d52a229eb50708a042e53bf3e3bfe9c24a",
+      "results/icon-retest.log": "6e6d19bb8e48aa8eddc825ce6afa50016c073fc419a09706ee6cc29f5a6e796a",
+      "results/import-ui-7pc7_eq8/result.json": "8f5602409f532efadce1f216dc2310b520a7745f712d8b1e39d438315d0c88f8",
+      "results/first-preview-xm5psbb8/first.json": "6f7ccc51acc2551e4335a878097e38a2d6f218ba530224dfa0b80dd4e711ff67",
+      "results/direct-scroll-__rizb5w/scroll.json": "2832e09aa654ba92c50de2805dc8c87304927e43395a416c17c773ae866f8058",
+      "results/people-8zi_bcix/people.json": "dbcd5263f813a22527ac0ed02874e9f305ee9e63c19d3ce330c0abbf469ffe00",
+      "results/import-data.json": "bd6e860f6e03c2e9e27e57eddd885760864b868b8f6946690cb8804a26ad4d6b",
+      "results/reply.json": "34c0f22c19eafa7bcdbad343b13ecc4dd301bc0e4e2dd2f0a10c8e73980501d9",
+      "results/icons.json": "80f5cbb05681f08c960adaa645e304be481c7ee91269163b755f46138c4058ac"
+    }
+  }
+}

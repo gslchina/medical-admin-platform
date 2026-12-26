@@ -1,0 +1,2725 @@
+{
+  "date": "2026-12-26",
+  "task": "maintenance-recheck-20261226",
+  "parent": "pm-delivery-20261226-work",
+  "result": "pass_in_scope",
+  "user_acceptance": false,
+  "whole_site": false,
+  "release": false,
+  "product_files_edited": 0,
+  "totals": {
+    "source_files": 210,
+    "unit": 11,
+    "browser": 6,
+    "skips": 0,
+    "previews": 22,
+    "trial_rollbacks": 15,
+    "skipped_trials": 7,
+    "failed_previews": 10,
+    "direct_saves": 4,
+    "direct_rejections": 4,
+    "review_rounds": 4,
+    "bad_snapshots": 9,
+    "negative_http": 12,
+    "browser_profiles": 2,
+    "inspected_png": 8,
+    "hit_points": 144
+  },
+  "scope": "combine25-b only. Independent, synthetic, offline. No changes to shared source, tests or protection logic.",
+  "preflight": {
+    "cmd": ".venv/bin/python -B tools/dev_check.py --json",
+    "start": {
+      "exit": 1,
+      "outside_scope": [
+        "medical_admin/static/login.html"
+      ],
+      "review_paths": [],
+      "errors": []
+    },
+    "after_checks": {
+      "exit": 1,
+      "outside_scope": [],
+      "review_paths": [
+        "tools/run_phase0.py"
+      ],
+      "errors": []
+    },
+    "coordination": "delivery-login-scope handled by project control separately",
+    "head_at_start": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+    "phase24_checkpoint": {
+      "exit": 0,
+      "head": "52358ebe5b6b01910412f9b4d8ef471f3b53a278",
+      "review_paths": [],
+      "outside_scope": [],
+      "problems": [],
+      "errors": [],
+      "guard_changed": [
+        "HEAD"
+      ],
+      "claimed_paths_changed": []
+    }
+  },
+  "version": {
+    "candidate": "combine25-b",
+    "manifest_sha256": "7e51a59057ab78b0124a3d5d4f376793eb38e30d77c862e57a2b5975435224ec",
+    "method": "SHA-256 of UTF-8 json.dumps(files, sort_keys=True, indent=2), no trailing newline",
+    "start_verified": 210,
+    "end_verified": 210,
+    "isolated_copy": 210,
+    "source_files_separate": true,
+    "input_snapshot_committed": false,
+    "original_inventory": "95edcfe506f00512ff4bb0049d6429a08f3da671e16b987b64ddc87aa890dfc2",
+    "original_inventory_files": 302,
+    "original_server_sha256": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2",
+    "server_unchanged": true,
+    "phase24_reported_only": {
+      "app_js": "c666662b2210",
+      "style_css": "1129e24dbacb",
+      "quality_js": "d16bdb2c156a",
+      "quality_css": "74ae28b55230"
+    },
+    "files": {
+      "medical_admin/__init__.py": "e62fa93f9aff54f9866ba321a6a1559f97922de1edf4b32baf921ac3d4fb00be",
+      "medical_admin/attachments.py": "30e7cd9c1f30980f08167ea870613be9e1b826e1863200f8bc8c8a4fc975c054",
+      "medical_admin/auth.py": "d15cf84f4870a0cef861ac090bc7de972f01588e7cc29277019612e8de3226dd",
+      "medical_admin/backup.py": "6908466da00a204f4258a023b8ca98d85fba9b54c4af5ebe1309bc4932c250ef",
+      "medical_admin/brief.py": "09c73d9f875372632a4bb064530f7a6e6ba93fb0156a83a0f5e2a930bb63da2f",
+      "medical_admin/db.py": "e6a5c96479d0c8bbcfaa33d7b364db52a482f7629a13b92d9db2e2001b975342",
+      "medical_admin/excel.py": "e426aa2e74415d6b9851df076f6bcb0dc038c081196df986f6558899aa01b175",
+      "medical_admin/metrics.py": "7dd56d60ebf117bf541b13f27dabb461e1398cd378409b0150139195fad74815",
+      "medical_admin/migrations.py": "0514a60d99e0b43d0e694ef48a883dd228b817aa0bbc773d90eade21ed3a8f30",
+      "medical_admin/modules.py": "985d737964266dfc6e6810efda3059f4a288245dbff0929c15c7fd1cd37b03ce",
+      "medical_admin/office.py": "4695bb48e3e1eafbc0a0ba9a6f00c2c35b28a65c1221623a1ce2155785d03db5",
+      "medical_admin/quality.py": "0ecf1cbfba862e5621a8be5f87fc24bd43eb03fcd66e843d0ab2e503308d9cdc",
+      "medical_admin/quality_cases.py": "ecbf34cc8be8252701912332138c9f3758a46bc476d706738805a6343d2841d0",
+      "medical_admin/quality_vte.py": "8fbfbcf790f2c96e55c50d5278ae7db51ffb4e6bb734fdb0ec4f8b290920e653",
+      "medical_admin/schema.py": "d49e894d348b535fc385e51c07c5c4b08478e667914118ad3a74318341e632bc",
+      "medical_admin/server.py": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2",
+      "medical_admin/static/app.js": "0af9873cf9a59df50bf9a09c2e9478bb5d6b167149044e4e56b9a680c1b511a6",
+      "medical_admin/static/contacts.css": "b35a44b39dd47a34d41f54d441840c650beb64682b660efd23134fdce7bfdc46",
+      "medical_admin/static/contacts.js": "c59a635ed4e8f76f9e8b4a20a621541adb6c0fcdbe842e1362ae952ece7445ef",
+      "medical_admin/static/data-tools.js": "8338e80535e72443356b28ef3d0692b442e41f2f94f0ece273fffa584bf4aa2f",
+      "medical_admin/static/images/login-hero.png": "b1002a7256a2f7666e2cbc8804f242048a0b9f0172f43f7d65dcb29865193f25",
+      "medical_admin/static/index.html": "9fb601e509cfb31adac8e5e01a58f7bab8e3791b166823a16cffbb89a207f787",
+      "medical_admin/static/login.css": "616c82b1e749ca05b6ffec6bbfd4274a422c259ebd5be8612d094dfbf7952213",
+      "medical_admin/static/login.html": "f37089c65cdf552be88b7de27c240095d5f5b6b844225a0661e3105018778758",
+      "medical_admin/static/login.js": "50f2d90cbf94a8da708e20586332164493ff20074c2b223d2ee1f8db552016ff",
+      "medical_admin/static/office.css": "01adf7b0a6678c0c5f682e3b52322cae83c11fdfed7c03c1ebd553cd78632880",
+      "medical_admin/static/office.js": "230c1b585c9505aa80bc063ea530de4c7c1c71befdae29985e54e36ab9e51fc6",
+      "medical_admin/static/personnel-portraits.png": "cf31d645d92380d769c4ea34cb9c81367af071b34329ee6de92cf07a16cde7a0",
+      "medical_admin/static/pinyin-pro.LICENSE.txt": "824f6069c5a59b0c1650d0fb9f8d091866c6019eb761c8e658dfc03f001eabd2",
+      "medical_admin/static/pinyin-pro.js": "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc",
+      "medical_admin/static/quality-dispatch.js": "96810681aefa805a8c2688ac718472e86fb16b3f507542fdf4078efca92cdb23",
+      "medical_admin/static/quality-ui.js": "ed6e737dada71a71229bdc332f6eaf44fff3d4870349d6bf57bed89389543377",
+      "medical_admin/static/quality.css": "74ae28b552306a015a4b08eafd7427e09836002a284c7cd49eb677f936e25788",
+      "medical_admin/static/quality.js": "ef0a6e5c9b6f0771193cbb5d14c406e61634b2aa3ccbc49e64b440b0de65e6c9",
+      "medical_admin/static/search.js": "057015ea214ea405d294a7525de21bc48c212198d7b4f4217f562684a9e9f462",
+      "medical_admin/static/style.css": "b008521e6fbe5b64fdeb949b22f5713195340c5d47b375fc27b1eb9dbbe93d16",
+      "medical_admin/static/styleguide.css": "2564949fa049ba82eb38c4dbcc1f3c1dcaaae2c2db72f10dcab7bdd61f93b2c3",
+      "medical_admin/static/styleguide.html": "6734c98cc8258eb4dfa9a155217e7215edab6f946614d4cb9c5ff52580c5f879",
+      "medical_admin/static/styleguide.js": "1db99ddaba8a50f38a809050f838049f2dad8fade514807e9f250f878b4de632",
+      "medical_admin/static/technology.js": "6b5ebb32712976cc219d92aebd738b49a5e6d2f1c42bb79ce04fa51d74b50480",
+      "medical_admin/static/workspaces.css": "a5027c1641ec63ce402d5912a1613955106985f29c0f47e45570164ee58fe994",
+      "medical_admin/static/workspaces.js": "ac5b0d64c0d61ae8db79a804f3fb82b4b516a277546b1ee1e6391ec0aaee595d",
+      "medical_admin/technology.py": "5bbddd5e781040a2ec66a6123fb2696ce31e7cd1afe5d8aa363bc70ece0c8ad2",
+      "qc_portal/__init__.py": "1c2bbc3354a83b4f40786942243c5c78c4e27c1ae359e675ec1cc88dcaa4814e",
+      "qc_portal/__main__.py": "66dddfed9df10603b723b83364db5dd58b94c4a70731386a9911239aba9557a5",
+      "qc_portal/auth.py": "832246d6326d10a637d5455f9c859e2882a2017bade142cce0f99981a8c24a6e",
+      "qc_portal/db.py": "359335dbde0203e642d622e3082b94f0e7c1eb45adff5374e9a39b5c4eeed220",
+      "qc_portal/exchange.py": "68d5413f3f14b1439157799ff3c954c9b9d31ea74a8bd0232d2a125a48c29695",
+      "qc_portal/forms.py": "7c0b72e5acc28b2a8ce8f8f6fc06e8c9c5cc1a6840f4a5ee28d9076f50613486",
+      "qc_portal/jiangsu.json": "7ea0ad174415229a105f6f7995c4861d1642ba78763bd91c5ae0e50b54210172",
+      "qc_portal/planning.py": "74c58ee64e818a058eda57fae822037bd79c2445001b0dbe4dd96a546c7d5e2d",
+      "qc_portal/server.py": "aca5f459c8bfb1c72b91a38671e5c7a89e7c42d4ed144f47042c4a4de6f8a4a3",
+      "qc_portal/static/app.css": "b399c4642f4a25b33c027592c74f6a4cdae117f180adede23173757dc0584912",
+      "qc_portal/static/app.js": "55a9b06237ed8ef1614d5f77e7ebfae38b0637be721a38c76b390cdd3636a1b1",
+      "qc_portal/static/desk.js": "ccead8958f60fdff6d569f2eca590dbee972d7038d19c5fd75259d7d8351423d",
+      "qc_portal/static/dispatch.js": "3b8638277da77efe3539b25fbbcd8d2bb134087df7a9d75c39b4316fbb298e1f",
+      "qc_portal/static/forms.css": "9fca6bb2dadf35b5176ea98f17050662286cfc8cd21d78556d18f2a90659aae0",
+      "qc_portal/static/forms.js": "1182b6e4414aafd8d6713ff932e667f8758b4596c5c1ee20c910b4e371f7eda8",
+      "qc_portal/static/index.html": "bb249f113f492dbabd5bbf28538ac3c44eff4359a46c10ae16778eac3a041a02",
+      "qc_portal/workflow.py": "7660993db4889f058d64c73436ccd3f0caec2384cc60bbe78178d9d70b80d222",
+      "tests/browser_1b_idle_session.py": "4c41919a2168b38fdddade23cc55b33a8cb4a6b08d927be46cd3acca76ce26d5",
+      "tests/browser_1c_medical_metrics.py": "8fb55584b18f585058486ae6aadf1711db4db6db8184603642ab28b6b86a20c1",
+      "tests/browser_1c_office_selectors.py": "36c817017ccca95ea33cf64bde9906ec48cd1d12b4238182813455227c5de4c9",
+      "tests/browser_attachments.py": "1b71de32ff4be585c3a0d77352acd9fb0000191c6cccb1124f1cf1c94f279e3f",
+      "tests/browser_brand_icon.py": "88971dac40cd46e7ff20c0d1728690b5578951ee4620a2d865e4eca11333c2c6",
+      "tests/browser_brief.py": "eaa00e22c39c4c595c06504377c70db07cb32ecfbc1633c879beb191ae7c24ee",
+      "tests/browser_consultations.py": "ec58142202c41e7edc31186227c59adddb7d35bbc3aa6fdc1d7182fbda3911d1",
+      "tests/browser_contacts_v2.py": "595ec57178f3880383373fa63fe238f7cddb7667cbe6cb0e8499fbec4a23881a",
+      "tests/browser_csp_tour.py": "dbe5d62b034cf3ecf8a0eeda740160686a2a91e53115a7968af44d11bb9cd648",
+      "tests/browser_dashboard_headers.py": "fb1ee308391c53a4185622fc02bf60385a264fac1e0799da8a15ab3999e8b61b",
+      "tests/browser_data_tools.py": "4f99940a91fb1aa98eec4f00a5bb29aaf07a99ba71032439202f3844a9c91770",
+      "tests/browser_department_workspace.py": "9c6566bd4e1649214ecff99be6e636f6afe534e15cdc4cac5bd3748e619252d5",
+      "tests/browser_excel_import_preview.py": "44e15933aa9846c48b0a9d766dfecfd5cfb7e6269568c717ae18cc610e7c72cc",
+      "tests/browser_grade_contract.py": "02d7ce860a14560637e125d21242a8d97037adfc7921815a9fde3c1c6b9942ae",
+      "tests/browser_home_single_row_pressure.py": "42e017d8e9624dc721d322b86a76227ac8dfc1c4b48d1b0722cf1dab7f326dfd",
+      "tests/browser_import_source_rows.py": "4bd8961f123038b3a785d7ac9cbc5419cf8f175f8737f47f91dd51ae0abdeaa1",
+      "tests/browser_inspector_role.py": "61c9933d32aeadc69351f32242a636adf25e7a555ada5f02ab5b0529a7722210",
+      "tests/browser_integrated_office.py": "ae056c0107d71a0684434ad2cca2cf501952ad281f72ede7d5d87dbbc33002e7",
+      "tests/browser_login_design.py": "168e05cf6795bfc1985ee1217a5a14ae4698e95c4436ae502dbdacd908fabd5d",
+      "tests/browser_medical_links.py": "370dad04733756d0cec5203d081b53b36fc05c8031e1ee7ec6737c4297e1951e",
+      "tests/browser_office.py": "ecd3beb849fea9a8f7a5cc4957a392b9d71b4bd6d860f95dcda5e214e7d36a9a",
+      "tests/browser_office_checklist.py": "51cd61013072dbb3eb6e75012ad9d55f0f89df1089f61fd1692c4049253aff49",
+      "tests/browser_office_followup.py": "233ed42dff66599b7d8d1e54f4b2bd12c77d490cc0bdf198933096abb6e0dda4",
+      "tests/browser_office_stage2_foundation.py": "c4ec6fcdaf2962b090b65783426ff3406e2f2e7e5ec2f7eb2fbc70e509afa88d",
+      "tests/browser_operation_safety.py": "9c01c4243918e8f9144f8ca459e2673edb206b96a9f6132dc53b8902705f44d0",
+      "tests/browser_output_security.py": "5265a4e15e64e729f48e8309aaf2b17ca0f1766e25bd2fb795d65e3b7783d55d",
+      "tests/browser_overdue_plan.py": "61d96add0c088d5ad2dc259cccaf8902b9ea0fde6222c9a7345cece48fcd9939",
+      "tests/browser_people_summary.py": "baed85bd01d75c8809f45c65f332b82b6b783044919f45b8dfa68edbe3aeaf0b",
+      "tests/browser_person_archive.py": "e3bc61ea8f67069825727a5b41d2d88f984202a05c4ebe583f49e416c550677f",
+      "tests/browser_personnel_workspace.py": "080014e791a21adfca5376614d2df8be52de1f91d61fdba8f1360714c11fc2df",
+      "tests/browser_phase0_formulas.py": "e0169fcd466601f7c3577e810a190a3a54efee623ae810897766d54d3aa148cf",
+      "tests/browser_qc_portal.py": "2ca0f3be3db2d9c10d9d17dd6fa56d1934850245b630b665d2352dcaa4dab64a",
+      "tests/browser_quality.py": "340b493a266c39864888028fdacd736994601d096276b9a9985e2da3047ac5fc",
+      "tests/browser_quality_queue.py": "4c22ae21114b5c7346c5b0f0430f8efecd8097f00bbf1fe7663642b84d085c7d",
+      "tests/browser_quality_replies.py": "f5725eaa3e811c8eaa88d309354c5dbfc77f537260c27d11b5c21d1600c39b8c",
+      "tests/browser_resource_paths.py": "49354f0e345561562567e57e03cae8ed0f5d6e36423997825eb53cfcbba1009b",
+      "tests/browser_search.py": "db94a97c32d02b7bf8b2afe0f2a7be0096956001deff224eed181b8738d337d1",
+      "tests/browser_smoke.py": "9d9656b10ab3ecb64f943d54bbf3a478f700b9e2f2c75b1c234506c6ba58c67d",
+      "tests/browser_summary_cards.py": "a33eea5e7bdd7337cf86b448f36b254251592c1119b5f19159c3c70c8e7330e3",
+      "tests/browser_task_visibility.py": "bfceb63caf8f7a95ff200d15fc342a9c67f9f67fa00cd0041ad81332b8b93b37",
+      "tests/browser_technology.py": "8977f545c267211f92eb5ad4b149c876c572f0ad2b4ba858a29faa0ca012295c",
+      "tests/browser_training.py": "15dff9273578871ddea0751d09199ca34d2749206c55e6bc82fa014a7b5a0941",
+      "tests/browser_visual_v3.py": "cad2102d234d6da29fab463cbca427efc0bdb3cf01733305ef52b35a0b7ff0d1",
+      "tests/browser_ward_views.py": "1c4693347a7850954961dc0276981647ffbf9f80d236bb992f94f71d23475608",
+      "tests/browser_web_security.py": "6c9fdb2a6f6c625ad601e18f2ba0376f5124ddb8d3d9ca461cc76b476bee93f4",
+      "tests/browser_workbench_feedback.py": "dfd3778d73d2e6cf6676039f89687cde89b0390078556b8c95cddba89a30d057",
+      "tests/browser_workbench_navigation.py": "69a93e69df2a077cfb3c9a415881f61741f5762f12348a931d5a9bc2691afab4",
+      "tests/browser_workbench_optimizations.py": "cb05696744a08627cf2b44ffd0caf5ae7b0db37efc53b826ab58bc5564e0a183",
+      "tests/browser_workflow.py": "a1205c062fb4423e25e8b32d40332cb870316bfd91f0055ee2c25d498b0431e5",
+      "tests/browser_workspace_lifecycle.py": "920f2850fcf9db350f6c7293abc7bd72f242e44462f83055756bb404d6ef2bdd",
+      "tests/phase0_known_differences.json": "4d19f6ead526a4742e1cad1c736a8e75b0786007602710870f21eeb6a6f08c12",
+      "tests/phase0_support.py": "b4e958b84a7f4662679649d07e41e875c0d95bf9790c80a010ef0fd64cd9246a",
+      "tests/qc_suggest.test.js": "de4c40e595ecb319f7a8a38ac7e71af191e45885437061aeec7c24ef8470f4fb",
+      "tests/search.test.js": "35af2984660d957fb4a7cb3edc324cd73a59cb134666f77d1d07b415627acbff",
+      "tests/security_headers.py": "b3d1ca5cf7dfa7b2513799b599f06b1d36a844c21d6339aff98b843b784a2e2d",
+      "tests/test_1b_idle_session.py": "d4154061b36d6f58cff76a5a503457217dfc294048fb05ec24e1e319bc17eaf5",
+      "tests/test_1c_bed_selectors.py": "3033afca4aa47f18a29d4e9d4b94d48b6486200faf856565b6ce4650dc26a322",
+      "tests/test_1c_building_migration.py": "b9bdba7811c4400d8974de8d05cf27d53be905100debb772db1f422674062d44",
+      "tests/test_1c_grade_selectors.py": "d1a7550bd4cf2d9fa3f4762b7fddf1e15f85bfeaa9f1df4c5f34416e90c697f1",
+      "tests/test_1c_migrations.py": "0eda01caba72ad469cad132e997cab855e7ae0f2151011bd2f0d9f5437394c69",
+      "tests/test_1c_office_import.py": "646ebfb1315ad293be3f785306a6a1a485d78ad8e07101ebbf29659779b751b2",
+      "tests/test_1c_scope.py": "313c6641a97a8777cb5c1a84f5da4534fbf97680167be422a92a1a457a468bfd",
+      "tests/test_1c_timestamps.py": "fd8deb6794817d78d0217d8ee441342edae9a78858246aed3ebec9f706b709a5",
+      "tests/test_attachment_http.py": "965336aad8b1d5a2cb1d34bf94e9a3059802218cdb003f489a6b0995880e8b20",
+      "tests/test_attachments.py": "e60821a3763697d7349bdb7d8d590e7c5dbd8ef50126c2276e583a80752e9358",
+      "tests/test_auth.py": "f19382f674df8b9e6775a0ca4e3b3b5e093907e68c96716026ccc143bbba2ed4",
+      "tests/test_b03_protection.py": "1240d1dfe5143ec7d3eebb9d39c92449c435f1645681b0d50900f4239448c849",
+      "tests/test_backup_pool.py": "73b383db6afdc396c187b389b6f2280152bdf0df6652d6c864ff94b12685dbc8",
+      "tests/test_brief.py": "73690201e6d799d32e67ed72ceac6f09856f06daa8d243ff0e2eb691d5e46d17",
+      "tests/test_buildings.py": "10a6ab4de0d3eb9363e318fd319eaac08537078df7993c93ad77de24ee87eea2",
+      "tests/test_client_disconnect.py": "3ca0b9a963bab3e0ecc4d7fa6690aa92ac9566b0e29ef4892f380fb3eef7bd42",
+      "tests/test_consultations.py": "dd6acb1b5baecf63a38a8445d327f92a9de65386f9afdf97d1eef581c3d043dd",
+      "tests/test_contact_hierarchy.py": "0adcbb90c19c502d635e788f7b6af014590e2e5197d3a02a1f9ab6af25b84553",
+      "tests/test_coordination.py": "f0c26be1096bbbd5ce540ce94912783b03667230a82b9bd844743f021f2bece4",
+      "tests/test_csp_audit.py": "dd2bac7d38184aac9f512b2360a7ad2e398405a2bdb57c4670cf5fcf8c492161",
+      "tests/test_css_colors.py": "a00cf8013d551e3f4657145545c8c0a07518a05af281d6cc4729c53b55d4c88c",
+      "tests/test_data_history.py": "6094679ff5f9c077b2c160af2916f9f7c26ec59ccab5012187ec11c50255307e",
+      "tests/test_department_leaders.py": "f47c236781d1c4e63e4c1c7a1fb64a2b55afedec7032baf06ae19eb862dd4102",
+      "tests/test_department_rollup.py": "dfaf37718706b4a335bcf91333c031c9576644f33613ee0351fb31ee848a8918",
+      "tests/test_department_scope.py": "3de310922acf1e93a29211ac4c9cc028fcb450cdc9afe725c72174545615843f",
+      "tests/test_dev_check.py": "2a2fe48d66326b0897b5c90494d462c39b0f6bf043e8c3a1bfafdd10c421dbb9",
+      "tests/test_excel_import_preview.py": "0a478dcf099c67d2fe913eaf209d378a21cd191bd8943c3c67f563f95d5dc3d4",
+      "tests/test_http.py": "bf7f6a701b0a7a2b04d680347910bfb38927439e43a3c4de9f60ec55b5c33962",
+      "tests/test_import_source_rows.py": "4a1bad3f0b821bb39642ac7d70898e3cdc069220347bc65a923effceb1ad4a1a",
+      "tests/test_inspector_role.py": "535b628fb63e83adbb2883c26d1258e7dd50c11f4cb4311d5c965631ebd50621",
+      "tests/test_integrated_office.py": "94545d7854fda543a16db716a17f3b63cf467d7986fea360d1afc8326df3aaf5",
+      "tests/test_macos_build_environment.py": "0959f3158b8e90aa65d2aa0c9b667f1b5a3b502979f05f486745a1be8d8f9859",
+      "tests/test_module_integration.py": "90267fba741c7bf00fb61dd83794a77307a0e8717193885ce51c80f465d98bdd",
+      "tests/test_office.py": "782234c7b6706d6ec6cae3a98e243c5782f17e589fc5b3c4038bbbd291274b18",
+      "tests/test_office_checklist.py": "e56b0934102f6ff377c133859c0ccb4b691405c1b032405f8964cb8644cc75c4",
+      "tests/test_office_context.py": "45724bf06e71850881144622e15d83429ebccee1d57dd93e173c6e36b8428b9e",
+      "tests/test_office_followup.py": "2cddfd234e986d3d5cbefbf11ae67d409a04d474e6f96b13aa770288ddba0735",
+      "tests/test_office_http.py": "7cdd6b9c85a60e8f59d5ed79dc32393ed7c3d67402c0107a82828c9bb2887565",
+      "tests/test_office_receipt_precondition.py": "8a15b5be861da5599412406b1b17efb7f2694350f1767e81d48197da08558028",
+      "tests/test_office_stage2_protection.py": "168802056f410c0d6357c28f3935be595f15bdf60877f5c6d4f1bf2926a8cdb9",
+      "tests/test_office_work_item_api.py": "f9d93052a889faa172f03ab6dd07f775b1c8150988f58b40f3858b33972a59d9",
+      "tests/test_office_workflow_http.py": "81652ed630961d9b2266e359787c55052f4c3989215dc3149dc13dd92a17deae",
+      "tests/test_office_workflow_metrics.py": "bae08ddfed9e17316593a040470851e7e6571da28c7d473c5de2442364893fe4",
+      "tests/test_office_workflow_migration.py": "5368bcbe677d78a31fcd9720ecc877a78604b1eeef2af6566299466405b3352e",
+      "tests/test_operation_safety.py": "54d38b15fed5f568ec7fee24f8d0d4d994e9e970b8ca9ba75fbdf4ec5d71e8cf",
+      "tests/test_packaging_inputs.py": "507bf8c245282dfc1392d8b0d84d0e5ce656b33933f5582b8281706a8945b168",
+      "tests/test_personnel_changes.py": "146c5616388e7b5b5e627170ed6123a83ee568914b0669b57a111963c2be3aff",
+      "tests/test_personnel_flows.py": "ead2c59e7416104aca2182b9394f8b6e3b2964522470f4750298abd4222133a6",
+      "tests/test_phase0_formulas.py": "391ddaecd52ea553f4ed624458380ea6c86814fa66437f6a87b90e70a538bc6a",
+      "tests/test_phase2_package.py": "a3e67a3e072c3f588e95d3f0eeda513f851d4c2ba93933ed7bd9870e25e46d4f",
+      "tests/test_phase2_scope.py": "c953fc72621e97b2bdcc51ec38cbd7448e894ad860ee74defd7ddf8b93f18dc5",
+      "tests/test_platform.py": "bddc7cc9b4cec643c9f337d65e8e806fbef4c9e5633a9f65d8243a4da0750faf",
+      "tests/test_qc_exchange.py": "43bdde44f62a7882fc457ffda939061ba75f2fc0a5d99e7e955281d7082eb7d4",
+      "tests/test_qc_forms.py": "d08b67bf90f13b6b50a744e262db01c63b0ae5b5483b0cbb63531eb459369c17",
+      "tests/test_qc_gateway.py": "7b88a7eebff4d73c8a0cab4fe454570d2adaa70efa93859ecb1881f9818814bb",
+      "tests/test_qc_lifecycle.py": "ab5cf7d6bcf01615311048c5e265d7c6ff2886a21797b59d97d2d6afe339a8f7",
+      "tests/test_qc_packaging.py": "d50cbdc6e48539ac16a96a78993cbe45dbf9cde052bbc05f5fda53d4505e4b92",
+      "tests/test_qc_server.py": "f057cceaaca13187c2c81fa99c17a9e04cc638d479203681bfc5f285ba6d66d2",
+      "tests/test_quality.py": "582e1df697e855c033d829416ddbc6a6e67b07c70ae4da40207b0badff44c9a0",
+      "tests/test_quality_cases.py": "eae3312fd73d30dfaa1f4b573e687480cb05db246335772657ee7ffd08bafe1f",
+      "tests/test_quality_reply_changes.py": "b08a70fc849ef728d3e9e8021f3816159cc0eaf806af21a858bd727a7cd5913a",
+      "tests/test_quality_scope.py": "ca324d113c2f2c0d1ec8d0bc59492fd2534540f97801ec258840167389e36756",
+      "tests/test_rehired_arrangements.py": "db95b769c5549cf7d7f367cb06ccfc7f9a5607bfd60c73bfdc2dc87f682e90cf",
+      "tests/test_research_library.py": "997752e33a9201ec92abaa8f0358b11d662ea3500a76d17fe2b3b9b76cfe9f5f",
+      "tests/test_restore_cleanup.py": "a46ecb777cf86c1dc51c68041b859175509f574eddcfbb16d9dcce9d1e5dbb7e",
+      "tests/test_restore_identity.py": "4f275114447345bc8c630d0b9467d36bcbd9d4e0307d402f415855368e76134b",
+      "tests/test_running_exchange.py": "3622a34c03f5b0cd51f79ec44328a27b8a900c68ca9081d81e8647b8a1fcb575",
+      "tests/test_running_forms.py": "730d35eb2cb66def1b80017fd4fa9066c5d8226dc87bb345a35a14ff29ca0c46",
+      "tests/test_technology.py": "cf43b1c24b983c6159f99e77393093911396793013747f4ea2464f58ba7f602f",
+      "tests/test_training.py": "7a23e4dce52a2cb641e25ce96a0c44fd749509910521ed8cd8ecd478e14e7252",
+      "tests/test_training_http.py": "1db6929795e8dc186fcd27e25f95b2b2e81bf3c210d7aff4f3f1c2c9f33aa741",
+      "tests/test_verification.py": "08e862bc6ea4e81c621e73015a2b5194d7290d8ed30a1529934de0457dde8e0f",
+      "tests/test_vte_exchange.py": "262424a76760b3834bd47ccbcdc9ca5d23538c56b263f7774069f4fad7984949",
+      "tests/test_web_security.py": "31b0968d400919fdc16ef2e54bdbe26032cb580314b3b659e16581ebbaf6f354",
+      "tests/test_windows_build_environment.py": "885503f48b414993967d2ceb52fac7526217eb992ab2d13b7e50f15be8b364cc",
+      "tests/test_workbench_aggregation.py": "7e45f2f1d5904c39b7b6cce833a152918da735cbc6acca41f143a74c7ae18dde",
+      "tests/test_workbench_vte.py": "40d1def44ca0d6d66ed38977438ffca766bb352cd067cdf377165decf2da452d",
+      "tests/test_workflows.py": "60f57941b07b219afc5f0e6ffb742e0437a3dcb7f3460c9b8200a94283038f00",
+      "tools/capture_phase0.py": "37d9b86052b8164837bd01984c6c0b06d66552f7342dce9e53b5dcbc402b2184",
+      "tools/capture_phase1_grade.py": "f263bbc470aa9cdd14458d876604d22757e39a8c79d63579bbab8274efeecd80",
+      "tools/check_css_colors.py": "7725f8207a1c8e2e563458de948ad7b968daf457ae35cb610a1ced993b03ef84",
+      "tools/check_phase0.py": "7d96ee27af8d4d6c94dfed8476e6b5e4018d8d1a1504ffca4711ec0761121931",
+      "tools/check_phase0_diagnostics.py": "c679f39ab473d003a5ea84052dfe113218834f6122480694c6e861c026e95a8f",
+      "tools/coordination.py": "f34c3483d0cfd72806140974f9472013e870152a1f8b7035e528fb1df6905a6e",
+      "tools/csp_audit.py": "c44cb0673b680e36feb5853e6273d265e0aecbd4dc990646991b15948fa579cf",
+      "tools/dev_check.py": "034c51d7788274a0be1ae428d037a200a022c8ed27ecbccf48672f9edcc0b913",
+      "tools/impact.py": "ca65b26e3a76e11e2d4e0d24c9bf2d28a41e1b8cec12257459d0603b7ec52973",
+      "tools/make_fixture_db.py": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+      "tools/package_static.py": "d30c70b7628f97d459d867e174e1cbe0685bbcdceaa4798f7827a4d278372ff5",
+      "tools/phase0_diagnostics.py": "e8a08871c6dfbbad0c60b67f5274127cdfd24a3ff3f72ef6fc5c6cc8acd86153",
+      "tools/phase0_server.py": "61ad90cfc9dd2552eb28b585719e15551e18dd1e9d2da9bdc9e62e5f9d04dc31",
+      "tools/quality_trial.py": "ef92f063ef563fd76c76d36fbcf7dc84251869b4d55e3e3a9c96ec0d9f1fa2d7",
+      "tools/research_library.py": "50adb881c8e718352a6dbe31b0638046c8db2555cef7dc777cbc41b4d09ef018",
+      "tools/run_phase0.py": "288c42b216eb75154ff7fd7de3de23b2fb0b79264d8098e1f68ba1b4f0d7a625",
+      "tools/verify.py": "3a738a58e9aad02d00da89718b94fbf2cf18fc0aeb0482f1c802705aa95416c7"
+    },
+    "phase24_git_metadata": {
+      "head": "52358ebe5b6b01910412f9b4d8ef471f3b53a278",
+      "method": "git ls-tree -rz metadata only, restricted to these 210 paths. Compared raw Git blob IDs first. Supplemental CRLF to LF on in-memory bytes only. No edits or release equivalence inferred.",
+      "raw_match": 69,
+      "crlf_to_lf_match": 100,
+      "different_even_after_lf": [
+        "medical_admin/db.py",
+        "medical_admin/excel.py",
+        "medical_admin/quality_cases.py",
+        "medical_admin/static/app.js",
+        "medical_admin/static/office.js",
+        "medical_admin/static/quality.js",
+        "medical_admin/static/style.css",
+        "medical_admin/static/technology.js",
+        "tests/test_quality_scope.py",
+        "tools/run_phase0.py"
+      ],
+      "absent": [
+        "qc_portal/__main__.py",
+        "qc_portal/auth.py",
+        "qc_portal/db.py",
+        "qc_portal/server.py",
+        "qc_portal/static/app.css",
+        "qc_portal/static/app.js",
+        "qc_portal/static/desk.js",
+        "qc_portal/static/dispatch.js",
+        "qc_portal/static/index.html",
+        "qc_portal/workflow.py",
+        "tests/browser_import_source_rows.py",
+        "tests/browser_medical_links.py",
+        "tests/browser_qc_portal.py",
+        "tests/browser_quality_replies.py",
+        "tests/browser_workbench_feedback.py",
+        "tests/test_coordination.py",
+        "tests/test_dev_check.py",
+        "tests/test_import_source_rows.py",
+        "tests/test_qc_exchange.py",
+        "tests/test_qc_gateway.py",
+        "tests/test_qc_lifecycle.py",
+        "tests/test_qc_server.py",
+        "tests/test_quality_reply_changes.py",
+        "tests/test_research_library.py",
+        "tests/test_verification.py",
+        "tools/coordination.py",
+        "tools/dev_check.py",
+        "tools/impact.py",
+        "tools/quality_trial.py",
+        "tools/research_library.py",
+        "tools/verify.py"
+      ],
+      "checked_examples": {
+        "medical_admin/server.py": "lf",
+        "medical_admin/static/index.html": "lf",
+        "medical_admin/static/login.html": "lf",
+        "medical_admin/static/quality.css": "raw",
+        "medical_admin/static/app.js": "different",
+        "medical_admin/static/style.css": "different",
+        "medical_admin/static/quality.js": "different",
+        "medical_admin/db.py": "different",
+        "medical_admin/excel.py": "different",
+        "medical_admin/quality_cases.py": "different",
+        "tools/run_phase0.py": "different"
+      }
+    }
+  },
+  "runtime": {
+    "os": "macOS 26.2",
+    "machine": "arm64",
+    "python": "3.13.12",
+    "sqlite": "3.50.4",
+    "openpyxl": "3.1.5",
+    "playwright": "1.66.1",
+    "chromium": "Chrome/159.0.8154.113",
+    "custom_synthetic_clock": "2026-12-10T10:00:00+08:00",
+    "browser_timezone": "Asia/Shanghai",
+    "private_data": "temporary synthetic fixtures only",
+    "listen": "127.0.0.1:0",
+    "guard": "tools.run_phase0.install_guard + loopback audit",
+    "headless": true
+  },
+  "focused": {
+    "unit": [
+      "test_import_source_rows.PersonnelImportSources.test_all_actual_updates_and_other_errors_are_located_in_one_preview",
+      "test_import_source_rows.PersonnelImportSources.test_duplicate_contact_edits_locate_only_real_writes",
+      "test_import_source_rows.PersonnelImportSources.test_one_unchanged_row_does_not_block_a_single_update",
+      "test_import_source_rows.PersonnelImportSources.test_original_dry_run_and_unrelated_batch_errors_are_preserved",
+      "test_import_source_rows.PersonnelImportSources.test_same_name_is_not_a_duplicate_key_and_identical_new_writes_still_block",
+      "test_import_source_rows.PersonnelImportSources.test_single_new_row_reports_later_effective_date_not_an_invented_second_source",
+      "test_quality_reply_changes.ReplyChanges.test_compare_to_last_reply_only_then_require_manual_decision",
+      "test_quality_reply_changes.ReplyChanges.test_different_cases_at_identical_times_never_share_prior_evidence",
+      "test_quality_reply_changes.ReplyChanges.test_incomplete_or_wrong_history_is_never_reported_as_unchanged",
+      "test_excel_import_preview.ExcelImportPreview.test_conflicting_numbers_report_all_rows_even_if_one_matches_original",
+      "test_excel_import_preview.ExcelImportPreview.test_new_contact_reports_first_later_link_after_same_day_corrections"
+    ],
+    "browser": [
+      "browser_import_source_rows.ImportSourcesBrowser.test_error_context_and_recheck_preserve_revision",
+      "browser_quality_replies.ReplyComparisonBrowser.test_incomplete_comparison_never_says_unchanged",
+      "browser_quality_replies.ReplyComparisonBrowser.test_only_changed_fields_same_and_manual_close",
+      "browser_brand_icon.BrandIcon.test_login_and_workbench_share_the_offline_icon",
+      "browser_excel_import_preview.ExcelImportBrowser.test_revision_conflict_keeps_other_edit_and_requires_fresh_preview",
+      "browser_excel_import_preview.ExcelImportBrowser.test_late_preview_cannot_replace_newer_result_or_write_old_file"
+    ]
+  },
+  "imports": {
+    "previews": {
+      "update_same": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "冲突"
+          ],
+          [
+            3,
+            "新增"
+          ],
+          [
+            4,
+            "冲突"
+          ]
+        ],
+        "errors": [
+          {
+            "row": "2、4",
+            "message": "重复更新同一人员档案（工号 0001 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "update_mixed": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "冲突"
+          ],
+          [
+            3,
+            "新增"
+          ],
+          [
+            4,
+            "冲突"
+          ]
+        ],
+        "errors": [
+          {
+            "row": "2、4",
+            "message": "重复更新同一人员档案（工号 0001 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "new_mixed": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "冲突"
+          ],
+          [
+            3,
+            "更新"
+          ],
+          [
+            4,
+            "冲突"
+          ]
+        ],
+        "errors": [
+          {
+            "row": "2、4",
+            "message": "重复新增同一人员档案（工号 0003 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "blank_and_bad": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "冲突"
+          ],
+          [
+            4,
+            "冲突"
+          ],
+          [
+            5,
+            "错误"
+          ]
+        ],
+        "errors": [
+          {
+            "row": 5,
+            "message": "所属科室未找到唯一对应记录：未知合成科；请先维护对应资料，并核对名称及生效日期"
+          },
+          {
+            "row": "2、4",
+            "message": "重复新增同一人员档案（工号 0003 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": false,
+        "sql": [],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "two_duplicates_and_bad": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "冲突"
+          ],
+          [
+            3,
+            "冲突"
+          ],
+          [
+            4,
+            "冲突"
+          ],
+          [
+            5,
+            "冲突"
+          ],
+          [
+            6,
+            "错误"
+          ]
+        ],
+        "errors": [
+          {
+            "row": 6,
+            "message": "所属科室未找到唯一对应记录：未知合成科；请先维护对应资料，并核对名称及生效日期"
+          },
+          {
+            "row": "2、4",
+            "message": "重复更新同一人员档案（工号 0001 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+          },
+          {
+            "row": "3、5",
+            "message": "重复新增同一人员档案（工号 0003 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": false,
+        "sql": [],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "same_number_no_change": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "无变化"
+          ],
+          [
+            4,
+            "无变化"
+          ]
+        ],
+        "errors": [],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": false,
+        "sql": [],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "padded_strings": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "新增"
+          ],
+          [
+            3,
+            "新增"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "people",
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "valid_single_update": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "更新"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "valid_single_new": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "新增"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "after_new_preview": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "无变化"
+          ]
+        ],
+        "errors": [],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": false,
+        "sql": [],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "41e7f9adba5e3c5abb1cbe73db19a8890c9ffcb02ad499b486653321041a29ed"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "41e7f9adba5e3c5abb1cbe73db19a8890c9ffcb02ad499b486653321041a29ed"
+        }
+      },
+      "unchanged_then_change": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "无变化"
+          ],
+          [
+            4,
+            "更新"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "227845ec5f663c9f623f997ed358fecb1a947412564514683fd5c669450f2ed0"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "227845ec5f663c9f623f997ed358fecb1a947412564514683fd5c669450f2ed0"
+        }
+      },
+      "change_then_unchanged": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "更新"
+          ],
+          [
+            4,
+            "无变化"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "f40ab8c3a9475c82baec81fff7543994bf5801a3e37355ee4bdda869315239b3"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "f40ab8c3a9475c82baec81fff7543994bf5801a3e37355ee4bdda869315239b3"
+        }
+      },
+      "before_scheduling": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "更新"
+          ],
+          [
+            3,
+            "新增"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "people",
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "a62659b0dd010ad5870fde57587b64fdc5d6ba015aa6564bbfbfd37ad537cc94"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "a62659b0dd010ad5870fde57587b64fdc5d6ba015aa6564bbfbfd37ad537cc94"
+        }
+      },
+      "future_single": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "冲突"
+          ]
+        ],
+        "errors": [
+          {
+            "row": 2,
+            "message": "工号 0005 在 2026-12-20 已有档案，提前新增会重复建档，请核对生效日期"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "acd3671c631cbd5a9540909a8068d55a982208b3c5fcb92f444a24cd54b7b677"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "acd3671c631cbd5a9540909a8068d55a982208b3c5fcb92f444a24cd54b7b677"
+        }
+      },
+      "future_after_valid": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "更新"
+          ],
+          [
+            4,
+            "冲突"
+          ]
+        ],
+        "errors": [
+          {
+            "row": 4,
+            "message": "工号 0005 在 2026-12-20 已有档案，提前新增会重复建档，请核对生效日期"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "acd3671c631cbd5a9540909a8068d55a982208b3c5fcb92f444a24cd54b7b677"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "acd3671c631cbd5a9540909a8068d55a982208b3c5fcb92f444a24cd54b7b677"
+        }
+      },
+      "future_corrected": {
+        "entity": "people",
+        "items": [
+          [
+            2,
+            "更新"
+          ],
+          [
+            4,
+            "新增"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "people",
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "acd3671c631cbd5a9540909a8068d55a982208b3c5fcb92f444a24cd54b7b677"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "acd3671c631cbd5a9540909a8068d55a982208b3c5fcb92f444a24cd54b7b677"
+        }
+      },
+      "note_collision": {
+        "entity": "contacts",
+        "items": [
+          [
+            2,
+            "冲突"
+          ],
+          [
+            3,
+            "无变化"
+          ],
+          [
+            4,
+            "冲突"
+          ]
+        ],
+        "errors": [
+          {
+            "row": "2、4",
+            "message": "重复更新同一联系人（工号 0001 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        }
+      },
+      "note_and_phone_collision": {
+        "entity": "contacts",
+        "items": [
+          [
+            2,
+            "冲突"
+          ],
+          [
+            3,
+            "无变化"
+          ],
+          [
+            4,
+            "冲突"
+          ]
+        ],
+        "errors": [
+          {
+            "row": "2、4",
+            "message": "工号 0001 的主号不一致，请核对后重新预检"
+          },
+          {
+            "row": "2、4",
+            "message": "工号 0001 的分机不一致，请核对后重新预检"
+          },
+          {
+            "row": "2、4",
+            "message": "重复更新同一联系人（工号 0001 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": false,
+        "sql": [],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        }
+      },
+      "public_and_split_collision": {
+        "entity": "contacts",
+        "items": [
+          [
+            2,
+            "冲突"
+          ],
+          [
+            3,
+            "新增"
+          ],
+          [
+            4,
+            "冲突"
+          ],
+          [
+            5,
+            "冲突"
+          ]
+        ],
+        "errors": [
+          {
+            "row": "2、4、5",
+            "message": "工号 0001 的主号不一致，请核对后重新预检"
+          }
+        ],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": false,
+        "sql": [],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        }
+      },
+      "complement": {
+        "entity": "contacts",
+        "items": [
+          [
+            2,
+            "更新"
+          ],
+          [
+            3,
+            "更新"
+          ],
+          [
+            4,
+            "更新"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        }
+      },
+      "single_line_two_targets": {
+        "entity": "contacts",
+        "items": [
+          [
+            2,
+            "更新"
+          ]
+        ],
+        "errors": [],
+        "targets": [
+          "contacts",
+          "people"
+        ],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": true,
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "f42ff19d4e3d8dff809427710844f789e69cfeae5ab25645f2d02dc38a9156b1"
+        }
+      },
+      "after_two_targets": {
+        "entity": "contacts",
+        "items": [
+          [
+            2,
+            "无变化"
+          ]
+        ],
+        "errors": [],
+        "targets": [],
+        "read": [
+          "BEGIN",
+          "COMMIT"
+        ],
+        "trial": false,
+        "sql": [],
+        "before": {
+          "revision": 5,
+          "versions": 6,
+          "audit": 5,
+          "hash": "c59ecbdac66d2c959d908f10e6b924e2fe16a108f7afcb65906849ed47e7f351"
+        },
+        "after": {
+          "revision": 5,
+          "versions": 6,
+          "audit": 5,
+          "hash": "c59ecbdac66d2c959d908f10e6b924e2fe16a108f7afcb65906849ed47e7f351"
+        }
+      }
+    },
+    "accepted": {
+      "only_updated": {
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "COMMIT"
+        ],
+        "version_delta": 1,
+        "revision_delta": 1,
+        "audit_delta": 1
+      },
+      "unchanged_then_change": {
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "COMMIT"
+        ],
+        "version_delta": 1,
+        "revision_delta": 1,
+        "audit_delta": 1
+      },
+      "change_then_unchanged": {
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "COMMIT"
+        ],
+        "version_delta": 1,
+        "revision_delta": 1,
+        "audit_delta": 1
+      },
+      "single_line_two_targets": {
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO AUDIT",
+          "COMMIT"
+        ],
+        "version_delta": 2,
+        "revision_delta": 1,
+        "audit_delta": 1,
+        "phone_by_december_day": {
+          "09": [
+            "0011",
+            "0071"
+          ],
+          "10": [
+            "0012",
+            "0072"
+          ],
+          "19": [
+            "0012",
+            "0072"
+          ],
+          "20": [
+            "0011",
+            "0090"
+          ]
+        }
+      }
+    },
+    "rejected": {
+      "repeat_existing_after_valid": {
+        "error": "DuplicateRecord",
+        "diagnostic": {
+          "entity": "people",
+          "field": "id",
+          "effective": null
+        },
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "repeat_new_after_valid": {
+        "error": "DuplicateRecord",
+        "diagnostic": {
+          "entity": "people",
+          "field": "employee_no",
+          "effective": "2026-12-10"
+        },
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        },
+        "after": {
+          "revision": 3,
+          "versions": 3,
+          "audit": 3,
+          "hash": "ebb0896238ac6fbf933dc99c7daa69171bcbe4599531796c0c5eab7308948e76"
+        }
+      },
+      "late_revision": {
+        "error": "Conflict",
+        "diagnostic": {
+          "entity": null,
+          "field": null,
+          "effective": null
+        },
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "41e7f9adba5e3c5abb1cbe73db19a8890c9ffcb02ad499b486653321041a29ed"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "41e7f9adba5e3c5abb1cbe73db19a8890c9ffcb02ad499b486653321041a29ed"
+        }
+      },
+      "future_after_valid": {
+        "error": "DuplicateRecord",
+        "diagnostic": {
+          "entity": "people",
+          "field": "employee_no",
+          "effective": "2026-12-20"
+        },
+        "sql": [
+          "BEGIN IMMEDIATE",
+          "INSERT INTO VERSIONS",
+          "INSERT INTO VERSIONS",
+          "ROLLBACK"
+        ],
+        "before": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "acd3671c631cbd5a9540909a8068d55a982208b3c5fcb92f444a24cd54b7b677"
+        },
+        "after": {
+          "revision": 4,
+          "versions": 4,
+          "audit": 4,
+          "hash": "acd3671c631cbd5a9540909a8068d55a982208b3c5fcb92f444a24cd54b7b677"
+        }
+      }
+    }
+  },
+  "import_http": {
+    "events": [
+      {
+        "label": "bad_department",
+        "code": 200,
+        "date": "2026-12-10",
+        "revision": 2,
+        "errors": [
+          {
+            "row": 4,
+            "message": "所属科室未找到唯一对应记录：合成未知科；请先维护对应资料，并核对名称及生效日期"
+          }
+        ],
+        "change_count": 0,
+        "read_only": true
+      },
+      {
+        "label": "department_corrected",
+        "code": 200,
+        "date": "2026-12-10",
+        "revision": 2,
+        "errors": [
+          {
+            "row": 2,
+            "message": "工号 0005 在 2026-12-20 已有档案，提前新增会重复建档，请核对生效日期"
+          }
+        ],
+        "change_count": 0,
+        "read_only": true
+      },
+      {
+        "label": "right_date",
+        "code": 200,
+        "date": "2026-12-20",
+        "revision": 2,
+        "errors": [],
+        "change_count": 2,
+        "read_only": true
+      },
+      {
+        "label": "stale_confirmation",
+        "code": 409,
+        "deltas": {
+          "versions": 0,
+          "audit": 0,
+          "revision": 0
+        }
+      },
+      {
+        "label": "fresh_revision",
+        "code": 200,
+        "date": "2026-12-20",
+        "revision": 3,
+        "errors": [],
+        "change_count": 2,
+        "read_only": true
+      },
+      {
+        "label": "confirmed_once",
+        "code": 200,
+        "deltas": {
+          "versions": 2,
+          "audit": 1,
+          "revision": 1
+        }
+      },
+      {
+        "label": "retry_same_revision",
+        "code": 409,
+        "deltas": {
+          "versions": 0,
+          "audit": 0,
+          "revision": 0
+        }
+      },
+      {
+        "label": "reimport",
+        "code": 200,
+        "date": "2026-12-20",
+        "revision": 4,
+        "errors": [],
+        "change_count": 0,
+        "read_only": true
+      }
+    ],
+    "concurrent_saved": true,
+    "effective_only_on_or_after_day": true
+  },
+  "quality_http": {
+    "rounds": [
+      {
+        "revision": 4,
+        "state": "replied",
+        "comparison": {
+          "status": "first",
+          "changed": []
+        },
+        "concurrent_timestamp": true,
+        "history_keys": [
+          "action",
+          "at",
+          "note",
+          "revision"
+        ],
+        "old_values_excluded": 0,
+        "detail_added_fields": [
+          "replyComparison"
+        ],
+        "revision_delta": 1
+      },
+      {
+        "revision": 6,
+        "state": "replied",
+        "comparison": {
+          "status": "compared",
+          "changed": [
+            "proof"
+          ]
+        },
+        "concurrent_timestamp": true,
+        "history_keys": [
+          "action",
+          "at",
+          "note",
+          "revision"
+        ],
+        "old_values_excluded": 1,
+        "detail_added_fields": [
+          "replyComparison"
+        ],
+        "revision_delta": 1
+      },
+      {
+        "revision": 8,
+        "state": "replied",
+        "comparison": {
+          "status": "compared",
+          "changed": []
+        },
+        "concurrent_timestamp": true,
+        "history_keys": [
+          "action",
+          "at",
+          "note",
+          "revision"
+        ],
+        "old_values_excluded": 1,
+        "detail_added_fields": [
+          "replyComparison"
+        ],
+        "revision_delta": 1
+      },
+      {
+        "revision": 10,
+        "state": "replied",
+        "comparison": {
+          "status": "compared",
+          "changed": [
+            "cause",
+            "measures",
+            "proof"
+          ]
+        },
+        "concurrent_timestamp": true,
+        "history_keys": [
+          "action",
+          "at",
+          "note",
+          "revision"
+        ],
+        "old_values_excluded": 4,
+        "detail_added_fields": [
+          "replyComparison"
+        ],
+        "revision_delta": 1
+      }
+    ],
+    "denials": {
+      "verify_before_reply": 409,
+      "invalid_reply": 400,
+      "stale_version": 409,
+      "without_token_detail": 403,
+      "without_token_verify": 403,
+      "empty_review": 400,
+      "idle_detail": 401,
+      "idle_verify": 401,
+      "idle_overview": 401,
+      "repeat_verify": 409,
+      "redo_after_close": 409,
+      "logout_detail": 401
+    },
+    "bad_history": {
+      "non_object": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      },
+      "missing_cause": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      },
+      "invalid_proof_type": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      },
+      "wrong_task": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      },
+      "wrong_revision": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      },
+      "invalid_older_json": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      },
+      "redo_mismatch": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      },
+      "redo_bad_feedback": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      },
+      "invalid_current_snapshot": {
+        "code": 200,
+        "comparison": {
+          "status": "unavailable",
+          "changed": []
+        },
+        "stable": true,
+        "current_only": true
+      }
+    },
+    "manual": {
+      "verify_before": 1,
+      "verify_after": 0,
+      "state": "verified",
+      "comparison_removed": true
+    },
+    "checks": {
+      "1": {
+        "pending_verify": 1,
+        "summary_without_old": true,
+        "list_without_response": true,
+        "overview_counters_only": true,
+        "other_separate": true,
+        "read_stable": true
+      },
+      "2": {
+        "pending_verify": 1,
+        "summary_without_old": true,
+        "list_without_response": true,
+        "overview_counters_only": true,
+        "other_separate": true,
+        "read_stable": true
+      },
+      "3": {
+        "pending_verify": 1,
+        "summary_without_old": true,
+        "list_without_response": true,
+        "overview_counters_only": true,
+        "other_separate": true,
+        "read_stable": true
+      },
+      "4": {
+        "pending_verify": 1,
+        "summary_without_old": true,
+        "list_without_response": true,
+        "overview_counters_only": true,
+        "other_separate": true,
+        "read_stable": true
+      }
+    }
+  },
+  "browser_probes": [
+    {
+      "screen": [
+        1280,
+        900
+      ],
+      "zoom": 1,
+      "icons": {
+        "login": {
+          "uri_sha256": "605f9c6475370af76d61b4770331818893b0819c315fb4cf7a03c8abd11fd032",
+          "svg_sha256": "8b7ac89df87f625768b8202bd2a638035f4b491df3a2270c2097f1dab8526704",
+          "dimensions": [
+            150,
+            150
+          ],
+          "elements": [
+            "svg",
+            "path",
+            "path"
+          ]
+        },
+        "workbench": {
+          "uri_sha256": "605f9c6475370af76d61b4770331818893b0819c315fb4cf7a03c8abd11fd032",
+          "svg_sha256": "8b7ac89df87f625768b8202bd2a638035f4b491df3a2270c2097f1dab8526704",
+          "dimensions": [
+            150,
+            150
+          ],
+          "elements": [
+            "svg",
+            "path",
+            "path"
+          ]
+        },
+        "locked": {
+          "uri_sha256": "605f9c6475370af76d61b4770331818893b0819c315fb4cf7a03c8abd11fd032",
+          "svg_sha256": "8b7ac89df87f625768b8202bd2a638035f4b491df3a2270c2097f1dab8526704",
+          "dimensions": [
+            150,
+            150
+          ],
+          "elements": [
+            "svg",
+            "path",
+            "path"
+          ]
+        }
+      },
+      "engine": "Chrome/159.0.8154.113",
+      "playwright": "1.66.1",
+      "imports": {
+        "contacts": {
+          "snapshot": {
+            "name": "normal1-contacts.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "68938547bc2a6ceaaa10f8c73df98bca4709ffd18249cc4908943e762aa6e7e2"
+          },
+          "boxes": {
+            "summary": {
+              "top": 448.296875,
+              "bottom": 531.859375,
+              "left": 240,
+              "right": 1040,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            },
+            "first_error": {
+              "top": 562.859375,
+              "bottom": 610.25,
+              "left": 253,
+              "right": 1027,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            }
+          },
+          "metrics": {
+            "innerWidth": 1280,
+            "innerHeight": 900,
+            "devicePixelRatio": 1,
+            "scrollY": 0,
+            "docWidth": 1280,
+            "zoom": 1
+          },
+          "errors": [
+            {
+              "row": "2、3、4",
+              "message": "工号 0001 的主号不一致，请核对后重新预检"
+            }
+          ],
+          "focus": "status",
+          "blocked": true,
+          "confirm_buttons": 0
+        },
+        "people": {
+          "snapshot": {
+            "name": "normal1-people.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "621ccffd884d2f593de6896e74dc28c556f24f9708a4689d43097c618325531e"
+          },
+          "boxes": {
+            "summary": {
+              "top": 448.296875,
+              "bottom": 531.859375,
+              "left": 240,
+              "right": 1040,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            },
+            "first_error": {
+              "top": 562.859375,
+              "bottom": 610.25,
+              "left": 253,
+              "right": 1027,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            }
+          },
+          "metrics": {
+            "innerWidth": 1280,
+            "innerHeight": 900,
+            "devicePixelRatio": 1,
+            "scrollY": 0,
+            "docWidth": 1280,
+            "zoom": 1
+          },
+          "errors": [
+            {
+              "row": "2、4",
+              "message": "重复更新同一人员档案（工号 0001 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+            }
+          ],
+          "focus": "status",
+          "blocked": true,
+          "confirm_buttons": 0
+        },
+        "future": {
+          "snapshot": {
+            "name": "normal1-future.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "8341bb1f84fb6c7907c53ce04629c4cfc732e97123513e4a54e2296a091bf2e8"
+          },
+          "boxes": {
+            "summary": {
+              "top": 448.296875,
+              "bottom": 531.859375,
+              "left": 240,
+              "right": 1040,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            },
+            "first_error": {
+              "top": 562.859375,
+              "bottom": 610.25,
+              "left": 253,
+              "right": 1027,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            }
+          },
+          "metrics": {
+            "innerWidth": 1280,
+            "innerHeight": 900,
+            "devicePixelRatio": 1,
+            "scrollY": 0,
+            "docWidth": 1280,
+            "zoom": 1
+          },
+          "errors": [
+            {
+              "row": 2,
+              "message": "工号 0005 在 2026-12-20 已有档案，提前新增会重复建档，请核对生效日期"
+            }
+          ],
+          "focus": "status",
+          "blocked": true,
+          "confirm_buttons": 0
+        },
+        "recheck": {
+          "invalidated": [
+            "sheet",
+            "date",
+            "file_with_same_name"
+          ],
+          "requests": 8,
+          "before_confirmation": 0,
+          "save_requests": 1,
+          "saved_records": 1,
+          "revision_delta": 1,
+          "phone_by_day": {
+            "10": "0011",
+            "11": "0015"
+          },
+          "last_preview_changes": 0
+        }
+      },
+      "review": {
+        "snapshot": {
+          "name": "normal1-review.png",
+          "width": 1280,
+          "height": 900,
+          "sha256": "e326d118262267d84e4e31e891b5aa33323b9a991f41d60b3b54c90be7fcc780"
+        },
+        "boxes": {
+          "tip": {
+            "top": 429.546875,
+            "bottom": 450.34375,
+            "left": 237,
+            "right": 1247,
+            "inside": true,
+            "hits": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          },
+          "latest": {
+            "top": 503.9375,
+            "bottom": 524.734375,
+            "left": 237,
+            "right": 1247,
+            "inside": true,
+            "hits": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          }
+        },
+        "metrics": {
+          "innerWidth": 1280,
+          "innerHeight": 900,
+          "devicePixelRatio": 1,
+          "scrollY": 0,
+          "docWidth": 1280,
+          "zoom": 1
+        },
+        "compared": [
+          "proof"
+        ],
+        "prior_absent": true,
+        "enabled_actions": [
+          "redo",
+          "verify"
+        ]
+      },
+      "document_headers": [
+        {
+          "path": "/",
+          "code": 200,
+          "policy": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'",
+          "cache": "no-store",
+          "nosniff": "nosniff"
+        },
+        {
+          "path": "/",
+          "code": 200,
+          "policy": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'",
+          "cache": "no-store",
+          "nosniff": "nosniff"
+        },
+        {
+          "path": "/locked",
+          "code": 200,
+          "policy": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'",
+          "cache": "no-store",
+          "nosniff": "nosniff"
+        }
+      ],
+      "locked": {
+        "unauthenticated": true,
+        "discarded_unsaved_review": true,
+        "no_old_screen": true,
+        "unchanged_db": true
+      },
+      "observed": {
+        "favicon_auto": 0,
+        "http_failures": 0,
+        "page_console_csp_errors": 0
+      },
+      "explicit_favicon_get": 404
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "zoom": 2,
+      "icons": {
+        "login": {
+          "uri_sha256": "605f9c6475370af76d61b4770331818893b0819c315fb4cf7a03c8abd11fd032",
+          "svg_sha256": "8b7ac89df87f625768b8202bd2a638035f4b491df3a2270c2097f1dab8526704",
+          "dimensions": [
+            150,
+            150
+          ],
+          "elements": [
+            "svg",
+            "path",
+            "path"
+          ]
+        },
+        "workbench": {
+          "uri_sha256": "605f9c6475370af76d61b4770331818893b0819c315fb4cf7a03c8abd11fd032",
+          "svg_sha256": "8b7ac89df87f625768b8202bd2a638035f4b491df3a2270c2097f1dab8526704",
+          "dimensions": [
+            150,
+            150
+          ],
+          "elements": [
+            "svg",
+            "path",
+            "path"
+          ]
+        },
+        "locked": {
+          "uri_sha256": "605f9c6475370af76d61b4770331818893b0819c315fb4cf7a03c8abd11fd032",
+          "svg_sha256": "8b7ac89df87f625768b8202bd2a638035f4b491df3a2270c2097f1dab8526704",
+          "dimensions": [
+            150,
+            150
+          ],
+          "elements": [
+            "svg",
+            "path",
+            "path"
+          ]
+        }
+      },
+      "engine": "Chrome/159.0.8154.113",
+      "playwright": "1.66.1",
+      "imports": {
+        "contacts": {
+          "snapshot": {
+            "name": "zoom2-contacts.png",
+            "width": 1024,
+            "height": 768,
+            "sha256": "ea96d0c8368bfdf1895eb6388d6ceb71d442f087f6121d15b5e6fd56fd3a729f"
+          },
+          "boxes": {
+            "summary": {
+              "top": 119.4921875,
+              "bottom": 203.078125,
+              "left": 28,
+              "right": 484,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            },
+            "first_error": {
+              "top": 234.078125,
+              "bottom": 310.265625,
+              "left": 41,
+              "right": 471,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            }
+          },
+          "metrics": {
+            "innerWidth": 512,
+            "innerHeight": 384,
+            "devicePixelRatio": 2,
+            "scrollY": 526,
+            "docWidth": 512,
+            "zoom": 2
+          },
+          "errors": [
+            {
+              "row": "2、3、4",
+              "message": "工号 0001 的主号不一致，请核对后重新预检"
+            }
+          ],
+          "focus": "status",
+          "blocked": true,
+          "confirm_buttons": 0
+        },
+        "people": {
+          "snapshot": {
+            "name": "zoom2-people.png",
+            "width": 1024,
+            "height": 768,
+            "sha256": "90dc0b5ed93de7018c76d2a6515a0fa8509fb3bbd6992dd55881ae917748e150"
+          },
+          "boxes": {
+            "summary": {
+              "top": 119.4921875,
+              "bottom": 203.078125,
+              "left": 28,
+              "right": 484,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            },
+            "first_error": {
+              "top": 234.078125,
+              "bottom": 310.265625,
+              "left": 41,
+              "right": 471,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            }
+          },
+          "metrics": {
+            "innerWidth": 512,
+            "innerHeight": 384,
+            "devicePixelRatio": 2,
+            "scrollY": 261,
+            "docWidth": 512,
+            "zoom": 2
+          },
+          "errors": [
+            {
+              "row": "2、4",
+              "message": "重复更新同一人员档案（工号 0001 · 合成甲，2026-12-10 生效）。请合并到一行后重新预检。"
+            }
+          ],
+          "focus": "status",
+          "blocked": true,
+          "confirm_buttons": 0
+        },
+        "future": {
+          "snapshot": {
+            "name": "zoom2-future.png",
+            "width": 1024,
+            "height": 768,
+            "sha256": "ffc7c70c40f6356295f669597a9b914e2ef2c73ceb6d12b04726bd5a009006c5"
+          },
+          "boxes": {
+            "summary": {
+              "top": 119.4921875,
+              "bottom": 203.078125,
+              "left": 28,
+              "right": 484,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            },
+            "first_error": {
+              "top": 234.078125,
+              "bottom": 310.265625,
+              "left": 41,
+              "right": 471,
+              "inside": true,
+              "hits": [
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true
+                ]
+              ]
+            }
+          },
+          "metrics": {
+            "innerWidth": 512,
+            "innerHeight": 384,
+            "devicePixelRatio": 2,
+            "scrollY": 261,
+            "docWidth": 512,
+            "zoom": 2
+          },
+          "errors": [
+            {
+              "row": 2,
+              "message": "工号 0005 在 2026-12-20 已有档案，提前新增会重复建档，请核对生效日期"
+            }
+          ],
+          "focus": "status",
+          "blocked": true,
+          "confirm_buttons": 0
+        },
+        "recheck": {
+          "invalidated": [
+            "sheet",
+            "date",
+            "file_with_same_name"
+          ],
+          "requests": 8,
+          "before_confirmation": 0,
+          "save_requests": 1,
+          "saved_records": 1,
+          "revision_delta": 1,
+          "phone_by_day": {
+            "10": "0011",
+            "11": "0015"
+          },
+          "last_preview_changes": 0
+        }
+      },
+      "review": {
+        "snapshot": {
+          "name": "zoom2-review.png",
+          "width": 1024,
+          "height": 768,
+          "sha256": "b9d609db32a09a8ba0c7df9433ce5e684cae6efab9f85c3766820005cd9547d0"
+        },
+        "boxes": {
+          "tip": {
+            "top": 239.5625,
+            "bottom": 260.359375,
+            "left": 25,
+            "right": 487,
+            "inside": true,
+            "hits": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          },
+          "latest": {
+            "top": 313.953125,
+            "bottom": 334.75,
+            "left": 25,
+            "right": 487,
+            "inside": true,
+            "hits": [
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true
+              ]
+            ]
+          }
+        },
+        "metrics": {
+          "innerWidth": 512,
+          "innerHeight": 384,
+          "devicePixelRatio": 2,
+          "scrollY": 249,
+          "docWidth": 512,
+          "zoom": 2
+        },
+        "compared": [
+          "proof"
+        ],
+        "prior_absent": true,
+        "enabled_actions": [
+          "redo",
+          "verify"
+        ]
+      },
+      "document_headers": [
+        {
+          "path": "/",
+          "code": 200,
+          "policy": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'",
+          "cache": "no-store",
+          "nosniff": "nosniff"
+        },
+        {
+          "path": "/",
+          "code": 200,
+          "policy": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'",
+          "cache": "no-store",
+          "nosniff": "nosniff"
+        },
+        {
+          "path": "/locked",
+          "code": 200,
+          "policy": "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'",
+          "cache": "no-store",
+          "nosniff": "nosniff"
+        }
+      ],
+      "locked": {
+        "unauthenticated": true,
+        "discarded_unsaved_review": true,
+        "no_old_screen": true,
+        "unchanged_db": true
+      },
+      "observed": {
+        "favicon_auto": 0,
+        "http_failures": 0,
+        "page_console_csp_errors": 0
+      },
+      "explicit_favicon_get": 404
+    }
+  ],
+  "first_failures": [
+    {
+      "log": "traces-1.log",
+      "exit": 1,
+      "reason": "只读 current() 也有 BEGIN 和 COMMIT，首轮脚本误当写提交。",
+      "fix": "分段断言只读快照和 BEGIN IMMEDIATE 试写，保留版本、审计、序列和行摘要比对。",
+      "retry": "traces-2.log",
+      "retry_exit": 0
+    },
+    {
+      "log": "zoom1.log",
+      "exit": 1,
+      "reason": "浏览器夹具先初始化再登录，共两个临时会话，首轮误设一个。",
+      "fix": "核对两个会话，只在合成服务模拟空闲超时并触发焦点检查，验证锁屏与 401。",
+      "retry": "zoom2.log",
+      "retry_exit": 0
+    }
+  ],
+  "temporary": {
+    "base": "/private/tmp/medical-recheck-20261226.3cI14sLN",
+    "logs": "results/",
+    "retain": "临时文件非永久项目依赖，不包含在交付包内。",
+    "command_columns": [
+      "command",
+      "exit",
+      "log_or_stage"
+    ],
+    "commands": [
+      [
+        "\"$QA\" -B \"$LAB/stage.py\" \"$MAN\" \"$CAND\"",
+        0,
+        "stage"
+      ],
+      [
+        "\"$QA\" -B \"$LAB/focus.py\" test_import_source_rows.PersonnelImportSources test_quality_reply_changes.ReplyChanges test_excel_import_preview.ExcelImportPreview.test_conflicting_numbers_report_all_rows_even_if_one_matches_original test_excel_import_preview.ExcelImportPreview.test_new_contact_reports_first_later_link_after_same_day_corrections",
+        0,
+        "unit-1.log"
+      ],
+      [
+        "\"$QA\" -B \"$LAB/focus.py\" browser_import_source_rows.ImportSourcesBrowser browser_quality_replies.ReplyComparisonBrowser browser_brand_icon.BrandIcon browser_excel_import_preview.ExcelImportBrowser.test_revision_conflict_keeps_other_edit_and_requires_fresh_preview browser_excel_import_preview.ExcelImportBrowser.test_late_preview_cannot_replace_newer_result_or_write_old_file",
+        0,
+        "browser-1.log"
+      ],
+      [
+        "\"$QA\" -B -u \"$LAB/traces.py\"",
+        1,
+        "traces-1.log"
+      ],
+      [
+        "\"$QA\" -B -u \"$LAB/traces.py\"",
+        0,
+        "traces-2.log"
+      ],
+      [
+        "\"$QA\" -B -u \"$LAB/replies.py\"",
+        0,
+        "replies-1.log"
+      ],
+      [
+        "\"$QA\" -B -u \"$LAB/visual.py\" zoom zoom1",
+        1,
+        "zoom1.log"
+      ],
+      [
+        "\"$QA\" -B -u \"$LAB/visual.py\" zoom zoom2",
+        0,
+        "zoom2.log"
+      ],
+      [
+        "\"$QA\" -B -u \"$LAB/visual.py\" normal normal1",
+        0,
+        "normal1.log"
+      ],
+      [
+        "\"$QA\" -B -u \"$LAB/sequence.py\"",
+        0,
+        "sequence-1.log"
+      ],
+      [
+        "\"$QA\" -B \"$LAB/stage.py\" \"$MAN\" \"$CAND\" --verify",
+        0,
+        "recheck"
+      ]
+    ],
+    "script_sha256": {
+      "stage.py": "cc284a6373b024921361f24699d866ae4b71834eed66ae6194b3ef46fefeb671",
+      "boundary.py": "af5ac1cc148d48ddfe4cc5feba27ef667bb81f34705eba0ad08f1d4ac37b2881",
+      "focus.py": "24e9365abb490bae8feddb838f2d44be38195040b6baf53cdd1fa83ca889ee4e",
+      "traces.py": "c6bf5021e2c31d3fd9db7c2506db892f26acaaf04eee62c3502f5202a073b920",
+      "replies.py": "69b4782ed35a6c7b591979f7b27ec2b15895341bbed3d5aacd0d0e7de47053db",
+      "sequence.py": "7fb2e7bae3830c922fca6280edc23f0e6e9f2cf5a1fad5be75dbf385413e10aa",
+      "windows.py": "17b33d28cd418c3b0269ef1dbc7ac7220fe8a429d3786ff8630ce298d88e1ce7",
+      "visual.py": "263a6e8095c2745265bcdfe7eb05d8ce08426ff9c758b7e8e18a4f4adfae4908"
+    },
+    "log_sha256": {
+      "unit-1.log": "158f6e6672daf81316ecdfd777bc1660dd3be33a9df6c9dfae9de7a93d5267ed",
+      "browser-1.log": "e5e08866974caf32abb522c4f80e5c44f2a015f73910499b224523cca0281a11",
+      "traces-1.log": "b7527fd83053a4da0d4be9fa1935bd823dfe9d74a60c9d297542dc2be9b39a8d",
+      "traces-2.log": "e8b96781527ed6c06ede0c26e4f12303ee0f94bc739ad915f42b941651a819b6",
+      "replies-1.log": "2c3e5bbced9a4df5719cdefd291eec668ae60ec15f62497582e36ac05f1570c7",
+      "zoom1.log": "7e7138b64c56eb2f9749d8352610cd06f267f49a36043220dd720cf56f1afd36",
+      "zoom2.log": "a3c6423e71163a089eed9085b786f939b3f0fef23fc500a0115411b46562c8c4",
+      "normal1.log": "b7ce5b1fa349bc007a8539c2cb1a50c18a439f5eb5f531b27fc67c72a48d2cd0",
+      "sequence-1.log": "d76bbab64ce7ec94412bba1647141a8eaedef65d2adacf076386296e0bb8e285"
+    }
+  },
+  "limits": [
+    "仅验证列出的组合候选文件，未验证其他分支、后续候选、最终提交或安装包。",
+    "未跑整站、Windows 或原生标签栏目测。",
+    "视口抽样两档，复核区域滚动后量测，长内容仍需滚动。",
+    "只检查已列异常和合成输入。"
+  ]
+}

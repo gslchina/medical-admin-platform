@@ -1,0 +1,2760 @@
+{
+  "task": "people-link-20261226",
+  "parent": "pm-delivery-20261226-work",
+  "recorded": "2026-12-26",
+  "scope": "仅核对原版。只用本机临时合成数据。实际分工以主任务为准。",
+  "source": {
+    "commit": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+    "prior_head": "879728e95a409bb399f304581eff1a2f40c61a2a",
+    "prior_digest": "95edcfe506f00512ff4bb0049d6429a08f3da671e16b987b64ddc87aa890dfc2",
+    "prior_paths": 302,
+    "source_count": 64,
+    "line_endings": 32,
+    "files": {
+      "medical_admin/__init__.py": {
+        "sha256": "e62fa93f9aff54f9866ba321a6a1559f97922de1edf4b32baf921ac3d4fb00be",
+        "git_blob_sha256": "c1484f0b7ad6a3284a301fcd8fa563d79bfcdd4060eae811c8cb2bd365c3640b",
+        "exact": false
+      },
+      "medical_admin/attachments.py": {
+        "sha256": "30e7cd9c1f30980f08167ea870613be9e1b826e1863200f8bc8c8a4fc975c054",
+        "git_blob_sha256": "b673b190cdf823487f3c3f34fb2b89b6ec1adcd2ff0930afa57ad14fa0032c2b",
+        "exact": false
+      },
+      "medical_admin/auth.py": {
+        "sha256": "d15cf84f4870a0cef861ac090bc7de972f01588e7cc29277019612e8de3226dd",
+        "git_blob_sha256": "dabc2f638b265d1c364f090e8ce7dea53369b9af617fdf4c1807ff478f3c8fea",
+        "exact": false
+      },
+      "medical_admin/backup.py": {
+        "sha256": "6908466da00a204f4258a023b8ca98d85fba9b54c4af5ebe1309bc4932c250ef",
+        "git_blob_sha256": "6908466da00a204f4258a023b8ca98d85fba9b54c4af5ebe1309bc4932c250ef",
+        "exact": true
+      },
+      "medical_admin/brief.py": {
+        "sha256": "09c73d9f875372632a4bb064530f7a6e6ba93fb0156a83a0f5e2a930bb63da2f",
+        "git_blob_sha256": "09c73d9f875372632a4bb064530f7a6e6ba93fb0156a83a0f5e2a930bb63da2f",
+        "exact": true
+      },
+      "medical_admin/db.py": {
+        "sha256": "fb3e12355a3d40831c1120174e2a571a669878bb951e257145d424e8cc6123c7",
+        "git_blob_sha256": "2be738c184996991b82de4cb91e0deabcc5178405439214503064aa73fc0ed66",
+        "exact": false
+      },
+      "medical_admin/excel.py": {
+        "sha256": "642f455834cb1b8c09461b11d7d9de367c69f68a1527d37a68f1ca3745b4dc14",
+        "git_blob_sha256": "c8df93e13012ce248ed36de91d242ca0cf4c442dc7dc6d85996c987aa516448b",
+        "exact": false
+      },
+      "medical_admin/metrics.py": {
+        "sha256": "7dd56d60ebf117bf541b13f27dabb461e1398cd378409b0150139195fad74815",
+        "git_blob_sha256": "aba8452a671979d981fb413551015498e2d14643e0546457de6f77327ac4fa6f",
+        "exact": false
+      },
+      "medical_admin/migrations.py": {
+        "sha256": "0514a60d99e0b43d0e694ef48a883dd228b817aa0bbc773d90eade21ed3a8f30",
+        "git_blob_sha256": "566ef615c30504e8ab7e8af8668721ddb5d97ba327a29f2a4b9d297b26cbd225",
+        "exact": false
+      },
+      "medical_admin/modules.py": {
+        "sha256": "985d737964266dfc6e6810efda3059f4a288245dbff0929c15c7fd1cd37b03ce",
+        "git_blob_sha256": "985d737964266dfc6e6810efda3059f4a288245dbff0929c15c7fd1cd37b03ce",
+        "exact": true
+      },
+      "medical_admin/office.py": {
+        "sha256": "4695bb48e3e1eafbc0a0ba9a6f00c2c35b28a65c1221623a1ce2155785d03db5",
+        "git_blob_sha256": "a976686be1bafa3614b9ed798df2f5fc8417b0cb0c01ae82b941a317d3d90337",
+        "exact": false
+      },
+      "medical_admin/quality.py": {
+        "sha256": "0ecf1cbfba862e5621a8be5f87fc24bd43eb03fcd66e843d0ab2e503308d9cdc",
+        "git_blob_sha256": "0ecf1cbfba862e5621a8be5f87fc24bd43eb03fcd66e843d0ab2e503308d9cdc",
+        "exact": true
+      },
+      "medical_admin/quality_cases.py": {
+        "sha256": "d6bc34838c435fd8851719daba308f6fed1563b87ff0e95d0a31be93e5b5dc0f",
+        "git_blob_sha256": "d6bc34838c435fd8851719daba308f6fed1563b87ff0e95d0a31be93e5b5dc0f",
+        "exact": true
+      },
+      "medical_admin/quality_vte.py": {
+        "sha256": "8fbfbcf790f2c96e55c50d5278ae7db51ffb4e6bb734fdb0ec4f8b290920e653",
+        "git_blob_sha256": "8fbfbcf790f2c96e55c50d5278ae7db51ffb4e6bb734fdb0ec4f8b290920e653",
+        "exact": true
+      },
+      "medical_admin/schema.py": {
+        "sha256": "d49e894d348b535fc385e51c07c5c4b08478e667914118ad3a74318341e632bc",
+        "git_blob_sha256": "c875fa7c64e2914fe085c169b2bac61ca530ffd4b72411f67792ac6f66731182",
+        "exact": false
+      },
+      "medical_admin/server.py": {
+        "sha256": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2",
+        "git_blob_sha256": "ea913c890c6511372c05ddb472c89de46e278c435db84cd53fd32f96b14c2beb",
+        "exact": false
+      },
+      "medical_admin/static/app.js": {
+        "sha256": "ebc51dcc9998347a7d187d7aa4fdeb343ef812b667dbecc646d289c16146847e",
+        "git_blob_sha256": "9c65ce24318667d98b32accb43b264461dc03c9248e86184472664c86b1b9042",
+        "exact": false
+      },
+      "medical_admin/static/contacts.css": {
+        "sha256": "b35a44b39dd47a34d41f54d441840c650beb64682b660efd23134fdce7bfdc46",
+        "git_blob_sha256": "c710db265dc3084b4a4ee41a9159bd62605e2915ee852a9a5431f90af936010b",
+        "exact": false
+      },
+      "medical_admin/static/contacts.js": {
+        "sha256": "c59a635ed4e8f76f9e8b4a20a621541adb6c0fcdbe842e1362ae952ece7445ef",
+        "git_blob_sha256": "e59f8ec56545d0bc3a43cc50b8bd8b70d7837ab66f1c2fdd4f125012d2d099d2",
+        "exact": false
+      },
+      "medical_admin/static/data-tools.js": {
+        "sha256": "8338e80535e72443356b28ef3d0692b442e41f2f94f0ece273fffa584bf4aa2f",
+        "git_blob_sha256": "8338e80535e72443356b28ef3d0692b442e41f2f94f0ece273fffa584bf4aa2f",
+        "exact": true
+      },
+      "medical_admin/static/images/login-hero.png": {
+        "sha256": "b1002a7256a2f7666e2cbc8804f242048a0b9f0172f43f7d65dcb29865193f25",
+        "git_blob_sha256": "b1002a7256a2f7666e2cbc8804f242048a0b9f0172f43f7d65dcb29865193f25",
+        "exact": true
+      },
+      "medical_admin/static/index.html": {
+        "sha256": "b5d998e21620ed76df7a55aedaa06f3ff83bb9a3e8ee46c4a4073d1d3ccdc137",
+        "git_blob_sha256": "39b0a956662da9a828f3facfe3a4a2ac8894e9aaaa9df5eba5e45b9edd9b9ada",
+        "exact": false
+      },
+      "medical_admin/static/login.css": {
+        "sha256": "616c82b1e749ca05b6ffec6bbfd4274a422c259ebd5be8612d094dfbf7952213",
+        "git_blob_sha256": "9f9ab3dc984ff22691ad7021d373df89c068f590da423e128d253d47cb84876c",
+        "exact": false
+      },
+      "medical_admin/static/login.html": {
+        "sha256": "8b7b34d7d39364d9c45922069c408af61d22098c775328ceb1532317e7587bcd",
+        "git_blob_sha256": "d6c283220de896dc13a5a05076ca55e2a0726e55ce92d00edf95b1dea858026f",
+        "exact": false
+      },
+      "medical_admin/static/login.js": {
+        "sha256": "50f2d90cbf94a8da708e20586332164493ff20074c2b223d2ee1f8db552016ff",
+        "git_blob_sha256": "97304454d4efa4ff9a4f19dce3b8e49086ee4adf5ce228a06e14eb0ce4ef1a83",
+        "exact": false
+      },
+      "medical_admin/static/office.css": {
+        "sha256": "01adf7b0a6678c0c5f682e3b52322cae83c11fdfed7c03c1ebd553cd78632880",
+        "git_blob_sha256": "cf73a7104b3dffcefe59f9faaa1705bf7bf6d217af36358760ef2f62a3366484",
+        "exact": false
+      },
+      "medical_admin/static/office.js": {
+        "sha256": "99fa638fe4b1774c708e0a196ffa96c385115a9a282363b71c65469b4ede0444",
+        "git_blob_sha256": "87d307581bca41690ec2d016d992a3e1988b7370c8b64f4fb2b4eb5abe54e468",
+        "exact": false
+      },
+      "medical_admin/static/personnel-portraits.png": {
+        "sha256": "cf31d645d92380d769c4ea34cb9c81367af071b34329ee6de92cf07a16cde7a0",
+        "git_blob_sha256": "cf31d645d92380d769c4ea34cb9c81367af071b34329ee6de92cf07a16cde7a0",
+        "exact": true
+      },
+      "medical_admin/static/pinyin-pro.LICENSE.txt": {
+        "sha256": "824f6069c5a59b0c1650d0fb9f8d091866c6019eb761c8e658dfc03f001eabd2",
+        "git_blob_sha256": "824f6069c5a59b0c1650d0fb9f8d091866c6019eb761c8e658dfc03f001eabd2",
+        "exact": true
+      },
+      "medical_admin/static/pinyin-pro.js": {
+        "sha256": "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc",
+        "git_blob_sha256": "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc",
+        "exact": true
+      },
+      "medical_admin/static/quality-dispatch.js": {
+        "sha256": "96810681aefa805a8c2688ac718472e86fb16b3f507542fdf4078efca92cdb23",
+        "git_blob_sha256": "96810681aefa805a8c2688ac718472e86fb16b3f507542fdf4078efca92cdb23",
+        "exact": true
+      },
+      "medical_admin/static/quality-ui.js": {
+        "sha256": "ed6e737dada71a71229bdc332f6eaf44fff3d4870349d6bf57bed89389543377",
+        "git_blob_sha256": "ed6e737dada71a71229bdc332f6eaf44fff3d4870349d6bf57bed89389543377",
+        "exact": true
+      },
+      "medical_admin/static/quality.css": {
+        "sha256": "163a80b3ecd2c04f4212652e94c573cce1033846cb9630d17943ab85907947c7",
+        "git_blob_sha256": "163a80b3ecd2c04f4212652e94c573cce1033846cb9630d17943ab85907947c7",
+        "exact": true
+      },
+      "medical_admin/static/quality.js": {
+        "sha256": "9b4b45edcf4f4db58a20a6d6ddee8a0cb4266bb3634789542219c9115871fb0b",
+        "git_blob_sha256": "9b4b45edcf4f4db58a20a6d6ddee8a0cb4266bb3634789542219c9115871fb0b",
+        "exact": true
+      },
+      "medical_admin/static/search.js": {
+        "sha256": "057015ea214ea405d294a7525de21bc48c212198d7b4f4217f562684a9e9f462",
+        "git_blob_sha256": "b55c54cb501f9b92151dbc93cee17cbccc707e196ee63fb03044607a928cf86e",
+        "exact": false
+      },
+      "medical_admin/static/style.css": {
+        "sha256": "63fc63115deb1eb8a2b0997dcfe625f19679feb27ddeb0f247bcc0f0720a3e81",
+        "git_blob_sha256": "9796dd65efef283fa1a80921fba67acc1bc7c4bb8209f83ee894f877a36d3d33",
+        "exact": false
+      },
+      "medical_admin/static/styleguide.css": {
+        "sha256": "2564949fa049ba82eb38c4dbcc1f3c1dcaaae2c2db72f10dcab7bdd61f93b2c3",
+        "git_blob_sha256": "4852ae10e9fa0eff142d812a4fccc372d95616bead6d4e4e042be32f7238f60a",
+        "exact": false
+      },
+      "medical_admin/static/styleguide.html": {
+        "sha256": "6734c98cc8258eb4dfa9a155217e7215edab6f946614d4cb9c5ff52580c5f879",
+        "git_blob_sha256": "57931327fd721fd8e26feb724e04bfa94fe34d241b638958c394ef26a3c818d9",
+        "exact": false
+      },
+      "medical_admin/static/styleguide.js": {
+        "sha256": "1db99ddaba8a50f38a809050f838049f2dad8fade514807e9f250f878b4de632",
+        "git_blob_sha256": "344a8fb019861fee84c7fc4c2b54fa4403a0c72dbdc7c3cbe18af4ac15a5fd9f",
+        "exact": false
+      },
+      "medical_admin/static/technology.js": {
+        "sha256": "07e9c7eb027c61a7d2f24dec451e1f462d5749f9adf9ed5f3e038bfdb5a54931",
+        "git_blob_sha256": "eeabf7cc1f07af31e8084a40dc10ee24e84e17a935f0910585b6b7c4312d8ac5",
+        "exact": false
+      },
+      "medical_admin/static/workspaces.css": {
+        "sha256": "a5027c1641ec63ce402d5912a1613955106985f29c0f47e45570164ee58fe994",
+        "git_blob_sha256": "a5027c1641ec63ce402d5912a1613955106985f29c0f47e45570164ee58fe994",
+        "exact": true
+      },
+      "medical_admin/static/workspaces.js": {
+        "sha256": "ac5b0d64c0d61ae8db79a804f3fb82b4b516a277546b1ee1e6391ec0aaee595d",
+        "git_blob_sha256": "ac5b0d64c0d61ae8db79a804f3fb82b4b516a277546b1ee1e6391ec0aaee595d",
+        "exact": true
+      },
+      "medical_admin/technology.py": {
+        "sha256": "5bbddd5e781040a2ec66a6123fb2696ce31e7cd1afe5d8aa363bc70ece0c8ad2",
+        "git_blob_sha256": "5bbddd5e781040a2ec66a6123fb2696ce31e7cd1afe5d8aa363bc70ece0c8ad2",
+        "exact": true
+      },
+      "qc_portal/__init__.py": {
+        "sha256": "1c2bbc3354a83b4f40786942243c5c78c4e27c1ae359e675ec1cc88dcaa4814e",
+        "git_blob_sha256": "1c2bbc3354a83b4f40786942243c5c78c4e27c1ae359e675ec1cc88dcaa4814e",
+        "exact": true
+      },
+      "qc_portal/exchange.py": {
+        "sha256": "68d5413f3f14b1439157799ff3c954c9b9d31ea74a8bd0232d2a125a48c29695",
+        "git_blob_sha256": "68d5413f3f14b1439157799ff3c954c9b9d31ea74a8bd0232d2a125a48c29695",
+        "exact": true
+      },
+      "qc_portal/forms.py": {
+        "sha256": "7c0b72e5acc28b2a8ce8f8f6fc06e8c9c5cc1a6840f4a5ee28d9076f50613486",
+        "git_blob_sha256": "7c0b72e5acc28b2a8ce8f8f6fc06e8c9c5cc1a6840f4a5ee28d9076f50613486",
+        "exact": true
+      },
+      "qc_portal/jiangsu.json": {
+        "sha256": "7ea0ad174415229a105f6f7995c4861d1642ba78763bd91c5ae0e50b54210172",
+        "git_blob_sha256": "7ea0ad174415229a105f6f7995c4861d1642ba78763bd91c5ae0e50b54210172",
+        "exact": true
+      },
+      "qc_portal/planning.py": {
+        "sha256": "74c58ee64e818a058eda57fae822037bd79c2445001b0dbe4dd96a546c7d5e2d",
+        "git_blob_sha256": "74c58ee64e818a058eda57fae822037bd79c2445001b0dbe4dd96a546c7d5e2d",
+        "exact": true
+      },
+      "qc_portal/static/forms.css": {
+        "sha256": "9fca6bb2dadf35b5176ea98f17050662286cfc8cd21d78556d18f2a90659aae0",
+        "git_blob_sha256": "9fca6bb2dadf35b5176ea98f17050662286cfc8cd21d78556d18f2a90659aae0",
+        "exact": true
+      },
+      "qc_portal/static/forms.js": {
+        "sha256": "1182b6e4414aafd8d6713ff932e667f8758b4596c5c1ee20c910b4e371f7eda8",
+        "git_blob_sha256": "1182b6e4414aafd8d6713ff932e667f8758b4596c5c1ee20c910b4e371f7eda8",
+        "exact": true
+      },
+      "tests/browser_excel_import_preview.py": {
+        "sha256": "44e15933aa9846c48b0a9d766dfecfd5cfb7e6269568c717ae18cc610e7c72cc",
+        "git_blob_sha256": "44e15933aa9846c48b0a9d766dfecfd5cfb7e6269568c717ae18cc610e7c72cc",
+        "exact": true
+      },
+      "tests/browser_person_archive.py": {
+        "sha256": "e3bc61ea8f67069825727a5b41d2d88f984202a05c4ebe583f49e416c550677f",
+        "git_blob_sha256": "e3bc61ea8f67069825727a5b41d2d88f984202a05c4ebe583f49e416c550677f",
+        "exact": true
+      },
+      "tests/browser_personnel_workspace.py": {
+        "sha256": "080014e791a21adfca5376614d2df8be52de1f91d61fdba8f1360714c11fc2df",
+        "git_blob_sha256": "080014e791a21adfca5376614d2df8be52de1f91d61fdba8f1360714c11fc2df",
+        "exact": true
+      },
+      "tests/browser_technology.py": {
+        "sha256": "8977f545c267211f92eb5ad4b149c876c572f0ad2b4ba858a29faa0ca012295c",
+        "git_blob_sha256": "aa041d087b37011a855b0464f2456eecd8814b7a5bec7930e692a754abf707b4",
+        "exact": false
+      },
+      "tests/browser_training.py": {
+        "sha256": "15dff9273578871ddea0751d09199ca34d2749206c55e6bc82fa014a7b5a0941",
+        "git_blob_sha256": "15dff9273578871ddea0751d09199ca34d2749206c55e6bc82fa014a7b5a0941",
+        "exact": true
+      },
+      "tests/browser_workflow.py": {
+        "sha256": "a1205c062fb4423e25e8b32d40332cb870316bfd91f0055ee2c25d498b0431e5",
+        "git_blob_sha256": "2c7923efb3044dfaa5b92212ab044b4c7da6c49bfee7a48ac0634f26ea8412de",
+        "exact": false
+      },
+      "tests/test_excel_import_preview.py": {
+        "sha256": "0a478dcf099c67d2fe913eaf209d378a21cd191bd8943c3c67f563f95d5dc3d4",
+        "git_blob_sha256": "0a478dcf099c67d2fe913eaf209d378a21cd191bd8943c3c67f563f95d5dc3d4",
+        "exact": true
+      },
+      "tests/test_http.py": {
+        "sha256": "bf7f6a701b0a7a2b04d680347910bfb38927439e43a3c4de9f60ec55b5c33962",
+        "git_blob_sha256": "509dcc87b823b2c1913cae6aa56e4c8310eccf552d1af9405b703f06fe91a9b2",
+        "exact": false
+      },
+      "tests/test_personnel_changes.py": {
+        "sha256": "146c5616388e7b5b5e627170ed6123a83ee568914b0669b57a111963c2be3aff",
+        "git_blob_sha256": "60de9e3552504040214a50bdddf930e86ff12f735512466bfa4d0e3efa368cce",
+        "exact": false
+      },
+      "tests/test_technology.py": {
+        "sha256": "cf43b1c24b983c6159f99e77393093911396793013747f4ea2464f58ba7f602f",
+        "git_blob_sha256": "cf43b1c24b983c6159f99e77393093911396793013747f4ea2464f58ba7f602f",
+        "exact": true
+      },
+      "tests/test_training.py": {
+        "sha256": "7a23e4dce52a2cb641e25ce96a0c44fd749509910521ed8cd8ecd478e14e7252",
+        "git_blob_sha256": "7a23e4dce52a2cb641e25ce96a0c44fd749509910521ed8cd8ecd478e14e7252",
+        "exact": true
+      },
+      "tests/phase0_support.py": {
+        "sha256": "b4e958b84a7f4662679649d07e41e875c0d95bf9790c80a010ef0fd64cd9246a",
+        "git_blob_sha256": "8a32c8130664cbe39b8c0fe8f3d3800f609b69de65b5bd9e83dc7dc22d5ef34c",
+        "exact": false
+      },
+      "tools/make_fixture_db.py": {
+        "sha256": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "git_blob_sha256": "d09c8785ec42362ad7fe347288048719fee9adec2708c08456c8bdb621d2ace3",
+        "exact": false
+      },
+      "tools/run_phase0.py": {
+        "sha256": "288c42b216eb75154ff7fd7de3de23b2fb0b79264d8098e1f68ba1b4f0d7a625",
+        "git_blob_sha256": "4e128581c2e75ebc066c19af3efc21c408ad7873452b2c6738c0833341a295d1",
+        "exact": false
+      }
+    },
+    "prior_runs": {
+      "test_*.py": {
+        "tests": 488,
+        "executed": 488,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "browser*.py": {
+        "tests": 360,
+        "executed": 360,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "tools": {
+    "python": "3.13.12",
+    "platform": "Darwin",
+    "arch": "arm64",
+    "libraries": {
+      "openpyxl": "3.1.5",
+      "Pillow": "13.0.0",
+      "playwright": "1.66.1"
+    }
+  },
+  "baseline": {
+    "command": "\"$py25\" -B -m unittest -v test_personnel_changes.PersonnelChanges.test_away_dates_return_and_history test_personnel_changes.PersonnelChanges.test_extension_and_early_return_use_effective_versions test_personnel_changes.PersonnelChanges.test_return_date_must_match_effective_date test_personnel_changes.PersonnelChanges.test_return_summary_waits_for_all_detached_records test_personnel_changes.PersonnelChanges.test_overlapping_records_deduplicate_non_detached_training test_personnel_changes.PersonnelChanges.test_training_without_detachment_and_cancelled_records test_personnel_changes.PersonnelChanges.test_import_matches_existing_department_and_requires_missing test_training.TrainingTest.test_planned_only_totals_partial_and_retired_person_kept test_training.TrainingTest.test_period_uses_assessment_dates_handles_backfills_and_deduplicates_across_tasks test_training.TrainingTest.test_two_batches_guests_retakes_and_history test_training.TrainingTest.test_check_before_retraining_and_exception_for_individual_subjects test_technology.TechnologyLedger.test_material_links_are_references_and_cannot_grant_privileges test_technology.TechnologyLedger.test_graded_authorization_timeline_review_and_termination_are_append_only test_technology.TechnologyLedger.test_two_departments_one_catalog_review_status_annual_drill_and_revision test_excel_import_preview.ExcelImportPreview.test_one_source_row_can_change_two_records test_excel_import_preview.ExcelImportPreview.test_same_or_complementary_numbers_share_one_person_update test_excel_import_preview.ExcelImportPreview.test_conflicting_numbers_report_all_rows_even_if_one_matches_original test_excel_import_preview.ExcelImportPreview.test_identifies_assigned_people_and_departments_without_technical_ids browser_personnel_workspace.PersonnelWorkspace.test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope browser_personnel_workspace.PersonnelWorkspace.test_overlap_uses_last_return_and_never_auto_returns browser_personnel_workspace.PersonnelWorkspace.test_personnel_pages_keep_old_routes_and_fit_all_controls_at_1024 browser_person_archive.StaffArchive.test_resigned_doctor_clear_filters_keeps_number_and_does_not_offer_duplicate browser_person_archive.StaffArchive.test_on_duty_and_employed_coverage_stay_distinct browser_training.TrainingBrowser.test_roster_guest_score_retake_and_person_filter browser_training.TrainingBrowser.test_planned_session_roster_review_and_retraining_keep_ids browser_excel_import_preview.ExcelImportBrowser.test_all_nine_imports_invalidate_same_name_replacements browser_excel_import_preview.ExcelImportBrowser.test_rechecking_same_inputs_revokes_confirm_even_if_request_fails browser_excel_import_preview.ExcelImportBrowser.test_revision_conflict_keeps_other_edit_and_requires_fresh_preview browser_excel_import_preview.ExcelImportBrowser.test_conflicting_numbers_block_unrelated_valid_row_and_show_source_lines",
+    "targeted": [
+      "test_personnel_changes.PersonnelChanges.test_away_dates_return_and_history",
+      "test_personnel_changes.PersonnelChanges.test_extension_and_early_return_use_effective_versions",
+      "test_personnel_changes.PersonnelChanges.test_return_date_must_match_effective_date",
+      "test_personnel_changes.PersonnelChanges.test_return_summary_waits_for_all_detached_records",
+      "test_personnel_changes.PersonnelChanges.test_overlapping_records_deduplicate_non_detached_training",
+      "test_personnel_changes.PersonnelChanges.test_training_without_detachment_and_cancelled_records",
+      "test_personnel_changes.PersonnelChanges.test_import_matches_existing_department_and_requires_missing",
+      "test_training.TrainingTest.test_planned_only_totals_partial_and_retired_person_kept",
+      "test_training.TrainingTest.test_period_uses_assessment_dates_handles_backfills_and_deduplicates_across_tasks",
+      "test_training.TrainingTest.test_two_batches_guests_retakes_and_history",
+      "test_training.TrainingTest.test_check_before_retraining_and_exception_for_individual_subjects",
+      "test_technology.TechnologyLedger.test_material_links_are_references_and_cannot_grant_privileges",
+      "test_technology.TechnologyLedger.test_graded_authorization_timeline_review_and_termination_are_append_only",
+      "test_technology.TechnologyLedger.test_two_departments_one_catalog_review_status_annual_drill_and_revision",
+      "test_excel_import_preview.ExcelImportPreview.test_one_source_row_can_change_two_records",
+      "test_excel_import_preview.ExcelImportPreview.test_same_or_complementary_numbers_share_one_person_update",
+      "test_excel_import_preview.ExcelImportPreview.test_conflicting_numbers_report_all_rows_even_if_one_matches_original",
+      "test_excel_import_preview.ExcelImportPreview.test_identifies_assigned_people_and_departments_without_technical_ids",
+      "browser_personnel_workspace.PersonnelWorkspace.test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope",
+      "browser_personnel_workspace.PersonnelWorkspace.test_overlap_uses_last_return_and_never_auto_returns",
+      "browser_personnel_workspace.PersonnelWorkspace.test_personnel_pages_keep_old_routes_and_fit_all_controls_at_1024",
+      "browser_person_archive.StaffArchive.test_resigned_doctor_clear_filters_keeps_number_and_does_not_offer_duplicate",
+      "browser_person_archive.StaffArchive.test_on_duty_and_employed_coverage_stay_distinct",
+      "browser_training.TrainingBrowser.test_roster_guest_score_retake_and_person_filter",
+      "browser_training.TrainingBrowser.test_planned_session_roster_review_and_retraining_keep_ids",
+      "browser_excel_import_preview.ExcelImportBrowser.test_all_nine_imports_invalidate_same_name_replacements",
+      "browser_excel_import_preview.ExcelImportBrowser.test_rechecking_same_inputs_revokes_confirm_even_if_request_fails",
+      "browser_excel_import_preview.ExcelImportBrowser.test_revision_conflict_keeps_other_edit_and_requires_fresh_preview",
+      "browser_excel_import_preview.ExcelImportBrowser.test_conflicting_numbers_block_unrelated_valid_row_and_show_source_lines"
+    ],
+    "first_failure": "隔离副本缺少 qc_portal，29 项中 18 项导入报错。补取时排除不在 3f6e19e 的独立入口，复核 7 项同版依赖后重跑。",
+    "before": [
+      "Ran 29 tests in 14.108s",
+      "",
+      "OK"
+    ],
+    "log_sha256": "81ca7692b9564e23da64bed9b11c6869f904c2edcf67222731ecfe12473c2ea9"
+  },
+  "checks": {
+    "arrangements": {
+      "command": "\"$py25\" -B \"$tmp25/arrangements.py\"",
+      "draft_sha256": "61e77be1384064f9d387812402845e5c2e807fb8e9bb47e2e635e9bbf068b6cb",
+      "result": {
+        "initial": {
+          "day": "2026-12-26",
+          "reminder_people": [
+            "0001",
+            "0002",
+            "0003",
+            "0004"
+          ],
+          "overdue_people": [
+            "0001",
+            "0002"
+          ],
+          "overdue_ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "returning_30d": [
+            "0003",
+            "0004",
+            "0005",
+            "0006"
+          ],
+          "off_duty": 7
+        },
+        "yesterday_before": {
+          "day": "2026-12-25",
+          "reminder_people": [
+            "0001",
+            "0002",
+            "0003"
+          ],
+          "overdue_people": [
+            "0001"
+          ],
+          "overdue_ids": [
+            "A",
+            "B"
+          ],
+          "returning_30d": [
+            "0002",
+            "0003",
+            "0004",
+            "0005"
+          ],
+          "off_duty": 7
+        },
+        "mismatched_return": "登记返回的生效日期应与实际返回日期一致",
+        "backfill_minus2": {
+          "day": "2026-12-24",
+          "reminder_people": [
+            "0001",
+            "0002",
+            "0003"
+          ],
+          "overdue_people": [
+            "0001"
+          ],
+          "overdue_ids": [
+            "A",
+            "B"
+          ],
+          "returning_30d": [
+            "0002",
+            "0003",
+            "0004",
+            "0005"
+          ],
+          "off_duty": 7
+        },
+        "backfill_minus1": {
+          "day": "2026-12-25",
+          "reminder_people": [
+            "0001",
+            "0002",
+            "0003"
+          ],
+          "overdue_people": [
+            "0001"
+          ],
+          "overdue_ids": [
+            "B"
+          ],
+          "returning_30d": [
+            "0002",
+            "0003",
+            "0004",
+            "0005"
+          ],
+          "off_duty": 7
+        },
+        "after_A": {
+          "day": "2026-12-26",
+          "reminder_people": [
+            "0001",
+            "0002",
+            "0003",
+            "0004"
+          ],
+          "overdue_people": [
+            "0001",
+            "0002"
+          ],
+          "overdue_ids": [
+            "B",
+            "C"
+          ],
+          "returning_30d": [
+            "0003",
+            "0004",
+            "0005",
+            "0006"
+          ],
+          "off_duty": 7
+        },
+        "stale_revision": "数据已变化，请刷新后重试，避免覆盖其他窗口的修改",
+        "general_editor_dry_run": {
+          "earlier_than_start": [
+            "end",
+            "2026-12-15",
+            "2026-12-26",
+            "预计结束日期不能早于开始日期"
+          ],
+          "earlier_than_old": [
+            "end",
+            "2026-12-22",
+            "2026-12-26",
+            "可预览"
+          ],
+          "same_as_old": [
+            "end",
+            "2026-12-23",
+            "2026-12-26",
+            "可预览"
+          ],
+          "late_yesterday": [
+            "end",
+            "2026-12-25",
+            "2026-12-26",
+            "可预览"
+          ],
+          "today": [
+            "end",
+            "2026-12-26",
+            "2026-12-26",
+            "可预览"
+          ],
+          "future": [
+            "end",
+            "2027-01-02",
+            "2026-12-26",
+            "可预览"
+          ],
+          "extended_backdated": [
+            "end",
+            "2026-12-29",
+            "2026-12-25",
+            "可预览"
+          ],
+          "return_tomorrow": [
+            "returned",
+            "2026-12-27",
+            "2026-12-27",
+            "可预览"
+          ]
+        },
+        "after_B": {
+          "day": "2026-12-26",
+          "reminder_people": [
+            "0001",
+            "0002",
+            "0003",
+            "0004"
+          ],
+          "overdue_people": [
+            "0002"
+          ],
+          "overdue_ids": [
+            "C"
+          ],
+          "returning_30d": [
+            "0001",
+            "0003",
+            "0004",
+            "0005",
+            "0006"
+          ],
+          "off_duty": 7
+        },
+        "previous_day_unchanged": true,
+        "after_C": {
+          "day": "2026-12-26",
+          "reminder_people": [
+            "0001",
+            "0003",
+            "0004"
+          ],
+          "overdue_people": [],
+          "overdue_ids": [],
+          "returning_30d": [
+            "0001",
+            "0003",
+            "0004",
+            "0005",
+            "0006"
+          ],
+          "off_duty": 6
+        },
+        "tomorrow": {
+          "day": "2026-12-27",
+          "reminder_people": [
+            "0001",
+            "0003",
+            "0004",
+            "0005"
+          ],
+          "overdue_people": [
+            "0001",
+            "0003"
+          ],
+          "overdue_ids": [
+            "B",
+            "E0"
+          ],
+          "returning_30d": [
+            "0004",
+            "0005",
+            "0006",
+            "0007"
+          ],
+          "off_duty": 6
+        },
+        "intervening_version": {
+          "2026-12-23": [
+            "",
+            1
+          ],
+          "2026-12-24": [
+            "2026-12-24",
+            0
+          ],
+          "2026-12-25": [
+            "",
+            1
+          ],
+          "2026-12-26": [
+            "",
+            1
+          ]
+        }
+      }
+    },
+    "training": {
+      "command": "\"$py25\" -B \"$tmp25/training.py\"",
+      "draft_sha256": "3c328e8994ab3e49243901a44a981e3d619d63dba2a7e2e04a1ceca81b9b7b6c",
+      "result": {
+        "count_only": {
+          "events": 1,
+          "visits": 2,
+          "incomplete": 1,
+          "attendees": [],
+          "check": [
+            "000",
+            "001"
+          ],
+          "retake": [],
+          "makeup": [],
+          "completed": [],
+          "assessments": [],
+          "tech": {
+            "on": "2026-08-10",
+            "project_states": {
+              "甲": "待定",
+              "乙": "待定"
+            },
+            "active": [],
+            "annual_decisions": 0
+          }
+        },
+        "failed": {
+          "events": 2,
+          "visits": 3,
+          "incomplete": 1,
+          "attendees": [
+            "000"
+          ],
+          "check": [
+            "001"
+          ],
+          "retake": [
+            "000"
+          ],
+          "makeup": [],
+          "completed": [],
+          "assessments": [
+            [
+              "000",
+              "2026-07-31",
+              "未合格",
+              "58"
+            ]
+          ],
+          "tech": {
+            "on": "2026-08-10",
+            "project_states": {
+              "甲": "待定",
+              "乙": "待定"
+            },
+            "active": [],
+            "annual_decisions": 0
+          }
+        },
+        "resit": {
+          "events": 2,
+          "visits": 3,
+          "incomplete": 1,
+          "attendees": [
+            "000"
+          ],
+          "check": [
+            "001"
+          ],
+          "retake": [],
+          "makeup": [],
+          "completed": [
+            "000"
+          ],
+          "assessments": [
+            [
+              "000",
+              "2026-07-31",
+              "未合格",
+              "58"
+            ],
+            [
+              "000",
+              "2026-08-01",
+              "合格",
+              "91"
+            ]
+          ],
+          "tech": {
+            "on": "2026-08-10",
+            "project_states": {
+              "甲": "待定",
+              "乙": "待定"
+            },
+            "active": [],
+            "annual_decisions": 0
+          }
+        },
+        "july": {
+          "events": 2,
+          "visits": 3,
+          "attendees": [
+            "000"
+          ],
+          "subjects": [
+            {
+              "subject": "知识核对",
+              "passed": 0,
+              "failed": 1
+            }
+          ]
+        },
+        "august": {
+          "events": 0,
+          "visits": 0,
+          "attendees": [],
+          "subjects": [
+            {
+              "subject": "知识核对",
+              "passed": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "both": {
+          "events": 2,
+          "visits": 3,
+          "attendees": [
+            "000"
+          ],
+          "subjects": [
+            {
+              "subject": "知识核对",
+              "passed": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "separate_admission": {
+          "on": "2026-08-03",
+          "project_states": {
+            "甲": "准入",
+            "乙": "待定"
+          },
+          "active": [],
+          "annual_decisions": 0
+        },
+        "timeline": [
+          {
+            "on": "2026-08-02",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-03",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-04",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-05",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [
+              [
+                "甲",
+                "000",
+                "授权",
+                "2026-08-05",
+                ""
+              ]
+            ],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-06",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [
+              [
+                "甲",
+                "000",
+                "授权",
+                "2026-08-05",
+                ""
+              ],
+              [
+                "甲",
+                "001",
+                "授权",
+                "2026-08-06",
+                "2026-08-10"
+              ]
+            ],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-07",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [
+              [
+                "甲",
+                "000",
+                "复核",
+                "2026-08-07",
+                ""
+              ],
+              [
+                "甲",
+                "001",
+                "授权",
+                "2026-08-06",
+                "2026-08-10"
+              ]
+            ],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-08",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [
+              [
+                "甲",
+                "000",
+                "复核",
+                "2026-08-07",
+                ""
+              ],
+              [
+                "甲",
+                "001",
+                "授权",
+                "2026-08-06",
+                "2026-08-10"
+              ]
+            ],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-09",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [
+              [
+                "甲",
+                "001",
+                "授权",
+                "2026-08-06",
+                "2026-08-10"
+              ]
+            ],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-10",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [
+              [
+                "甲",
+                "001",
+                "授权",
+                "2026-08-06",
+                "2026-08-10"
+              ]
+            ],
+            "annual_decisions": 4
+          },
+          {
+            "on": "2026-08-11",
+            "project_states": {
+              "甲": "准入",
+              "乙": "待定"
+            },
+            "active": [],
+            "annual_decisions": 4
+          }
+        ]
+      }
+    },
+    "imports": {
+      "command": "\"$py25\" -B \"$tmp25/imports.py\"",
+      "draft_sha256": "f6ddfa28e7173acc743a77d8ec5b5ba1d8076555ab5904a9ed76f4f5bbaa7eed",
+      "result": {
+        "unknown_dept": {
+          "errors": [
+            {
+              "row": 4,
+              "message": "所属科室未找到唯一对应记录：未知科室；请先维护对应资料，并核对名称及生效日期"
+            }
+          ],
+          "items": [
+            {
+              "row": 2,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "status": "错误",
+              "name": "",
+              "diffs": []
+            }
+          ],
+          "changes": []
+        },
+        "missing_number": {
+          "errors": [
+            {
+              "row": 4,
+              "message": "工号不能为空"
+            }
+          ],
+          "items": [
+            {
+              "row": 2,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "status": "错误",
+              "name": "",
+              "diffs": []
+            }
+          ],
+          "changes": []
+        },
+        "duplicate_existing": {
+          "errors": [
+            {
+              "row": "整批",
+              "message": "同一批次中不能重复修改同一条记录"
+            }
+          ],
+          "items": [
+            {
+              "row": 2,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0073"
+                }
+              ]
+            }
+          ],
+          "changes": []
+        },
+        "duplicate_new": {
+          "errors": [
+            {
+              "row": "整批",
+              "message": "2026-12-10：人员的employee_no重复：0002"
+            }
+          ],
+          "items": [
+            {
+              "row": 2,
+              "status": "新增",
+              "name": "工号 0002 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "employee_no",
+                  "before": "",
+                  "after": "0002"
+                },
+                {
+                  "entity": "people",
+                  "field": "name",
+                  "before": "",
+                  "after": "合成甲"
+                },
+                {
+                  "entity": "people",
+                  "field": "category",
+                  "before": "",
+                  "after": "医生"
+                },
+                {
+                  "entity": "people",
+                  "field": "department",
+                  "before": "",
+                  "after": "模拟科室"
+                },
+                {
+                  "entity": "people",
+                  "field": "status",
+                  "before": "",
+                  "after": "在职"
+                },
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "",
+                  "after": "0074"
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "status": "新增",
+              "name": "工号 0002 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "employee_no",
+                  "before": "",
+                  "after": "0002"
+                },
+                {
+                  "entity": "people",
+                  "field": "name",
+                  "before": "",
+                  "after": "合成甲"
+                },
+                {
+                  "entity": "people",
+                  "field": "category",
+                  "before": "",
+                  "after": "医生"
+                },
+                {
+                  "entity": "people",
+                  "field": "department",
+                  "before": "",
+                  "after": "模拟科室"
+                },
+                {
+                  "entity": "people",
+                  "field": "status",
+                  "before": "",
+                  "after": "在职"
+                },
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "",
+                  "after": "0073"
+                }
+              ]
+            }
+          ],
+          "changes": []
+        },
+        "duplicate_same": {
+          "errors": [
+            {
+              "row": "整批",
+              "message": "同一批次中不能重复修改同一条记录"
+            }
+          ],
+          "items": [
+            {
+              "row": 2,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            }
+          ],
+          "changes": []
+        },
+        "mixed_blockers": {
+          "errors": [
+            {
+              "row": 5,
+              "message": "所属科室未找到唯一对应记录：未知科室；请先维护对应资料，并核对名称及生效日期"
+            }
+          ],
+          "items": [
+            {
+              "row": 2,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0073"
+                }
+              ]
+            },
+            {
+              "row": 5,
+              "status": "错误",
+              "name": "",
+              "diffs": []
+            }
+          ],
+          "changes": []
+        },
+        "unchanged_then_update": {
+          "errors": [],
+          "items": [
+            {
+              "row": 2,
+              "status": "无变化",
+              "name": "工号 0001 · 合成甲",
+              "diffs": []
+            },
+            {
+              "row": 4,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            }
+          ],
+          "changes": [
+            [
+              "people",
+              "2026-12-10",
+              "0001",
+              "0072"
+            ]
+          ]
+        },
+        "valid": {
+          "errors": [],
+          "items": [
+            {
+              "row": 2,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "status": "新增",
+              "name": "工号 0002 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "employee_no",
+                  "before": "",
+                  "after": "0002"
+                },
+                {
+                  "entity": "people",
+                  "field": "name",
+                  "before": "",
+                  "after": "合成甲"
+                },
+                {
+                  "entity": "people",
+                  "field": "category",
+                  "before": "",
+                  "after": "医生"
+                },
+                {
+                  "entity": "people",
+                  "field": "department",
+                  "before": "",
+                  "after": "模拟科室"
+                },
+                {
+                  "entity": "people",
+                  "field": "status",
+                  "before": "",
+                  "after": "在职"
+                },
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "",
+                  "after": "0074"
+                }
+              ]
+            }
+          ],
+          "changes": [
+            [
+              "people",
+              "2026-12-10",
+              "0001",
+              "0072"
+            ],
+            [
+              "people",
+              "2026-12-10",
+              "0002",
+              "0074"
+            ]
+          ]
+        },
+        "one_to_two": {
+          "errors": [],
+          "items": [
+            {
+              "row": 2,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "contacts",
+                  "field": "notes",
+                  "before": "",
+                  "after": "合成备注"
+                },
+                {
+                  "entity": "people",
+                  "field": "phone",
+                  "before": "0011",
+                  "after": "0012"
+                },
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            }
+          ],
+          "changes": [
+            [
+              "contacts",
+              "2026-12-10",
+              "",
+              ""
+            ],
+            [
+              "people",
+              "2026-12-10",
+              "0001",
+              "0072"
+            ]
+          ]
+        },
+        "three_to_one": {
+          "errors": [],
+          "items": [
+            {
+              "row": 2,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "phone",
+                  "before": "0011",
+                  "after": "0012"
+                }
+              ]
+            },
+            {
+              "row": 3,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "status": "更新",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [
+                {
+                  "entity": "people",
+                  "field": "short_phone",
+                  "before": "0071",
+                  "after": "0072"
+                }
+              ]
+            }
+          ],
+          "changes": [
+            [
+              "people",
+              "2026-12-10",
+              "0001",
+              "0072"
+            ]
+          ]
+        },
+        "phone_conflicts": {
+          "errors": [
+            {
+              "row": "2、3、4",
+              "message": "工号 0001 的主号不一致，请核对后重新预检"
+            }
+          ],
+          "items": [
+            {
+              "row": 2,
+              "status": "冲突",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [],
+              "conflicts": [
+                "主号填入 0011"
+              ]
+            },
+            {
+              "row": 3,
+              "status": "冲突",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [],
+              "conflicts": [
+                "主号填入 0012"
+              ]
+            },
+            {
+              "row": 4,
+              "status": "冲突",
+              "name": "工号 0001 · 合成甲",
+              "diffs": [],
+              "conflicts": [
+                "主号填入 0013"
+              ]
+            }
+          ],
+          "changes": []
+        },
+        "applied": {
+          "2026-12-09": [
+            [
+              "0001",
+              "0071"
+            ]
+          ],
+          "2026-12-10": [
+            [
+              "0001",
+              "0072"
+            ],
+            [
+              "0002",
+              "0074"
+            ]
+          ]
+        },
+        "repeat": {
+          "errors": [],
+          "items": [
+            {
+              "row": 2,
+              "status": "无变化",
+              "name": "工号 0001 · 合成甲",
+              "diffs": []
+            },
+            {
+              "row": 4,
+              "status": "无变化",
+              "name": "工号 0002 · 合成甲",
+              "diffs": []
+            }
+          ],
+          "changes": []
+        }
+      }
+    },
+    "cross_ui": {
+      "command": "\"$py25\" -B \"$tmp25/cross_ui.py\"",
+      "draft_sha256": "317f37236a222d26540bea19e2fb437e0fc35ac5b321fa59aa7bb617c196af9f",
+      "result": {
+        "notice": {
+          "date": "2026-12-25",
+          "today": "2026-12-26",
+          "asofCount": 1,
+          "todayCount": 2,
+          "arrangements": 3,
+          "unique": 3,
+          "rows": [
+            "测试医生\n0001\t—\t—\t2026-12-23 · 培训 · 合成同一去向\n2026-12-23 · 培训 · 合成同一去向",
+            "测试医生\n0002\t—\t—\t2026-12-25 · 培训 · 合成同一去向"
+          ],
+          "actionable": 0,
+          "returnFocus": true,
+          "afterClose": "2026-12-25"
+        },
+        "import": {
+          "bad_row": "人员 · 合成人员.xlsx\n工作表　合成人员　·　2026-12-26 生效\n识别 2 行　·　发现 1 处错误，请修正后整批重新预检\n第 4 行 · 所属科室未找到唯一对应记录：未知科室；请先维护对应资料，并核对名称及生效日期\n第 2 行 · 工号 0001 · 测试医生更新\n人员档案 · 分机　（空） → 0072",
+          "duplicate_existing": "人员 · 合成人员.xlsx\n工作表　合成人员　·　2026-12-26 生效\n识别 2 行　·　发现 1 处错误，请修正后整批重新预检\n整批 · 同一批次中不能重复修改同一条记录\n第 2 行 · 工号 0001 · 测试医生更新\n人员档案 · 分机　（空） → 0072\n第 4 行 · 工号 0001 · 测试医生更新\n人员档案 · 分机　（空） → 0073",
+          "duplicate_new": "人员 · 合成人员.xlsx\n工作表　合成人员　·　2026-12-26 生效\n识别 2 行　·　发现 1 处错误，请修正后整批重新预检\n整批 · 2026-12-26：人员的employee_no重复：0002\n第 2 行 · 工号 0002 · 测试医生新增\n人员档案 · 工号　（空） → 0002\n人员档案 · 姓名　（空） → 测试医生\n人员档案 · 人员类别　（空） → 医生\n人员档案 · 所属科室　（空） → 内科\n人员档案 · 在职状态　（空） → 在职\n人员档案 · 分机　（空） → 0074\n第 4 行 · 工号 0002 · 测试医生新增\n人员档案 · 工号　（空） → 0002\n人员档案 · 姓名　（空） → 测试医生\n人员档案 · 人员类别　（空） → 医生\n人员档案 · 所属科室　（空） → 内科\n人员档案 · 在职状态　（空） → 在职\n人员档案 · 分机　（空） → 0073",
+          "valid": "人员 · 合成人员.xlsx\n工作表　合成人员　·　2026-12-26 生效\n识别 2 行　·　待保存 2 条\n第 2 行 · 工号 0001 · 测试医生更新\n人员档案 · 分机　（空） → 0072\n第 4 行 · 工号 0002 · 测试医生新增\n人员档案 · 工号　（空） → 0002\n人员档案 · 姓名　（空） → 测试医生\n人员档案 · 人员类别　（空） → 医生\n人员档案 · 所属科室　（空） → 内科\n人员档案 · 在职状态　（空） → 在职\n人员档案 · 分机　（空） → 0074\n\n确认导入",
+          "confirm_after_replacement": 0,
+          "confirm_after_date_change": 0,
+          "on_conflict": [
+            409,
+            0,
+            "资料已变化，请刷新后重新预检。"
+          ],
+          "recheck": "人员 · 合成人员.xlsx\n工作表　合成人员　·　2026-12-26 生效\n识别 2 行　·　待保存 2 条\n第 2 行 · 工号 0001 · 测试医生更新\n人员档案 · 分机　（空） → 0072\n第 4 行 · 工号 0002 · 测试医生新增\n人员档案 · 工号　（空） → 0002\n人员档案 · 姓名　（空） → 测试医生\n人员档案 · 人员类别　（空） → 医生\n人员档案 · 所属科室　（空） → 内科\n人员档案 · 在职状态　（空） → 在职\n人员档案 · 分机　（空） → 0076\n\n确认导入",
+          "rechecked_status": 200,
+          "records": [
+            [
+              "0001",
+              "0072"
+            ],
+            [
+              "0002",
+              "0076"
+            ]
+          ]
+        }
+      }
+    },
+    "editor": {
+      "command": "\"$py25\" -B \"$tmp25/editor.py\"",
+      "draft_sha256": "c8d75e73f64428dc68265a70d17996c1cc4ffbd9ad0fe5536daca736ef34b8c3",
+      "result": {
+        "viewed": "2026-12-23",
+        "on_open": [
+          "2026-12-26",
+          "合成后续更正"
+        ],
+        "after_switch": [
+          "2026-12-24",
+          "合成原始去向"
+        ],
+        "backfill_preview": "查看日期：2026-12-23 · 本次生效日期：2026-12-24\n\n字段\t原资料\t本次资料\n实际返回日期\t—\t2026-12-24\n\n确认后保存；未来已有版本不会自动重写。",
+        "backfill_result": {
+          "2026-12-23": "",
+          "2026-12-24": "2026-12-24",
+          "2026-12-25": "",
+          "2026-12-26": ""
+        },
+        "other_unchanged": true,
+        "yesterday_preview": "查看日期：2026-12-23 · 本次生效日期：2026-12-26\n\n字段\t原资料\t本次资料\n预计结束日期\t2026-12-22\t2026-12-25\n\n确认后保存；未来已有版本不会自动重写。",
+        "today_preview": "查看日期：2026-12-23 · 本次生效日期：2026-12-26\n\n字段\t原资料\t本次资料\n预计结束日期\t2026-12-22\t2026-12-26\n\n确认后保存；未来已有版本不会自动重写。",
+        "extension_result": {
+          "2026-12-25": [
+            "2026-12-22",
+            "到期未确认"
+          ],
+          "2026-12-26": [
+            "2026-12-26",
+            "进行中"
+          ],
+          "2026-12-27": [
+            "2026-12-26",
+            "到期未确认"
+          ]
+        },
+        "future_return_preview": "查看日期：2026-12-23 · 本次生效日期：2026-12-27\n\n字段\t原资料\t本次资料\n实际返回日期\t—\t2026-12-27\n\n确认后保存；未来已有版本不会自动重写。",
+        "view_after_saves": "2026-12-23"
+      }
+    },
+    "journey": {
+      "command": "\"$py25\" -B \"$tmp25/journey.py\"",
+      "draft_sha256": "f493946ba637ee5d72eca828376f06e21a9464b636016a2c54cb1e8d46c71276",
+      "result": {
+        "1440-100": {
+          "longRow": {
+            "name": "合成复姓超长姓名用于验证档案身份与同一行操作",
+            "nameFits": true,
+            "editInWindowX": true,
+            "overlap": false,
+            "width": 1440,
+            "overflow": 0
+          },
+          "longDetailsReturn": true,
+          "checkboxLabels": [
+            "选择 合成同名",
+            "选择 合成同名"
+          ],
+          "duplicateOrder": [
+            [
+              "0001",
+              "0201"
+            ],
+            [
+              "0001",
+              "0201"
+            ],
+            [
+              "0201",
+              "0001"
+            ]
+          ],
+          "detailsActions": [
+            "调整科室",
+            "职称／职务",
+            "退休／离职",
+            "编辑资料",
+            "登记人员安排",
+            "安排轮转",
+            "正式定科"
+          ],
+          "nameReturn0001": true,
+          "nameReturn0201": true,
+          "#grade-filter": [
+            "0201"
+          ],
+          "#status-filter": [
+            "0001"
+          ],
+          "#filter": [
+            "0201",
+            "0001"
+          ],
+          "empty": {
+            "disabledExport": true,
+            "text": "▧\n没有匹配的记录\n\n请核对姓名、工号和查看日期。档案从生效当天起可查。"
+          },
+          "directEditor": [
+            "editor"
+          ],
+          "editReturn": true,
+          "detailToProfessional": [
+            "editor",
+            "detail"
+          ],
+          "afterProfessional": [
+            "detail"
+          ],
+          "afterProfessionalFocus": true,
+          "afterDetailFocus": true,
+          "selectPage": "已选 200 条 · 本页 200 条",
+          "page2": [
+            "0201",
+            "0202",
+            "0203"
+          ],
+          "afterPaging": "已选 200 条 · 本页 0 条 · 其他页 200 条",
+          "plusOne": "已选 201 条 · 本页 1 条 · 其他页 200 条",
+          "bulkPair": [
+            "0001 · 合成同名 · 合成甲科",
+            "0201 · 合成同名 · 合成乙科"
+          ],
+          "selectAll": "已选 203 条 · 本页 3 条 · 其他页 200 条",
+          "filteredSelection": "已选 2 条 · 本页 2 条",
+          "cleared": [
+            "已选 0 条 · 本页 0 条",
+            true
+          ],
+          "2026-11-15": [
+            "0001",
+            "合成同名",
+            "医生",
+            "合成甲科",
+            "合成职称",
+            "科员",
+            "在职",
+            "详情",
+            "编辑"
+          ],
+          "2026-11-15new": [],
+          "2026-11-16": [
+            "0001",
+            "合成同名",
+            "医生",
+            "合成乙科",
+            "轮转",
+            "合成职称",
+            "科员",
+            "轮转",
+            "详情",
+            "编辑"
+          ],
+          "2026-11-16new": [
+            "0203"
+          ],
+          "2026-11-21": [
+            "0001",
+            "合成同名",
+            "医生",
+            "合成乙科",
+            "未来职称",
+            "科员",
+            "在职",
+            "详情",
+            "编辑"
+          ],
+          "2026-11-21new": [
+            "0203"
+          ],
+          "lock": {
+            "locked": true,
+            "selected": 0,
+            "visibleRows": 0,
+            "content": 0,
+            "detail": 0,
+            "detailOpen": false,
+            "personCount": 0,
+            "retainedTitle": true,
+            "retainedSearch": true
+          },
+          "lockScreen": true
+        },
+        "1024-200": {
+          "longRow": {
+            "name": "合成复姓超长姓名用于验证档案身份与同一行操作",
+            "nameFits": true,
+            "editInWindowX": true,
+            "overlap": false,
+            "width": 512,
+            "overflow": 0
+          },
+          "longDetailsReturn": true,
+          "checkboxLabels": [
+            "选择 合成同名",
+            "选择 合成同名"
+          ],
+          "duplicateOrder": [
+            [
+              "0001",
+              "0201"
+            ],
+            [
+              "0001",
+              "0201"
+            ],
+            [
+              "0201",
+              "0001"
+            ]
+          ],
+          "detailsActions": [
+            "调整科室",
+            "职称／职务",
+            "退休／离职",
+            "编辑资料",
+            "登记人员安排",
+            "安排轮转",
+            "正式定科"
+          ],
+          "nameReturn0001": true,
+          "nameReturn0201": true,
+          "#grade-filter": [
+            "0201"
+          ],
+          "#status-filter": [
+            "0001"
+          ],
+          "#filter": [
+            "0201",
+            "0001"
+          ],
+          "empty": {
+            "disabledExport": true,
+            "text": "▧\n没有匹配的记录\n\n请核对姓名、工号和查看日期。档案从生效当天起可查。"
+          },
+          "directEditor": [
+            "editor"
+          ],
+          "editReturn": true,
+          "detailToProfessional": [
+            "editor",
+            "detail"
+          ],
+          "afterProfessional": [
+            "detail"
+          ],
+          "afterProfessionalFocus": true,
+          "afterDetailFocus": true,
+          "selectPage": "已选 200 条 · 本页 200 条",
+          "page2": [
+            "0201",
+            "0202",
+            "0203"
+          ],
+          "afterPaging": "已选 200 条 · 本页 0 条 · 其他页 200 条",
+          "plusOne": "已选 201 条 · 本页 1 条 · 其他页 200 条",
+          "bulkPair": [
+            "0001 · 合成同名 · 合成甲科",
+            "0201 · 合成同名 · 合成乙科"
+          ],
+          "selectAll": "已选 203 条 · 本页 3 条 · 其他页 200 条",
+          "filteredSelection": "已选 2 条 · 本页 2 条",
+          "cleared": [
+            "已选 0 条 · 本页 0 条",
+            true
+          ],
+          "2026-11-15": [
+            "0001",
+            "合成同名",
+            "医生",
+            "合成甲科",
+            "合成职称",
+            "科员",
+            "在职",
+            "详情",
+            "编辑"
+          ],
+          "2026-11-15new": [],
+          "2026-11-16": [
+            "0001",
+            "合成同名",
+            "医生",
+            "合成乙科",
+            "轮转",
+            "合成职称",
+            "科员",
+            "轮转",
+            "详情",
+            "编辑"
+          ],
+          "2026-11-16new": [
+            "0203"
+          ],
+          "2026-11-21": [
+            "0001",
+            "合成同名",
+            "医生",
+            "合成乙科",
+            "未来职称",
+            "科员",
+            "在职",
+            "详情",
+            "编辑"
+          ],
+          "2026-11-21new": [
+            "0203"
+          ],
+          "lock": {
+            "locked": true,
+            "selected": 0,
+            "visibleRows": 0,
+            "content": 0,
+            "detail": 0,
+            "detailOpen": false,
+            "personCount": 0,
+            "retainedTitle": true,
+            "retainedSearch": true
+          },
+          "lockScreen": true
+        }
+      }
+    },
+    "measure": {
+      "command": "\"$py25\" -B \"$tmp25/measure.py\"",
+      "draft_sha256": "6de4182b70c6367ca2dd7c164cdd6799f3ec50bbf6804f314d9a7848df95341d"
+    }
+  },
+  "visual": {
+    "original_directory": "workbench-design-l5l6b2no",
+    "command": "python -B .agents/skills/workbench-design/scripts/review.py people --stress",
+    "config": {
+      "pages": [
+        "people"
+      ],
+      "stress": true,
+      "clock": "2026-11-16T12:00:00+08:00",
+      "platform": "darwin",
+      "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+      "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+      "browser": "159.0.8154.113"
+    },
+    "images": {
+      "people-1920-100.png": "358cb8d1bed9b3934151d4638e422b6c7d1172f918415d9eefd121ffa5d83114",
+      "people-1920-100-full.png": "29d1d52bcd74b042afa592159b4c0affbe710c3111a18ce76e8a0fedebc55246",
+      "people-1440-100.png": "7653f61d3dff45a61d1846d3381c1e4c3f487e911a6b991d689d1bbb936fddf7",
+      "people-1440-100-full.png": "c0c65fa48e6834c887babfdf84c0f67858112b53ef29ad94e7cc7b74db5eb59f",
+      "people-1280-100.png": "bd64d5ac4f32e497fa57c663f054eedabc24fe56f016ccd6502013965c0911aa",
+      "people-1280-100-full.png": "e487db28fda3078109f043f72fc92581e0f2cf1fba9ab90ae63787c806e9b86c",
+      "people-1024-100.png": "0b899419390d51972abe9a76899ee2efe118231b3512cc91a1c5d9815e44e940",
+      "people-1024-100-full.png": "4260164aee70e033dfe34ef90069ed745f727f79c4f050f6c3feffac7a2caaf1",
+      "people-1920-200.png": "b7e49dbe42dab935db838a5e0f5af56ffc5eb754cf81e79550c143fe137c7656",
+      "people-1920-200-full.png": "c125594ea3425d49fc7b9be0f0e757102afc78c4bfbf9a80563f6d7282d3103a",
+      "people-1440-200.png": "975c058d4769f35829caf748ed40718137fe902022f165eb5f0844d43b33487a",
+      "people-1440-200-full.png": "a4d8742ac7fe1c40fa9a35320351ae77aac4408a21ffcfbea16dc8ea4491b893",
+      "people-1280-200.png": "a004cfc31b260ecc6e45a86c016a0aa9686b1802b47805be27dbd486446f9a8c",
+      "people-1280-200-full.png": "03628b6176cf2a789764e7c993651df427e99105039bf58b358abe95e6d58c6e",
+      "people-1024-200.png": "699b9804dacc331e425b8a5937640943924af3895ee7a11f7d022729888d3bca",
+      "people-1024-200-full.png": "ba7601a4c39951302183786c9e744b958960935bc5a45f1aeb484f6cd69dbccd"
+    },
+    "large_image_warning_pixels": [
+      107253120,
+      98870400
+    ],
+    "complete": true,
+    "issues": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "viewports": [
+      {
+        "css": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1614,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 12,
+        "firstRowTop": 424.2,
+        "rowHeight": 53.8,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            866.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            91.4,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1920-100",
+        "pixels": [
+          1920,
+          1080
+        ],
+        "zoom": 1,
+        "editTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailReturn": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        }
+      },
+      {
+        "css": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1172,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 8,
+        "firstRowTop": 420.2,
+        "rowHeight": 53.8,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            424.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            91.4,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1440-100",
+        "pixels": [
+          1440,
+          900
+        ],
+        "zoom": 1,
+        "editTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailReturn": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        }
+      },
+      {
+        "css": [
+          1280,
+          720
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 1034,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 4,
+        "firstRowTop": 412.2,
+        "rowHeight": 76.2,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            286.8,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            89.3,
+            44.8
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1280-100",
+        "pixels": [
+          1280,
+          720
+        ],
+        "zoom": 1,
+        "editTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailReturn": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        }
+      },
+      {
+        "css": [
+          1024,
+          768
+        ],
+        "dpr": 1,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 810,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "table-row",
+        "rows": 200,
+        "completeRows": 3,
+        "firstRowTop": 467,
+        "rowHeight": 76.2,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            263.4,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            52.8,
+            44.8
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1024-100",
+        "pixels": [
+          1024,
+          768
+        ],
+        "zoom": 1,
+        "editTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailReturn": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        }
+      },
+      {
+        "css": [
+          960,
+          540
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 746,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 419,
+        "rowHeight": 137,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            199.4,
+            40.4
+          ],
+          "#filter": [
+            105,
+            40
+          ],
+          "#status-filter": [
+            105,
+            40
+          ],
+          "#grade-filter": [
+            105,
+            40
+          ],
+          "[data-action=\"bulk\"]": [
+            90,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            91.4,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            99.7,
+            44
+          ]
+        },
+        "initialHit": true,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1920-200",
+        "pixels": [
+          1920,
+          1080
+        ],
+        "zoom": 2,
+        "editTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailReturn": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        }
+      },
+      {
+        "css": [
+          720,
+          450
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 690,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 424.6,
+        "rowHeight": 169,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            192,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            103.9,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1440-200",
+        "pixels": [
+          1440,
+          900
+        ],
+        "zoom": 2,
+        "editTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailReturn": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        }
+      },
+      {
+        "css": [
+          640,
+          360
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 614,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 476.2,
+        "rowHeight": 169,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            244,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            103.9,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1280-200",
+        "pixels": [
+          1280,
+          720
+        ],
+        "zoom": 2,
+        "editTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailReturn": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        }
+      },
+      {
+        "css": [
+          512,
+          384
+        ],
+        "dpr": 2,
+        "scale": 1,
+        "windowOverflow": 0,
+        "tableOverflow": 0,
+        "boxWidth": 486,
+        "headerCells": 9,
+        "fields": [
+          "",
+          "工号",
+          "姓名",
+          "类别",
+          "当前科室",
+          "职称",
+          "职务",
+          "状态／安排",
+          "操作"
+        ],
+        "layout": "grid",
+        "rows": 200,
+        "completeRows": 0,
+        "firstRowTop": 585.8,
+        "rowHeight": 194.6,
+        "actions": [
+          "↓ 导出 Excel",
+          "＋ 新增人员",
+          "导入导出"
+        ],
+        "size": {
+          "#search": [
+            244,
+            44
+          ],
+          "#filter": [
+            120,
+            44
+          ],
+          "#status-filter": [
+            120,
+            44
+          ],
+          "#grade-filter": [
+            120,
+            44
+          ],
+          "[data-action=\"bulk\"]": [
+            82,
+            44
+          ],
+          "#list-table [data-detail=people]": [
+            103.9,
+            44
+          ],
+          "#list-table td:last-child [data-detail]": [
+            44,
+            44
+          ],
+          "#list-table td:last-child [data-edit]": [
+            44,
+            44
+          ],
+          "#actions [data-new=people]": [
+            110.1,
+            45.6
+          ]
+        },
+        "initialHit": false,
+        "fullColumns": true,
+        "allIDsMatch": true,
+        "tableLabelCount": 5,
+        "total": "1000 条记录",
+        "position": "第 1 / 5 页",
+        "key": "people-1024-200",
+        "pixels": [
+          1024,
+          768
+        ],
+        "zoom": 2,
+        "editTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailTab": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        },
+        "detailReturn": {
+          "focused": true,
+          "focusVisible": true,
+          "hit": true,
+          "inWindow": true
+        }
+      }
+    ]
+  }
+}

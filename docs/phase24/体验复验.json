@@ -1,0 +1,732 @@
+{
+  "task": "product-recheck-20261226",
+  "date": "2026-12-26",
+  "parent": "pm-delivery-20261226-work",
+  "prior": "product-check-20261226",
+  "decision": {
+    "scope": "主规范 3.5 D9 总览窄屏同名、首项可读性、按条办理与返回。人员摘要核对专项记录。",
+    "overview": "通过所给样本",
+    "adjacent_identity": "通过所给样本",
+    "people": "专项证据复算通过，人员摘要专项版与总控组合版分列",
+    "joint_acceptance_by_reviewer": false,
+    "end_user_acceptance": false,
+    "released": false,
+    "app_executed_by_reviewer": false
+  },
+  "baseline": {
+    "head": "3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90",
+    "index": "5c0e1ee91a3d9790dd8518dfeb7071f34d98a686bac507b48a868cee39412182",
+    "digest": "28bb4d37fcea3d8a812238f15668d0b26667e69dc2fb58a659390120bec5f5a3",
+    "inputs": 306,
+    "pinned_files": {
+      "medical_admin/static/app.js": "c666662b2210d9ebbfadc8b5c988c07045cf8f5c65cf3e6d22cf18cbd878b2ba",
+      "medical_admin/static/style.css": "1129e24dbacbeddbaa48f508e48a80f696febaf36bdf8982e4f2114382749f7f",
+      "tests/browser_overdue_plan.py": "61d96add0c088d5ad2dc259cccaf8902b9ea0fde6222c9a7345cece48fcd9939",
+      "tests/browser_people_summary.py": "baed85bd01d75c8809f45c65f332b82b6b783044919f45b8dfa68edbe3aeaf0b"
+    },
+    "version_exit": 1,
+    "delivery_changes": [
+      "docs/使用说明.md",
+      "medical_admin/static/app.js",
+      "medical_admin/static/index.html",
+      "medical_admin/static/login.html",
+      "medical_admin/static/quality.css",
+      "medical_admin/static/quality.js",
+      "medical_admin/static/style.css"
+    ],
+    "version_scope": "本机 306 项送测输入，按交接与实际指纹对应。量测 JSON 自身未嵌入源码指纹。",
+    "preflight_exit": 1,
+    "preflight_reason": "medical_admin/static/login.html 超出 INTEGRATED_SOURCE。由总控另核。"
+  },
+  "evidence": {
+    "source_sha256": {
+      "docs/phase24/体验复核.md": "eca9a597641ee9302c568fa9d112747551715c0d2c084234ed3dc5f1e3462ca0",
+      "docs/phase24/体验复核.json": "fb2ebe94c009ddb7fce462dc0e8eff80f02f6e3ae80b178a2a3b2916213f024e",
+      "docs/phase24/人员摘要.md": "f706afecdaf20908f3ef5d301ea792dd5cb7b9b1b9061f732816a49c04208116",
+      "docs/phase24/人员摘要.json": "197d64fde3735f3c4cdf30a1ca8c82eaf1811d7f2fad85674c6b96de2cb66c50"
+    },
+    "tmp_basename": "workbench-20261226.GFKIEqjv",
+    "inputs": {
+      "overview-final": {
+        "driver_sha256": "8779285ec0a66ef322bafe707ccb7a21274be1618a7c43c1bad93dc06c6c8d0b",
+        "measure_sha256": "bdfd632cf08ed4db62958ec9d142347a32426366f2676f51e389fbc2a1c84cab",
+        "scenes": 8,
+        "recorded_states": 104
+      },
+      "adjacent-old": {
+        "driver_sha256": "82983d2e8dfd5d30c42d778497e173337896ecbb2ec3230235b9437edc863a49",
+        "measure_sha256": "52a31e21632e35dd42c74c93b8b9992b2f0bfbda9e4a0ba1d7f609324477bfd5",
+        "scenes": 8,
+        "recorded_states": 48
+      },
+      "adjacent-final": {
+        "driver_sha256": "82983d2e8dfd5d30c42d778497e173337896ecbb2ec3230235b9437edc863a49",
+        "measure_sha256": "099e3e1818972d36d3eba3a15eca9c7b21eac8fca2991e54cd690de8e71565f3",
+        "scenes": 8,
+        "recorded_states": 48
+      }
+    },
+    "reviewed_record_count": 200,
+    "pngs_sampled_only": [
+      {
+        "file": "adjacent-old/1024-2-Shift+Tab0.png",
+        "sha256": "0675d57bff7e61ddcb1949408d52cc558c1eb03dbb4000b98e653d2145d853c1",
+        "pixels": [
+          1024,
+          768
+        ],
+        "focus_blue_of_12": 12
+      },
+      {
+        "file": "adjacent-final/1024-2-Shift+Tab0.png",
+        "sha256": "c6b6787930b411b8016085aa597b355a0b419bef681ef7a01b8020791a1c982b",
+        "pixels": [
+          1024,
+          768
+        ],
+        "focus_blue_of_12": 12
+      },
+      {
+        "file": "adjacent-final/1024-2-Tab2.png",
+        "sha256": "f0052f9d26d6eff34171a6a2375276d7401641b4ae303393f143402a8e1e0a63",
+        "pixels": [
+          1024,
+          768
+        ],
+        "focus_blue_of_12": 12
+      },
+      {
+        "file": "adjacent-final/1280-2-Tab1.png",
+        "sha256": "2ad428a94c7495d46e5209419cf9ab11699c82680a0abc2d4843c3446253639c",
+        "pixels": [
+          1280,
+          720
+        ],
+        "focus_blue_of_12": 12
+      },
+      {
+        "file": "overview-final/1024-2-list.png",
+        "sha256": "96787de29894445962dec57169d92144026be68662bb9ab4c4d81b407c6d8eb8",
+        "pixels": [
+          1024,
+          768
+        ],
+        "focus_blue_of_12": 12
+      },
+      {
+        "file": "overview-final/1280-2-remaining.png",
+        "sha256": "a7d1a2a91110bab5fdbd03c52b1dce936ee3fff798ac4ed98f62521cfc8ba1be",
+        "pixels": [
+          1280,
+          720
+        ],
+        "focus_blue_of_12": 12
+      },
+      {
+        "file": "overview-final/1280-2-preview0.png",
+        "sha256": "aa62760d99eef9be6e1f43b18591273122bfa9dc9cc2a473e2588b8dd4344a2e",
+        "pixels": [
+          1280,
+          720
+        ],
+        "focus_blue_of_12": 12
+      },
+      {
+        "file": "overview-final/1024-2-preview1.png",
+        "sha256": "d48fc56371bdb927bcd2589fa1da7d273efe652c396afefccefe7000576910e9",
+        "pixels": [
+          1024,
+          768
+        ],
+        "focus_blue_of_12": 12
+      }
+    ],
+    "ring_method": "原图焦点框四条边各取 1/4、1/2、3/4，在控件外 3 CSS px，按实际 DPR 取样 RGB(29,78,216)。",
+    "sample_ring_blue": 96,
+    "evidence_limit": "只读三份量测和三个驱动，查看并核对八份引用原图。人员依据专项 MD、JSON 与相关代码，未另取人员图。"
+  },
+  "adjacent": {
+    "path": [
+      "Tab",
+      "Tab",
+      "Tab",
+      "Shift+Tab",
+      "Shift+Tab"
+    ],
+    "expected_employee_numbers": [
+      "0007",
+      "0007",
+      "0008",
+      "0007",
+      "0007"
+    ],
+    "expected_types": [
+      "进修",
+      "培训",
+      "培训",
+      "培训",
+      "进修"
+    ],
+    "samples_per_version": 40,
+    "old_identified": 30,
+    "new_identified": 40,
+    "identity_failed_before": {
+      "Tab": 5,
+      "Shift+Tab": 5
+    },
+    "condition": "按同一安排 ID 和可访问名称核对。原版看人员列，整改版在 CSS 宽度不超过 760 时看按钮上的姓名及工号。核对文字上下沿命中和可见范围。",
+    "exit": "Esc 回到原到期触发键，原页面、图表位置未变。该组不保存。",
+    "writes": 0
+  },
+  "overview": {
+    "synthetic_today": "2026-11-16",
+    "as_of": "2026-11-12",
+    "selected": "临床、选中科室和职称图表",
+    "layers_and_focus_order": {
+      "list": "button:×",
+      "item0": "button:合成核对人员甲 ·",
+      "choose0": "button:登记返回",
+      "editor0": "input:returned",
+      "submit0": "button:核对并保存",
+      "preview0": "button:edit-confirm-save",
+      "remaining": "button:×",
+      "item1": "button:合成核对人员甲 ·",
+      "choose1": "button:延期",
+      "editor1": "input:end",
+      "submit1": "button:核对并保存",
+      "preview1": "button:edit-confirm-save",
+      "done": "button:今日需核对1 人"
+    },
+    "actions": [
+      {
+        "employee_no": "0007",
+        "kind": "培训",
+        "change": "登记返回",
+        "previous": null,
+        "returned": "2026-11-16",
+        "effective": "2026-11-16",
+        "next": "回到剩余名单，关闭键聚焦"
+      },
+      {
+        "employee_no": "0007",
+        "kind": "进修",
+        "change": "延期",
+        "previous": "2026-11-13",
+        "end": "2026-11-22",
+        "effective": "2026-11-16",
+        "next": "回到原总览，今日需核对 1 人聚焦"
+      }
+    ],
+    "writes_recorded": 16,
+    "initial_or_remaining_checks": 16,
+    "min_first_action_or_dates_bottom_gap_css": 6.8359375,
+    "focus_corners_hit": 416,
+    "limitation": "日期行位置依 datesAboveFold，值由驱动的写后断言与两张预览抽样核对。未逐图识别所有文字，同日返回不能替代历史返回日期单独用例。"
+  },
+  "people": {
+    "source_inputs": "7b7a451a725ee6e6384d782796eba44cb70bf08b60ce94aa30c50cc73512a868",
+    "source_files": {
+      "medical_admin/static/app.js": "c989c2c8fa22b61bc86da5c6f36149672c8dfc1db3ed8fae1bf91951e718be21",
+      "medical_admin/static/style.css": "bc449987555a2d9f99594df9d7a779a57e6a27b1660983bf09c456af29b0246d",
+      "tests/browser_people_summary.py": "baed85bd01d75c8809f45c65f332b82b6b783044919f45b8dfa68edbe3aeaf0b"
+    },
+    "same_merged_app_and_css": false,
+    "matrix_focus": 62,
+    "summary_allowed_widths_at_100": [
+      1920,
+      1440
+    ],
+    "batch_counts": [
+      200,
+      201,
+      1000,
+      0
+    ],
+    "batch_scope": "跨页 201 名进入预览，1000 为勾选计数。",
+    "lock_clear": {
+      "cleared": true,
+      "reset": true,
+      "removed": true,
+      "noWrite": true
+    },
+    "tests_from_specialist": {
+      "reviewRegression": 32,
+      "reviewShared": 4,
+      "reviewTests": 14
+    },
+    "return": "档案→编辑→核对使用单层，收起回原行。仅核专项记录，不将旧结论移作本次组合版同版测试。"
+  },
+  "matrix": [
+    {
+      "pixels": [
+        1920,
+        1080
+      ],
+      "percent": 100,
+      "css": [
+        1920,
+        1080
+      ],
+      "adjacent": {
+        "old_visible": 5,
+        "final_visible": 5,
+        "old_incomplete": [],
+        "focus_button_css_wh": [
+          62,
+          44.0
+        ],
+        "identity_source": "person_cell",
+        "new_identity_vertical_clearance_css": 110.390625
+      },
+      "overview": {
+        "first_bottom_gap_css": {
+          "list": {
+            "button": 195.17188,
+            "dates": 183.78125
+          },
+          "remaining": {
+            "button": 107.39062,
+            "dates": 96.0
+          }
+        },
+        "original_page_chart_scroll": [
+          70,
+          88
+        ],
+        "returned_page_chart_scroll": [
+          70,
+          88
+        ],
+        "effective_dates_in_preview": 2,
+        "checked_writes": 2,
+        "min_focus_gap_css": 11.5
+      },
+      "people_specialist": {
+        "complete_rows": 12,
+        "initial_edit_center_visible": true,
+        "first_page": 200,
+        "cells": 9,
+        "summary_available": true,
+        "focus_points": 13,
+        "input_bottom_gap_css": 668,
+        "layout": "table-row",
+        "list_width": 1294,
+        "summary_width": 320,
+        "movement_css": [
+          0.421875,
+          0.421875
+        ]
+      }
+    },
+    {
+      "pixels": [
+        1440,
+        900
+      ],
+      "percent": 100,
+      "css": [
+        1440,
+        900
+      ],
+      "adjacent": {
+        "old_visible": 5,
+        "final_visible": 5,
+        "old_incomplete": [],
+        "focus_button_css_wh": [
+          62,
+          44.0
+        ],
+        "identity_source": "person_cell",
+        "new_identity_vertical_clearance_css": 110.390625
+      },
+      "overview": {
+        "first_bottom_gap_css": {
+          "list": {
+            "button": 195.17188,
+            "dates": 183.78125
+          },
+          "remaining": {
+            "button": 107.39062,
+            "dates": 96.0
+          }
+        },
+        "original_page_chart_scroll": [
+          70,
+          89
+        ],
+        "returned_page_chart_scroll": [
+          70,
+          89
+        ],
+        "effective_dates_in_preview": 2,
+        "checked_writes": 2,
+        "min_focus_gap_css": 11.5
+      },
+      "people_specialist": {
+        "complete_rows": 8,
+        "initial_edit_center_visible": true,
+        "first_page": 200,
+        "cells": 9,
+        "summary_available": true,
+        "focus_points": 13,
+        "input_bottom_gap_css": 514,
+        "layout": "table-row",
+        "list_width": 884,
+        "summary_width": 288,
+        "movement_css": [
+          0.4375,
+          0.4375
+        ]
+      }
+    },
+    {
+      "pixels": [
+        1280,
+        720
+      ],
+      "percent": 100,
+      "css": [
+        1280,
+        720
+      ],
+      "adjacent": {
+        "old_visible": 5,
+        "final_visible": 5,
+        "old_incomplete": [],
+        "focus_button_css_wh": [
+          62,
+          44.0
+        ],
+        "identity_source": "person_cell",
+        "new_identity_vertical_clearance_css": 110.390625
+      },
+      "overview": {
+        "first_bottom_gap_css": {
+          "list": {
+            "button": 195.17188,
+            "dates": 183.78125
+          },
+          "remaining": {
+            "button": 107.39062,
+            "dates": 96.0
+          }
+        },
+        "original_page_chart_scroll": [
+          70,
+          90
+        ],
+        "returned_page_chart_scroll": [
+          70,
+          90
+        ],
+        "effective_dates_in_preview": 2,
+        "checked_writes": 2,
+        "min_focus_gap_css": 7.5
+      },
+      "people_specialist": {
+        "complete_rows": 4,
+        "initial_edit_center_visible": true,
+        "first_page": 200,
+        "cells": 9,
+        "summary_available": false,
+        "focus_points": 6,
+        "input_bottom_gap_css": 353,
+        "layout": "table-row"
+      }
+    },
+    {
+      "pixels": [
+        1024,
+        768
+      ],
+      "percent": 100,
+      "css": [
+        1024,
+        768
+      ],
+      "adjacent": {
+        "old_visible": 5,
+        "final_visible": 5,
+        "old_incomplete": [],
+        "focus_button_css_wh": [
+          62,
+          44.0
+        ],
+        "identity_source": "person_cell",
+        "new_identity_vertical_clearance_css": 110.390625
+      },
+      "overview": {
+        "first_bottom_gap_css": {
+          "list": {
+            "button": 195.17188,
+            "dates": 183.78125
+          },
+          "remaining": {
+            "button": 107.39062,
+            "dates": 96.0
+          }
+        },
+        "original_page_chart_scroll": [
+          70,
+          90
+        ],
+        "returned_page_chart_scroll": [
+          70,
+          90
+        ],
+        "effective_dates_in_preview": 2,
+        "checked_writes": 2,
+        "min_focus_gap_css": 7.5
+      },
+      "people_specialist": {
+        "complete_rows": 3,
+        "initial_edit_center_visible": true,
+        "first_page": 200,
+        "cells": 9,
+        "summary_available": false,
+        "focus_points": 6,
+        "input_bottom_gap_css": 401,
+        "layout": "table-row"
+      }
+    },
+    {
+      "pixels": [
+        1920,
+        1080
+      ],
+      "percent": 200,
+      "css": [
+        960,
+        540
+      ],
+      "adjacent": {
+        "old_visible": 5,
+        "final_visible": 5,
+        "old_incomplete": [],
+        "focus_button_css_wh": [
+          62,
+          44.0
+        ],
+        "identity_source": "person_cell",
+        "new_identity_vertical_clearance_css": 94.7109375
+      },
+      "overview": {
+        "first_bottom_gap_css": {
+          "list": {
+            "button": 195.19531,
+            "dates": 183.79688
+          },
+          "remaining": {
+            "button": 107.39844,
+            "dates": 96.0
+          }
+        },
+        "original_page_chart_scroll": [
+          70,
+          89.5
+        ],
+        "returned_page_chart_scroll": [
+          70,
+          89.5
+        ],
+        "effective_dates_in_preview": 2,
+        "checked_writes": 2,
+        "min_focus_gap_css": 7.5
+      },
+      "people_specialist": {
+        "complete_rows": 0,
+        "initial_edit_center_visible": true,
+        "first_page": 200,
+        "cells": 9,
+        "summary_available": false,
+        "focus_points": 6,
+        "input_bottom_gap_css": 173,
+        "layout": "grid"
+      }
+    },
+    {
+      "pixels": [
+        1440,
+        900
+      ],
+      "percent": 200,
+      "css": [
+        720,
+        450
+      ],
+      "adjacent": {
+        "old_visible": 3,
+        "final_visible": 5,
+        "old_incomplete": [
+          "Tab1",
+          "Shift+Tab0"
+        ],
+        "focus_button_css_wh": [
+          169.125,
+          64.390625
+        ],
+        "identity_source": "button",
+        "new_identity_vertical_clearance_css": 100.171875
+      },
+      "overview": {
+        "first_bottom_gap_css": {
+          "list": {
+            "button": 129.82812,
+            "dates": 138.22656
+          },
+          "remaining": {
+            "button": 90.0,
+            "dates": 98.39844
+          }
+        },
+        "original_page_chart_scroll": [
+          70,
+          89.5
+        ],
+        "returned_page_chart_scroll": [
+          70,
+          89.5
+        ],
+        "effective_dates_in_preview": 2,
+        "checked_writes": 2,
+        "min_focus_gap_css": 7.5
+      },
+      "people_specialist": {
+        "complete_rows": 0,
+        "initial_edit_center_visible": false,
+        "first_page": 200,
+        "cells": 9,
+        "summary_available": false,
+        "focus_points": 6,
+        "input_bottom_gap_css": 89,
+        "layout": "grid"
+      }
+    },
+    {
+      "pixels": [
+        1280,
+        720
+      ],
+      "percent": 200,
+      "css": [
+        640,
+        360
+      ],
+      "adjacent": {
+        "old_visible": 1,
+        "final_visible": 5,
+        "old_incomplete": [
+          "Tab0",
+          "Tab1",
+          "Shift+Tab0",
+          "Shift+Tab1"
+        ],
+        "focus_button_css_wh": [
+          169.125,
+          64.390625
+        ],
+        "identity_source": "button",
+        "new_identity_vertical_clearance_css": 92.6796875
+      },
+      "overview": {
+        "first_bottom_gap_css": {
+          "list": {
+            "button": 40.82812,
+            "dates": 36.42969
+          },
+          "remaining": {
+            "button": 11.23438,
+            "dates": 6.83594
+          }
+        },
+        "original_page_chart_scroll": [
+          70,
+          86.5
+        ],
+        "returned_page_chart_scroll": [
+          70,
+          86.5
+        ],
+        "effective_dates_in_preview": 2,
+        "checked_writes": 2,
+        "min_focus_gap_css": 4
+      },
+      "people_specialist": {
+        "complete_rows": 0,
+        "initial_edit_center_visible": false,
+        "first_page": 200,
+        "cells": 9,
+        "summary_available": false,
+        "focus_points": 6,
+        "input_bottom_gap_css": 8,
+        "layout": "grid"
+      }
+    },
+    {
+      "pixels": [
+        1024,
+        768
+      ],
+      "percent": 200,
+      "css": [
+        512,
+        384
+      ],
+      "adjacent": {
+        "old_visible": 1,
+        "final_visible": 5,
+        "old_incomplete": [
+          "Tab0",
+          "Tab1",
+          "Shift+Tab0",
+          "Shift+Tab1"
+        ],
+        "focus_button_css_wh": [
+          169.125,
+          64.390625
+        ],
+        "identity_source": "button",
+        "new_identity_vertical_clearance_css": 92.6796875
+      },
+      "overview": {
+        "first_bottom_gap_css": {
+          "list": {
+            "button": 63.38281,
+            "dates": 58.98438
+          },
+          "remaining": {
+            "button": 33.78906,
+            "dates": 29.39062
+          }
+        },
+        "original_page_chart_scroll": [
+          70,
+          86.5
+        ],
+        "returned_page_chart_scroll": [
+          70,
+          86.5
+        ],
+        "effective_dates_in_preview": 2,
+        "checked_writes": 2,
+        "min_focus_gap_css": 4
+      },
+      "people_specialist": {
+        "complete_rows": 0,
+        "initial_edit_center_visible": false,
+        "first_page": 200,
+        "cells": 9,
+        "summary_available": false,
+        "focus_points": 6,
+        "input_bottom_gap_css": 8,
+        "layout": "grid"
+      }
+    }
+  ],
+  "issues_and_actions": [
+    "首版 1280、1024 在 200% 下首条日期不完整。相邻样本另暴露 1440 的同名身份缺失。当前交付样本均已纠正。",
+    "1280×720 在 200% 回名单时日期下方仅余 6.836 CSS px。继续保留长去向和长姓名回归。",
+    "人员 200% 首屏无完整行，后三档需下滚才看到首行编辑中心。改前相同。",
+    "多人同名只改目标、全部提醒清空、非当日返回、摘要回原行与跨页批选由总控按组合记录核对。未复跑全站、质控、Windows 或读屏器。"
+  ]
+}

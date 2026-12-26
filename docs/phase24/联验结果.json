@@ -1,0 +1,4621 @@
+{
+  "date": "2026-12-26",
+  "task": "pm-delivery-20261226-work",
+  "head": "52358ebe5b6b01910412f9b4d8ef471f3b53a278",
+  "digest": "cbaabc597645e5d4f7fac536c7fcc601364cda6753afa26dc570db5f73ceea74",
+  "index": "4dfcc75f31e409d71524882623bf785650d3ec9d8a78fff442532a49e1e6ea29",
+  "baseline": "95edcfe506f00512ff4bb0049d6429a08f3da671e16b987b64ddc87aa890dfc2",
+  "verification": {
+    "number": "medical-verify-s6y3hijm",
+    "command": "python -B tools/verify.py all --task pm-delivery-20261226-work",
+    "commands": [
+      [
+        "python",
+        "-B",
+        "tools/run_phase0.py",
+        "--suite",
+        "all"
+      ],
+      [
+        "node",
+        "--test",
+        "tests/qc_suggest.test.js"
+      ],
+      [
+        "python",
+        "-B",
+        "tests/browser_qc_portal.py",
+        "--channel",
+        "chrome"
+      ]
+    ],
+    "statuses": [
+      0,
+      0,
+      0
+    ],
+    "counts": {
+      "test_*.py": {
+        "ran": 489,
+        "passed": 488,
+        "skips": [
+          [
+            "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+            "Windows case-insensitive file identity"
+          ]
+        ]
+      },
+      "browser*.py": {
+        "ran": 399,
+        "passed": 399,
+        "skips": []
+      }
+    },
+    "classification": {
+      "knownFailures": {},
+      "expectedFailures": [],
+      "unregisteredFailures": [],
+      "unexpectedSuccesses": [],
+      "missingRegisteredTests": []
+    },
+    "CSP": {
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 3,
+      "exitCode": 0
+    },
+    "CSPsteps": 55,
+    "screenshots": 40,
+    "protection": "phase1A-phase2-phase1C-source-scope",
+    "approvedSourceFiles": [
+      "medical_admin/attachments.py",
+      "medical_admin/backup.py",
+      "medical_admin/brief.py",
+      "medical_admin/db.py",
+      "medical_admin/excel.py",
+      "medical_admin/metrics.py",
+      "medical_admin/migrations.py",
+      "medical_admin/modules.py",
+      "medical_admin/office.py",
+      "medical_admin/quality.py",
+      "medical_admin/quality_cases.py",
+      "medical_admin/quality_vte.py",
+      "medical_admin/schema.py",
+      "medical_admin/server.py",
+      "medical_admin/static/app.js",
+      "medical_admin/static/contacts.css",
+      "medical_admin/static/contacts.js",
+      "medical_admin/static/data-tools.js",
+      "medical_admin/static/index.html",
+      "medical_admin/static/login.html",
+      "medical_admin/static/office.css",
+      "medical_admin/static/office.js",
+      "medical_admin/static/quality-dispatch.js",
+      "medical_admin/static/quality-ui.js",
+      "medical_admin/static/quality.css",
+      "medical_admin/static/quality.js",
+      "medical_admin/static/style.css",
+      "medical_admin/static/styleguide.css",
+      "medical_admin/static/styleguide.html",
+      "medical_admin/static/styleguide.js",
+      "medical_admin/static/technology.js",
+      "medical_admin/static/workspaces.css",
+      "medical_admin/static/workspaces.js",
+      "medical_admin/technology.py"
+    ],
+    "changedSourceFiles": [
+      "medical_admin/attachments.py",
+      "medical_admin/backup.py",
+      "medical_admin/brief.py",
+      "medical_admin/db.py",
+      "medical_admin/excel.py",
+      "medical_admin/metrics.py",
+      "medical_admin/migrations.py",
+      "medical_admin/modules.py",
+      "medical_admin/office.py",
+      "medical_admin/quality.py",
+      "medical_admin/quality_cases.py",
+      "medical_admin/quality_vte.py",
+      "medical_admin/schema.py",
+      "medical_admin/server.py",
+      "medical_admin/static/app.js",
+      "medical_admin/static/contacts.css",
+      "medical_admin/static/contacts.js",
+      "medical_admin/static/data-tools.js",
+      "medical_admin/static/index.html",
+      "medical_admin/static/login.html",
+      "medical_admin/static/office.css",
+      "medical_admin/static/office.js",
+      "medical_admin/static/quality-dispatch.js",
+      "medical_admin/static/quality-ui.js",
+      "medical_admin/static/quality.css",
+      "medical_admin/static/quality.js",
+      "medical_admin/static/style.css",
+      "medical_admin/static/styleguide.css",
+      "medical_admin/static/styleguide.html",
+      "medical_admin/static/styleguide.js",
+      "medical_admin/static/technology.js",
+      "medical_admin/static/workspaces.css",
+      "medical_admin/static/workspaces.js",
+      "medical_admin/technology.py"
+    ],
+    "nodeChecks": 5,
+    "portal": [
+      "Office dashboard OK",
+      "Monthly dispatch OK",
+      "Three sessions through remediation and verification OK",
+      "Workbook upload, submission and replay OK",
+      "XLSX summary and archive direct check OK",
+      "Mixed specialty and stage filters OK"
+    ],
+    "resultSha256": "ef85536b3b8e97c954c2792f4f7d852756e9228876aa98824e77cad0ee667121",
+    "logs": {
+      "1.log": "c760f665be256b54dcc9a00d890d3783c98f9f3c120649a6d3862cbe024327e3",
+      "2.log": "4b7d64da56f3c4344598b9ba6f0d3781d4cd6f458d70c955029748fb8e25c4d2",
+      "3.log": "62bbaf7d5677eefad2e0657010f0141e72c4ae5f920f3c442ac41fd449943119"
+    },
+    "verificationNumber": 12
+  },
+  "focus": {
+    "p24-official-overview": {
+      "ran": 85,
+      "seconds": 71.555,
+      "logSha256": "e7b5015651cb0dc25ab6a798e109dfd4e9e37e3b76e993d36c12b1588c3bb68e",
+      "passed": true
+    },
+    "p24-protect-local": {
+      "ran": 33,
+      "seconds": 12.571,
+      "logSha256": "844955c844945f7cf7c2be6ed076008dd37b7ca89edeeffb6898b8adc87c67d0",
+      "passed": true
+    }
+  },
+  "design": {
+    "all-before": {
+      "before": null,
+      "config": {
+        "browser": "159.0.8154.113",
+        "clock": "2026-11-16T12:00:00+08:00",
+        "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "pages": [
+          "login",
+          "dashboard",
+          "office",
+          "people",
+          "training",
+          "consultations",
+          "technology",
+          "quality",
+          "departments",
+          "beds",
+          "contacts",
+          "data",
+          "styleguide"
+        ],
+        "platform": "darwin",
+        "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+        "stress": false
+      },
+      "folder": "workbench-design-kalx3s4y",
+      "groups": 104,
+      "issues": 0,
+      "png": {
+        "beds-1024-100-full.png": "096d3d29372affaf892e53d8c0c8d50f1a0df7d73a0b6455d796a91daba00aa8",
+        "beds-1024-100.png": "6441777d96764bc7e2b64293300107cea74185ed2332807dc2368d7b4bf6f4b6",
+        "beds-1024-200-full.png": "b9155a19427b941dfe1d214e8ad61cf0789bec14fa02b88fd84998e4ebf49196",
+        "beds-1024-200.png": "80afd8ccd325348b34a8bbc83036d27408dca4d85138df01a1be590d9593fee0",
+        "beds-1280-100-full.png": "c2f94a26b542f2a49cddd771b17511e8b460e159e501687046e7a58f76c56ad2",
+        "beds-1280-100.png": "59161de272c7e42e3921b887dde613db2d9b20a6426ea2746c3f041eea440c40",
+        "beds-1280-200-full.png": "3ad8d2ba9a7a05dbd1a82338b48a8b87692cfd294e89e4c863940f384042b735",
+        "beds-1280-200.png": "2c75d392dce5fd73131c81af4f61c757e875867b907c0d504ce76687d14bd7ba",
+        "beds-1440-100.png": "0d113fef11ee59c1ffa74291c31547c77cc85417bc4899491f24ee5708a0270b",
+        "beds-1440-200-full.png": "6fb00a29239baefbdde797bb384ea5fc351aec8e77164804faa738b76f675e30",
+        "beds-1440-200.png": "fb458f64572203599e5aaa92c7b278642d3d4683b38ab5e18c0d49feda37ceb6",
+        "beds-1920-100.png": "a18975008a13ce63a3400954ec7378902b4f0b34840e727bf423a0df954c5271",
+        "beds-1920-200-full.png": "bb9a79f7baacd0d9c04504ee5a1e0c4af05ab13c4b87dc645a7774d88a079cc0",
+        "beds-1920-200.png": "9227beb42d5b6dea1b3f7bc1b1a8373667a76ab5356bb767edcfde793ee6a85a",
+        "consultations-1024-100.png": "2c80c3bfe8a54339670faef8aa19fd91bdbc9ec4a28289dc91ace515d7df0c73",
+        "consultations-1024-200-full.png": "91aa6857e80746ba9baed89b38747d0b5282133b6c6bfb30acf2489c3acebe07",
+        "consultations-1024-200.png": "6ff2497f79388e609e68e0104552c423c864e1e4b8370b3d0f61c016ec0f2410",
+        "consultations-1280-100-full.png": "8acacdb299fa2f69dd6e82da69d56dd5b1e70aaedfb996903a77815e562441cd",
+        "consultations-1280-100.png": "df9dfdb47037bb0350dd8fbb1d1bf63bc7789b49be0b8b21da14a4b716247e85",
+        "consultations-1280-200-full.png": "4604f519dc8ac3cd336631c96bfaa2eafb3a1cad442ca96549696895fad54f35",
+        "consultations-1280-200.png": "329e17ba4f6bc17fdcfd1360f15aa38ba30980d3f2849db034b21e3f209181aa",
+        "consultations-1440-100.png": "bc5da02f7252df9342d5e2c4b2b6229178acea23fe15832d4f99b9a593e63577",
+        "consultations-1440-200-full.png": "ce60a7a153095429cacf0b4e0b3052581982b84b42d40e66a492b566d47efaad",
+        "consultations-1440-200.png": "3328a0d2ca3eb19ed8651da086726f181d1dd1f8952f1813e1d289336656eaf0",
+        "consultations-1920-100.png": "c4009235e9ef47877ee47cb6a66186baf395f185da1adfbc456de0355d54826c",
+        "consultations-1920-200-full.png": "4f2c551a49d3e4ea93cbed7ff545081f253dcb6fb0efc9716c6535c153ebfe7e",
+        "consultations-1920-200.png": "dc28ddcec58c26a137c9771098378acb82823b0e6613e34a46a7ae77b110b381",
+        "contacts-1024-100-full.png": "8274f17d7d85a6f8e27ac67c6aaf89a02a52dace1fc2c0eb2a96e2a2ea52f4fa",
+        "contacts-1024-100.png": "1653cb933c64c90e44de68f7e30c596955d66d4ecfc0d340b969578ed0a62f1a",
+        "contacts-1024-200-full.png": "b3bab43c41b0be63f9ba5877f25e7ef8a528b5a128c58c74d0aa937e0edce159",
+        "contacts-1024-200.png": "3351a0053fd430a6f269fc74e4a3a0d81dcbd6a4d52db25861ef2065238ba349",
+        "contacts-1280-100-full.png": "91e2d76e862b0c424fb9dd056d556cef260bb33a824d596d306da3770971a30d",
+        "contacts-1280-100.png": "8f31e978846611200fd81a75a8657a08b0cb45580545e807f39d814dadde7821",
+        "contacts-1280-200-full.png": "e050b8fc4a862d2b26dbda447c6341694ef631b4d18f280c38e1d815673a9b27",
+        "contacts-1280-200.png": "38085aff4c26bed91a786f87c4c259a22d2d60715f5815f1d83adf2201d7669a",
+        "contacts-1440-100-full.png": "102e089069a48772bf4f4b472663959f31e199002a454386d66617da21f2a821",
+        "contacts-1440-100.png": "a6dd576285c6c2c4b24af4c41b3e06547faccafbf4f2183801507438fa1e7eb8",
+        "contacts-1440-200-full.png": "9f1e2c7800fb81870451b8a781a0533b582a5f45db32ad8d6b339ff299ab29bd",
+        "contacts-1440-200.png": "b95182e32eb5010ecece034d5f25f7db7e430ea78e371b6c2d91bb457979c5e6",
+        "contacts-1920-100-full.png": "205b0ec824836b6a82e35f493e180dc428c66a4637ff634e06f47857461b852a",
+        "contacts-1920-100.png": "00100422d63cdf43fe775d55794c4b73cfc2b22059ccddb65dc44d72f9b8903f",
+        "contacts-1920-200-full.png": "cabb764c172a3dd7645bcc5e6ff90e92254c3d9325cc008b05f7cc488000636a",
+        "contacts-1920-200.png": "09dd3f6a892041fe79c77cdad58511824673263b3e22cf1eaaa46946c2de369a",
+        "dashboard-1024-100-full.png": "90f678ce02f23e50a5a441f2e6e31e05154428332fb2c8a877aee69592da668e",
+        "dashboard-1024-100.png": "c983e9c6bebac0e303c88b3cdb3f63bf84ff0202384b875a8a801bca41381f5c",
+        "dashboard-1024-200-full.png": "c794570bd6c15a7e9341c7fc63440300d21ddeb37608174ca234e6ffd51b83c0",
+        "dashboard-1024-200.png": "1eda3deb278b822c0a26b3b92d64f7f0469491ec2abdd56505aa7824befc3a89",
+        "dashboard-1280-100-full.png": "0cf43fb280bed1e0133bfb00447d5a514a2e2d5e9abe48db73154ba424316ef4",
+        "dashboard-1280-100.png": "15e729d3ae1cdc6bdc2ddeecc87b479a8fa95d2d5b1df2af66bf4ad994f09780",
+        "dashboard-1280-200-full.png": "d9567008c26e03483f37d14105acc01cfad8b0bfbafdf9ce88ec4716611acf4f",
+        "dashboard-1280-200.png": "837765acee7585924d04e0ff22d163d22b11cacafd4e74374564ab4cb4b7f5a6",
+        "dashboard-1440-100-full.png": "43749d41dd492593094dce9fdd0457e12c71dc47ea55506af43a2fd05b6d6a49",
+        "dashboard-1440-100.png": "f15224887f2e9e060da92abe04fe63e13a64bb8f2ffe6aa265986c780c6d0986",
+        "dashboard-1440-200-full.png": "865c46951fbf93b0b7e19edad09fad44b000d51e86b8693fa5f3ccadb46f2db4",
+        "dashboard-1440-200.png": "2108cb6192044d5de5232d8561fbca409777cd50b5b9b0dba3f15415a8c9c88a",
+        "dashboard-1920-100-full.png": "9faa650781d5c37f61517c2f7541debfc93347dac9e7e8051a9a059aaf153c9e",
+        "dashboard-1920-100.png": "7398d5d3999300e5a9379dbb59ae102ca675b3eca99375f1324a8508dbdb9a38",
+        "dashboard-1920-200-full.png": "7e5c5cbb143dce27ebbf5845e7479b03fde5949ea27f65c8f0576508c3edbc6f",
+        "dashboard-1920-200.png": "5d0168f9ae3bedc4396c2e91c90bc1c2e77ecd09bee6ea33c3ed65db963f8ad9",
+        "data-1024-100-full.png": "e81f4a32536987c1ab556bc6996f9443a3a9e1bbe0d511da86fdcf330b4c11fd",
+        "data-1024-100.png": "4738ee1b0c122e7f8949bf68b5b01915ba9368315de5151cc2220dbf6ff8f65c",
+        "data-1024-200-full.png": "f6961492d679f869b4a58a42a872c8cd4e1c9a79b19a6f7e9fca0284f8bb950b",
+        "data-1024-200.png": "0186e30105f2efd32221b1a9b6f7b43023501fcc53ab57f09246f4860da7cead",
+        "data-1280-100-full.png": "c678d075f0f7de684ff30c669dab4f238dd63320921b4570db1eb77aebcc02c4",
+        "data-1280-100.png": "ec32f71911e83cc71861c0437b329e5282a511d2f2486d6298a4f3dbab251550",
+        "data-1280-200-full.png": "9f6825b41584f212d893f5160caa52814304bfdc4f2408711e0df1e55ff0a096",
+        "data-1280-200.png": "42c4fbca4b5b2bc1ef716a31947ea25161fcb6cfa4d862180c528e48bb749948",
+        "data-1440-100-full.png": "7878ea3a817cf657cb306589cdd6e68d1c52c1072b57a7b4dea532974ad1d10f",
+        "data-1440-100.png": "988bd7716669c5e9b4f0b282bff3aff659e09b246c9af922f6ae60dab0ab6f23",
+        "data-1440-200-full.png": "56b7678e68ca64dcdd69ee2872ca328dfa8930e616c1a3ec6b14a08d0c75aff9",
+        "data-1440-200.png": "40a13e2136f1cb57d02a030cb69748e82d919d9db35f974d574cb18e605b5faa",
+        "data-1920-100.png": "e4669976f284da23dc9a8669570be7da18c0a217f6be3b6e442bcd6afc8d3f82",
+        "data-1920-200-full.png": "97b20875bb1b23afaa2e13908775ed0ce82a3889f45e2dfbbcbe11087457ad68",
+        "data-1920-200.png": "1281fbc9d586035de9d706afd06712e738120f8910f4880a71464746b875dc55",
+        "departments-1024-100-full.png": "060b0a53670125fbf0e24dac1e3ec3868fb32b9e5ba85c06fa2d97010db295d7",
+        "departments-1024-100.png": "5024665c1d9d3d56c80694f16d644709946876d827a1e0ce9c290c5ddfc27856",
+        "departments-1024-200-full.png": "5590aefe29e7948a8c4baef6cb451acef601dbf47e5247fd86c72f30887ed621",
+        "departments-1024-200.png": "a111c5cbfa460849a4c1ed75c56bfc02a140aef187bcbcd218f44baf095fd62e",
+        "departments-1280-100-full.png": "3d7b7a601be4cd9ad22d52a3168f8e194170ecc96eec3f655e3370f9aa4c3527",
+        "departments-1280-100.png": "bfc34e53ae90fa36dc05b0fff46c9701fdee200b91544fdceefb85ce33c877f5",
+        "departments-1280-200-full.png": "c1f124d4316ebad159a16599d3d73b7696e4f60ef83dc230c3fa7dd05e4cad7f",
+        "departments-1280-200.png": "0e8e0fd09ad6c3e68bf96493c77b27a5f2722ec5b5ccd3a34a4686a635ef48ee",
+        "departments-1440-100-full.png": "4f5d21abb9edda70319bf6805c68836dced0bce4e5277dcc3296d24cb63f03ed",
+        "departments-1440-100.png": "e9a0175cbf5022dc1d4be3d0070dcdd611773dfaf1ca117e34560c21aeba9ccd",
+        "departments-1440-200-full.png": "51218f79c437ad4e623b486ebdfd4d0619ba9b1b9037b61e094dbca354867822",
+        "departments-1440-200.png": "1f0898695156f73b92080bb2aa838bbd29dafc681c56c105f2bd46600c119b99",
+        "departments-1920-100-full.png": "73334d54f77e342be729702feb87319d2cbe184a56e402be7769d68479b4552f",
+        "departments-1920-100.png": "9451da19d900a5d8dba78b812818aed9ca5d829630bc12f73177e078254c6d09",
+        "departments-1920-200-full.png": "f600c09ba2a4d4b6be2fa85fbb6ed380799547e1e0983fb584ab876ab1cfc581",
+        "departments-1920-200.png": "ecf38e97a7fb0befdf7428e67f60a8a318628d96c2657fae8c5855ddba96a63e",
+        "login-1024-100.png": "929feae9b3021a2d76f3c45b59716df537a31253e7b15b3587c113e2887cf1df",
+        "login-1024-200-full.png": "d80cc4da3032c65116b7955fab7edf7f77aaea3e1e4ed0e00e311a01021fd232",
+        "login-1024-200.png": "568ae2b98fa323e556622ea350cf1cd303f4af1259f8af4d25bd29c8781179e1",
+        "login-1280-100-full.png": "beb63381344983f155efc6839cbdb4326313f208e35d2c0f96ccbdd9c05ee9b0",
+        "login-1280-100.png": "41820dea4bca008f3fba8cd253adc07c2d516abd903e94af54e93dfc50917ab5",
+        "login-1280-200-full.png": "9d1e0df055c3d9adf487749334bf3cf106b9cf1020caf85eea4cb357a4da869a",
+        "login-1280-200.png": "403b977524abc5bc41229e0cc5327aea469c2210de1bb21dabcefd886bc30a49",
+        "login-1440-100.png": "e840af8626a5f64043b79e40184a8bca2aa5d1b4997ec54b4e8ad91de7b10558",
+        "login-1440-200.png": "045b3332edf9cb86b7320c22f3626197887a6e271eb355d264fa63083b5a190a",
+        "login-1920-100.png": "71706955f986581569fdfe7d1abcb3516c0f2b4d9709a335163ff2e447074b2a",
+        "login-1920-200.png": "b9f1ddf2fa30bcdea36815e6f04d64120bb6fd003f697f477bd1c78be3e078e7",
+        "office-1024-100-full.png": "259c75c339142e151b88226f1db0c3736d089a0303c3ab9ebed382f0f390e907",
+        "office-1024-100.png": "3d1e0afcc105b64ba1afa8ce817f1a48e76f4826bac8d072a7aedff00f6e54df",
+        "office-1024-200-full.png": "44fd3d1afbfdecd06a06cccb080b1e4432ce0fd2b5ac196ab003b52e0f0857db",
+        "office-1024-200.png": "fd81a032f39f1be81268f43dab8c0f241453397c73adccc451daf1d660a051d1",
+        "office-1280-100-full.png": "76745ff18dee642d8ef1947490ec8d2c9c81c803700a9b305ef84bdc6d91a953",
+        "office-1280-100.png": "bee92dd670a337d705e676cdb4d6e89d6d5ed760b4d9fcf9ab75abef20d07f1d",
+        "office-1280-200-full.png": "703acb618d8624220d9c2f0aadf209d204412384046ebf0cd165c2ae688c3fc1",
+        "office-1280-200.png": "61916e1c7788c701751f12e6d84f01fd3b47c51129b1ad0d3aa55f936fc3d796",
+        "office-1440-100-full.png": "2ea05d8dbca74fd183aece9f6b0cc2730f710751263a00fa1110984232cbf73e",
+        "office-1440-100.png": "3d75d67d85a1753a1f0a84d017e5f12ff562452c15e4e675a25b21a5f64325f6",
+        "office-1440-200-full.png": "4d5880fe681c34ddd36b5e76635660a41d08f3abccc77b2faa0052d70e177012",
+        "office-1440-200.png": "58d7f829ac48212c4f82023b31391063cd6458aabb69d68717168a6c3eb9b9d5",
+        "office-1920-100-full.png": "95d41ed8f29a6c891e5e63e7128db00e68cabb8f89da950faa987c91e75a4c70",
+        "office-1920-100.png": "af2237ffaf5d0d0930fe48b61b401dec08686fa0af40855c742998fb4a52a1a7",
+        "office-1920-200-full.png": "199577501fa2b2f54e04cb7b1e586032b559c2fb4009afff35697ac549efc012",
+        "office-1920-200.png": "2a7ca164134af620f38a5a96a042f792b04f9ecbf509038a4dc0a813f277b264",
+        "people-1024-100-full.png": "a14da95e2a3c03a19bccea1eec4ea2c297e59eea0b29214038a7cd83229dc2b9",
+        "people-1024-100.png": "4d81617e11da59064516f282cf8da3127bb0794ac64cbdc9c57fcf22aba79f63",
+        "people-1024-200-full.png": "cc2d48ca2c954482d37ec7fd28e6eeb42c73b130ab9f53be32224e3555d9f247",
+        "people-1024-200.png": "71a875a9d5e82583d3e9c74e886cc6f162c60b4a8a379ed895764161423fc4f8",
+        "people-1280-100-full.png": "946c9a562cfa70a2a74711c75a2e76399ac527d1b6765e5d0f96bd2e44e57e09",
+        "people-1280-100.png": "19aab3f4b0519b132182df5e78c4723a09b3f3d6950c2ef39216965bb7e0203f",
+        "people-1280-200-full.png": "37e78b1b0efc9d4bf67fdd6bde4bd7e2a7979cc5a4d1eb28c4bc767103eb2cd8",
+        "people-1280-200.png": "bb4824cbe8776489f9bdb0317f4bdb2e2c701244cf68848b654586c4618b99b0",
+        "people-1440-100-full.png": "becf44afe3f4b8c9ffe740236c65ea5c9401346ee2faf0681fdef6a713cc3daf",
+        "people-1440-100.png": "fa55d360f2c02b2ec304211174d196e6f994963da3ad7df0cbbe2ac703d13db7",
+        "people-1440-200-full.png": "ee023b4712e6aa5b03db7982909d9e8a1ea2bbe515c8dcc58976609642fe1b19",
+        "people-1440-200.png": "8df23752adaf85b2ecbbfd2e1aa7e854a7bafd793c0bb274a720cf690dcdabd7",
+        "people-1920-100.png": "ace30e3a75203f9e14ffb71aff1a39bdfa515da37e4e7349de19746928f0b8cc",
+        "people-1920-200-full.png": "12ec59a3f03bd661b4aa57256a511e9165972277be27de7c096253b51831f5fd",
+        "people-1920-200.png": "a98ce25c9d09aff81b3ce7ee03bf925229366f38503143c9e411753545170777",
+        "quality-1024-100-full.png": "fc2aaf531b3787b6c1aa34b26e53fdf90b51568fc78c69af1ab24bf0a6c9d60f",
+        "quality-1024-100.png": "a0442786ec5bea4f0a26fecfa2f931b1f9ad449b61731c20c4f03e628fe7e143",
+        "quality-1024-200-full.png": "77febf86dad5d4bee8a631fda54325a7da4854953f564f9f04d8c4adfea36925",
+        "quality-1024-200.png": "61f7a47b656f8f1bc177380a25e982d0a740aeb6b1b3ecf2a12f8d564f6b2a56",
+        "quality-1280-100-full.png": "90321d1d918cfab813683741b66ac75528ee2f40537566c0719e953ac6858f63",
+        "quality-1280-100.png": "127891aa9755178a03ac1b2759354c6dd0d756a13250144287a35e4e593b7c02",
+        "quality-1280-200-full.png": "577253f877f03b7fccdb0326d63cf214d20d987dc7defe59bd032ca97c6694ed",
+        "quality-1280-200.png": "a93db66a5a9a970769bc28a95a5a3b257c4bee9c09862f594e34323a13245144",
+        "quality-1440-100-full.png": "a4b1a5f5c025b3b1aa716d661ba7f8c18a234b57c012479f7bdd5a1630abea1d",
+        "quality-1440-100.png": "47a4fdc682928688bd9476a7b3b627ae325afea87a634d0a5d91f2fe726776f6",
+        "quality-1440-200-full.png": "ce252c941a28da6df052cffc4cbc965174a13c4941825d314714a40855b8d3a8",
+        "quality-1440-200.png": "1542310a99f36649533a609aea9d8618b493cf25c48c1adbd376abf31c20b5a2",
+        "quality-1920-100.png": "87ccc9407908f1a7f5136da41b93e5527997e3d5d52726b0044ecd0752346c0e",
+        "quality-1920-200-full.png": "db2df9ce810607486ba7d9fa6722bf2e4a43c9bed54c6d14d65cda8cbc949d0b",
+        "quality-1920-200.png": "ec4e61216855787fc9d67446a879ab23d0461e883ad92d12b7c3288dd1574450",
+        "styleguide-1024-100-full.png": "59210aa05bcbe04b0d0f37a789fbbe884da3bd12ff631038fd6731074160638f",
+        "styleguide-1024-100.png": "db04effce61044b34cae552d79f4c1a17dbc41e35a7bd1ab883ddab9d3750fd1",
+        "styleguide-1024-200-full.png": "ebb14bb78e4b58b2ba4d7cc2fd6dd9628b9d97494ee15bd3120cbe1ce23dc04e",
+        "styleguide-1024-200.png": "beeed189a9935c479c683f389a14e1f0565e98d5f5881d78846e78d10dab5a84",
+        "styleguide-1280-100-full.png": "06067a9aefa39fc0b308c26c4376454cf240f5524887a5d85f94dfaf0b81a22d",
+        "styleguide-1280-100.png": "2fc1695fc25201ac96d6d60c3ae1e09dcb7ee9ae7b9ed71206bff889ec3e9bd4",
+        "styleguide-1280-200-full.png": "17def9833fb788511332c895f6f760b32bbf8ad5e07ae168317df572d1511913",
+        "styleguide-1280-200.png": "bc99d68b5350b6da6b55a20ab1fe615395712a7457cda1d7263a9af44d4af9b0",
+        "styleguide-1440-100-full.png": "73c59022bd8c3ffa9d1ddf7c910adcd01b55fcf65dc52c3b278db71dc7aa1b27",
+        "styleguide-1440-100.png": "5918be3c31fc97d899dbe866ffffc7b3984b8ad5a4eaa8bebe5b0580e5ee6249",
+        "styleguide-1440-200-full.png": "5dc1aec332a8b57a1f9c95df91bc55a003989bbf90b4ab0023d2fbe2298ba989",
+        "styleguide-1440-200.png": "d8e9ee6500374dedff7c11caf17b8d3795442c156a98463257cd542af37839d5",
+        "styleguide-1920-100-full.png": "87eff7799064f467bf6d5ad3a7e64355f6e196cc7b7e179abe4c8a8f6db84b8a",
+        "styleguide-1920-100.png": "19b4b3daa7e71a507a6ab0b44d41807b8cab2c8fd4463662b8a6926a7c90aa39",
+        "styleguide-1920-200-full.png": "a8f1e60685f4b227ecd3ae5ee2a2e7ca5fe5255a6a4ef1dc8095024dac70f206",
+        "styleguide-1920-200.png": "09605fe5ae8c7257f4ffe1211b9fc04457c4d7829eaa27a564fab26bab3badbd",
+        "technology-1024-100-full.png": "a8d07fa8592ba73b2c96f37276ec35497f00ab6f2fff6f0111d0ab28e11bca21",
+        "technology-1024-100.png": "ea7f20f3621f416d06a907c5e2c796da23be05d76af0222885766730147e59e6",
+        "technology-1024-200-full.png": "8d5becc4c43a284e85d4b64cea1e308ca234eae8ad534ef6c548f217c6b885a8",
+        "technology-1024-200.png": "8b92b95fd5e888b478f189be2e4fedb9fe15e18340a36e478ad860a19c3a59d7",
+        "technology-1280-100-full.png": "ed68eaa1d08090cbb185b5e1fdca00bb0b12251b143e3d18959a99b9d0e7b05f",
+        "technology-1280-100.png": "ff214abd990ac3bb28b8e17ab5cfaa365f72325415834b92bd2161b27bfadcff",
+        "technology-1280-200-full.png": "95ff2c22704575b471cea72e56fd7867383e492c40073063f411eca2ecc54b61",
+        "technology-1280-200.png": "34103faa3395d7c98f6e566870718b14c8c33d93eb610f356bad370aca7836b9",
+        "technology-1440-100.png": "af7fc2bcfcf6e182550989930f4e40ae59bf008b73d5b432c5bc64a1659fda1a",
+        "technology-1440-200-full.png": "ce7a19ceebaa1ec565b614849071caac062aec3ef0a28549c31f0b3633e2a248",
+        "technology-1440-200.png": "8b82f98b6209dc025c115b513fea23c437d8a7de325453cc08fca4006f641ad7",
+        "technology-1920-100.png": "93ec2011aa06f055a65c663cbb38485a37e49af90dc4f528079b5d1c3eee784a",
+        "technology-1920-200-full.png": "1e380b23f8b23f752335c426bd313f4e20d780bb9b200e85c7079feac059c088",
+        "technology-1920-200.png": "a661bf0904874dcaa9433d4486758513782841511233fc872dd1157538d99698",
+        "training-1024-100.png": "72ef7e7065bcadd74495b491fc24bdaaa1ef6413d9c9c39ac12067b39a2d243e",
+        "training-1024-200-full.png": "f44144a9f5b2b5d6692e70adf2ac4d9d368abdff98e5ebe3929c43ee28488f80",
+        "training-1024-200.png": "2a73168d10d98202118796d6ddee6c78791d5e61471e7ae9da9f468f78b178f1",
+        "training-1280-100.png": "a1e9e43f28ac8b9b9bd6fba71da1942aa66e9f9eaf5703beff2d551f2930f9f9",
+        "training-1280-200-full.png": "b4a96a0ad085d9afa4274ac405a2f3c381f34af92cd1d1f0e8722f3ccc317ebd",
+        "training-1280-200.png": "9e03da2e41c3ca0571942aa9ac2532c52e3cece5f6e4ea0a76382290620f8756",
+        "training-1440-100.png": "685f2cde3fe9b71c38ef69c5f5b6a063943294a90bf9a58d3ba32bab8b481b33",
+        "training-1440-200-full.png": "228664c99344b7b4709b4e4eceb760875d75139e4d994aee223d4db7d1174ad5",
+        "training-1440-200.png": "b5dee05fc5576c340e1f8172b30b3fcc527bc5555b67a2f4b920ad3bf7db4efa",
+        "training-1920-100.png": "2f35149f198b54b04a8bc7cb1e5f06d9f91ce975e4266947a13c64afd82e7e6d",
+        "training-1920-200-full.png": "d6c0911674681ee9730ef648acfbac3ece203fae49ec33e3982e358e34f95e77",
+        "training-1920-200.png": "453c5853f91563184002eadf74fe4059eec4ab9ee1c092aa27ccf5b494237019"
+      },
+      "report": "5036dcf25a5a5b804ce55ea95ed5b3879666a3fac0deaa74947d9a29902e2e52",
+      "screens": 189
+    },
+    "all-final": {
+      "before": "workbench-design-kalx3s4y",
+      "config": {
+        "browser": "159.0.8154.113",
+        "clock": "2026-11-16T12:00:00+08:00",
+        "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "pages": [
+          "login",
+          "dashboard",
+          "office",
+          "people",
+          "training",
+          "consultations",
+          "technology",
+          "quality",
+          "departments",
+          "beds",
+          "contacts",
+          "data",
+          "styleguide"
+        ],
+        "platform": "darwin",
+        "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+        "stress": false
+      },
+      "folder": "workbench-design-1x8h66s2",
+      "groups": 104,
+      "issues": 0,
+      "png": {
+        "beds-1024-100-full.png": "096d3d29372affaf892e53d8c0c8d50f1a0df7d73a0b6455d796a91daba00aa8",
+        "beds-1024-100.png": "6441777d96764bc7e2b64293300107cea74185ed2332807dc2368d7b4bf6f4b6",
+        "beds-1024-200-full.png": "b9155a19427b941dfe1d214e8ad61cf0789bec14fa02b88fd84998e4ebf49196",
+        "beds-1024-200.png": "80afd8ccd325348b34a8bbc83036d27408dca4d85138df01a1be590d9593fee0",
+        "beds-1280-100-full.png": "b75cf28aa59e00cc15ed1242f3fa1c892395313374cccf5ab8f6af1dc1d81f41",
+        "beds-1280-100.png": "59161de272c7e42e3921b887dde613db2d9b20a6426ea2746c3f041eea440c40",
+        "beds-1280-200-full.png": "3ad8d2ba9a7a05dbd1a82338b48a8b87692cfd294e89e4c863940f384042b735",
+        "beds-1280-200.png": "2c75d392dce5fd73131c81af4f61c757e875867b907c0d504ce76687d14bd7ba",
+        "beds-1440-100.png": "27bf3aadad4435ce19e39bb12b00eaab7451639dbeb55b689e04f829c2647b4d",
+        "beds-1440-200-full.png": "6fb00a29239baefbdde797bb384ea5fc351aec8e77164804faa738b76f675e30",
+        "beds-1440-200.png": "fb458f64572203599e5aaa92c7b278642d3d4683b38ab5e18c0d49feda37ceb6",
+        "beds-1920-100.png": "a18975008a13ce63a3400954ec7378902b4f0b34840e727bf423a0df954c5271",
+        "beds-1920-200-full.png": "bb9a79f7baacd0d9c04504ee5a1e0c4af05ab13c4b87dc645a7774d88a079cc0",
+        "beds-1920-200.png": "9227beb42d5b6dea1b3f7bc1b1a8373667a76ab5356bb767edcfde793ee6a85a",
+        "consultations-1024-100.png": "6373984ab1ef5202adc81ee40e028e6af265a05a8e672037300f134dd0cdadff",
+        "consultations-1024-200-full.png": "91aa6857e80746ba9baed89b38747d0b5282133b6c6bfb30acf2489c3acebe07",
+        "consultations-1024-200.png": "6ff2497f79388e609e68e0104552c423c864e1e4b8370b3d0f61c016ec0f2410",
+        "consultations-1280-100-full.png": "e1083d11688725e8ad4230708c1477ae2115aac2ac6bccc24946ee8fa70f43d5",
+        "consultations-1280-100.png": "df9dfdb47037bb0350dd8fbb1d1bf63bc7789b49be0b8b21da14a4b716247e85",
+        "consultations-1280-200-full.png": "4604f519dc8ac3cd336631c96bfaa2eafb3a1cad442ca96549696895fad54f35",
+        "consultations-1280-200.png": "329e17ba4f6bc17fdcfd1360f15aa38ba30980d3f2849db034b21e3f209181aa",
+        "consultations-1440-100.png": "9a26c02a311e8496581196ad2281e08f7a74f852ed53a305acd697fad37a646b",
+        "consultations-1440-200-full.png": "ce60a7a153095429cacf0b4e0b3052581982b84b42d40e66a492b566d47efaad",
+        "consultations-1440-200.png": "3328a0d2ca3eb19ed8651da086726f181d1dd1f8952f1813e1d289336656eaf0",
+        "consultations-1920-100.png": "c4009235e9ef47877ee47cb6a66186baf395f185da1adfbc456de0355d54826c",
+        "consultations-1920-200-full.png": "4f2c551a49d3e4ea93cbed7ff545081f253dcb6fb0efc9716c6535c153ebfe7e",
+        "consultations-1920-200.png": "dc28ddcec58c26a137c9771098378acb82823b0e6613e34a46a7ae77b110b381",
+        "contacts-1024-100-full.png": "8274f17d7d85a6f8e27ac67c6aaf89a02a52dace1fc2c0eb2a96e2a2ea52f4fa",
+        "contacts-1024-100.png": "1653cb933c64c90e44de68f7e30c596955d66d4ecfc0d340b969578ed0a62f1a",
+        "contacts-1024-200-full.png": "b3bab43c41b0be63f9ba5877f25e7ef8a528b5a128c58c74d0aa937e0edce159",
+        "contacts-1024-200.png": "3351a0053fd430a6f269fc74e4a3a0d81dcbd6a4d52db25861ef2065238ba349",
+        "contacts-1280-100-full.png": "e4569add42b91c5341c3837c7040e54fab94c5b2b62754a55b0acf530d1e7323",
+        "contacts-1280-100.png": "ac0f82412530d041c8a55de638c2c7140db5588aaceeb75d71d91c9c93d92bbc",
+        "contacts-1280-200-full.png": "e050b8fc4a862d2b26dbda447c6341694ef631b4d18f280c38e1d815673a9b27",
+        "contacts-1280-200.png": "38085aff4c26bed91a786f87c4c259a22d2d60715f5815f1d83adf2201d7669a",
+        "contacts-1440-100-full.png": "102e089069a48772bf4f4b472663959f31e199002a454386d66617da21f2a821",
+        "contacts-1440-100.png": "a6dd576285c6c2c4b24af4c41b3e06547faccafbf4f2183801507438fa1e7eb8",
+        "contacts-1440-200-full.png": "9f1e2c7800fb81870451b8a781a0533b582a5f45db32ad8d6b339ff299ab29bd",
+        "contacts-1440-200.png": "b95182e32eb5010ecece034d5f25f7db7e430ea78e371b6c2d91bb457979c5e6",
+        "contacts-1920-100-full.png": "60356d3c1b431431e79a751f7086a781b05acde65c1386a3cda6600a079db39d",
+        "contacts-1920-100.png": "00100422d63cdf43fe775d55794c4b73cfc2b22059ccddb65dc44d72f9b8903f",
+        "contacts-1920-200-full.png": "cabb764c172a3dd7645bcc5e6ff90e92254c3d9325cc008b05f7cc488000636a",
+        "contacts-1920-200.png": "7e8e7a5c514e8ef475dfd8fd5b48a3018bf26723f1eccf0d11deb8af997ab551",
+        "dashboard-1024-100-full.png": "90f678ce02f23e50a5a441f2e6e31e05154428332fb2c8a877aee69592da668e",
+        "dashboard-1024-100.png": "c983e9c6bebac0e303c88b3cdb3f63bf84ff0202384b875a8a801bca41381f5c",
+        "dashboard-1024-200-full.png": "c794570bd6c15a7e9341c7fc63440300d21ddeb37608174ca234e6ffd51b83c0",
+        "dashboard-1024-200.png": "1eda3deb278b822c0a26b3b92d64f7f0469491ec2abdd56505aa7824befc3a89",
+        "dashboard-1280-100-full.png": "0cf43fb280bed1e0133bfb00447d5a514a2e2d5e9abe48db73154ba424316ef4",
+        "dashboard-1280-100.png": "15e729d3ae1cdc6bdc2ddeecc87b479a8fa95d2d5b1df2af66bf4ad994f09780",
+        "dashboard-1280-200-full.png": "d9567008c26e03483f37d14105acc01cfad8b0bfbafdf9ce88ec4716611acf4f",
+        "dashboard-1280-200.png": "837765acee7585924d04e0ff22d163d22b11cacafd4e74374564ab4cb4b7f5a6",
+        "dashboard-1440-100-full.png": "43749d41dd492593094dce9fdd0457e12c71dc47ea55506af43a2fd05b6d6a49",
+        "dashboard-1440-100.png": "f15224887f2e9e060da92abe04fe63e13a64bb8f2ffe6aa265986c780c6d0986",
+        "dashboard-1440-200-full.png": "865c46951fbf93b0b7e19edad09fad44b000d51e86b8693fa5f3ccadb46f2db4",
+        "dashboard-1440-200.png": "2108cb6192044d5de5232d8561fbca409777cd50b5b9b0dba3f15415a8c9c88a",
+        "dashboard-1920-100-full.png": "9faa650781d5c37f61517c2f7541debfc93347dac9e7e8051a9a059aaf153c9e",
+        "dashboard-1920-100.png": "7398d5d3999300e5a9379dbb59ae102ca675b3eca99375f1324a8508dbdb9a38",
+        "dashboard-1920-200-full.png": "7e5c5cbb143dce27ebbf5845e7479b03fde5949ea27f65c8f0576508c3edbc6f",
+        "dashboard-1920-200.png": "5d0168f9ae3bedc4396c2e91c90bc1c2e77ecd09bee6ea33c3ed65db963f8ad9",
+        "data-1024-100-full.png": "e81f4a32536987c1ab556bc6996f9443a3a9e1bbe0d511da86fdcf330b4c11fd",
+        "data-1024-100.png": "4738ee1b0c122e7f8949bf68b5b01915ba9368315de5151cc2220dbf6ff8f65c",
+        "data-1024-200-full.png": "f6961492d679f869b4a58a42a872c8cd4e1c9a79b19a6f7e9fca0284f8bb950b",
+        "data-1024-200.png": "0186e30105f2efd32221b1a9b6f7b43023501fcc53ab57f09246f4860da7cead",
+        "data-1280-100-full.png": "514694fe28fcd759c269008a82e90f81cec9c40fd6ba63e8f58e9496829faf4a",
+        "data-1280-100.png": "ec32f71911e83cc71861c0437b329e5282a511d2f2486d6298a4f3dbab251550",
+        "data-1280-200-full.png": "9f6825b41584f212d893f5160caa52814304bfdc4f2408711e0df1e55ff0a096",
+        "data-1280-200.png": "42c4fbca4b5b2bc1ef716a31947ea25161fcb6cfa4d862180c528e48bb749948",
+        "data-1440-100-full.png": "c88bfdc6a2d9e066aa91c59b4cc648c1e84d41410e61a5b371cc08eeec4dc145",
+        "data-1440-100.png": "4ec2bfbbb092a88b45f0cc56bc7dee36d63f1b70e180d8d2c5c3317fe11bee7e",
+        "data-1440-200-full.png": "56b7678e68ca64dcdd69ee2872ca328dfa8930e616c1a3ec6b14a08d0c75aff9",
+        "data-1440-200.png": "40a13e2136f1cb57d02a030cb69748e82d919d9db35f974d574cb18e605b5faa",
+        "data-1920-100.png": "e4669976f284da23dc9a8669570be7da18c0a217f6be3b6e442bcd6afc8d3f82",
+        "data-1920-200-full.png": "97b20875bb1b23afaa2e13908775ed0ce82a3889f45e2dfbbcbe11087457ad68",
+        "data-1920-200.png": "1281fbc9d586035de9d706afd06712e738120f8910f4880a71464746b875dc55",
+        "departments-1024-100-full.png": "060b0a53670125fbf0e24dac1e3ec3868fb32b9e5ba85c06fa2d97010db295d7",
+        "departments-1024-100.png": "5024665c1d9d3d56c80694f16d644709946876d827a1e0ce9c290c5ddfc27856",
+        "departments-1024-200-full.png": "5590aefe29e7948a8c4baef6cb451acef601dbf47e5247fd86c72f30887ed621",
+        "departments-1024-200.png": "a111c5cbfa460849a4c1ed75c56bfc02a140aef187bcbcd218f44baf095fd62e",
+        "departments-1280-100-full.png": "86dfd4e7195ff7784b2a7babdaa3c766d1e80b8cb5b5dc98bab8112435e9dd24",
+        "departments-1280-100.png": "bfc34e53ae90fa36dc05b0fff46c9701fdee200b91544fdceefb85ce33c877f5",
+        "departments-1280-200-full.png": "c1f124d4316ebad159a16599d3d73b7696e4f60ef83dc230c3fa7dd05e4cad7f",
+        "departments-1280-200.png": "0e8e0fd09ad6c3e68bf96493c77b27a5f2722ec5b5ccd3a34a4686a635ef48ee",
+        "departments-1440-100-full.png": "4f5d21abb9edda70319bf6805c68836dced0bce4e5277dcc3296d24cb63f03ed",
+        "departments-1440-100.png": "e9a0175cbf5022dc1d4be3d0070dcdd611773dfaf1ca117e34560c21aeba9ccd",
+        "departments-1440-200-full.png": "51218f79c437ad4e623b486ebdfd4d0619ba9b1b9037b61e094dbca354867822",
+        "departments-1440-200.png": "1f0898695156f73b92080bb2aa838bbd29dafc681c56c105f2bd46600c119b99",
+        "departments-1920-100-full.png": "eebb2df1926029e4644207cc812fa8697af3b6c1cadedaf7ece44e69d89e260c",
+        "departments-1920-100.png": "149bd4903c556aa27e2c56440a9d6cabbfedcbb724c2abbf9ffbeca557b7bf55",
+        "departments-1920-200-full.png": "f600c09ba2a4d4b6be2fa85fbb6ed380799547e1e0983fb584ab876ab1cfc581",
+        "departments-1920-200.png": "ecf38e97a7fb0befdf7428e67f60a8a318628d96c2657fae8c5855ddba96a63e",
+        "login-1024-100.png": "929feae9b3021a2d76f3c45b59716df537a31253e7b15b3587c113e2887cf1df",
+        "login-1024-200-full.png": "d80cc4da3032c65116b7955fab7edf7f77aaea3e1e4ed0e00e311a01021fd232",
+        "login-1024-200.png": "568ae2b98fa323e556622ea350cf1cd303f4af1259f8af4d25bd29c8781179e1",
+        "login-1280-100-full.png": "beb63381344983f155efc6839cbdb4326313f208e35d2c0f96ccbdd9c05ee9b0",
+        "login-1280-100.png": "41820dea4bca008f3fba8cd253adc07c2d516abd903e94af54e93dfc50917ab5",
+        "login-1280-200-full.png": "e64bf69870fad1fff4833c06ee38e3a4f5097373d2fe589c35ee68417344536e",
+        "login-1280-200.png": "403b977524abc5bc41229e0cc5327aea469c2210de1bb21dabcefd886bc30a49",
+        "login-1440-100.png": "e840af8626a5f64043b79e40184a8bca2aa5d1b4997ec54b4e8ad91de7b10558",
+        "login-1440-200.png": "045b3332edf9cb86b7320c22f3626197887a6e271eb355d264fa63083b5a190a",
+        "login-1920-100.png": "71706955f986581569fdfe7d1abcb3516c0f2b4d9709a335163ff2e447074b2a",
+        "login-1920-200.png": "b9f1ddf2fa30bcdea36815e6f04d64120bb6fd003f697f477bd1c78be3e078e7",
+        "office-1024-100-full.png": "259c75c339142e151b88226f1db0c3736d089a0303c3ab9ebed382f0f390e907",
+        "office-1024-100.png": "3d1e0afcc105b64ba1afa8ce817f1a48e76f4826bac8d072a7aedff00f6e54df",
+        "office-1024-200-full.png": "44fd3d1afbfdecd06a06cccb080b1e4432ce0fd2b5ac196ab003b52e0f0857db",
+        "office-1024-200.png": "fd81a032f39f1be81268f43dab8c0f241453397c73adccc451daf1d660a051d1",
+        "office-1280-100-full.png": "76745ff18dee642d8ef1947490ec8d2c9c81c803700a9b305ef84bdc6d91a953",
+        "office-1280-100.png": "bee92dd670a337d705e676cdb4d6e89d6d5ed760b4d9fcf9ab75abef20d07f1d",
+        "office-1280-200-full.png": "703acb618d8624220d9c2f0aadf209d204412384046ebf0cd165c2ae688c3fc1",
+        "office-1280-200.png": "61916e1c7788c701751f12e6d84f01fd3b47c51129b1ad0d3aa55f936fc3d796",
+        "office-1440-100-full.png": "2ea05d8dbca74fd183aece9f6b0cc2730f710751263a00fa1110984232cbf73e",
+        "office-1440-100.png": "3d75d67d85a1753a1f0a84d017e5f12ff562452c15e4e675a25b21a5f64325f6",
+        "office-1440-200-full.png": "4d5880fe681c34ddd36b5e76635660a41d08f3abccc77b2faa0052d70e177012",
+        "office-1440-200.png": "58d7f829ac48212c4f82023b31391063cd6458aabb69d68717168a6c3eb9b9d5",
+        "office-1920-100-full.png": "95d41ed8f29a6c891e5e63e7128db00e68cabb8f89da950faa987c91e75a4c70",
+        "office-1920-100.png": "af2237ffaf5d0d0930fe48b61b401dec08686fa0af40855c742998fb4a52a1a7",
+        "office-1920-200-full.png": "199577501fa2b2f54e04cb7b1e586032b559c2fb4009afff35697ac549efc012",
+        "office-1920-200.png": "2a7ca164134af620f38a5a96a042f792b04f9ecbf509038a4dc0a813f277b264",
+        "people-1024-100-full.png": "a14da95e2a3c03a19bccea1eec4ea2c297e59eea0b29214038a7cd83229dc2b9",
+        "people-1024-100.png": "4d81617e11da59064516f282cf8da3127bb0794ac64cbdc9c57fcf22aba79f63",
+        "people-1024-200-full.png": "cc2d48ca2c954482d37ec7fd28e6eeb42c73b130ab9f53be32224e3555d9f247",
+        "people-1024-200.png": "71a875a9d5e82583d3e9c74e886cc6f162c60b4a8a379ed895764161423fc4f8",
+        "people-1280-100-full.png": "6bb2e49561fcec699def450d79f5e5a3a872ba0a49ccd14afffee108ae101d17",
+        "people-1280-100.png": "3dbd1c62889d0c1c7299288a8f503b799fccdc6443864582c8860b2e97b72faa",
+        "people-1280-200-full.png": "37e78b1b0efc9d4bf67fdd6bde4bd7e2a7979cc5a4d1eb28c4bc767103eb2cd8",
+        "people-1280-200.png": "bb4824cbe8776489f9bdb0317f4bdb2e2c701244cf68848b654586c4618b99b0",
+        "people-1440-100-full.png": "a30e584965440432f19686dbd0497e9b729ed0bdb4f3832b7c73bd775a16401d",
+        "people-1440-100.png": "99293692f9dc2833af904044df3687b9e9f2a2cc0b2cd2b1053e9fedba3cec94",
+        "people-1440-200-full.png": "ee023b4712e6aa5b03db7982909d9e8a1ea2bbe515c8dcc58976609642fe1b19",
+        "people-1440-200.png": "8df23752adaf85b2ecbbfd2e1aa7e854a7bafd793c0bb274a720cf690dcdabd7",
+        "people-1920-100.png": "8c8e54d83475afc468805f0839726c5ab62a44b0428a484081718ca4c3523499",
+        "people-1920-200-full.png": "12ec59a3f03bd661b4aa57256a511e9165972277be27de7c096253b51831f5fd",
+        "people-1920-200.png": "a98ce25c9d09aff81b3ce7ee03bf925229366f38503143c9e411753545170777",
+        "quality-1024-100-full.png": "967f8b007628ffd4cab1a44bd0d4b11f163f5de48914c59ab227928cc9d3e8d3",
+        "quality-1024-100.png": "b8ed0d127f6bc04b148f67f5294860a24684fd88063329602b98ee8c49ce4da8",
+        "quality-1024-200-full.png": "02459bd44f1d5ef9eb497a68f64dc781b910d18712756f8c715811168334a374",
+        "quality-1024-200.png": "80a25cbb7c8229fef9f747d60b66780976655aa6c506dcba5db01651a680e433",
+        "quality-1280-100-full.png": "907cb39e2ce057b13dd99a83859ee86c4884f775862189f448c0958f05fed632",
+        "quality-1280-100.png": "11f46cfd2a56a5cda72154ea5ba0d94146c5b2b491e4cf5ce6cddcb97765b11f",
+        "quality-1280-200-full.png": "4485e2dfcf89c4757ad02d68cbf470ec18750c12e44f7132bf4948e9abde368a",
+        "quality-1280-200.png": "a6fe592b6bb3e0f74ad6c337cf9ee8b714e7d32e41b9d02fc18dce3d910664ff",
+        "quality-1440-100-full.png": "2e22ea93fda98cd675d38431b211c5ddb44c1ce0e07e58cc70a4e2bc35f46ed2",
+        "quality-1440-100.png": "1f4be08103a62fa87cd034c08d1a69329a6e56492a035ed9f74dfb8f87497ab7",
+        "quality-1440-200-full.png": "f30bf4ed6776ffb6ec8f1dd091e6d6c56b5020fdb9f73938774e13e0e7d1e809",
+        "quality-1440-200.png": "f0f759f4dd3f070db9a97a83a634582b5fd23ce2ce8faba08d6076855badf9a1",
+        "quality-1920-100-full.png": "4a44c4727669f0e2c1f10031eb20b1693554d97e8eb48284b6552abfb78d8617",
+        "quality-1920-100.png": "f0a7079ed28960ebb023208595f569be9292f914be4cf862e7fe7d01330fecef",
+        "quality-1920-200-full.png": "f547f29dad4e54c9b7eee67a736c66815a3f902327c919eb82eb5d3c2b328e31",
+        "quality-1920-200.png": "3d45e07b87c9aee35ddcf85d1981454fe0bce9c7b508de4d0d182d89390c433b",
+        "styleguide-1024-100-full.png": "59210aa05bcbe04b0d0f37a789fbbe884da3bd12ff631038fd6731074160638f",
+        "styleguide-1024-100.png": "db04effce61044b34cae552d79f4c1a17dbc41e35a7bd1ab883ddab9d3750fd1",
+        "styleguide-1024-200-full.png": "ebb14bb78e4b58b2ba4d7cc2fd6dd9628b9d97494ee15bd3120cbe1ce23dc04e",
+        "styleguide-1024-200.png": "beeed189a9935c479c683f389a14e1f0565e98d5f5881d78846e78d10dab5a84",
+        "styleguide-1280-100-full.png": "06067a9aefa39fc0b308c26c4376454cf240f5524887a5d85f94dfaf0b81a22d",
+        "styleguide-1280-100.png": "2fc1695fc25201ac96d6d60c3ae1e09dcb7ee9ae7b9ed71206bff889ec3e9bd4",
+        "styleguide-1280-200-full.png": "17def9833fb788511332c895f6f760b32bbf8ad5e07ae168317df572d1511913",
+        "styleguide-1280-200.png": "bc99d68b5350b6da6b55a20ab1fe615395712a7457cda1d7263a9af44d4af9b0",
+        "styleguide-1440-100-full.png": "73c59022bd8c3ffa9d1ddf7c910adcd01b55fcf65dc52c3b278db71dc7aa1b27",
+        "styleguide-1440-100.png": "5918be3c31fc97d899dbe866ffffc7b3984b8ad5a4eaa8bebe5b0580e5ee6249",
+        "styleguide-1440-200-full.png": "5dc1aec332a8b57a1f9c95df91bc55a003989bbf90b4ab0023d2fbe2298ba989",
+        "styleguide-1440-200.png": "d8e9ee6500374dedff7c11caf17b8d3795442c156a98463257cd542af37839d5",
+        "styleguide-1920-100-full.png": "87eff7799064f467bf6d5ad3a7e64355f6e196cc7b7e179abe4c8a8f6db84b8a",
+        "styleguide-1920-100.png": "19b4b3daa7e71a507a6ab0b44d41807b8cab2c8fd4463662b8a6926a7c90aa39",
+        "styleguide-1920-200-full.png": "a8f1e60685f4b227ecd3ae5ee2a2e7ca5fe5255a6a4ef1dc8095024dac70f206",
+        "styleguide-1920-200.png": "09605fe5ae8c7257f4ffe1211b9fc04457c4d7829eaa27a564fab26bab3badbd",
+        "technology-1024-100-full.png": "a8d07fa8592ba73b2c96f37276ec35497f00ab6f2fff6f0111d0ab28e11bca21",
+        "technology-1024-100.png": "ea7f20f3621f416d06a907c5e2c796da23be05d76af0222885766730147e59e6",
+        "technology-1024-200-full.png": "8d5becc4c43a284e85d4b64cea1e308ca234eae8ad534ef6c548f217c6b885a8",
+        "technology-1024-200.png": "8b92b95fd5e888b478f189be2e4fedb9fe15e18340a36e478ad860a19c3a59d7",
+        "technology-1280-100-full.png": "cb57a5998690da22ebc6ecc1401c97a1f6b4a6a2d6449cd04b4962539748ad5c",
+        "technology-1280-100.png": "78596b651b780f2035ccb0361e359c3cfe0bfed303703249c3b028d631fddcaa",
+        "technology-1280-200-full.png": "95ff2c22704575b471cea72e56fd7867383e492c40073063f411eca2ecc54b61",
+        "technology-1280-200.png": "34103faa3395d7c98f6e566870718b14c8c33d93eb610f356bad370aca7836b9",
+        "technology-1440-100.png": "b6c546648c683bf903718e750369a32aa5d9ed60754afbec85309bcf6e897e62",
+        "technology-1440-200-full.png": "ce7a19ceebaa1ec565b614849071caac062aec3ef0a28549c31f0b3633e2a248",
+        "technology-1440-200.png": "8b82f98b6209dc025c115b513fea23c437d8a7de325453cc08fca4006f641ad7",
+        "technology-1920-100.png": "93ec2011aa06f055a65c663cbb38485a37e49af90dc4f528079b5d1c3eee784a",
+        "technology-1920-200-full.png": "1e380b23f8b23f752335c426bd313f4e20d780bb9b200e85c7079feac059c088",
+        "technology-1920-200.png": "a661bf0904874dcaa9433d4486758513782841511233fc872dd1157538d99698",
+        "training-1024-100.png": "72ef7e7065bcadd74495b491fc24bdaaa1ef6413d9c9c39ac12067b39a2d243e",
+        "training-1024-200-full.png": "f44144a9f5b2b5d6692e70adf2ac4d9d368abdff98e5ebe3929c43ee28488f80",
+        "training-1024-200.png": "2a73168d10d98202118796d6ddee6c78791d5e61471e7ae9da9f468f78b178f1",
+        "training-1280-100.png": "a1e9e43f28ac8b9b9bd6fba71da1942aa66e9f9eaf5703beff2d551f2930f9f9",
+        "training-1280-200-full.png": "b4a96a0ad085d9afa4274ac405a2f3c381f34af92cd1d1f0e8722f3ccc317ebd",
+        "training-1280-200.png": "9e03da2e41c3ca0571942aa9ac2532c52e3cece5f6e4ea0a76382290620f8756",
+        "training-1440-100.png": "685f2cde3fe9b71c38ef69c5f5b6a063943294a90bf9a58d3ba32bab8b481b33",
+        "training-1440-200-full.png": "228664c99344b7b4709b4e4eceb760875d75139e4d994aee223d4db7d1174ad5",
+        "training-1440-200.png": "b5dee05fc5576c340e1f8172b30b3fcc527bc5555b67a2f4b920ad3bf7db4efa",
+        "training-1920-100.png": "2ec5c3a62bbb8ddb649cbba5e6c0bd86f7c067d7942f541b2a1584dac8f02b03",
+        "training-1920-200-full.png": "d6c0911674681ee9730ef648acfbac3ece203fae49ec33e3982e358e34f95e77",
+        "training-1920-200.png": "453c5853f91563184002eadf74fe4059eec4ab9ee1c092aa27ccf5b494237019"
+      },
+      "report": "1b0f9b64f1fb95bde9051da113788debc1781e0476403c0c361847add50343f9",
+      "screens": 190
+    },
+    "stress-before": {
+      "before": null,
+      "config": {
+        "browser": "159.0.8154.113",
+        "clock": "2026-11-16T12:00:00+08:00",
+        "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "pages": [
+          "dashboard",
+          "people",
+          "quality"
+        ],
+        "platform": "darwin",
+        "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+        "stress": true
+      },
+      "folder": "workbench-design-pmwn1omt",
+      "groups": 24,
+      "issues": 0,
+      "png": {
+        "dashboard-1024-100-full.png": "840fef417b1eaa98afa3345c9779d4cc2e3c2b262151c6c33e6436e52dea2508",
+        "dashboard-1024-100.png": "828ab3c1ad869de38677398ddb72e188c11113858a509fcf2e5e203bf8a29ac8",
+        "dashboard-1024-200-full.png": "88b2ab6064416c4b13b4eff37e8d00cc0ac6da26b0decd3b0dd6175a90543b7e",
+        "dashboard-1024-200.png": "36859075490aa0e26b9abbfe9ad555f8a1913b9f5c13f7e4936b48751cd68fb9",
+        "dashboard-1280-100-full.png": "90c334c0bd6ebfa17e3cceeba0580f1448611a58a86bc3c8983b78fc0885aa94",
+        "dashboard-1280-100.png": "70fbc5f3dce75eaf80633188800b75f12d3ce2f709ac98edc5bb06afc6901a6b",
+        "dashboard-1280-200-full.png": "02b7fc730844f82605bc7b862d6cb644397d51bc37bf341adc74724e2faf642f",
+        "dashboard-1280-200.png": "fbb78aab62cc8dadc9a1d3f079d20a699213572c8356acdaf1f6f4a324f91eb8",
+        "dashboard-1440-100-full.png": "308dda98a7050bb33f04c8a186d68dc19c2ce4cc3d5d8ba77ab929f596b69c01",
+        "dashboard-1440-100.png": "3e5a22ed1c7d706dafd28702da72a57d5640780d31488290b7d05bc4514fead3",
+        "dashboard-1440-200-full.png": "b6c2b13199bb38d5815b02728c47aa26201ea266955460ace21f91106456df57",
+        "dashboard-1440-200.png": "92d8552874444d54918f317126d91fdb38d629ce4dab73588acf01f709c4a4eb",
+        "dashboard-1920-100-full.png": "ba48ff2be6e76726e76e022a3515daf41a3b55a2f1061fe1fbc963b1453ad133",
+        "dashboard-1920-100.png": "8c32bfe0cf407c9296370bb7ef29e77f6e765fdb5db8ecd0ae5830ef650e8ba7",
+        "dashboard-1920-200-full.png": "8bf777f2b2e52e26a65fef06e1f796557950d45b0d92898b1f6cac2eb849dbd8",
+        "dashboard-1920-200.png": "32564f45da9690d5379a26eda3ae8f83f891c646531ca2243a95e06f432be731",
+        "people-1024-100-full.png": "4260164aee70e033dfe34ef90069ed745f727f79c4f050f6c3feffac7a2caaf1",
+        "people-1024-100.png": "0b899419390d51972abe9a76899ee2efe118231b3512cc91a1c5d9815e44e940",
+        "people-1024-200-full.png": "4e13b240c362e85183680cad7fbf225aac1ff106ec634dad88f9b98cc878deef",
+        "people-1024-200.png": "699b9804dacc331e425b8a5937640943924af3895ee7a11f7d022729888d3bca",
+        "people-1280-100-full.png": "e487db28fda3078109f043f72fc92581e0f2cf1fba9ab90ae63787c806e9b86c",
+        "people-1280-100.png": "bd64d5ac4f32e497fa57c663f054eedabc24fe56f016ccd6502013965c0911aa",
+        "people-1280-200-full.png": "0c5f5e94f6bc8acee43e5380ca30011afd6ff0fb60c1d48dbdf39392f18d7349",
+        "people-1280-200.png": "a004cfc31b260ecc6e45a86c016a0aa9686b1802b47805be27dbd486446f9a8c",
+        "people-1440-100-full.png": "a448f2c23be896cb583c2f651650c3eb8c71736949183e6a15efcbc16e84c5c1",
+        "people-1440-100.png": "7653f61d3dff45a61d1846d3381c1e4c3f487e911a6b991d689d1bbb936fddf7",
+        "people-1440-200-full.png": "a4d8742ac7fe1c40fa9a35320351ae77aac4408a21ffcfbea16dc8ea4491b893",
+        "people-1440-200.png": "975c058d4769f35829caf748ed40718137fe902022f165eb5f0844d43b33487a",
+        "people-1920-100-full.png": "29d1d52bcd74b042afa592159b4c0affbe710c3111a18ce76e8a0fedebc55246",
+        "people-1920-100.png": "358cb8d1bed9b3934151d4638e422b6c7d1172f918415d9eefd121ffa5d83114",
+        "people-1920-200-full.png": "c125594ea3425d49fc7b9be0f0e757102afc78c4bfbf9a80563f6d7282d3103a",
+        "people-1920-200.png": "b7e49dbe42dab935db838a5e0f5af56ffc5eb754cf81e79550c143fe137c7656",
+        "quality-1024-100-full.png": "5bd4beacb14cc5cd6736975c1b56d40c39e33a9c4f465ca543d6d57f7a4e75ab",
+        "quality-1024-100.png": "72f99d5e85632d3e36fabf5329cbb9a50b8f45555176dd5e3931b991f5185c97",
+        "quality-1024-200-full.png": "102e4e3c42595770c40a779c9bd0f9ae36ea1ee3ad14f0f0e49f00759226a5bf",
+        "quality-1024-200.png": "666d1b7bec5989a7870a3ade4d6d5a387106bb3e9b0993286847cf9efa9d6820",
+        "quality-1280-100-full.png": "0d7226cfca83ac09672b21ec0679915b1d260484cf1847402b354062ccd9725f",
+        "quality-1280-100.png": "1d7b9bece605fb1a97f15b6f8d8dfa024dc5db381bd634fcf8d1607296e108f5",
+        "quality-1280-200-full.png": "eeb45a1b477aba73c436e09f8c76b5dc2faa683c6552b0089466989ec85c270a",
+        "quality-1280-200.png": "81a68db8abae38f5c18264a42bb6dab6ca27aa806c4c34124e16ab6588de4a2d",
+        "quality-1440-100-full.png": "e5f1011d09e2ead63e8a5d9bf7dcd6eaf04b01f5576ca58401747786bb1909e7",
+        "quality-1440-100.png": "ddd072e7c8875730fdb955059a74d862b815698f0b31dbb878dc544105d69701",
+        "quality-1440-200-full.png": "9275fe0194a472ba8b144b8afdce0816e9c64546e46bbb121cc59f59be737ccc",
+        "quality-1440-200.png": "4b5522510353253c31a51b94ea9a5db38c50ae45455352a38fb6590e8845b8d4",
+        "quality-1920-100.png": "b1525938ec0eaaa4e7985cdd3ec6e2110c62811c20eace9656aeb87dbf8c4f42",
+        "quality-1920-200-full.png": "3fe190826f00ac47c8a581da7f0324c24640b815f4016846db6765dba3091cb1",
+        "quality-1920-200.png": "8bb102bb61a0663b0863d22845d8a0d21099953895afd49bff71c77d8a43a939"
+      },
+      "report": "6dfcb7c1e90eb24ad79cc88266329960b32af66b63887108103863c1e49d8313",
+      "screens": 47
+    },
+    "stress-final": {
+      "before": "workbench-design-pmwn1omt",
+      "config": {
+        "browser": "159.0.8154.113",
+        "clock": "2026-11-16T12:00:00+08:00",
+        "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "pages": [
+          "dashboard",
+          "people",
+          "quality"
+        ],
+        "platform": "darwin",
+        "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+        "stress": true
+      },
+      "folder": "workbench-design-2n3vhcgf",
+      "groups": 24,
+      "issues": 0,
+      "png": {
+        "dashboard-1024-100-full.png": "840fef417b1eaa98afa3345c9779d4cc2e3c2b262151c6c33e6436e52dea2508",
+        "dashboard-1024-100.png": "828ab3c1ad869de38677398ddb72e188c11113858a509fcf2e5e203bf8a29ac8",
+        "dashboard-1024-200-full.png": "88b2ab6064416c4b13b4eff37e8d00cc0ac6da26b0decd3b0dd6175a90543b7e",
+        "dashboard-1024-200.png": "36859075490aa0e26b9abbfe9ad555f8a1913b9f5c13f7e4936b48751cd68fb9",
+        "dashboard-1280-100-full.png": "0d93c36f3f892edcdf2b2529067ea68aa0b9b062e728581c1019eb43c706cea9",
+        "dashboard-1280-100.png": "24aa691f16b75873336a5a05758c7967e9971254fcf3eecf7cb72c6525bfc103",
+        "dashboard-1280-200-full.png": "02b7fc730844f82605bc7b862d6cb644397d51bc37bf341adc74724e2faf642f",
+        "dashboard-1280-200.png": "fbb78aab62cc8dadc9a1d3f079d20a699213572c8356acdaf1f6f4a324f91eb8",
+        "dashboard-1440-100-full.png": "69012d68126f496912deca77d330d9d8f39fdcf382bdca1ebbfa5d10b89f8694",
+        "dashboard-1440-100.png": "acb8656604523f84999db6cab119d4e4ac0d4e1467d9121c0c99a3fdd53c6b08",
+        "dashboard-1440-200-full.png": "b6c2b13199bb38d5815b02728c47aa26201ea266955460ace21f91106456df57",
+        "dashboard-1440-200.png": "92d8552874444d54918f317126d91fdb38d629ce4dab73588acf01f709c4a4eb",
+        "dashboard-1920-100-full.png": "ba48ff2be6e76726e76e022a3515daf41a3b55a2f1061fe1fbc963b1453ad133",
+        "dashboard-1920-100.png": "8c32bfe0cf407c9296370bb7ef29e77f6e765fdb5db8ecd0ae5830ef650e8ba7",
+        "dashboard-1920-200-full.png": "8bf777f2b2e52e26a65fef06e1f796557950d45b0d92898b1f6cac2eb849dbd8",
+        "dashboard-1920-200.png": "32564f45da9690d5379a26eda3ae8f83f891c646531ca2243a95e06f432be731",
+        "people-1024-100-full.png": "4260164aee70e033dfe34ef90069ed745f727f79c4f050f6c3feffac7a2caaf1",
+        "people-1024-100.png": "0b899419390d51972abe9a76899ee2efe118231b3512cc91a1c5d9815e44e940",
+        "people-1024-200-full.png": "4e13b240c362e85183680cad7fbf225aac1ff106ec634dad88f9b98cc878deef",
+        "people-1024-200.png": "699b9804dacc331e425b8a5937640943924af3895ee7a11f7d022729888d3bca",
+        "people-1280-100-full.png": "e487db28fda3078109f043f72fc92581e0f2cf1fba9ab90ae63787c806e9b86c",
+        "people-1280-100.png": "bd64d5ac4f32e497fa57c663f054eedabc24fe56f016ccd6502013965c0911aa",
+        "people-1280-200-full.png": "0c5f5e94f6bc8acee43e5380ca30011afd6ff0fb60c1d48dbdf39392f18d7349",
+        "people-1280-200.png": "a004cfc31b260ecc6e45a86c016a0aa9686b1802b47805be27dbd486446f9a8c",
+        "people-1440-100-full.png": "f046319cfdffbeff6551c0187470f64102e9f1d070707dd7b692f1a99db29f84",
+        "people-1440-100.png": "c57a490ead2c1b11d909e2ef13582c32bb900be587b64f9b70671e2746ecaa4f",
+        "people-1440-200-full.png": "a4d8742ac7fe1c40fa9a35320351ae77aac4408a21ffcfbea16dc8ea4491b893",
+        "people-1440-200.png": "975c058d4769f35829caf748ed40718137fe902022f165eb5f0844d43b33487a",
+        "people-1920-100-full.png": "fff1ffd3664e18e929efb70e8ba3539faff7dbf26245a7a2d61b882efe33a1bd",
+        "people-1920-100.png": "b256247689a12e25c92dd901de555201ed4650825f1fac6dd19d718fc8b03ac3",
+        "people-1920-200-full.png": "c125594ea3425d49fc7b9be0f0e757102afc78c4bfbf9a80563f6d7282d3103a",
+        "people-1920-200.png": "b7e49dbe42dab935db838a5e0f5af56ffc5eb754cf81e79550c143fe137c7656",
+        "quality-1024-100-full.png": "1bee6edb9587aa053e1adce557b06218c93ddc90daa85adf3f7005eb0daedd4c",
+        "quality-1024-100.png": "c0a90350b4afa3562bce9643e95562316d819a028f85196593f1ac6a6da6557d",
+        "quality-1024-200-full.png": "818efee065dba32fcc6a2c05c7ff45b9793419c34f79c82e8823e132a319393d",
+        "quality-1024-200.png": "4c7c37ba6581cdc52228fbc097e0cd59dd22ad61d3ac901506f21f8fa65ba005",
+        "quality-1280-100-full.png": "242f3989c195251392a5c3ce3269b17e6c28a233873fa8f7f3120a39b82252a0",
+        "quality-1280-100.png": "eda976aaece570364f90cb78236baaefcd63f0976f3ebcb36afa694aeb48fcdc",
+        "quality-1280-200-full.png": "bfb69b02effcddff7677539e86b2f81c22824fb74fec29b89421eb4de5a968b2",
+        "quality-1280-200.png": "5c83f2ed0fb4ded6be10e3100af3603b139040909313490e4a93624327db12cb",
+        "quality-1440-100-full.png": "b8ee5a066145a28c73da10dafb648ee3d5b1fb9fdc50081161e92972c2c16601",
+        "quality-1440-100.png": "5623980edb4232a0b5d887d67bf59d64bd9e2e89fea45bd26f60e55a682abc9b",
+        "quality-1440-200-full.png": "ca0c3e8474913701160be6ffd8961a8931e5665034d8d51d42f012c1bdccf3ad",
+        "quality-1440-200.png": "6aec1503e536470b6e338bfe1a74539affa45163e72e7dd9f37051f545d5a8b3",
+        "quality-1920-100-full.png": "8460cf153e057b4e0d78c40befa128bda598cc338f9c68b17a86f4986d7b5a76",
+        "quality-1920-100.png": "5d9628e148209a4d477da5564b5686d399bcad8fc92714b0216791ddc76ab0d1",
+        "quality-1920-200-full.png": "9b1ade6029297f2d4e49f2547bfd12899572b3b7716a580409661231d281bd13",
+        "quality-1920-200.png": "a12a1aebc83c5e186047373000a693c5a6fc56918cba420a80b845da26515ff0"
+      },
+      "report": "b24e47795d448938af0df01b9a6f0b72acf80c1ad8dd545bdd429f6ddabe1687",
+      "screens": 48
+    }
+  },
+  "routes": {
+    "adjacent-final": {
+      "driver": "82983d2e8dfd5d30c42d778497e173337896ecbb2ec3230235b9437edc863a49",
+      "frames": 48,
+      "groups": [
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 1080,
+          "original": [
+            70,
+            88
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            88
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1920-1-Shift+Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "3f4e1f35bd1ecd87abc01dafd32fca301e1db61823e281dff50d519de190d048"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1920-1-Shift+Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "e2bbb6c6ef8ce1b29d9b6d71e68987c1b067f158328abcde4fb6d6aabfa860a1"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1920-1-Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "e2bbb6c6ef8ce1b29d9b6d71e68987c1b067f158328abcde4fb6d6aabfa860a1"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1920-1-Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "3f4e1f35bd1ecd87abc01dafd32fca301e1db61823e281dff50d519de190d048"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1920-1-Tab2.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "a3269282a40ccdadd481fc2adabd17d3880977f2cccdf66e78d8e7f5c849f56a"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1920-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "7275b6ac779cea9bbe64d4f57a40a1dae70cc751322489154f9fd6c4a9fa9682"
+            }
+          },
+          "width": 1920,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 900,
+          "original": [
+            70,
+            89
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            89
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1440-1-Shift+Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "171ad5eaba255f5f505871e7d5d72f9d1a1ddea41862e278f07a6f3a453ca8bf"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1440-1-Shift+Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "a21ba27aa497af6c8c1d638d9d12e38bb5ffffa8714d418fa27f656f5f39bb05"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1440-1-Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "a21ba27aa497af6c8c1d638d9d12e38bb5ffffa8714d418fa27f656f5f39bb05"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1440-1-Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "171ad5eaba255f5f505871e7d5d72f9d1a1ddea41862e278f07a6f3a453ca8bf"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1440-1-Tab2.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "122c7233ab4605b0ffe01822360e23ebcdcbf298ab63eb7e1a42796439ecce19"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1440-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "72a617199560da5763f0768ca0ace4774d15bf7ed91fb906870d3b879460d424"
+            }
+          },
+          "width": 1440,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 720,
+          "original": [
+            70,
+            90
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            90
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1280-1-Shift+Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "b3468ad096197af13d4b5193718c516d410dcc8ac81867275bb737788431394a"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1280-1-Shift+Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "696368be70b88e8a3c397c0f929523efeef14d96e29c0ffdef6fdb6a94841ff2"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1280-1-Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "696368be70b88e8a3c397c0f929523efeef14d96e29c0ffdef6fdb6a94841ff2"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1280-1-Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "b3468ad096197af13d4b5193718c516d410dcc8ac81867275bb737788431394a"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1280-1-Tab2.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "fb8074e3a5be967f13b577b79c02c6a08f9a1c5a943612184cf7bd441c96feb0"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1280-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "ca55be2fc887155babdb92264cb572537783dfd4760bdd4f1517f87cf3ce9abd"
+            }
+          },
+          "width": 1280,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 768,
+          "original": [
+            70,
+            90
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            90
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1024-1-Shift+Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "2d4728bf007cf3db77361412eafb7fad829aff6969a6af13903ff2d1a5948055"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1024-1-Shift+Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "bc894456589ff5298b3d6d9192be0fe5e0ed6c4a290d4c87bacb9314da384874"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1024-1-Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "bc894456589ff5298b3d6d9192be0fe5e0ed6c4a290d4c87bacb9314da384874"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1024-1-Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "2d4728bf007cf3db77361412eafb7fad829aff6969a6af13903ff2d1a5948055"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1024-1-Tab2.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "7caa27e264c1518903be390eca4ee7516fc42fd8602408504c36c8923b22aa95"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1024-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "84d84cbf7095891961942545facb77ea4212154ab57935873275d66fcf0b569d"
+            }
+          },
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 1080,
+          "original": [
+            70,
+            89.5
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            89.5
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1920-2-Shift+Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "3add331deedd23a064f3a950ff0c721943e93f2a4371ba9eec0027e4dfde217a"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1920-2-Shift+Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "efc3929543fbb5693fb76614e026e95e347b6e36a19652c17815e51f260d3bf5"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1920-2-Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "e1591ce0305fc639596549de9642e872fc23919c610bac012fd2a9f5b2f6ac59"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1920-2-Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "4814de293bb8ccd0683e154c059aa003fb471c9156acc8a32ec297091fac72fd"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1920-2-Tab2.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "7e37d2ea0caafc808f587b6b093b62388516d2e12734232f7d578602a9e89f8d"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1920-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "7336e87b56a4dd7930a9cde49042f262270ecfab5164bb254ba09d4ff927252d"
+            }
+          },
+          "width": 1920,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 900,
+          "original": [
+            70,
+            89.5
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            89.5
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1440-2-Shift+Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "e815a86c3819acfe661371cc52b8de4964ab4d92347c4d56064156575839548c"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1440-2-Shift+Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "d0e246089c3483b7191ffddb22045c98e162ec715593eeed80d6c23398fe60de"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1440-2-Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "a758e0bd82a6029c829f5b3f338f8ae2ec6a40feaaefcb2a0e2db5ca6987eaa3"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1440-2-Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "f22825b3c3f4e6c1789bad9dbe28b178d0d637c89d971613712b9e05337886c1"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1440-2-Tab2.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "9149d2ba8066bc8cac2a71ca597bf5c00213b4cd6fe96999bdbb9e4a10b8c95e"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1440-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "787900a2d8bfc025aa353daf859ae18d216d49d5e5ec9c78d6d2ccdf8c628e3f"
+            }
+          },
+          "width": 1440,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 720,
+          "original": [
+            70,
+            86.5
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            86.5
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1280-2-Shift+Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "2ad428a94c7495d46e5209419cf9ab11699c82680a0abc2d4843c3446253639c"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1280-2-Shift+Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "a25c5cf6ae689906b162ebb78dfaa9c63e6933cca5eb179c43ab3bd2e4cd929f"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1280-2-Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "9c7e1fdb2dadc641d0e3be91eefd501c208f74ab89c0ca0730eb1a97f00386dd"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1280-2-Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "2ad428a94c7495d46e5209419cf9ab11699c82680a0abc2d4843c3446253639c"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1280-2-Tab2.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "349439f96b2b2d65eab9bafabbb90c6acc1fae47e7a6aedfd1dc5adcbb22067d"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1280-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "cbd293c2632a83437bb68cca94b99d7c69325b64004d288f139b95ed9d66f5e1"
+            }
+          },
+          "width": 1280,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 768,
+          "original": [
+            70,
+            86.5
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            86.5
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1024-2-Shift+Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "c6b6787930b411b8016085aa597b355a0b419bef681ef7a01b8020791a1c982b"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1024-2-Shift+Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "5b30032c5c53e4f80d767fdcf57b24f8367c7137e912a57376f5a24c8965033a"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1024-2-Tab0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "b228eb9d3f2bb945c827f1fd64c82de783c58d06a51bf192665567435b7064c6"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1024-2-Tab1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "c6b6787930b411b8016085aa597b355a0b419bef681ef7a01b8020791a1c982b"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1024-2-Tab2.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "f0052f9d26d6eff34171a6a2375276d7401641b4ae303393f143402a8e1e0a63"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1024-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "50031bae470b78424b83946c5c17b8963c9ba1c785cc0293b793c42459d081d3"
+            }
+          },
+          "width": 1024,
+          "zoom": 2
+        }
+      ],
+      "raw": "099e3e1818972d36d3eba3a15eca9c7b21eac8fca2991e54cd690de8e71565f3"
+    },
+    "adjacent-old": {
+      "driver": "82983d2e8dfd5d30c42d778497e173337896ecbb2ec3230235b9437edc863a49",
+      "frames": 48,
+      "groups": [
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 1080,
+          "original": [
+            70,
+            88
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            88
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1920-1-Shift+Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "adf9955ed49881c047441f1500236aa69e62b772556b9fd64ea67960c46b56ec"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1920-1-Shift+Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "151febb1d64200ceda00d260d979dae222f0a67746e03c770acef2a55e911e4e"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1920-1-Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "151febb1d64200ceda00d260d979dae222f0a67746e03c770acef2a55e911e4e"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1920-1-Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "adf9955ed49881c047441f1500236aa69e62b772556b9fd64ea67960c46b56ec"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1920-1-Tab2.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "3725231cd60127306e984ca77acafc729cc227b14882f9bb624c505cf7d35f2f"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1920-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "9e1c1c92b136dcb1ac816b4a51de05f53423ed3a4b290366b53ab6bd6bb98a07"
+            }
+          },
+          "width": 1920,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 900,
+          "original": [
+            70,
+            89
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            89
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1440-1-Shift+Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "35fe40ebe81cab825ffd742e943a17aab3acc951dbea4b1477c764aff74e1053"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1440-1-Shift+Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "6a70929b1aaf9dbe6161cbc69a9ca63ced54544e3ae68e7c66c353aa88985a58"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1440-1-Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "6a70929b1aaf9dbe6161cbc69a9ca63ced54544e3ae68e7c66c353aa88985a58"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1440-1-Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "35fe40ebe81cab825ffd742e943a17aab3acc951dbea4b1477c764aff74e1053"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1440-1-Tab2.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "218e9a1b6d15a9c67bea5c805dee2f526d74113b4393418ddcd7c47cdee2a965"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1440-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "ce2436f180bf8458283d670f340edcd1a460c6081f874f89b3f13cd0a3d63f3b"
+            }
+          },
+          "width": 1440,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 720,
+          "original": [
+            70,
+            90
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            90
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1280-1-Shift+Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "b3468ad096197af13d4b5193718c516d410dcc8ac81867275bb737788431394a"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1280-1-Shift+Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "696368be70b88e8a3c397c0f929523efeef14d96e29c0ffdef6fdb6a94841ff2"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1280-1-Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "696368be70b88e8a3c397c0f929523efeef14d96e29c0ffdef6fdb6a94841ff2"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1280-1-Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "b3468ad096197af13d4b5193718c516d410dcc8ac81867275bb737788431394a"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1280-1-Tab2.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "fb8074e3a5be967f13b577b79c02c6a08f9a1c5a943612184cf7bd441c96feb0"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1280-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "ca55be2fc887155babdb92264cb572537783dfd4760bdd4f1517f87cf3ce9abd"
+            }
+          },
+          "width": 1280,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 768,
+          "original": [
+            70,
+            90
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            90
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1024-1-Shift+Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "c187a63de7d69901d0005d30b64ad10b8dc823f2049443f98a0353798ad788cb"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1024-1-Shift+Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "5dac79b20f60573fa131961867eb8f82602c2e89479aa231027647ba1a8e2872"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1024-1-Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "5dac79b20f60573fa131961867eb8f82602c2e89479aa231027647ba1a8e2872"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1024-1-Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "c187a63de7d69901d0005d30b64ad10b8dc823f2049443f98a0353798ad788cb"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1024-1-Tab2.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "42aaaf990138528ee3e4205a58a1508009e30d47bb9e6776231b9ec3a01f9179"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1024-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "204402cc1384d338e24955bf556070a9649f024de21e9d7d285b00e6afb463c7"
+            }
+          },
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 1080,
+          "original": [
+            70,
+            89.5
+          ],
+          "readableIdentity": 5,
+          "returned": [
+            70,
+            89.5
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1920-2-Shift+Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "3add331deedd23a064f3a950ff0c721943e93f2a4371ba9eec0027e4dfde217a"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1920-2-Shift+Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "efc3929543fbb5693fb76614e026e95e347b6e36a19652c17815e51f260d3bf5"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1920-2-Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "e1591ce0305fc639596549de9642e872fc23919c610bac012fd2a9f5b2f6ac59"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1920-2-Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "4814de293bb8ccd0683e154c059aa003fb471c9156acc8a32ec297091fac72fd"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1920-2-Tab2.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "7e37d2ea0caafc808f587b6b093b62388516d2e12734232f7d578602a9e89f8d"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1920-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "7336e87b56a4dd7930a9cde49042f262270ecfab5164bb254ba09d4ff927252d"
+            }
+          },
+          "width": 1920,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 900,
+          "original": [
+            70,
+            89.5
+          ],
+          "readableIdentity": 3,
+          "returned": [
+            70,
+            89.5
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1440-2-Shift+Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "fb7d1fe0331c61e3940411aff931b941d8eb9d8cdd5c48727bf4c03cda7936fb"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1440-2-Shift+Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "2334facd8b4bd881fa9bb4d05945c9e5c83d13f4bd663c569b9d148c4e3612f3"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1440-2-Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "ed087cefcfd280c7f92d32ed241fdbe0e6e365f1404991d2c33fc02674f35f94"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1440-2-Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "02ac8f17e7e68c3d7b0f7a0ee28591ea1c9d1800e205b07f48f30fa225a3d550"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1440-2-Tab2.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "309a20afd279e8a9f26f58d91907f5491c54feeb39e002d5441fbf2eeea179df"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1440-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "3c3072d17920e16d877a138b42406fd6bab22f4ab414d53ec6ac2c3f4aee99fb"
+            }
+          },
+          "width": 1440,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 720,
+          "original": [
+            70,
+            86.5
+          ],
+          "readableIdentity": 1,
+          "returned": [
+            70,
+            86.5
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1280-2-Shift+Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "eda44c4071b941640c03223613e953e82a7758aed60f74d7ce18b402df6c0c9c"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1280-2-Shift+Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "66cf0c742f96f9c53210bc36be06a521dc4139b17643243c0e3ffa5b4fb29476"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1280-2-Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "6bb7d0fce6e8b70b4dcf3e446827da3d552ff50afbe43f611d73f10f8216b28b"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1280-2-Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "d9cbfd1fcc61449e1d74f9388c108583bf0d27be239bd10e0e410d1b9931ace5"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1280-2-Tab2.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "fcffabf2e9ea0bf7d4b7c018660f363e8babf70ac649c6450ae9bd753d5bdc4c"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1280-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "daa3fb4d22ea5815da1f91f972db6127b14ea119ac1a3d28b26e6087f98a9589"
+            }
+          },
+          "width": 1280,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 0,
+          "focusCorners": 24,
+          "height": 768,
+          "original": [
+            70,
+            86.5
+          ],
+          "readableIdentity": 1,
+          "returned": [
+            70,
+            86.5
+          ],
+          "steps": {
+            "Shift+Tab0": {
+              "dialogs": 1,
+              "file": "1024-2-Shift+Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "0675d57bff7e61ddcb1949408d52cc558c1eb03dbb4000b98e653d2145d853c1"
+            },
+            "Shift+Tab1": {
+              "dialogs": 1,
+              "file": "1024-2-Shift+Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "e58373ce7b5975195c601791e93742ae7eda19ead4a2dd59b2ef110333fb85c7"
+            },
+            "Tab0": {
+              "dialogs": 1,
+              "file": "1024-2-Tab0.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "582dcc2e4cf78b530306d4b9ef85e47bb884e9baf3e7032bb795e61116e6a460"
+            },
+            "Tab1": {
+              "dialogs": 1,
+              "file": "1024-2-Tab1.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "462c74933120cba17b090fe4788c5107357fc5841987045f5ac1cd7faf71df13"
+            },
+            "Tab2": {
+              "dialogs": 1,
+              "file": "1024-2-Tab2.png",
+              "focus": "button:核对",
+              "focusVisible": true,
+              "sha256": "d0d62be5adf32f3b3888aa90663b9f3c1daf7ae095b35816bfe6c813d3649e1b"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1024-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "ecd2f9a7938ca77dbb3f78ab72981e636d1093ba827170e3c074751a3a5a1e6b"
+            }
+          },
+          "width": 1024,
+          "zoom": 2
+        }
+      ],
+      "raw": "52a31e21632e35dd42c74c93b8b9992b2f0bfbda9e4a0ba1d7f609324477bfd5"
+    },
+    "bundle-view-final": {
+      "driver": "ce4a1dec59d3d5cd5f40914c19e93f64016270cc4102a1784a8b4a2b417289bc",
+      "frames": 48,
+      "groups": [
+        {
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 1080,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1920-1-all.png",
+              "first": {
+                "all": true,
+                "h": 22.390625,
+                "overflow": 0,
+                "w": 311.1875,
+                "x": 305,
+                "y": 438.671875
+              },
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "90f6dd507e462fe267af13fcdfa976654a9cc38435c3a4ec7f97ab2dddea87f5"
+            },
+            "back": {
+              "dialogs": 0,
+              "file": "1920-1-back.png",
+              "focus": "link",
+              "origin": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 36,
+                "x": 1648.96875,
+                "y": 440.265625
+              },
+              "scrollY": 0,
+              "sha256": "b43970f4636ec3cb70dd370dd895eee6299550e8636db64a6dcddfe60d91d972"
+            },
+            "monthly": {
+              "dialogs": 0,
+              "file": "1920-1-monthly.png",
+              "focus": "active",
+              "scrollY": 0,
+              "sha256": "6d8a9668cffdc89772272de90ab5741abd43d98311aa9c46d94285ca6e0a3f68"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1920-1-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "898ee4e894df9bb741e4742184981708c451826fe934f537d1fa85b5d2f2dbae"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 1835,
+                "y": 379.1875
+              },
+              "dialogs": 0,
+              "file": "1920-1-person.png",
+              "focus": "quiet small",
+              "scrollY": 0,
+              "sha256": "4b91e58d3da56d3d0eca5eb09e6b6075b5307070e85d4cd93f95c4e119d8793c"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1920-1-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "9f98d58fc6944aa39d7c57bc0ae155e22cc22864d6df603e0ca2a62a3c7a0b9b"
+            }
+          },
+          "summaries": [
+            "0001",
+            "0002"
+          ],
+          "unchanged": true,
+          "width": 1920,
+          "zoom": 1
+        },
+        {
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 900,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1440-1-all.png",
+              "first": {
+                "all": true,
+                "h": 22.390625,
+                "overflow": 0,
+                "w": 218.828125,
+                "x": 275,
+                "y": 434.671875
+              },
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "cef592311beb56f80d91a6ca81a0cbd38248b1014fab4ee70f0640d487655708"
+            },
+            "back": {
+              "dialogs": 0,
+              "file": "1440-1-back.png",
+              "focus": "link",
+              "origin": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 36,
+                "x": 1239.609375,
+                "y": 436.265625
+              },
+              "scrollY": 0,
+              "sha256": "020a4c713d14f03651ec0f0804f91e63714797181d6dc7fbaf4bf417465642c6"
+            },
+            "monthly": {
+              "dialogs": 0,
+              "file": "1440-1-monthly.png",
+              "focus": "active",
+              "scrollY": 0,
+              "sha256": "3e97e235898c317162fa2383d34f2712b838a4295fcbfe8949e2d123b692d087"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1440-1-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "79e23b75d5d51b80f930f67fbd12ebfa1d06f51018d4eb09d0ff01e699c93c64"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 1363,
+                "y": 375.1875
+              },
+              "dialogs": 0,
+              "file": "1440-1-person.png",
+              "focus": "quiet small",
+              "scrollY": 0,
+              "sha256": "c00a10f5bb985ebd8ae844fbbfa2555da8bbc2561d5d5a491b8068122e26cb70"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1440-1-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "468f8b2e87322bd52f9e1bc67e41c013f4c74e3fc068cfc7aabddb1ac07c1764"
+            }
+          },
+          "summaries": [
+            "0001",
+            "0002"
+          ],
+          "unchanged": true,
+          "width": 1440,
+          "zoom": 1
+        },
+        {
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 720,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1280-1-all.png",
+              "first": {
+                "all": true,
+                "h": 22.390625,
+                "overflow": 0,
+                "w": 190,
+                "x": 257,
+                "y": 384.671875
+              },
+              "focus": "quality-workspace",
+              "scrollY": 42,
+              "sha256": "7805f9c0e7c9c09167d1b7685dd67d6e132346594b78e076b9d24b0c6eafd3e1"
+            },
+            "back": {
+              "dialogs": 0,
+              "file": "1280-1-back.png",
+              "focus": "link",
+              "origin": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 36,
+                "x": 1103.1875,
+                "y": 386.265625
+              },
+              "scrollY": 42,
+              "sha256": "07471ec141103dfce82a1dda3dbe6cc218c18a3d21b08b1734c6157b71b8cbc6"
+            },
+            "monthly": {
+              "dialogs": 0,
+              "file": "1280-1-monthly.png",
+              "focus": "active",
+              "scrollY": 0,
+              "sha256": "e41ed09e1130f2374963919924597dda11f9af2e8a1c8f6c3a2b243120686884"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1280-1-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "f35b7d14526f56a7b9323598d52ef74d817efdfaa0543ef3518ca2346163a9bd"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 40,
+                "overflow": 0,
+                "w": 40,
+                "x": 1219,
+                "y": 12.5
+              },
+              "dialogs": 1,
+              "file": "1280-1-person.png",
+              "focus": "close",
+              "scrollY": 0,
+              "sha256": "39d92c50d1456f93425fc170d5b2446877da5f53961efc0a84256715577f93b3"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1280-1-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "7a06284ee345c96d6222dccb12ed362623c77118aeff01bc34e584d850c8faf1"
+            }
+          },
+          "unchanged": true,
+          "width": 1280,
+          "zoom": 1
+        },
+        {
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 768,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1024-1-all.png",
+              "first": {
+                "all": true,
+                "h": 22.390625,
+                "overflow": 0,
+                "w": 146.546875,
+                "x": 221,
+                "y": 408.671875
+              },
+              "focus": "quality-workspace",
+              "scrollY": 56,
+              "sha256": "b4b1285db74c3479092cab83cc4bbc3ecb6edf8e48d1503422815d98e50a1388"
+            },
+            "back": {
+              "dialogs": 0,
+              "file": "1024-1-back.png",
+              "focus": "link",
+              "origin": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 36,
+                "x": 888.671875,
+                "y": 410.265625
+              },
+              "scrollY": 56,
+              "sha256": "1fdf6efa908abcb1393a066c465e2d0210645dfa0e2a8c139f2ee7849ce246ae"
+            },
+            "monthly": {
+              "dialogs": 0,
+              "file": "1024-1-monthly.png",
+              "focus": "active",
+              "scrollY": 0,
+              "sha256": "57481e2737e6cefa895e65ee77d5d4fa2eb8a8effd7397905e1f10c16eedbb9d"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1024-1-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "da04f43ef1f222c44675a1f4a0bc716a7b6900ca15be92b3a2023ba20230c4a3"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 40,
+                "overflow": 0,
+                "w": 40,
+                "x": 963,
+                "y": 12.5
+              },
+              "dialogs": 1,
+              "file": "1024-1-person.png",
+              "focus": "close",
+              "scrollY": 0,
+              "sha256": "cf685ea16a404db6191cc07b18896180d447186422b5e4abd692e8d4ac916637"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1024-1-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "9f56c92868a46d8bc8e6eaaff3bc2de156c51309d371939db58a403e0fd30b34"
+            }
+          },
+          "unchanged": true,
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 1080,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1920-2-all.png",
+              "first": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44.9453125,
+                "x": 225,
+                "y": 284.1875
+              },
+              "focus": "quality-workspace",
+              "scrollY": 135,
+              "sha256": "3e50cf8e40d8ac46e63f830b55f1486ada2ccc531712f7b01a604c99066ac310"
+            },
+            "back": {
+              "dialogs": 0,
+              "file": "1920-2-back.png",
+              "focus": "link",
+              "origin": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 36,
+                "x": 879,
+                "y": 284.1875
+              },
+              "scrollY": 135,
+              "sha256": "c43d3a860eeb1ca3c1f47709ac9be0f6f385495f780b5c144e04239176c97136"
+            },
+            "monthly": {
+              "dialogs": 0,
+              "file": "1920-2-monthly.png",
+              "focus": "active",
+              "scrollY": 0,
+              "sha256": "3f7bf998e321151fca4e1924c75984f6037f30110ca8689d6c9763fb2493a879"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1920-2-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "47fe1febbcbc55b8d0d734ebbaf484c9bdfdf744794f5eb5feb8678d75ae8bb5"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 40,
+                "overflow": 0,
+                "w": 40,
+                "x": 899,
+                "y": 12.5
+              },
+              "dialogs": 1,
+              "file": "1920-2-person.png",
+              "focus": "close",
+              "scrollY": 108.5,
+              "sha256": "3598381a3197a8d587750ddc15c8764ecd76008bbeadbd0c958826fd60f7338a"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1920-2-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "bf0ac7ae0bc39faa4c7cc5af48c53da663bb932426ba89e9ca91e7fb62c8c3e5"
+            }
+          },
+          "unchanged": true,
+          "width": 1920,
+          "zoom": 2
+        },
+        {
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 900,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1440-2-all.png",
+              "first": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 50.65625,
+                "x": 43,
+                "y": 238.984375
+              },
+              "focus": "quality-workspace",
+              "scrollY": 167,
+              "sha256": "92ed067d73767a612b0f68ad6c443a517449d7883b726c00ba67b784e59f4b3d"
+            },
+            "back": {
+              "dialogs": 0,
+              "file": "1440-2-back.png",
+              "focus": "link",
+              "origin": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 40,
+                "x": 637,
+                "y": 238.984375
+              },
+              "scrollY": 167,
+              "sha256": "c3932d031e9c9c6f179d092aaf32e114da509c5f750ce3105055f0bf2f5d34d9"
+            },
+            "monthly": {
+              "dialogs": 0,
+              "file": "1440-2-monthly.png",
+              "focus": "active",
+              "scrollY": 0,
+              "sha256": "cd0b720252fa6f5397632747628e15486765ebceb31a05be9fd30fd48523c64f"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1440-2-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "701fc83f527f0949ca75ecec5abd1d65f07a65f5bcdbda9b9b3976c1a7e28cbd"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 655,
+                "y": 10.5
+              },
+              "dialogs": 1,
+              "file": "1440-2-person.png",
+              "focus": "close",
+              "scrollY": 232.5,
+              "sha256": "cc36c7879360d49617e3702b7c714f88503d75d21f34670aa3d11948220817f0"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1440-2-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "7be40d08b5b433331a283ac78f7f057bcfd7670dd5a145e7da3600c6e483d3c1"
+            }
+          },
+          "unchanged": true,
+          "width": 1440,
+          "zoom": 2
+        },
+        {
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 720,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1280-2-all.png",
+              "first": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 50.65625,
+                "x": 41,
+                "y": 215.984375
+              },
+              "focus": "quality-workspace",
+              "scrollY": 286,
+              "sha256": "d0d4eb54693b8ba0e6f72af7576a899d5d585a29d317b2749f531973abb3b1e4"
+            },
+            "back": {
+              "dialogs": 0,
+              "file": "1280-2-back.png",
+              "focus": "link",
+              "origin": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 40,
+                "x": 559,
+                "y": 215.984375
+              },
+              "scrollY": 286,
+              "sha256": "b200d77291184313d75fe45e736615c86366c5293532ecc4db0710ddb7d90958"
+            },
+            "monthly": {
+              "dialogs": 0,
+              "file": "1280-2-monthly.png",
+              "focus": "active",
+              "scrollY": 0,
+              "sha256": "5edb58ebb0234e7801e6d06601d41fb244a56232b117c68e362d9ac89dd38287"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1280-2-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "37dad64c46ab7f52a1624c25e2d3b438be03084d5888a46d910a05ae1438e2b7"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 575,
+                "y": 10.5
+              },
+              "dialogs": 1,
+              "file": "1280-2-person.png",
+              "focus": "close",
+              "scrollY": 400.5,
+              "sha256": "7083644084b06087782ac1e0bec95f6dea1fc6326fd55e31b16c14ad326f849c"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1280-2-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "b7a757ecf52cdbcbca0ad88b096a9f72f1c4deb86d62ee07fcb84a2b7b4229f5"
+            }
+          },
+          "unchanged": true,
+          "width": 1280,
+          "zoom": 2
+        },
+        {
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 768,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1024-2-all.png",
+              "first": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 50.65625,
+                "x": 41,
+                "y": 227.984375
+              },
+              "focus": "quality-workspace",
+              "scrollY": 274,
+              "sha256": "4535e64549546d1e6c560b439cfd717f47e4d7cdd5c87ce435634c5c560937fc"
+            },
+            "back": {
+              "dialogs": 0,
+              "file": "1024-2-back.png",
+              "focus": "link",
+              "origin": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 40,
+                "x": 431,
+                "y": 227.984375
+              },
+              "scrollY": 274,
+              "sha256": "d2759da921d1552db31a9290381b75dc923c155e5e6195cacec4629758f59fb9"
+            },
+            "monthly": {
+              "dialogs": 0,
+              "file": "1024-2-monthly.png",
+              "focus": "active",
+              "scrollY": 0,
+              "sha256": "339c004e8bcec8c4c199f69eb075a07a55224f6aaf448caa2c9e2843b6a0c8ea"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1024-2-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "0dfe4e32d80ff26f2f60457715a0d76ff42fb3931c32b970c878b4203f063e0f"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 447,
+                "y": 10.5
+              },
+              "dialogs": 1,
+              "file": "1024-2-person.png",
+              "focus": "close",
+              "scrollY": 441,
+              "sha256": "608a1779ed876773123b40940c9bdd6108af7a3d3311c26c08cbaf5513c1b9eb"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1024-2-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "83968bdb5b2ea6d8181bc1a406689a0433696328ecffeefa5c0d0ea73af069e7"
+            }
+          },
+          "unchanged": true,
+          "width": 1024,
+          "zoom": 2
+        }
+      ],
+      "raw": "e2a87c13114c1b8d667095d7daed74e1b95e48d6fe1af760dc9b45ac415dd8a0"
+    },
+    "bundle-view-old": {
+      "driver": "ce4a1dec59d3d5cd5f40914c19e93f64016270cc4102a1784a8b4a2b417289bc",
+      "frames": 32,
+      "groups": [
+        {
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 1080,
+          "ids": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1920-1-all.png",
+              "first": {
+                "all": true,
+                "h": 22.390625,
+                "overflow": 0,
+                "w": 44.953125,
+                "x": 305,
+                "y": 451.0625
+              },
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "888da69ac54c58caf32256bad11c34be17807d40240445ff22b1cba27ec8fd43"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1920-1-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "1cd81e61f5c7911bc5a94eca8614e715ea85f8599d96a0bd0579b5645ff74897"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 40,
+                "overflow": 0,
+                "w": 40,
+                "x": 1320,
+                "y": 74
+              },
+              "dialogs": 1,
+              "file": "1920-1-person.png",
+              "focus": "close",
+              "scrollY": 0,
+              "sha256": "9e5a945bd981940939a080146773011c6c981f2974b208e3aaecdaedd70364e9"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1920-1-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "b3c794faace4a8f1567ab07a72202808d9e90a07de05ad551330121618202cea"
+            }
+          },
+          "unchanged": true,
+          "width": 1920,
+          "zoom": 1
+        },
+        {
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 900,
+          "ids": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1440-1-all.png",
+              "first": {
+                "all": true,
+                "h": 22.390625,
+                "overflow": 0,
+                "w": 44.953125,
+                "x": 275,
+                "y": 447.0625
+              },
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "8ba0ded53eac1ee61f497ec3240f889e8d6aacb0a8cd71233127f1fded119803"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1440-1-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "36277cf5c1fc9e0760d68177c931aad7a2d3ebf6692db75b7f73e729e60761e2"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 40,
+                "overflow": 0,
+                "w": 40,
+                "x": 1080,
+                "y": 65
+              },
+              "dialogs": 1,
+              "file": "1440-1-person.png",
+              "focus": "close",
+              "scrollY": 0,
+              "sha256": "f9784e5949a4bfe3f5acc9cdf29b77fe7db4b3a5a07230a960c76a2b2a9cb536"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1440-1-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "886b38abde5903137e303179e6eef549a6101eb933a3200d9200ea99bc5984aa"
+            }
+          },
+          "unchanged": true,
+          "width": 1440,
+          "zoom": 1
+        },
+        {
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 720,
+          "ids": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1280-1-all.png",
+              "first": {
+                "all": true,
+                "h": 22.390625,
+                "overflow": 0,
+                "w": 44.953125,
+                "x": 257,
+                "y": 385.0625
+              },
+              "focus": "quality-workspace",
+              "scrollY": 54,
+              "sha256": "16b1a5dc0d800ba9ee5170cf951a4661486571ca18118662b901efef3e043727"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1280-1-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "f35b7d14526f56a7b9323598d52ef74d817efdfaa0543ef3518ca2346163a9bd"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 40,
+                "overflow": 0,
+                "w": 40,
+                "x": 1000,
+                "y": 56
+              },
+              "dialogs": 1,
+              "file": "1280-1-person.png",
+              "focus": "close",
+              "scrollY": 0,
+              "sha256": "4135ee7ea9b2d63c428482e262a7d294436745f2ea3302e2ef81bb0c49d70bbd"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1280-1-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "3dc742d40daa37dc2aecd2ed2916fae57cf15b2973cc3d0106088adf8d9ab48c"
+            }
+          },
+          "unchanged": true,
+          "width": 1280,
+          "zoom": 1
+        },
+        {
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 768,
+          "ids": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1024-1-all.png",
+              "first": {
+                "all": true,
+                "h": 22.390625,
+                "overflow": 0,
+                "w": 44.953125,
+                "x": 221,
+                "y": 409.0625
+              },
+              "focus": "quality-workspace",
+              "scrollY": 72,
+              "sha256": "f04255bdbc8e0b9775ab967f3718736bed4d4085520f0d49ca564daf3c80a341"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1024-1-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "da04f43ef1f222c44675a1f4a0bc716a7b6900ca15be92b3a2023ba20230c4a3"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 40,
+                "overflow": 0,
+                "w": 40,
+                "x": 872,
+                "y": 58.40625
+              },
+              "dialogs": 1,
+              "file": "1024-1-person.png",
+              "focus": "close",
+              "scrollY": 0,
+              "sha256": "477a5e52c2ed6b4fa6fc5df529c595f9db95cb460d3dba1b2825921bb30ccebf"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1024-1-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "d85dd9d6c302ce65a6b9f45568b9bb98887640ca2bea563fa0de3c445c5a047f"
+            }
+          },
+          "unchanged": true,
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 1080,
+          "ids": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1920-2-all.png",
+              "first": {
+                "all": true,
+                "h": 22.3984375,
+                "overflow": 0,
+                "w": 44.9453125,
+                "x": 221,
+                "y": 294.5859375
+              },
+              "focus": "quality-workspace",
+              "scrollY": 186.5,
+              "sha256": "afc9750130cff4ee81ea85bcde29ea4471ebd21538af892f6c8230ccf08a8689"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1920-2-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "47fe1febbcbc55b8d0d734ebbaf484c9bdfdf744794f5eb5feb8678d75ae8bb5"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 40,
+                "overflow": 0,
+                "w": 40,
+                "x": 840,
+                "y": 47
+              },
+              "dialogs": 1,
+              "file": "1920-2-person.png",
+              "focus": "close",
+              "scrollY": 108.5,
+              "sha256": "8a290c22f7a59a2ccfe15c1e4f4f4c0603a80df21e1513fc6db22adc45c98786"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1920-2-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "7c1620691a2681317a247f10de044f126a78309b557f56989a86dcad05c9f6ca"
+            }
+          },
+          "unchanged": true,
+          "width": 1920,
+          "zoom": 2
+        },
+        {
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 900,
+          "ids": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1440-2-all.png",
+              "first": {
+                "all": true,
+                "h": 25.59375,
+                "overflow": 0,
+                "w": 50.65625,
+                "x": 39,
+                "y": 248.3828125
+              },
+              "focus": "quality-workspace",
+              "scrollY": 219.5,
+              "sha256": "cc84f93df0e87149e7989aec19b236fb38b6f20637189d873e45a14c5924aa26"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1440-2-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "701fc83f527f0949ca75ecec5abd1d65f07a65f5bcdbda9b9b3976c1a7e28cbd"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 648,
+                "y": 30.5
+              },
+              "dialogs": 1,
+              "file": "1440-2-person.png",
+              "focus": "close",
+              "scrollY": 232.5,
+              "sha256": "77eb46689455a12e0daf20c5072c7fa0b816b96ab16bf3e733db2ef11ddab93c"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1440-2-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "1951fb014bfaa2fca9d7632487ce5071adc5ab186a7594ffed9a548f229e3287"
+            }
+          },
+          "unchanged": true,
+          "width": 1440,
+          "zoom": 2
+        },
+        {
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 720,
+          "ids": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1280-2-all.png",
+              "first": {
+                "all": true,
+                "h": 25.59375,
+                "overflow": 0,
+                "w": 50.65625,
+                "x": 37,
+                "y": 225.3828125
+              },
+              "focus": "quality-workspace",
+              "scrollY": 286.5,
+              "sha256": "f047e4f0727265dc334e04f1771093057fcd02ebf305902e518f4afc5a99d9c5"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1280-2-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "37dad64c46ab7f52a1624c25e2d3b438be03084d5888a46d910a05ae1438e2b7"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 568,
+                "y": 27.796875
+              },
+              "dialogs": 1,
+              "file": "1280-2-person.png",
+              "focus": "close",
+              "scrollY": 400.5,
+              "sha256": "a93b29249d93b82968683eb7e07e2544e3384bc5e7bf1977b02423a721174921"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1280-2-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "9f334000360637e212ba17dc2c77b706719b4ae8b7a3db6879bd52be6e3c2624"
+            }
+          },
+          "unchanged": true,
+          "width": 1280,
+          "zoom": 2
+        },
+        {
+          "five": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "height": 768,
+          "ids": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "steps": {
+            "all": {
+              "dialogs": 0,
+              "file": "1024-2-all.png",
+              "first": {
+                "all": true,
+                "h": 25.59375,
+                "overflow": 0,
+                "w": 50.65625,
+                "x": 37,
+                "y": 237.28125
+              },
+              "focus": "quality-workspace",
+              "scrollY": 341,
+              "sha256": "54744e52dd294914bfb3969b212bbc11b443f5d4c681ebe1a6f034c9d08e6a58"
+            },
+            "people": {
+              "dialogs": 0,
+              "file": "1024-2-people.png",
+              "focus": "main-content",
+              "scrollY": 0,
+              "sha256": "0dfe4e32d80ff26f2f60457715a0d76ff42fb3931c32b970c878b4203f063e0f"
+            },
+            "person": {
+              "close": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 440,
+                "y": 28.5234375
+              },
+              "dialogs": 1,
+              "file": "1024-2-person.png",
+              "focus": "close",
+              "scrollY": 441,
+              "sha256": "18acfc7981a2c03bb0877c36da5ef8f1fc5b98c0eb275bc22b9090fe5562b635"
+            },
+            "queue": {
+              "dialogs": 0,
+              "file": "1024-2-queue.png",
+              "focus": "quality-workspace",
+              "scrollY": 0,
+              "sha256": "25e1b8236c3b22e9b6e557b665c802952df1d376136bb4ab59e0e0ab65b4916e"
+            }
+          },
+          "unchanged": true,
+          "width": 1024,
+          "zoom": 2
+        }
+      ],
+      "raw": "c0b0d05d62eb72e427d11b17f780ad8b8fae666dafb949c7b973c68f22fa8e16"
+    },
+    "overview-cdp-old": {
+      "driver": "a2ad5dfab52b48b5d757dbfb9d15c86f522166cc1495b3845a42b9f7d6a70f59",
+      "frames": 8,
+      "groups": [
+        {
+          "focusCorners": 4,
+          "height": 1080,
+          "original": [
+            70,
+            88
+          ],
+          "steps": {
+            "list": {
+              "dialogs": 1,
+              "file": "1920-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "e078562c91e803dbb11242887e26e28ed3822e033c2f2d072c5f2642c122f088"
+            }
+          },
+          "width": 1920,
+          "zoom": 1
+        },
+        {
+          "focusCorners": 4,
+          "height": 900,
+          "original": [
+            70,
+            89
+          ],
+          "steps": {
+            "list": {
+              "dialogs": 1,
+              "file": "1440-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "cc7cbc16afe17ea15c41a0816437cc8d5b3b7f7e6a1cc746de513dce1bbff5fd"
+            }
+          },
+          "width": 1440,
+          "zoom": 1
+        },
+        {
+          "focusCorners": 4,
+          "height": 720,
+          "original": [
+            70,
+            90
+          ],
+          "steps": {
+            "list": {
+              "dialogs": 1,
+              "file": "1280-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "3c8e8adec66bb1098b984b0ec01383fe11c8953d0f16b2ed2d7c743aa20a0b4b"
+            }
+          },
+          "width": 1280,
+          "zoom": 1
+        },
+        {
+          "focusCorners": 4,
+          "height": 768,
+          "original": [
+            70,
+            90
+          ],
+          "steps": {
+            "list": {
+              "dialogs": 1,
+              "file": "1024-1-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "119765685130e61bf93ddcf2fe4a580ddf50c67eaab534a8cca3a73569805d6f"
+            }
+          },
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "focusCorners": 4,
+          "height": 1080,
+          "original": [
+            70,
+            89.5
+          ],
+          "steps": {
+            "list": {
+              "dialogs": 1,
+              "file": "1920-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "ce2c2a95a286a0d079b34712f7dfc65e5e0d9d432fec716ce96967939af14e3d"
+            }
+          },
+          "width": 1920,
+          "zoom": 2
+        },
+        {
+          "focusCorners": 4,
+          "height": 900,
+          "original": [
+            70,
+            89.5
+          ],
+          "steps": {
+            "list": {
+              "dialogs": 1,
+              "file": "1440-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "dab0718db40ebd3543676d2137760d81858f35a5a9d7466aba5f4223f6e032fa"
+            }
+          },
+          "width": 1440,
+          "zoom": 2
+        },
+        {
+          "focusCorners": 4,
+          "height": 720,
+          "original": [
+            70,
+            86.5
+          ],
+          "steps": {
+            "list": {
+              "dialogs": 1,
+              "file": "1280-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "f85ee0814f04e180bf74ded7fa429f551ee014e8bbec4b0401ace83ac76bf8b0"
+            }
+          },
+          "width": 1280,
+          "zoom": 2
+        },
+        {
+          "focusCorners": 4,
+          "height": 768,
+          "original": [
+            70,
+            86.5
+          ],
+          "steps": {
+            "list": {
+              "dialogs": 1,
+              "file": "1024-2-list.png",
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "9b17dd7b318422e94d497abced4947ae163710c6a47b28f9c672375a03afc8a9"
+            }
+          },
+          "width": 1024,
+          "zoom": 2
+        }
+      ],
+      "raw": "e2019a387cbb9a6c41930965dfff2cb0f4b8d7348499ead25d3ce944848d4c30"
+    },
+    "overview-final": {
+      "driver": "8779285ec0a66ef322bafe707ccb7a21274be1618a7c43c1bad93dc06c6c8d0b",
+      "frames": 104,
+      "groups": [
+        {
+          "checkedWrites": 2,
+          "focusCorners": 52,
+          "height": 1080,
+          "original": [
+            70,
+            88
+          ],
+          "returned": [
+            70,
+            88
+          ],
+          "steps": {
+            "choose0": {
+              "dialogs": 1,
+              "file": "1920-1-choose0.png",
+              "focus": "button:登记返回",
+              "focusVisible": true,
+              "sha256": "614658118a704e91aed7f0854f42cec6da83115559ff56d0dc956dab3ded6dac"
+            },
+            "choose1": {
+              "dialogs": 1,
+              "file": "1920-1-choose1.png",
+              "focus": "button:延期",
+              "focusVisible": true,
+              "sha256": "8b02186f3de8cb46cded25c2571a7717e0a36d6295f7de05290b72af68462b51"
+            },
+            "done": {
+              "dialogs": 0,
+              "file": "1920-1-done.png",
+              "focus": "button:今日需核对1 人",
+              "focusVisible": true,
+              "sha256": "1ba6ade27169d2eafe8e6b1773de8365aec0ab941eff9ce87ba299c9f54f36c3"
+            },
+            "editor0": {
+              "dialogs": 1,
+              "file": "1920-1-editor0.png",
+              "focus": "input:returned",
+              "focusVisible": true,
+              "sha256": "d2367885e679029fb2c93ee09386eb430648e17a057ff55b6c486a66fed09a4b"
+            },
+            "editor1": {
+              "dialogs": 1,
+              "file": "1920-1-editor1.png",
+              "focus": "input:end",
+              "focusVisible": true,
+              "sha256": "ecbc01e6f39d65175bad4c4e377c1ad66bb871a1a7713325c66ef157f10a435a"
+            },
+            "item0": {
+              "dialogs": 1,
+              "file": "1920-1-item0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "a1ac50380c9bd0712b5709e003058c30061cf748afe247b68f4e4aa5fd1bb475"
+            },
+            "item1": {
+              "dialogs": 1,
+              "file": "1920-1-item1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "7a1b826240c3bbe86f033f2cb2d995d52b4566ef0d075a70df9ff6df02e97b56"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1920-1-list.png",
+              "firstInView": [
+                {
+                  "bottom": 563,
+                  "visible": true,
+                  "w": 62,
+                  "x": 1282,
+                  "y": 519
+                },
+                {
+                  "bottom": 574.390625,
+                  "visible": true,
+                  "w": 262,
+                  "x": 1008,
+                  "y": 556.390625
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "af79e2e4960c919c309e9cd017a70c9bf9bed81f384d713ca6451ea4c3d89d52"
+            },
+            "preview0": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1920-1-preview0.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "0b4009476fcb2dd764f13ffe29d6ccccd1dffb74abee395690284b5a022bfb2f"
+            },
+            "preview1": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1920-1-preview1.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "2a3e614a7fca82c6e9f4885edf118a4ff30816bf35a7d1222a282494a57c8bbc"
+            },
+            "remaining": {
+              "dialogs": 1,
+              "file": "1920-1-remaining.png",
+              "firstInView": [
+                {
+                  "bottom": 620.09375,
+                  "visible": true,
+                  "w": 62,
+                  "x": 1282,
+                  "y": 576.09375
+                },
+                {
+                  "bottom": 631.484375,
+                  "visible": true,
+                  "w": 262,
+                  "x": 1008,
+                  "y": 613.484375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "e956f7ec73c45b2fcc9ea3020209d5db0cbc50eb3aeec756b913ddcb90b7b3a5"
+            },
+            "submit0": {
+              "dialogs": 1,
+              "file": "1920-1-submit0.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "5b18232feb091b78b25d2e63cbe55f58e212a04d1fd1e2e1de9f494fd44254a2"
+            },
+            "submit1": {
+              "dialogs": 1,
+              "file": "1920-1-submit1.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "fd98ae7b44639cd3ceea06bc8a267c85fa6391066ef113e62b89ccdf7fad9dde"
+            }
+          },
+          "width": 1920,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 2,
+          "focusCorners": 52,
+          "height": 900,
+          "original": [
+            70,
+            89
+          ],
+          "returned": [
+            70,
+            89
+          ],
+          "steps": {
+            "choose0": {
+              "dialogs": 1,
+              "file": "1440-1-choose0.png",
+              "focus": "button:登记返回",
+              "focusVisible": true,
+              "sha256": "65743705d688fec9f6da933295b756cb95005978cae2147b327edfda174f49b0"
+            },
+            "choose1": {
+              "dialogs": 1,
+              "file": "1440-1-choose1.png",
+              "focus": "button:延期",
+              "focusVisible": true,
+              "sha256": "48b28ba97af6deb51c0012a08c555bda3bdfb08dbd57bd817fe4eeb4cb0c9687"
+            },
+            "done": {
+              "dialogs": 0,
+              "file": "1440-1-done.png",
+              "focus": "button:今日需核对1 人",
+              "focusVisible": true,
+              "sha256": "2625a10e2de174ffed361edf0301141e1fb72d093fbee143f9fb9f0105757024"
+            },
+            "editor0": {
+              "dialogs": 1,
+              "file": "1440-1-editor0.png",
+              "focus": "input:returned",
+              "focusVisible": true,
+              "sha256": "27c66186ca4f90865d0f3c5946d1bcfaff96641b1442d393ae66f15aca01047b"
+            },
+            "editor1": {
+              "dialogs": 1,
+              "file": "1440-1-editor1.png",
+              "focus": "input:end",
+              "focusVisible": true,
+              "sha256": "fa3d655bdfe02e04e6a6235e846cc51656fd1d096b4f017a4b1f76ca37564508"
+            },
+            "item0": {
+              "dialogs": 1,
+              "file": "1440-1-item0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "c3d1bf9757426b73829be76877624a400865a5f9d650c57bc8c285c886adbc00"
+            },
+            "item1": {
+              "dialogs": 1,
+              "file": "1440-1-item1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "75d66f49fdf671cfdf652ce676916c5abba5c5087ec3082ae4da0cde7c4483ee"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1440-1-list.png",
+              "firstInView": [
+                {
+                  "bottom": 473,
+                  "visible": true,
+                  "w": 62,
+                  "x": 1042,
+                  "y": 429
+                },
+                {
+                  "bottom": 484.390625,
+                  "visible": true,
+                  "w": 262,
+                  "x": 768,
+                  "y": 466.390625
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "d11fc69792222b6c94ce0b4eff0c557aca64753a0dee755c20111ee7328fddd0"
+            },
+            "preview0": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1440-1-preview0.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "cd0a75b147b5f10800050d4379486bc642d70ab2a0134dc92d7552bc44bc9b5e"
+            },
+            "preview1": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1440-1-preview1.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "d607e797a779a5e1707a348965d630ebb5562f3f197a0b27bca767b4242e61d1"
+            },
+            "remaining": {
+              "dialogs": 1,
+              "file": "1440-1-remaining.png",
+              "firstInView": [
+                {
+                  "bottom": 530.09375,
+                  "visible": true,
+                  "w": 62,
+                  "x": 1042,
+                  "y": 486.09375
+                },
+                {
+                  "bottom": 541.484375,
+                  "visible": true,
+                  "w": 262,
+                  "x": 768,
+                  "y": 523.484375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "d2c255572f181b99c89ce3d8851aa34caa480bed974e4c82741a92b956739211"
+            },
+            "submit0": {
+              "dialogs": 1,
+              "file": "1440-1-submit0.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "840ab7a9280adc001423886c0d5cf357037ab3abb9ccb73440f41cf8e28543fa"
+            },
+            "submit1": {
+              "dialogs": 1,
+              "file": "1440-1-submit1.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "3814ff12950d24c2d61081952cd2d86edc1e5dc44cc0b8f93fd3865b03e54b1e"
+            }
+          },
+          "width": 1440,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 2,
+          "focusCorners": 52,
+          "height": 720,
+          "original": [
+            70,
+            90
+          ],
+          "returned": [
+            70,
+            90
+          ],
+          "steps": {
+            "choose0": {
+              "dialogs": 1,
+              "file": "1280-1-choose0.png",
+              "focus": "button:登记返回",
+              "focusVisible": true,
+              "sha256": "21790c6e0446a54b9ed2b5973e0d88c237966138cd1c34ea025433ea11a97c45"
+            },
+            "choose1": {
+              "dialogs": 1,
+              "file": "1280-1-choose1.png",
+              "focus": "button:延期",
+              "focusVisible": true,
+              "sha256": "570ce2c10d8649ac5a66eabafd396e3b70f44f09651a0c8c9afc3a3defbf4627"
+            },
+            "done": {
+              "dialogs": 0,
+              "file": "1280-1-done.png",
+              "focus": "button:今日需核对1 人",
+              "focusVisible": true,
+              "sha256": "136eb09192bf3ad416950b66af9bd5eb4032826ac0e45156a1ef0599362b521a"
+            },
+            "editor0": {
+              "dialogs": 1,
+              "file": "1280-1-editor0.png",
+              "focus": "input:returned",
+              "focusVisible": true,
+              "sha256": "39d778abfd9c91e193e390a3242cad8f3c4784bfebcf3cf7fe9386d09bab57a3"
+            },
+            "editor1": {
+              "dialogs": 1,
+              "file": "1280-1-editor1.png",
+              "focus": "input:end",
+              "focusVisible": true,
+              "sha256": "cfc76ecdfa3dd5e3dacc17d7152337ccdc5888e2966075505475a588d118bc26"
+            },
+            "item0": {
+              "dialogs": 1,
+              "file": "1280-1-item0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "9ed18f47580e5cdda38231304058e1e873d000afe0a298e9c548ee8c4fc5cd0a"
+            },
+            "item1": {
+              "dialogs": 1,
+              "file": "1280-1-item1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "e2da20dbeba7c4efa1db5598b21cea96fcf0270d690f8c39811175d8976bf51d"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1280-1-list.png",
+              "firstInView": [
+                {
+                  "bottom": 383,
+                  "visible": true,
+                  "w": 62,
+                  "x": 962,
+                  "y": 339
+                },
+                {
+                  "bottom": 394.390625,
+                  "visible": true,
+                  "w": 262,
+                  "x": 688,
+                  "y": 376.390625
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "2f9ed4cf9169759b62967dfa5b7bfb18d1f7343930ebeda1c9473aafe7c74da5"
+            },
+            "preview0": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1280-1-preview0.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "1f7e4d3018d1e4b8bb68061cbf46d58b4e433e82fa3e653a93c62176dad7909c"
+            },
+            "preview1": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1280-1-preview1.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "95e5f7a933ec8bbf1f8614e634ad2ee0c50c169ce24672e7d4697f3894a808f4"
+            },
+            "remaining": {
+              "dialogs": 1,
+              "file": "1280-1-remaining.png",
+              "firstInView": [
+                {
+                  "bottom": 440.09375,
+                  "visible": true,
+                  "w": 62,
+                  "x": 962,
+                  "y": 396.09375
+                },
+                {
+                  "bottom": 451.484375,
+                  "visible": true,
+                  "w": 262,
+                  "x": 688,
+                  "y": 433.484375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "6e1ba108a20ee1e18abed0e197f4ef444fdb99cf54c4e02561c3e5bea783996f"
+            },
+            "submit0": {
+              "dialogs": 1,
+              "file": "1280-1-submit0.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "023e8951a387ff9415329e2d8ba451e9a99d09ffd8b7eded7cb8bfad2ee561c3"
+            },
+            "submit1": {
+              "dialogs": 1,
+              "file": "1280-1-submit1.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "d7aea30f3f4524f82894f9312c750bd5c77514b5a09a1bf6f044778a97a27f1a"
+            }
+          },
+          "width": 1280,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 2,
+          "focusCorners": 52,
+          "height": 768,
+          "original": [
+            70,
+            90
+          ],
+          "returned": [
+            70,
+            90
+          ],
+          "steps": {
+            "choose0": {
+              "dialogs": 1,
+              "file": "1024-1-choose0.png",
+              "focus": "button:登记返回",
+              "focusVisible": true,
+              "sha256": "cf515ee29f4da48efe32d18e39d45cf241831f1c51e505596eed8dee5be3d793"
+            },
+            "choose1": {
+              "dialogs": 1,
+              "file": "1024-1-choose1.png",
+              "focus": "button:延期",
+              "focusVisible": true,
+              "sha256": "ad575d2c0025de2985a36efac3f93ab37649370af8379e7bc580726465522720"
+            },
+            "done": {
+              "dialogs": 0,
+              "file": "1024-1-done.png",
+              "focus": "button:今日需核对1 人",
+              "focusVisible": true,
+              "sha256": "99039c41e7bbebd05f5c12992ccc55cb4642c40ca2f3c65f6d54a6be4f9299cb"
+            },
+            "editor0": {
+              "dialogs": 1,
+              "file": "1024-1-editor0.png",
+              "focus": "input:returned",
+              "focusVisible": true,
+              "sha256": "b22b01aa4c4639496ae7a53df26794a7fa8dd928f4628bff6bd3b29bf002a49d"
+            },
+            "editor1": {
+              "dialogs": 1,
+              "file": "1024-1-editor1.png",
+              "focus": "input:end",
+              "focusVisible": true,
+              "sha256": "daaeb8cda2bb18544987137a6b769c0566794d3db98c54e0e0a538d322bd37ea"
+            },
+            "item0": {
+              "dialogs": 1,
+              "file": "1024-1-item0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "0c21b38b4b19b82ab27ca5f0857124d8c6f3801d12828035f204f6c9bbb3e2cd"
+            },
+            "item1": {
+              "dialogs": 1,
+              "file": "1024-1-item1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "4fe4bf708a6d5bf5e69fec5b5a14c24e5a1e416881b079751a99d0f06f1fd81a"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1024-1-list.png",
+              "firstInView": [
+                {
+                  "bottom": 407,
+                  "visible": true,
+                  "w": 62,
+                  "x": 834,
+                  "y": 363
+                },
+                {
+                  "bottom": 418.390625,
+                  "visible": true,
+                  "w": 262,
+                  "x": 560,
+                  "y": 400.390625
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "aa8364ea8fd4a25332115a2e6092bf168bea86488cef2dc1718ec16a1ac67274"
+            },
+            "preview0": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1024-1-preview0.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "6c8fb93bb39209b88ad269b9815370e2b348bb2864474b14fba61c17d73c1a8e"
+            },
+            "preview1": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1024-1-preview1.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "30bad438e96928617678d8bf6d716b1c10369df8e442c1f8365ce1dbb0c2ab74"
+            },
+            "remaining": {
+              "dialogs": 1,
+              "file": "1024-1-remaining.png",
+              "firstInView": [
+                {
+                  "bottom": 464.09375,
+                  "visible": true,
+                  "w": 62,
+                  "x": 834,
+                  "y": 420.09375
+                },
+                {
+                  "bottom": 475.484375,
+                  "visible": true,
+                  "w": 262,
+                  "x": 560,
+                  "y": 457.484375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "6bb3e23003d72dfb9b755b966b40d2692a30eab2293061a302a48eea523409f0"
+            },
+            "submit0": {
+              "dialogs": 1,
+              "file": "1024-1-submit0.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "21e369228158ca2db0a8bcbd6e57f0af780d485fba68bf320b438933ea441d8f"
+            },
+            "submit1": {
+              "dialogs": 1,
+              "file": "1024-1-submit1.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "f7db47a5e512699881671e2ea9138b120fba4b302ad038a3ab625b02afb8c3b4"
+            }
+          },
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "checkedWrites": 2,
+          "focusCorners": 52,
+          "height": 1080,
+          "original": [
+            70,
+            89.5
+          ],
+          "returned": [
+            70,
+            89.5
+          ],
+          "steps": {
+            "choose0": {
+              "dialogs": 1,
+              "file": "1920-2-choose0.png",
+              "focus": "button:登记返回",
+              "focusVisible": true,
+              "sha256": "5fcf0d0906a4a82bdaab59f36604cd4ce3cd02914c362ac3d5d8bba766f82367"
+            },
+            "choose1": {
+              "dialogs": 1,
+              "file": "1920-2-choose1.png",
+              "focus": "button:延期",
+              "focusVisible": true,
+              "sha256": "490816b7f9e482a7811bf690b6dbc715b803fc5c51115d66119254b6a4b72d6c"
+            },
+            "done": {
+              "dialogs": 0,
+              "file": "1920-2-done.png",
+              "focus": "button:今日需核对1 人",
+              "focusVisible": true,
+              "sha256": "5e1cbad30768f303751155dd9b66d564e91268556ffac1cc88f71cffc3321d7d"
+            },
+            "editor0": {
+              "dialogs": 1,
+              "file": "1920-2-editor0.png",
+              "focus": "input:returned",
+              "focusVisible": true,
+              "sha256": "11c0de1d022008f1402986cda4ea80f5a7f42caf7d2ec2aff73c0e7b2f0ae5c4"
+            },
+            "editor1": {
+              "dialogs": 1,
+              "file": "1920-2-editor1.png",
+              "focus": "input:end",
+              "focusVisible": true,
+              "sha256": "3ca71f32e574192ff724049462520892ae060c3949cd61d7ec5a59c966d9ef0e"
+            },
+            "item0": {
+              "dialogs": 1,
+              "file": "1920-2-item0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "01a97155edf0a041124b342b685c2794faa987adc4f36adb8175b2d154be49a2"
+            },
+            "item1": {
+              "dialogs": 1,
+              "file": "1920-2-item1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "0ff9ada5fc37438d6dd5c3d362ac934dc4b482945285e73bddb6ca693609d48f"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1920-2-list.png",
+              "firstInView": [
+                {
+                  "bottom": 293,
+                  "visible": true,
+                  "w": 62,
+                  "x": 802,
+                  "y": 249
+                },
+                {
+                  "bottom": 304.3984375,
+                  "visible": true,
+                  "w": 262,
+                  "x": 528,
+                  "y": 286.3984375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "84a15ff2194dfd233b6577321e9fa0c6be8a5bb2b0737b6b289897993edef0bb"
+            },
+            "preview0": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1920-2-preview0.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "328babf78487a201ae0de2accdbb77fb2b5e1a91ff49f30c73f8ecf41d0bee5a"
+            },
+            "preview1": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1920-2-preview1.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "b7c6711a91e6cfe1e8dbddd026606a5e0dec56e91c5318005c9956f9683ed0ec"
+            },
+            "remaining": {
+              "dialogs": 1,
+              "file": "1920-2-remaining.png",
+              "firstInView": [
+                {
+                  "bottom": 350.09375,
+                  "visible": true,
+                  "w": 62,
+                  "x": 802,
+                  "y": 306.09375
+                },
+                {
+                  "bottom": 361.4921875,
+                  "visible": true,
+                  "w": 262,
+                  "x": 528,
+                  "y": 343.4921875
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "be8c251434f728fd967f95e774c3c9b22ef48bd5d7e624aa459a89ae47f23935"
+            },
+            "submit0": {
+              "dialogs": 1,
+              "file": "1920-2-submit0.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "36b3e447a144f783700d6d99b5b8cd6927e9e1cb387886fe5fc70780de8db6ce"
+            },
+            "submit1": {
+              "dialogs": 1,
+              "file": "1920-2-submit1.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "7ebaf7856854457fe1f54db7636d1521baf44d25a2d3a6c837e4c5b8642275da"
+            }
+          },
+          "width": 1920,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 2,
+          "focusCorners": 52,
+          "height": 900,
+          "original": [
+            70,
+            89.5
+          ],
+          "returned": [
+            70,
+            89.5
+          ],
+          "steps": {
+            "choose0": {
+              "dialogs": 1,
+              "file": "1440-2-choose0.png",
+              "focus": "button:登记返回",
+              "focusVisible": true,
+              "sha256": "fde4d182e5f85364d4c2501ec76a293c5f854f14f888577dd7fc6c5f60eed662"
+            },
+            "choose1": {
+              "dialogs": 1,
+              "file": "1440-2-choose1.png",
+              "focus": "button:延期",
+              "focusVisible": true,
+              "sha256": "f2b1292d175a9f9864d0b14a6ee8ee8eaf91d69d54ed2cd9bbfa8e6e17c26d99"
+            },
+            "done": {
+              "dialogs": 0,
+              "file": "1440-2-done.png",
+              "focus": "button:今日需核对1 人",
+              "focusVisible": true,
+              "sha256": "bf13c7b83cde7511f6aee94b0d4544d9b97a2f77a7ce48506368b3ecc7d075fc"
+            },
+            "editor0": {
+              "dialogs": 1,
+              "file": "1440-2-editor0.png",
+              "focus": "input:returned",
+              "focusVisible": true,
+              "sha256": "b00ccd15ae0a17a751c5911cdc31a69d3ab2d33000358e875310fff603270029"
+            },
+            "editor1": {
+              "dialogs": 1,
+              "file": "1440-2-editor1.png",
+              "focus": "input:end",
+              "focusVisible": true,
+              "sha256": "abae3b3ae12c3bf8781bd8817e429a892ce039964631c708b68f96cf3b667db3"
+            },
+            "item0": {
+              "dialogs": 1,
+              "file": "1440-2-item0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "f3437f7d753851da1710578c7c8265fb97ca9c99bf503df45d4dd4db91076df8"
+            },
+            "item1": {
+              "dialogs": 1,
+              "file": "1440-2-item1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "13dbd05b7bb100a988b75af35c5d3c2048b422f8e67dbc505185e515f85334e7"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1440-2-list.png",
+              "firstInView": [
+                {
+                  "bottom": 306.671875,
+                  "visible": true,
+                  "w": 169.125,
+                  "x": 510.8671875,
+                  "y": 242.28125
+                },
+                {
+                  "bottom": 298.2734375,
+                  "visible": true,
+                  "w": 380.8125,
+                  "x": 40,
+                  "y": 280.2734375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "d809a295022571169b4a43a14d40d023d2f728a1c3e3f4a92c902795162a132e"
+            },
+            "preview0": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1440-2-preview0.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "c8369d62152aad4a194780faf82946b4cbfd7553ac32c70e1a594483d41be66d"
+            },
+            "preview1": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1440-2-preview1.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "9c3737f44ebbc6a9fd732a0e23613c3cac0df91668ddc556b01e94c986f6c873"
+            },
+            "remaining": {
+              "dialogs": 1,
+              "file": "1440-2-remaining.png",
+              "firstInView": [
+                {
+                  "bottom": 341.3828125,
+                  "visible": true,
+                  "w": 169.125,
+                  "x": 510.8671875,
+                  "y": 276.9921875
+                },
+                {
+                  "bottom": 332.984375,
+                  "visible": true,
+                  "w": 380.8125,
+                  "x": 40,
+                  "y": 314.984375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "fe1b2df56a479f58f11cb9cbbeaaa01a5455721cc0535117080584730780bd88"
+            },
+            "submit0": {
+              "dialogs": 1,
+              "file": "1440-2-submit0.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "4d0ebea94b38cf6ab1ece7034eedcae30ee64781d066fae5d5e6d92c1513143d"
+            },
+            "submit1": {
+              "dialogs": 1,
+              "file": "1440-2-submit1.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "16c8089f7f579fac42769633f08e5d35020b4b9616246702485081f22ca271ff"
+            }
+          },
+          "width": 1440,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 2,
+          "focusCorners": 52,
+          "height": 720,
+          "original": [
+            70,
+            86.5
+          ],
+          "returned": [
+            70,
+            86.5
+          ],
+          "steps": {
+            "choose0": {
+              "dialogs": 1,
+              "file": "1280-2-choose0.png",
+              "focus": "button:登记返回",
+              "focusVisible": true,
+              "sha256": "32df35078a0e9ea489f997525ae110697bb7f6b94fdfafa9ee5f3f1ac446a064"
+            },
+            "choose1": {
+              "dialogs": 1,
+              "file": "1280-2-choose1.png",
+              "focus": "button:延期",
+              "focusVisible": true,
+              "sha256": "94e2d08d494294bb36bd78373480b644572dfb04578d89b1ee21d31f31c2c8a6"
+            },
+            "done": {
+              "dialogs": 0,
+              "file": "1280-2-done.png",
+              "focus": "button:今日需核对1 人",
+              "focusVisible": true,
+              "sha256": "ef59f198b103862ed723d9bf14f5325048ca5200f15192540a6c1b29d2f255a2"
+            },
+            "editor0": {
+              "dialogs": 1,
+              "file": "1280-2-editor0.png",
+              "focus": "input:returned",
+              "focusVisible": true,
+              "sha256": "b1f03349cfaa57cd5346c61e3c292e741466e8aa1b09376646bfa874010dcebb"
+            },
+            "editor1": {
+              "dialogs": 1,
+              "file": "1280-2-editor1.png",
+              "focus": "input:end",
+              "focusVisible": true,
+              "sha256": "3c3a179832013cd4a9f684fc05ff8c6820313134f33e9ac597821599da87b72d"
+            },
+            "item0": {
+              "dialogs": 1,
+              "file": "1280-2-item0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "89bb2a568e4c4f2cf143a07e08e92fa889e27f5f1ff4ad1656cf3bc3fc7570bc"
+            },
+            "item1": {
+              "dialogs": 1,
+              "file": "1280-2-item1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "8851c783355409c631bfc127013f5b319d7c7595c4e456c5b59b245ee78c0c89"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1280-2-list.png",
+              "firstInView": [
+                {
+                  "bottom": 308.3671875,
+                  "visible": true,
+                  "w": 169.125,
+                  "x": 430.875,
+                  "y": 243.9765625
+                },
+                {
+                  "bottom": 312.765625,
+                  "visible": true,
+                  "w": 378.875,
+                  "x": 40,
+                  "y": 294.765625
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "c9cad1c87657dee42c4d7161ee308a416ff1e3e6a3623ed5455194c3a99bb1e8"
+            },
+            "preview0": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1280-2-preview0.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "aa62760d99eef9be6e1f43b18591273122bfa9dc9cc2a473e2588b8dd4344a2e"
+            },
+            "preview1": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1280-2-preview1.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "e0201e073f1f935c80dd77abd627eaf0647832bccce59aac17f5a8877b90fa6b"
+            },
+            "remaining": {
+              "dialogs": 1,
+              "file": "1280-2-remaining.png",
+              "firstInView": [
+                {
+                  "bottom": 337.9609375,
+                  "visible": true,
+                  "w": 169.125,
+                  "x": 430.875,
+                  "y": 273.5703125
+                },
+                {
+                  "bottom": 342.359375,
+                  "visible": true,
+                  "w": 378.875,
+                  "x": 40,
+                  "y": 324.359375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "a7d1a2a91110bab5fdbd03c52b1dce936ee3fff798ac4ed98f62521cfc8ba1be"
+            },
+            "submit0": {
+              "dialogs": 1,
+              "file": "1280-2-submit0.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "e0c56e42aeb315f52d5daf5082a1ba5c04a219f89da3367efc149c2baa47bb6c"
+            },
+            "submit1": {
+              "dialogs": 1,
+              "file": "1280-2-submit1.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "e752226ae4faa0013d975f311912f1e352f2b84240af3f6b0f08e776331c272e"
+            }
+          },
+          "width": 1280,
+          "zoom": 2
+        },
+        {
+          "checkedWrites": 2,
+          "focusCorners": 52,
+          "height": 768,
+          "original": [
+            70,
+            86.5
+          ],
+          "returned": [
+            70,
+            86.5
+          ],
+          "steps": {
+            "choose0": {
+              "dialogs": 1,
+              "file": "1024-2-choose0.png",
+              "focus": "button:登记返回",
+              "focusVisible": true,
+              "sha256": "0f734e57fb9c5bb9fc7257b05b29df18c465a3d38a5bc02d17008bba07b070b6"
+            },
+            "choose1": {
+              "dialogs": 1,
+              "file": "1024-2-choose1.png",
+              "focus": "button:延期",
+              "focusVisible": true,
+              "sha256": "d1bd6773dee28c98c052905c0ff29275ab50c3907acc43ea59fe8ca8f117f7d8"
+            },
+            "done": {
+              "dialogs": 0,
+              "file": "1024-2-done.png",
+              "focus": "button:今日需核对1 人",
+              "focusVisible": true,
+              "sha256": "d417264d230fc46c832b72404b54e5f70d66f9b7f8ae9ebadb7be25e9fb2c16d"
+            },
+            "editor0": {
+              "dialogs": 1,
+              "file": "1024-2-editor0.png",
+              "focus": "input:returned",
+              "focusVisible": true,
+              "sha256": "1da1ff70c030cc3dac9ee64faf437f761e77cf94b0fbc8494d5d46aa34914627"
+            },
+            "editor1": {
+              "dialogs": 1,
+              "file": "1024-2-editor1.png",
+              "focus": "input:end",
+              "focusVisible": true,
+              "sha256": "610a4174cfa05bd4773cba856f04027537226fae3c08e0a410dca3da0e4cd0fe"
+            },
+            "item0": {
+              "dialogs": 1,
+              "file": "1024-2-item0.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "60bad860bd779cceacc10f773c9b7d85f642f4995d01b20df7dc8361acb958c1"
+            },
+            "item1": {
+              "dialogs": 1,
+              "file": "1024-2-item1.png",
+              "focus": "button:合成核对人员甲 ·",
+              "focusVisible": true,
+              "sha256": "de4873aedf4b472274aab45ef1f1b893d09eb238b8403541a4280c01c2553d7f"
+            },
+            "list": {
+              "dialogs": 1,
+              "file": "1024-2-list.png",
+              "firstInView": [
+                {
+                  "bottom": 309.09375,
+                  "visible": true,
+                  "w": 169.125,
+                  "x": 302.875,
+                  "y": 244.703125
+                },
+                {
+                  "bottom": 313.4921875,
+                  "visible": true,
+                  "w": 250.875,
+                  "x": 40,
+                  "y": 295.4921875
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "96787de29894445962dec57169d92144026be68662bb9ab4c4d81b407c6d8eb8"
+            },
+            "preview0": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1024-2-preview0.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "45f76b8ce9fb7e0d20dae42d0bf40482578486e4c79f2139341e07122b391812"
+            },
+            "preview1": {
+              "datesAboveFold": true,
+              "dialogs": 1,
+              "file": "1024-2-preview1.png",
+              "focus": "button:edit-confirm-save",
+              "focusVisible": true,
+              "sha256": "d48fc56371bdb927bcd2589fa1da7d273efe652c396afefccefe7000576910e9"
+            },
+            "remaining": {
+              "dialogs": 1,
+              "file": "1024-2-remaining.png",
+              "firstInView": [
+                {
+                  "bottom": 338.6875,
+                  "visible": true,
+                  "w": 169.125,
+                  "x": 302.875,
+                  "y": 274.296875
+                },
+                {
+                  "bottom": 343.0859375,
+                  "visible": true,
+                  "w": 250.875,
+                  "x": 40,
+                  "y": 325.0859375
+                }
+              ],
+              "focus": "button:×",
+              "focusVisible": true,
+              "sha256": "503cf2ff57954df2328c7b0db08c25e5585b49b48a0606ade43087fd79a6006d"
+            },
+            "submit0": {
+              "dialogs": 1,
+              "file": "1024-2-submit0.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "96740e00e0e3b3847d876f00f87f2014cdd4211a4c2bab0f59e78e10196a2567"
+            },
+            "submit1": {
+              "dialogs": 1,
+              "file": "1024-2-submit1.png",
+              "focus": "button:核对并保存",
+              "focusVisible": true,
+              "sha256": "132cc6ef58636e5f4e076e85859342cd1e9d05006a88fb9e19114dd0f9a8190b"
+            }
+          },
+          "width": 1024,
+          "zoom": 2
+        }
+      ],
+      "raw": "bdfd632cf08ed4db62958ec9d142347a32426366f2676f51e389fbc2a1c84cab"
+    },
+    "return-extra-a": {
+      "driver": "e4c2317367dd4d51c20c58f8ab0073c4bbeda122050c446464b4a023f0001d2b",
+      "frames": 14,
+      "groups": [
+        {
+          "changedEmployees": [
+            "0002"
+          ],
+          "checklist": [
+            201,
+            203,
+            0
+          ],
+          "height": 900,
+          "steps": {
+            "cleared": {
+              "dialogs": 0,
+              "file": "1440-1-cleared.png",
+              "focus": "select-all",
+              "scrollY": 0,
+              "sha256": "6745fef1de3695333a3afee1403e12bc89013afe2afd3b50ff65792076700ef5",
+              "target": {
+                "all": true,
+                "h": 16,
+                "overflow": 0,
+                "w": 16,
+                "x": 257,
+                "y": 389.4375
+              }
+            },
+            "collapse": {
+              "dialogs": 0,
+              "file": "1440-1-collapse.png",
+              "focus": "quiet small",
+              "scrollY": 0,
+              "sha256": "69ae3535a8843712b97ad25aab310c0eed5f8f319ccee2052ba68864193ce704",
+              "target": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 1259,
+                "y": 474.875
+              }
+            },
+            "confirm": {
+              "dialogs": 1,
+              "file": "1440-1-confirm.png",
+              "focus": "edit-confirm-back",
+              "scrollY": 0,
+              "sha256": "3e62ad53975b3ff5ef7a1918162b2586a7edef1f2cec70f7922bbee6b2b718fe"
+            },
+            "editor": {
+              "dialogs": 1,
+              "file": "1440-1-editor.png",
+              "focus": "primary",
+              "scrollY": 0,
+              "sha256": "760e4108d78cbd451ccd0b3a11eae76df51a2423ec3f93f247f77dedffe3b533",
+              "target": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 104,
+                "x": 1315,
+                "y": 847
+              }
+            },
+            "preview": {
+              "dialogs": 1,
+              "file": "1440-1-preview.png",
+              "focus": "close",
+              "scrollY": 0,
+              "sha256": "98512ca1c3d3c1cf3eb2746a7746d8b2ad33f92a7eb34f66ea7aea5d6cbe61ec"
+            },
+            "return-file": {
+              "dialogs": 1,
+              "file": "1440-1-return-file.png",
+              "focus": "BUTTON",
+              "scrollY": 0,
+              "sha256": "867758fdc8703480633207438a193e85e5164163a6f03729bdedaea6f0ee3e99",
+              "target": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 104,
+                "x": 1202,
+                "y": 177.78125
+              }
+            },
+            "return-list": {
+              "dialogs": 0,
+              "file": "1440-1-return-list.png",
+              "focus": "link",
+              "scrollY": 0,
+              "sha256": "63c7711854aff4fb579794de1a5eff4af5826652e7a6f42aad98832cdd83acd7",
+              "target": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 84,
+                "x": 1144,
+                "y": 734.125
+              }
+            },
+            "summary": {
+              "dialogs": 0,
+              "file": "1440-1-summary.png",
+              "focus": "quiet small",
+              "scrollY": 0,
+              "sha256": "93acc9fb5f0cc44b9367382eb0450c00fb037d2f1c993cd381413c473778c958",
+              "target": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 1363,
+                "y": 375.1875
+              }
+            }
+          },
+          "width": 1440,
+          "zoom": 1
+        },
+        {
+          "changedEmployees": [
+            "0002"
+          ],
+          "checklist": [
+            201,
+            203,
+            0
+          ],
+          "height": 900,
+          "steps": {
+            "cleared": {
+              "dialogs": 0,
+              "file": "1440-2-cleared.png",
+              "focus": "select-all",
+              "scrollY": 43.5,
+              "sha256": "2d9f7e1fb8ebefabe5910523b78c0780360de0facd656ef5d83b9a5ec45cc8a2",
+              "target": {
+                "all": true,
+                "h": 16,
+                "overflow": 0,
+                "w": 16,
+                "x": 41,
+                "y": 350.09375
+              }
+            },
+            "confirm": {
+              "dialogs": 1,
+              "file": "1440-2-confirm.png",
+              "focus": "edit-confirm-back",
+              "scrollY": 333.5,
+              "sha256": "71a7ed4ad3c89913e51bb566d41cc988620f5c27e2df06efa4263200fefd6084"
+            },
+            "editor": {
+              "dialogs": 1,
+              "file": "1440-2-editor.png",
+              "focus": "primary",
+              "scrollY": 333.5,
+              "sha256": "6e8c8032ce19aba1685603f5b5b810a1cbf23b770d02b8555baa082b606f4690",
+              "target": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 114,
+                "x": 585,
+                "y": 397
+              }
+            },
+            "preview": {
+              "dialogs": 1,
+              "file": "1440-2-preview.png",
+              "focus": "close",
+              "scrollY": 43.5,
+              "sha256": "779d1f75499b7bff0be8e50c34aa61f355765dec2088a90f5e7e64897ce71898"
+            },
+            "return-file": {
+              "dialogs": 1,
+              "file": "1440-2-return-file.png",
+              "focus": "BUTTON",
+              "scrollY": 333.5,
+              "sha256": "9fafc127fa86a8a69cc7209b84d413251c0b8df742868da13b1078f2925087b4",
+              "target": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 194,
+                "x": 303,
+                "y": 220.5859375
+              }
+            },
+            "return-list": {
+              "dialogs": 0,
+              "file": "1440-2-return-list.png",
+              "focus": "link",
+              "scrollY": 333.5,
+              "sha256": "e62e6745083200fbf11ce7a7d2960e099b10e27139864cd691bb26c82a23206e",
+              "target": {
+                "all": true,
+                "h": 44,
+                "overflow": 0,
+                "w": 44,
+                "x": 597,
+                "y": 238.984375
+              }
+            }
+          },
+          "width": 1440,
+          "zoom": 2
+        }
+      ],
+      "raw": "74ef4b84bbc38b6e839fcf40eb1e40b6ada3291a2d4c310b7d4a27108e2cd6b1"
+    }
+  },
+  "gallery": {
+    "file": "交互对照.html",
+    "sha256": "17224f6e1b8012ff4be046fe9928e1afbe94a9662f897a1d92b5a44f6536a84c",
+    "dialogs": 28,
+    "pairs": 7,
+    "sizes": [
+      [
+        1440,
+        900
+      ],
+      [
+        512,
+        384
+      ]
+    ],
+    "rapidReopen": 2,
+    "browserErrors": [],
+    "offline": true
+  },
+  "failures": {
+    "p24-red": "300c27356998e78c9436aa74e16751ae769e29eed5ef90732f1cc62351c71add",
+    "p24-first": "b1a71a1c8eb4628c514b3a477eb501a199bbff7e25e38917bc6f4a9f47100cd4",
+    "p24-repro-initial": "81b7964d11eeaa95dd755b11e44b26aa44754ba8d53ae04b5636195719d10de4",
+    "changes-joined-near": "842bc2736fe470064bd2d3e7f7338138ce28c92af26c8921ba91f8483e55c4fb"
+  },
+  "otherRecords": {
+    "人员摘要.json": "197d64fde3735f3c4cdf30a1ca8c82eaf1811d7f2fad85674c6b96de2cb66c50",
+    "体验复核.json": "fb2ebe94c009ddb7fce462dc0e8eff80f02f6e3ae80b178a2a3b2916213f024e",
+    "体验复验.json": "e0d8ca5b274d25e54963d88986ccb8a49d1d41fde5f6e793cbbbdb258452c145",
+    "总览办理.json": "eced96a02f340ed88649b68ef61a8e72abcfca7bdbfd8b1ca5622258702ad5ed",
+    "质控双视图.json": "aff9f501a1648f76d18d3ab50b176640dac20c0bf79cd1aaeeab50d6e4847470"
+  },
+  "userAcceptance": false
+}
