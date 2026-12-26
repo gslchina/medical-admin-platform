@@ -1,0 +1,2115 @@
+{
+  "date": "2026-12-25",
+  "task": "overview-overdue-review-20261225",
+  "scope": "总控离线交互评审，临时合成资料。只核对总览到期未确认路径。未授权正式实施、提交或发布。",
+  "files": {
+    "到期未确认办理评审.html": {
+      "bytes": 164427,
+      "sha256": "5ddb0c95fb4d98255391169931adfe26935505e2760355d8f88a8f17687b4ca7"
+    },
+    "同场景视觉对照.html": {
+      "bytes": 7421956,
+      "sha256": "61b1b342ea31674b7cf1d6775d45cce606f7f5e0434d28b8a9eab0aa9e0a9c69"
+    }
+  },
+  "worktree": {
+    "head": "879728e95a409bb399f304581eff1a2f40c61a2a",
+    "acceptance_input_sha256": "7e4e26e043ec2ad35c282998980fa6833ddcf4369700a3a8ba849c3c1ec17706",
+    "acceptance_input_count": 298,
+    "source_sha256": {
+      "medical_admin/static/app.js": "eaee1a3873e2993590ed2bf6b4919292be0ca986d44444c49c09e2e628e9ee6d",
+      "medical_admin/static/style.css": "444b387f807aa8738cfc2733b61a189197e7b99eb7be840c83cee3ac26df6afd",
+      "medical_admin/static/index.html": "b5d998e21620ed76df7a55aedaa06f3ff83bb9a3e8ee46c4a4073d1d3ccdc137",
+      "medical_admin/db.py": "fb3e12355a3d40831c1120174e2a571a669878bb951e257145d424e8cc6123c7",
+      "medical_admin/metrics.py": "7dd56d60ebf117bf541b13f27dabb461e1398cd378409b0150139195fad74815",
+      "tools/run_phase0.py": "288c42b216eb75154ff7fd7de3de23b2fb0b79264d8098e1f68ba1b4f0d7a625"
+    },
+    "dev_check_exit": 1,
+    "dev_check": "既有运行器提醒。未改保护项。",
+    "version_exit": 1,
+    "delivery_differences": 29,
+    "new_implementation_files": 0,
+    "same_version_check_exit": 0,
+    "prior_reference": "../phase14/verification.json",
+    "prior_sha256_matches": 6,
+    "prior_case_names_found": 9,
+    "full_suite_rerun": false
+  },
+  "runtime": {
+    "python": "3.13.12",
+    "playwright": "1.66.1",
+    "chrome": "159.0.8154.113",
+    "local_only": true,
+    "official_service_used": false
+  },
+  "direct_tests": {
+    "command": "PYTHONPATH=\"tests:$PYTHONPATH\" .venv/bin/python -B -m unittest -v test_personnel_changes.PersonnelChanges.test_away_dates_return_and_history test_personnel_changes.PersonnelChanges.test_extension_and_early_return_use_effective_versions test_personnel_changes.PersonnelChanges.test_overlapping_records_deduplicate_non_detached_training test_personnel_changes.PersonnelChanges.test_return_summary_waits_for_all_detached_records test_personnel_changes.PersonnelChanges.test_return_date_must_match_effective_date browser_workbench_navigation.WorkbenchNavigation.test_today_reminders_and_medical_drill_use_independent_dates browser_workbench_navigation.WorkbenchNavigation.test_notice_retry_never_relabels_historical_data_as_today browser_workbench_navigation.WorkbenchNavigation.test_return_recalls_original_date_chart_and_focus_after_history_navigation browser_personnel_workspace.PersonnelWorkspace.test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope",
+    "exit": {
+      "before": 0,
+      "draft": 0,
+      "final": 0
+    },
+    "output": {
+      "before": [
+        "test_away_dates_return_and_history (test_personnel_changes.PersonnelChanges.test_away_dates_return_and_history) ... ok",
+        "test_extension_and_early_return_use_effective_versions (test_personnel_changes.PersonnelChanges.test_extension_and_early_return_use_effective_versions) ... ok",
+        "test_overlapping_records_deduplicate_non_detached_training (test_personnel_changes.PersonnelChanges.test_overlapping_records_deduplicate_non_detached_training) ... ok",
+        "test_return_summary_waits_for_all_detached_records (test_personnel_changes.PersonnelChanges.test_return_summary_waits_for_all_detached_records) ... ok",
+        "test_return_date_must_match_effective_date (test_personnel_changes.PersonnelChanges.test_return_date_must_match_effective_date) ... ok",
+        "test_today_reminders_and_medical_drill_use_independent_dates (browser_workbench_navigation.WorkbenchNavigation.test_today_reminders_and_medical_drill_use_independent_dates) ... ok",
+        "test_notice_retry_never_relabels_historical_data_as_today (browser_workbench_navigation.WorkbenchNavigation.test_notice_retry_never_relabels_historical_data_as_today) ... ok",
+        "test_return_recalls_original_date_chart_and_focus_after_history_navigation (browser_workbench_navigation.WorkbenchNavigation.test_return_recalls_original_date_chart_and_focus_after_history_navigation) ... ok",
+        "test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope (browser_personnel_workspace.PersonnelWorkspace.test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 5.332s",
+        "",
+        "OK"
+      ],
+      "draft": [
+        "test_away_dates_return_and_history (test_personnel_changes.PersonnelChanges.test_away_dates_return_and_history) ... ok",
+        "test_extension_and_early_return_use_effective_versions (test_personnel_changes.PersonnelChanges.test_extension_and_early_return_use_effective_versions) ... ok",
+        "test_overlapping_records_deduplicate_non_detached_training (test_personnel_changes.PersonnelChanges.test_overlapping_records_deduplicate_non_detached_training) ... ok",
+        "test_return_summary_waits_for_all_detached_records (test_personnel_changes.PersonnelChanges.test_return_summary_waits_for_all_detached_records) ... ok",
+        "test_return_date_must_match_effective_date (test_personnel_changes.PersonnelChanges.test_return_date_must_match_effective_date) ... ok",
+        "test_today_reminders_and_medical_drill_use_independent_dates (browser_workbench_navigation.WorkbenchNavigation.test_today_reminders_and_medical_drill_use_independent_dates) ... ok",
+        "test_notice_retry_never_relabels_historical_data_as_today (browser_workbench_navigation.WorkbenchNavigation.test_notice_retry_never_relabels_historical_data_as_today) ... ok",
+        "test_return_recalls_original_date_chart_and_focus_after_history_navigation (browser_workbench_navigation.WorkbenchNavigation.test_return_recalls_original_date_chart_and_focus_after_history_navigation) ... ok",
+        "test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope (browser_personnel_workspace.PersonnelWorkspace.test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 4.833s",
+        "",
+        "OK"
+      ],
+      "final": [
+        "test_away_dates_return_and_history (test_personnel_changes.PersonnelChanges.test_away_dates_return_and_history) ... ok",
+        "test_extension_and_early_return_use_effective_versions (test_personnel_changes.PersonnelChanges.test_extension_and_early_return_use_effective_versions) ... ok",
+        "test_overlapping_records_deduplicate_non_detached_training (test_personnel_changes.PersonnelChanges.test_overlapping_records_deduplicate_non_detached_training) ... ok",
+        "test_return_summary_waits_for_all_detached_records (test_personnel_changes.PersonnelChanges.test_return_summary_waits_for_all_detached_records) ... ok",
+        "test_return_date_must_match_effective_date (test_personnel_changes.PersonnelChanges.test_return_date_must_match_effective_date) ... ok",
+        "test_today_reminders_and_medical_drill_use_independent_dates (browser_workbench_navigation.WorkbenchNavigation.test_today_reminders_and_medical_drill_use_independent_dates) ... ok",
+        "test_notice_retry_never_relabels_historical_data_as_today (browser_workbench_navigation.WorkbenchNavigation.test_notice_retry_never_relabels_historical_data_as_today) ... ok",
+        "test_return_recalls_original_date_chart_and_focus_after_history_navigation (browser_workbench_navigation.WorkbenchNavigation.test_return_recalls_original_date_chart_and_focus_after_history_navigation) ... ok",
+        "test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope (browser_personnel_workspace.PersonnelWorkspace.test_seven_day_alerts_are_distinct_once_daily_and_preserve_30_day_scope) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 4.924s",
+        "",
+        "OK"
+      ]
+    }
+  },
+  "fixture": {
+    "initial_day": "2026-12-25",
+    "historical_day": "2026-12-23",
+    "department": "康复一科",
+    "employee_no": "0017",
+    "activities": [
+      [
+        "study-17",
+        "进修",
+        "2026-12-01",
+        "2026-12-23"
+      ],
+      [
+        "course-17",
+        "培训",
+        "2026-12-16",
+        "2026-12-24"
+      ]
+    ],
+    "dashboard_store": {
+      "2026-12-23": {
+        "overdue": 0,
+        "records": 0,
+        "reminders": 1,
+        "returning": 6,
+        "on_duty": 116
+      },
+      "2026-12-24": {
+        "overdue": 1,
+        "records": 1,
+        "reminders": 1,
+        "returning": 5,
+        "on_duty": 116
+      },
+      "2026-12-25": {
+        "overdue": 1,
+        "records": 2,
+        "reminders": 1,
+        "returning": 5,
+        "on_duty": 116
+      }
+    },
+    "matrix_note": "临时库矩阵只保留 0017 和两条安排，逐条先预览再应用。对照总览时另有 5 人脱岗并在 30 天内预计返回。"
+  },
+  "interaction": {
+    "hash": "5ddb0c95fb4d98255391169931adfe26935505e2760355d8f88a8f17687b4ca7",
+    "tests": [
+      "同人分条、工号前导零、焦点限制及关闭返回",
+      "取消与逐级返回，日期、异科、图表位置、页面位置及原按钮复原",
+      "先办第二条、已办不重显、返回后保留原科室和历史计数",
+      "最后一条已办，非首屏时焦点回可见顶栏",
+      "最后一条已办，首屏焦点回标题，回到今天再读取在岗数",
+      "延期空值与日期校验、草稿挽留、返回修改、放弃不保存",
+      "补登记与生效日一致，拦截过早及错配日期，回放受影响的查看日",
+      "读失败停留并原条重试，不切换到第一条",
+      "他处已处理，刷新后只剩另一条，不代办",
+      "保存时版本冲突，未写入，刷新后可明确重选",
+      "跨日撤销旧预览，重新办理用次日，回看日不变",
+      "锁定清除草稿并遮蔽资料，模拟解锁后重选，没有续写",
+      "十次连续确认，只产生一次变更",
+      "仅余一条再由别处处理，显示空名单并返回标题",
+      "延期后只保留七天预计返回提醒且不能再按到期办理，还原示例可重演",
+      "纯键盘从总览进入、选第二条、预览、确认及退出",
+      "窄屏长原因、中英文及不同书写方向按文本展示，无横向溢出",
+      "断网打开和重新加载，无外部请求、脚本错误及演练状态留存"
+    ],
+    "errors": []
+  },
+  "matrix": {
+    "matrix": 36,
+    "date_checks": 144,
+    "ui_dates": 108,
+    "errors": [],
+    "digest": "5ddb0c95fb4d98255391169931adfe26935505e2760355d8f88a8f17687b4ca7",
+    "independent_store_expected": {
+      "open:open": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 2,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 2,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "open:back/2026-12-23": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "open:back/2026-12-24": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "open:back/2026-12-25": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "open:extend/2026-12-30": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "open:extend/2027-01-05": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "back/2026-12-23:open": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "back/2026-12-23:back/2026-12-23": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-23:back/2026-12-24": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-23:back/2026-12-25": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-23:extend/2026-12-30": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "back/2026-12-23:extend/2027-01-05": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "back/2026-12-24:open": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "back/2026-12-24:back/2026-12-23": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-24:back/2026-12-24": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-24:back/2026-12-25": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-24:extend/2026-12-30": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "back/2026-12-24:extend/2027-01-05": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "back/2026-12-25:open": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "back/2026-12-25:back/2026-12-23": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-25:back/2026-12-24": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-25:back/2026-12-25": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": false,
+          "returning": 0
+        }
+      },
+      "back/2026-12-25:extend/2026-12-30": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "back/2026-12-25:extend/2027-01-05": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2026-12-30:open": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "extend/2026-12-30:back/2026-12-23": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2026-12-30:back/2026-12-24": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2026-12-30:back/2026-12-25": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2026-12-30:extend/2026-12-30": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2026-12-30:extend/2027-01-05": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2027-01-05:open": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-26": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        }
+      },
+      "extend/2027-01-05:back/2026-12-23": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2027-01-05:back/2026-12-24": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2027-01-05:back/2026-12-25": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2027-01-05:extend/2026-12-30": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      },
+      "extend/2027-01-05:extend/2027-01-05": {
+        "2026-12-23": {
+          "people": 0,
+          "due": 0,
+          "reminder": 1,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-24": {
+          "people": 1,
+          "due": 1,
+          "reminder": 1,
+          "off": true,
+          "returning": 0
+        },
+        "2026-12-25": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        },
+        "2026-12-26": {
+          "people": 0,
+          "due": 0,
+          "reminder": 0,
+          "off": true,
+          "returning": 1
+        }
+      }
+    }
+  },
+  "visual": {
+    "surfaces": 88,
+    "widths": {
+      "1920x1080@1": {
+        "css": [
+          1920,
+          1080
+        ],
+        "dpr": 1,
+        "image": [
+          1920,
+          1080
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 0,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 0,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          1552,
+          12,
+          143,
+          44
+        ],
+        "roster_box_css": [
+          1440,
+          0,
+          480,
+          1080
+        ]
+      },
+      "1440x900@1": {
+        "css": [
+          1440,
+          900
+        ],
+        "dpr": 1,
+        "image": [
+          1440,
+          900
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 0,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 0,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          1080,
+          12,
+          143,
+          44
+        ],
+        "roster_box_css": [
+          960,
+          0,
+          480,
+          900
+        ]
+      },
+      "1280x800@1": {
+        "css": [
+          1280,
+          800
+        ],
+        "dpr": 1,
+        "image": [
+          1280,
+          800
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 0,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 0,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          928,
+          8,
+          143,
+          44
+        ],
+        "roster_box_css": [
+          800,
+          0,
+          480,
+          800
+        ]
+      },
+      "1024x768@1": {
+        "css": [
+          1024,
+          768
+        ],
+        "dpr": 1,
+        "image": [
+          1024,
+          768
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 0,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 0,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          706,
+          8,
+          143,
+          44
+        ],
+        "roster_box_css": [
+          544,
+          0,
+          480,
+          768
+        ]
+      },
+      "960x540@2": {
+        "css": [
+          960,
+          540
+        ],
+        "dpr": 2,
+        "image": [
+          1920,
+          1080
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 0,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 4,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          642,
+          8,
+          143,
+          44
+        ],
+        "roster_box_css": [
+          480,
+          0,
+          480,
+          540
+        ]
+      },
+      "720x450@2": {
+        "css": [
+          720,
+          450
+        ],
+        "dpr": 2,
+        "image": [
+          1440,
+          900
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 57,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 93,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          464,
+          8,
+          108,
+          44
+        ],
+        "roster_box_css": [
+          240,
+          0,
+          480,
+          450
+        ]
+      },
+      "640x400@2": {
+        "css": [
+          640,
+          400
+        ],
+        "dpr": 2,
+        "image": [
+          1280,
+          800
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 104,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 140,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          422,
+          4,
+          101,
+          44
+        ],
+        "roster_box_css": [
+          160,
+          0,
+          480,
+          400
+        ]
+      },
+      "512x384@2": {
+        "css": [
+          512,
+          384
+        ],
+        "dpr": 2,
+        "image": [
+          1024,
+          768
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 120,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 156,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          294,
+          4,
+          101,
+          44
+        ],
+        "roster_box_css": [
+          32,
+          0,
+          480,
+          384
+        ]
+      },
+      "390x844@1": {
+        "css": [
+          390,
+          844
+        ],
+        "dpr": 1,
+        "image": [
+          390,
+          844
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 0,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 0,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          174,
+          4,
+          101,
+          44
+        ],
+        "roster_box_css": [
+          0,
+          0,
+          390,
+          844
+        ]
+      },
+      "360x670@1": {
+        "css": [
+          360,
+          670
+        ],
+        "dpr": 1,
+        "image": [
+          360,
+          670
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 9,
+          "preview": 0,
+          "remaining": 0,
+          "extend": 45,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          203,
+          4,
+          101,
+          44
+        ],
+        "roster_box_css": [
+          0,
+          0,
+          360,
+          670
+        ]
+      },
+      "320x600@1": {
+        "css": [
+          320,
+          600
+        ],
+        "dpr": 1,
+        "image": [
+          320,
+          600
+        ],
+        "scrollable_height_css": {
+          "home": 0,
+          "roster": 0,
+          "record": 0,
+          "form": 100,
+          "preview": 12,
+          "remaining": 0,
+          "extend": 136,
+          "end": 0
+        },
+        "issues": [],
+        "trigger_box_css": [
+          163,
+          4,
+          101,
+          44
+        ],
+        "roster_box_css": [
+          0,
+          0,
+          320,
+          600
+        ]
+      }
+    },
+    "stress": {
+      "hash": "5ddb0c95fb4d98255391169931adfe26935505e2760355d8f88a8f17687b4ca7",
+      "checks": [
+        {
+          "compact": 728,
+          "normal": true,
+          "reset": true,
+          "original_filter": true
+        },
+        {
+          "compact": 360,
+          "normal": true,
+          "reset": true,
+          "original_filter": true
+        },
+        {
+          "compact": 390,
+          "normal": true,
+          "reset": true,
+          "original_filter": true
+        },
+        {
+          "width": 1920,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 1440,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 1280,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 1024,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 960,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 720,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 640,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 512,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 390,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 360,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "overflow": 0,
+          "clipped": []
+        },
+        {
+          "long_labels": 120,
+          "can_still_pick": true
+        },
+        {
+          "reordered": true,
+          "unchanged_key": true
+        }
+      ],
+      "errors": []
+    },
+    "comparison": {
+      "hash": "61b1b342ea31674b7cf1d6775d45cce606f7f5e0434d28b8a9eab0aa9e0a9c69",
+      "pairs": [
+        [
+          "roster",
+          0,
+          [
+            1920,
+            1080,
+            676,
+            380
+          ]
+        ],
+        [
+          "roster",
+          1,
+          [
+            1440,
+            900,
+            676,
+            422
+          ]
+        ],
+        [
+          "roster",
+          2,
+          [
+            1280,
+            800,
+            676,
+            422
+          ]
+        ],
+        [
+          "roster",
+          3,
+          [
+            1024,
+            768,
+            676,
+            507
+          ]
+        ],
+        [
+          "roster",
+          4,
+          [
+            1920,
+            1080,
+            676,
+            380
+          ]
+        ],
+        [
+          "roster",
+          5,
+          [
+            1440,
+            900,
+            676,
+            422
+          ]
+        ],
+        [
+          "roster",
+          6,
+          [
+            1280,
+            800,
+            676,
+            422
+          ]
+        ],
+        [
+          "roster",
+          7,
+          [
+            1024,
+            768,
+            676,
+            507
+          ]
+        ],
+        [
+          "home",
+          0,
+          [
+            1920,
+            1080,
+            676,
+            380
+          ]
+        ],
+        [
+          "home",
+          1,
+          [
+            1440,
+            900,
+            676,
+            422
+          ]
+        ],
+        [
+          "home",
+          2,
+          [
+            1280,
+            800,
+            676,
+            422
+          ]
+        ],
+        [
+          "home",
+          3,
+          [
+            1024,
+            768,
+            676,
+            507
+          ]
+        ],
+        [
+          "home",
+          4,
+          [
+            1920,
+            1080,
+            676,
+            380
+          ]
+        ],
+        [
+          "home",
+          5,
+          [
+            1440,
+            900,
+            676,
+            422
+          ]
+        ],
+        [
+          "home",
+          6,
+          [
+            1280,
+            800,
+            676,
+            422
+          ]
+        ],
+        [
+          "home",
+          7,
+          [
+            1024,
+            768,
+            676,
+            507
+          ]
+        ],
+        [
+          "other",
+          0,
+          [
+            1440,
+            900,
+            676,
+            422
+          ]
+        ],
+        [
+          "other",
+          1,
+          [
+            1440,
+            900,
+            676,
+            422
+          ]
+        ],
+        [
+          "other",
+          2,
+          [
+            1440,
+            900,
+            676,
+            422
+          ]
+        ],
+        [
+          "other",
+          3,
+          [
+            1024,
+            768,
+            676,
+            507
+          ]
+        ],
+        [
+          "other",
+          4,
+          [
+            1024,
+            768,
+            676,
+            507
+          ]
+        ],
+        [
+          "other",
+          5,
+          [
+            1024,
+            768,
+            676,
+            507
+          ]
+        ],
+        [
+          "other",
+          6,
+          [
+            1280,
+            800,
+            676,
+            422
+          ]
+        ],
+        [
+          "other",
+          7,
+          [
+            1280,
+            800,
+            676,
+            422
+          ]
+        ],
+        [
+          "other",
+          8,
+          [
+            1280,
+            800,
+            676,
+            422
+          ]
+        ],
+        [
+          "other",
+          9,
+          [
+            1280,
+            800,
+            676,
+            422
+          ]
+        ],
+        [
+          "other",
+          10,
+          [
+            1024,
+            768,
+            676,
+            507
+          ]
+        ],
+        [
+          "other",
+          11,
+          [
+            1076,
+            60,
+            676,
+            38
+          ]
+        ]
+      ],
+      "errors": []
+    },
+    "embedded_images_checked": 56,
+    "equivalence": "半宽、半高的 CSS 视口和 2 倍设备像素。未操作系统或浏览器缩放按钮。",
+    "preview_scroll_512_css": {
+      "prior": 188,
+      "final": 0
+    },
+    "extra_axis_320": [
+      [
+        "end-320.jpg",
+        {
+          "count": 186,
+          "max": 8,
+          "box": [
+            8,
+            184,
+            103,
+            247
+          ],
+          "width": 320,
+          "height": 600
+        }
+      ]
+    ],
+    "note_320": "320 × 600 补充试验的结尾有 186 个像素变化，最大通道差 8，限于原病历质控入口周围。原位重复拍摄也可见细微差异，按钮位置及焦点不变，不在交付的对照图内。"
+  },
+  "impeccable": {
+    "command": "impeccable detect --json docs/phase17/到期未确认办理评审.html docs/phase17/同场景视觉对照.html",
+    "first_exit": 2,
+    "final_exit": 2,
+    "first": {
+      "cramped-padding": 13,
+      "nested-cards": 10,
+      "skipped-heading": 1,
+      "repeating-stripes-gradient": 1,
+      "broken-image": 3
+    },
+    "final": {
+      "cramped-padding": 13,
+      "nested-cards": 10,
+      "repeating-stripes-gradient": 1
+    },
+    "control": {
+      "cramped-padding": 12,
+      "nested-cards": 1,
+      "skipped-heading": 1,
+      "repeating-stripes-gradient": 1
+    },
+    "uninstantiated_templates_excluded_for_diagnosis_only": {
+      "cramped-padding": 11,
+      "nested-cards": 1,
+      "repeating-stripes-gradient": 1
+    },
+    "assessment": "末次共 23 条警告和 1 条提示。13 条在原总览合成对照可复现，其余 11 条来自未显示的模板。未修改检测规则或正式样式。"
+  },
+  "first_failures_and_rechecks": [
+    [
+      1,
+      "capture1.py",
+      "临时取景脚本使用不存在的 stats.on_duty。改查 medical_metrics.people.on_duty.count 后通过。"
+    ],
+    [
+      0,
+      "capture4.py",
+      "检查文件像素发现固定画布没有随视口变化。该组弃用，capture5.py 以独立 1 倍和 2 倍上下文重拍，文件尺寸与视口逐项一致。"
+    ],
+    [
+      1,
+      "basic2.py",
+      "自动化点击粘性顶栏前驱动先将页面滚到 0。scrollTrace.py 确认 mousedown 前已改变。改为实点可见触发项，保留原断言。最终外科、页面 210 和图表 134 CSS 像素均恢复。"
+    ],
+    [
+      1,
+      "inline3.py",
+      "四位人数挤出圆圈。按内容宽度保留数字，11 档复验通过，320 另保留文义完整的到期入口。"
+    ],
+    [
+      1,
+      "compareTest.py",
+      "对照页首次只取了多行变量的首行，样式失效。读完完整变量块后复验 28 组通过。"
+    ],
+    [
+      2,
+      "impeccable detect",
+      "补无障碍二级标题，图片按需创建。剩余提示见独立字段。"
+    ]
+  ],
+  "test_harness": {
+    "capture5.py": "50a2285993255ce549bc146a3514d010c4ea0fc2badd9a973eaf7ada8cc7f35e",
+    "oracle.py": "b29ebe6446c8d4bb7566c147c3f5cc9301e0af0f13efa1ae55bc1c99b5636a20",
+    "matrixReady.py": "e614eb572b16b3ce3429002dfe5c7e507f54834029a8a567cf9c9e1ba8caef5c",
+    "actionsReady.py": "7ac74a2fb11b160e90cd978f1a75507ec250585f4348177cc0c2d57de6f1411e",
+    "stressReady.py": "ed268de53ad40b8b0aef8a0d3040051b50e4e8c2c12f543a226cc8c7d66a0681",
+    "visualReady.py": "264a10eea45e41de5a1eeb5f269f770ebd00310d3e1873e5e7eb1e5e06d532d5",
+    "pairReady.py": "b8b8b02b1d9c57e0a4661eb6c9d6261ff22b728648fe0231a684180b33c864c3",
+    "checkControl.py": "d0ec1cc6eb8a9fb633408fca630b4f2024dfb2da64539be610c86f3f73b30d15",
+    "smallWindow.py": "48755e3a3cb615663390dbe6bd36c0e4c9ee474abe2133742a8f9df752d59149"
+  },
+  "not_verified": [
+    "正式应用端到端保存和真实并发",
+    "真实登录、会话锁定及跨午夜计时器",
+    "其他入口与提醒类型",
+    "真实业务、交付包、Windows 实机验收",
+    "用户确认"
+  ]
+}

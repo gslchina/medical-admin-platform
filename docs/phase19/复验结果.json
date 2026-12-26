@@ -1,0 +1,5345 @@
+{
+  "date": "2026-12-25",
+  "task": "p1-focus-import-ledgers",
+  "scope": "首批三项，本机工作区合成自查。未经用户验收，未提交、未发布。",
+  "environment": {
+    "python": "3.13.12",
+    "packages": {
+      "openpyxl": "3.1.5",
+      "et-xmlfile": "2.0.0",
+      "cryptography": "50.0.2",
+      "pypdfium2": "5.13.0",
+      "Pillow": "13.0.0"
+    },
+    "playwright": true,
+    "node": true,
+    "chromium": true,
+    "playwrightVersion": "1.66.1",
+    "browser": "159.0.8154.113",
+    "platform": "darwin"
+  },
+  "version": {
+    "head": "879728e95a409bb399f304581eff1a2f40c61a2a",
+    "index": "fbb423cf8fd4a8d769cfb73b4336ae41d5fe5dadb5bc6f2c0a1f8382de6482aa",
+    "before": {
+      "digest": "88a3129f42f2d4f060affccea8af3d501af2fc94477bfc58a11fdd52c2599b8e",
+      "inputs": 298,
+      "deliveryDifferences": 29
+    },
+    "after": {
+      "digest": "5a2f949247d406cb6583ee0004a7314101e090ec18c1e83456f20faaa1583dae",
+      "inputs": 299,
+      "deliveryDifferences": 31
+    },
+    "changes": [
+      {
+        "path": "medical_admin/static/app.js",
+        "before": "eaee1a3873e2993590ed2bf6b4919292be0ca986d44444c49c09e2e628e9ee6d",
+        "after": "39a20172ff8d3060cd05e193f9a63b181b82784e88a2964038b5778a4b025801",
+        "added": 34,
+        "removed": 5
+      },
+      {
+        "path": "medical_admin/static/data-tools.js",
+        "before": "46cfbf5c4e586ada3d505c0fb5e02c17117aedb94e38b33cf6826f0bc01618a9",
+        "after": "8338e80535e72443356b28ef3d0692b442e41f2f94f0ece273fffa584bf4aa2f",
+        "added": 11,
+        "removed": 3
+      },
+      {
+        "path": "medical_admin/static/office.css",
+        "before": "caa3926569e6a7d9a16fb8bc7230183262fdf14f72387cb17c58402aab907c02",
+        "after": "26e7e1b477146322b4450f8bcb8a7914808cde1f8e8272c6904db58cf4af61d9",
+        "added": 23,
+        "removed": 2
+      },
+      {
+        "path": "medical_admin/static/office.js",
+        "before": "eafc40947a6f17368833956d5cf9c7a8ed611b793317ad382e0495733471f130",
+        "after": "99fa638fe4b1774c708e0a196ffa96c385115a9a282363b71c65469b4ede0444",
+        "added": 2,
+        "removed": 0
+      },
+      {
+        "path": "medical_admin/static/quality-ui.js",
+        "before": "e92dfea2f8428e23cd221c0f3601f0a697e2366a4fd754d43ffb5e4841adb569",
+        "after": "ed6e737dada71a71229bdc332f6eaf44fff3d4870349d6bf57bed89389543377",
+        "added": 2,
+        "removed": 3
+      },
+      {
+        "path": "medical_admin/static/quality.js",
+        "before": "4302d0fd487cc0f62032972937a7f956a0e8668002bc60aad2988214177b0cf6",
+        "after": "713305703b4765da2febe5e3689dbd422875c3363553c4cad502db2bd749fb5f",
+        "added": 1,
+        "removed": 0
+      },
+      {
+        "path": "medical_admin/static/style.css",
+        "before": "444b387f807aa8738cfc2733b61a189197e7b99eb7be840c83cee3ac26df6afd",
+        "after": "ce6f0a9700987ba885340ea277b0ade02d2c8276e87554ce5be52f64c8b4c111",
+        "added": 87,
+        "removed": 1
+      },
+      {
+        "path": "medical_admin/static/technology.js",
+        "before": "c6f564eb1f6ecb8c5140213b283cd9f74e26f767e1326fc1b2df9bf89ce31d2e",
+        "after": "07e9c7eb027c61a7d2f24dec451e1f462d5749f9adf9ed5f3e038bfdb5a54931",
+        "added": 1,
+        "removed": 0
+      },
+      {
+        "path": "medical_admin/static/workspaces.css",
+        "before": "fa5af83622ac92d0d5200aa1a142f6478024f77cd679ec76cbf084c02a862d59",
+        "after": "fe3f9c8132f2d60919907026927c85350c5a5da7bb6c8087b07e9f079baa850e",
+        "added": 20,
+        "removed": 1
+      },
+      {
+        "path": "tests/browser_task_visibility.py",
+        "before": null,
+        "after": "bfceb63caf8f7a95ff200d15fc342a9c67f9f67fa00cd0041ad81332b8b93b37",
+        "added": 236,
+        "removed": 0
+      }
+    ],
+    "addedDeliveryDifferences": [
+      "medical_admin/static/technology.js",
+      "medical_admin/static/workspaces.css"
+    ],
+    "missingFromHead": [
+      "medical_admin/modules.py",
+      "medical_admin/quality.py",
+      "medical_admin/quality_cases.py",
+      "medical_admin/quality_vte.py",
+      "medical_admin/static/quality-dispatch.js",
+      "medical_admin/static/quality-ui.js",
+      "medical_admin/static/quality.css",
+      "medical_admin/static/quality.js",
+      "medical_admin/static/workspaces.js",
+      "qc_portal/__init__.py",
+      "qc_portal/exchange.py",
+      "qc_portal/forms.py",
+      "qc_portal/jiangsu.json",
+      "qc_portal/planning.py",
+      "qc_portal/static/forms.css",
+      "qc_portal/static/forms.js"
+    ]
+  },
+  "checks": {
+    "devCheckExit": 1,
+    "reviewPaths": [
+      "tools/run_phase0.py"
+    ],
+    "runnerSha256": "288c42b216eb75154ff7fd7de3de23b2fb0b79264d8098e1f68ba1b4f0d7a625",
+    "navigation": {
+      "sidebar": 11,
+      "counts": {
+        "tests/browser_workflow.py": 11,
+        "tests/browser_workbench_navigation.py": 11
+      },
+      "different": []
+    },
+    "preflightErrors": [],
+    "versionExit": 1,
+    "verify": {
+      "all": {
+        "exit": 0,
+        "matched": true,
+        "reason": "同版同组结果可供核对，仍须检查实际覆盖及跳过项",
+        "coverage": {}
+      },
+      "lifecycle": {
+        "exit": 1,
+        "matched": false,
+        "reason": "需要重新核对 digest",
+        "coverage": {
+          "browser_workspace_lifecycle": 11,
+          "browser_operation_safety": 7,
+          "browser_1b_idle_session": 7,
+          "browser_quality": 13,
+          "browser_data_tools": 4,
+          "browser_person_archive": 7,
+          "browser_workbench_navigation": 19
+        }
+      },
+      "modules": {
+        "exit": 1,
+        "matched": false,
+        "reason": "本机尚无该组的协作验证记录",
+        "coverage": {
+          "test_module_integration": 4,
+          "test_1c_migrations": 9,
+          "test_backup_pool": 7,
+          "test_restore_identity": 3,
+          "test_quality_scope": 4
+        }
+      }
+    },
+    "css": {
+      "baseline": 60,
+      "page": 41,
+      "files": {
+        "login.css": {
+          "page": 33,
+          "token": 0
+        },
+        "style.css": {
+          "page": 8,
+          "token": 37
+        }
+      },
+      "allowed": true
+    }
+  },
+  "baseline": {
+    "verificationNumber": 6,
+    "folder": "medical-verify-9qvhcj3d",
+    "command": [
+      ".venv/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "browser_workspace_lifecycle",
+      "browser_operation_safety",
+      "browser_1b_idle_session",
+      "browser_quality",
+      "browser_data_tools",
+      "browser_person_archive",
+      "browser_workbench_navigation"
+    ],
+    "exits": [
+      0
+    ],
+    "tests": 68,
+    "logSha256": "349408ffc2f3125abe210813384d51880cae69997ca35142e364e0a9144a08d9"
+  },
+  "targeted": [
+    {
+      "folder": "affected-before",
+      "inputDigest": "88a3129f42f2d4f060affccea8af3d501af2fc94477bfc58a11fdd52c2599b8e",
+      "command": [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "browser_department_workspace",
+        "browser_personnel_workspace",
+        "browser_training",
+        "browser_consultations",
+        "browser_technology",
+        "test_css_colors"
+      ],
+      "exit": 0,
+      "tests": 35,
+      "failedCases": [],
+      "logSha256": "073972b35884c362d2e0e4fd10007387a9b1eb1dcd6f48af689718ff8ecea931"
+    },
+    {
+      "folder": "red",
+      "inputDigest": "fd56c8d328850ead57faf325988bf3b86e94d437226f4f0412c17326ae4bcdcc",
+      "command": [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "browser_task_visibility"
+      ],
+      "exit": 1,
+      "tests": 8,
+      "failedCases": [
+        {
+          "case": "test_reverse_tab_keeps_time_conclusion_below_actions",
+          "kind": "ERROR",
+          "line": 48,
+          "error": "medical_admin.db.ValidationError: 请核对名单及固定分工中的科室名称，须与当前启用的科室一致"
+        },
+        {
+          "case": "test_discussed_case_keeps_full_number_and_department_next_to_view",
+          "kind": "FAIL",
+          "line": 171,
+          "error": "AssertionError: Lists differ: [[-203.7265625, 367.1875], [-203.7265625, [78 chars]875]] != []"
+        },
+        {
+          "case": "test_import_preview_exposes_title_before_confirmation",
+          "kind": "FAIL",
+          "line": 102,
+          "error": "AssertionError: Lists differ: [[320, 409.5625], [320, 398.765625], [320,[41 chars]625]] != []"
+        },
+        {
+          "case": "test_last_invalid_row_is_explained_without_permitting_import",
+          "kind": "FAIL",
+          "line": 116,
+          "error": "AssertionError: Lists differ: [[320, 935.109375], [320, 914.515625], [32[47 chars]375]] != []"
+        },
+        {
+          "case": "test_person_number_name_and_actions_stay_together",
+          "kind": "FAIL",
+          "line": 139,
+          "error": "AssertionError: Lists differ: [[-191.828125, 335.421875], [-191.828125, [77 chars]875]] != []"
+        },
+        {
+          "case": "test_return_from_contacts_restores_expanded_directory_and_button",
+          "kind": "FAIL",
+          "line": 81,
+          "error": "AssertionError: Lists differ: [[429, 69.578125], [429, 49.578125], [429,[43 chars]125]] != []"
+        },
+        {
+          "case": "test_technology_project_keeps_department_next_to_view",
+          "kind": "FAIL",
+          "line": 182,
+          "error": "AssertionError: Lists differ: [[-34, 371.546875], [-34, 297.0625], [-34, 446.03125], [-96, 371.546875]] != []"
+        },
+        {
+          "case": "test_training_second_row_action_keeps_its_own_topic",
+          "kind": "FAIL",
+          "line": 156,
+          "error": "AssertionError: Lists differ: [[-113.484375, 335.53125], [-113.484375, 2[74 chars]125]] != []"
+        }
+      ],
+      "logSha256": "220c8d3555a607a1133e8bb522a04900fec0b5809267274cbb5503c6ae57f17b"
+    },
+    {
+      "folder": "red2",
+      "inputDigest": "295acc58b3f4d3bf23e7fbcd1632e03cfa2a940a113a8f0ae66953ebe233e11c",
+      "command": [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "browser_task_visibility"
+      ],
+      "exit": 1,
+      "tests": 8,
+      "failedCases": [
+        {
+          "case": "test_discussed_case_keeps_full_number_and_department_next_to_view",
+          "kind": "FAIL",
+          "line": 171,
+          "error": "AssertionError: Lists differ: [[-203.7265625, 367.1875], [-203.7265625, [78 chars]875]] != []"
+        },
+        {
+          "case": "test_import_preview_exposes_title_before_confirmation",
+          "kind": "FAIL",
+          "line": 102,
+          "error": "AssertionError: Lists differ: [[320, 409.5625], [320, 398.765625], [320,[41 chars]625]] != []"
+        },
+        {
+          "case": "test_last_invalid_row_is_explained_without_permitting_import",
+          "kind": "FAIL",
+          "line": 116,
+          "error": "AssertionError: Lists differ: [[320, 935.109375], [320, 914.515625], [32[47 chars]375]] != []"
+        },
+        {
+          "case": "test_person_number_name_and_actions_stay_together",
+          "kind": "FAIL",
+          "line": 139,
+          "error": "AssertionError: Lists differ: [[-191.828125, 335.421875], [-191.828125, [77 chars]875]] != []"
+        },
+        {
+          "case": "test_return_from_contacts_restores_expanded_directory_and_button",
+          "kind": "FAIL",
+          "line": 81,
+          "error": "AssertionError: Lists differ: [[429, 69.578125], [429, 49.578125], [429,[43 chars]125]] != []"
+        },
+        {
+          "case": "test_reverse_tab_keeps_time_conclusion_below_actions",
+          "kind": "FAIL",
+          "line": 63,
+          "error": "AssertionError: Lists differ: [[640, 110.15625], [640, 90.15625], [589, 110.15625], [691, 110.15625]] != []"
+        },
+        {
+          "case": "test_technology_project_keeps_department_next_to_view",
+          "kind": "FAIL",
+          "line": 182,
+          "error": "AssertionError: Lists differ: [[-34, 371.546875], [-34, 297.0625], [-34, 446.03125], [-96, 371.546875]] != []"
+        },
+        {
+          "case": "test_training_second_row_action_keeps_its_own_topic",
+          "kind": "FAIL",
+          "line": 156,
+          "error": "AssertionError: Lists differ: [[-113.484375, 335.53125], [-113.484375, 2[74 chars]125]] != []"
+        }
+      ],
+      "logSha256": "ddaabb9679fcfcc15ec69c0db3b9b17f9d2130e373602dd256b751e3f4be5a63"
+    },
+    {
+      "folder": "focus1",
+      "inputDigest": "8e7a17091350ae43ed7b7739e8a1eae1bf29dffdf40222ba8aabdfd0ef7101ba",
+      "command": [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "browser_task_visibility.TaskVisibility.test_reverse_tab_keeps_time_conclusion_below_actions",
+        "browser_task_visibility.TaskVisibility.test_return_from_contacts_restores_expanded_directory_and_button"
+      ],
+      "exit": 0,
+      "tests": 2,
+      "failedCases": [],
+      "logSha256": "dbf8bf4f8f0031bcb811eb9b74120e233c92bde0d380b1a4a7275a758b848de7"
+    },
+    {
+      "folder": "data1",
+      "inputDigest": "dc6f2ea23668c46fe00539a0ca856067572199e669cd42b17519a9dd4f0ac7e5",
+      "command": [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "browser_task_visibility.TaskVisibility.test_import_preview_exposes_title_before_confirmation",
+        "browser_task_visibility.TaskVisibility.test_last_invalid_row_is_explained_without_permitting_import",
+        "browser_data_tools"
+      ],
+      "exit": 0,
+      "tests": 6,
+      "failedCases": [],
+      "logSha256": "b0623b0f42ba48247a9790a550ecf7d1b28f653d9973eaf31862176eae7dbd71"
+    },
+    {
+      "folder": "ledgers1",
+      "inputDigest": "a3de477a6fbf7fc971a8d0b6c84cbb1a9360524a0da070bda5de2f34b4bbdc2e",
+      "command": [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "browser_task_visibility"
+      ],
+      "exit": 1,
+      "tests": 8,
+      "failedCases": [
+        {
+          "case": "test_person_number_name_and_actions_stay_together",
+          "kind": "FAIL",
+          "line": 142,
+          "error": "AssertionError: False is not true"
+        }
+      ],
+      "logSha256": "7392a08f4c5e472e31f7535f8981ee1b94fa6f25c1c95d15f776283ddfac4eee"
+    },
+    {
+      "folder": "ledgers2",
+      "inputDigest": "d96b843d3a04e1b422c3df4056da947d60259bdeb4bf3e2ec618695b98eadad3",
+      "command": [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "browser_task_visibility",
+        "browser_personnel_workspace"
+      ],
+      "exit": 0,
+      "tests": 17,
+      "failedCases": [],
+      "logSha256": "877c9349d11d2c1bb55bc5913f7be6adc2fa644921883a6ef992c39d857dd6d0"
+    },
+    {
+      "folder": "paths3",
+      "inputDigest": "5a2f949247d406cb6583ee0004a7314101e090ec18c1e83456f20faaa1583dae",
+      "command": [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "browser_task_visibility"
+      ],
+      "exit": 0,
+      "tests": 10,
+      "failedCases": [],
+      "logSha256": "eda4cb162202f2517d0b93987b48f9f8c850fd95ca7cfa29db199c15f7a0e159"
+    }
+  ],
+  "full": {
+    "verificationNumber": 7,
+    "folder": "medical-verify-bz78tb5_",
+    "commands": [
+      [
+        ".venv/bin/python",
+        "-B",
+        "tools/run_phase0.py",
+        "--suite",
+        "all"
+      ],
+      [
+        "node",
+        "--test",
+        "tests/qc_suggest.test.js"
+      ],
+      [
+        ".venv/bin/python",
+        "-B",
+        "tests/browser_qc_portal.py",
+        "--channel",
+        "chrome"
+      ]
+    ],
+    "exits": [
+      0,
+      0,
+      0
+    ],
+    "mainPassed": 821,
+    "mainSkipped": 1,
+    "pythonTests": {
+      "total": 471,
+      "passed": 470,
+      "skipped": [
+        [
+          "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+          "Windows case-insensitive file identity"
+        ]
+      ],
+      "failed": 0,
+      "errors": 0,
+      "modules": {
+        "test_1b_idle_session": 9,
+        "test_1c_bed_selectors": 3,
+        "test_1c_building_migration": 7,
+        "test_1c_grade_selectors": 3,
+        "test_1c_migrations": 9,
+        "test_1c_office_import": 8,
+        "test_1c_scope": 5,
+        "test_1c_timestamps": 3,
+        "test_attachment_http": 2,
+        "test_attachments": 3,
+        "test_auth": 4,
+        "test_b03_protection": 7,
+        "test_backup_pool": 7,
+        "test_brief": 6,
+        "test_buildings": 6,
+        "test_client_disconnect": 8,
+        "test_consultations": 18,
+        "test_contact_hierarchy": 4,
+        "test_coordination": 11,
+        "test_csp_audit": 3,
+        "test_css_colors": 2,
+        "test_data_history": 2,
+        "test_department_leaders": 6,
+        "test_department_rollup": 5,
+        "test_department_scope": 1,
+        "test_dev_check": 15,
+        "test_excel_import_preview": 10,
+        "test_http": 17,
+        "test_inspector_role": 5,
+        "test_integrated_office": 3,
+        "test_macos_build_environment": 1,
+        "test_module_integration": 4,
+        "test_office": 6,
+        "test_office_checklist": 5,
+        "test_office_context": 1,
+        "test_office_followup": 7,
+        "test_office_http": 1,
+        "test_office_receipt_precondition": 2,
+        "test_office_stage2_protection": 4,
+        "test_office_work_item_api": 5,
+        "test_office_workflow_http": 3,
+        "test_office_workflow_metrics": 6,
+        "test_office_workflow_migration": 5,
+        "test_operation_safety": 13,
+        "test_packaging_inputs": 4,
+        "test_personnel_changes": 19,
+        "test_personnel_flows": 2,
+        "test_phase0_formulas": 14,
+        "test_phase2_package": 1,
+        "test_phase2_scope": 3,
+        "test_platform": 4,
+        "test_qc_exchange": 13,
+        "test_qc_forms": 5,
+        "test_qc_gateway": 1,
+        "test_qc_lifecycle": 11,
+        "test_qc_packaging": 3,
+        "test_qc_server": 7,
+        "test_quality": 12,
+        "test_quality_cases": 9,
+        "test_quality_scope": 4,
+        "test_rehired_arrangements": 2,
+        "test_restore_cleanup": 5,
+        "test_restore_identity": 3,
+        "test_running_exchange": 6,
+        "test_running_forms": 6,
+        "test_technology": 6,
+        "test_training": 11,
+        "test_training_http": 2,
+        "test_verification": 18,
+        "test_vte_exchange": 5,
+        "test_web_security": 11,
+        "test_windows_build_environment": 1,
+        "test_workbench_aggregation": 1,
+        "test_workbench_vte": 8,
+        "test_workflows": 19
+      }
+    },
+    "browserTests": {
+      "total": 351,
+      "passed": 351,
+      "skipped": [],
+      "failed": 0,
+      "errors": 0,
+      "modules": {
+        "browser_1b_idle_session": 7,
+        "browser_1c_medical_metrics": 3,
+        "browser_1c_office_selectors": 2,
+        "browser_attachments": 2,
+        "browser_brief": 4,
+        "browser_consultations": 10,
+        "browser_contacts_v2": 8,
+        "browser_csp_tour": 1,
+        "browser_dashboard_headers": 2,
+        "browser_data_tools": 4,
+        "browser_department_workspace": 3,
+        "browser_excel_import_preview": 19,
+        "browser_grade_contract": 1,
+        "browser_home_single_row_pressure": 2,
+        "browser_inspector_role": 2,
+        "browser_integrated_office": 4,
+        "browser_login_design": 3,
+        "browser_office": 9,
+        "browser_office_checklist": 3,
+        "browser_office_followup": 7,
+        "browser_office_stage2_foundation": 2,
+        "browser_operation_safety": 7,
+        "browser_output_security": 4,
+        "browser_person_archive": 7,
+        "browser_personnel_workspace": 9,
+        "browser_phase0_formulas": 27,
+        "browser_quality": 13,
+        "browser_resource_paths": 5,
+        "browser_search": 9,
+        "browser_summary_cards": 5,
+        "browser_task_visibility": 10,
+        "browser_technology": 4,
+        "browser_training": 7,
+        "browser_ward_views": 6,
+        "browser_web_security": 3,
+        "browser_workbench_navigation": 19,
+        "browser_workbench_optimizations": 8,
+        "browser_workflow": 99,
+        "browser_workspace_lifecycle": 11
+      }
+    },
+    "addedCases": [
+      "browser_task_visibility.TaskVisibility.test_batch_error_without_a_matching_row_does_not_blame_the_first_record",
+      "browser_task_visibility.TaskVisibility.test_changing_file_during_preview_does_not_show_or_focus_old_results",
+      "browser_task_visibility.TaskVisibility.test_discussed_case_keeps_full_number_and_department_next_to_view",
+      "browser_task_visibility.TaskVisibility.test_import_preview_exposes_title_before_confirmation",
+      "browser_task_visibility.TaskVisibility.test_last_invalid_row_is_explained_without_permitting_import",
+      "browser_task_visibility.TaskVisibility.test_person_number_name_and_actions_stay_together",
+      "browser_task_visibility.TaskVisibility.test_return_from_contacts_restores_expanded_directory_and_button",
+      "browser_task_visibility.TaskVisibility.test_reverse_tab_keeps_time_conclusion_below_actions",
+      "browser_task_visibility.TaskVisibility.test_technology_project_keeps_department_next_to_view",
+      "browser_task_visibility.TaskVisibility.test_training_second_row_action_keeps_its_own_topic"
+    ],
+    "baselineCasesMatchedInFull": [
+      68,
+      35
+    ],
+    "supplemental": {
+      "searchNodePassed": 15,
+      "browserSmokePassed": true,
+      "portalNodePassed": 5,
+      "portalChecks": [
+        "Office dashboard OK",
+        "Monthly dispatch OK",
+        "Three sessions through remediation and verification OK",
+        "Workbook upload, submission and replay OK",
+        "XLSX summary and archive direct check OK",
+        "Mixed specialty and stage filters OK"
+      ]
+    },
+    "applicationCsp": {
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 3,
+      "exitCode": 0
+    },
+    "tourSteps": 55,
+    "classification": {
+      "knownFailures": {},
+      "expectedFailures": [],
+      "unregisteredFailures": [],
+      "unexpectedSuccesses": [],
+      "missingRegisteredTests": []
+    },
+    "flakes": [],
+    "protection": {
+      "mode": "phase1A-phase2-phase1C-source-scope",
+      "privatePathsTracked": 0,
+      "screenshotCount": 40
+    },
+    "screenshots": {
+      "exitCode": 0,
+      "captured": 40,
+      "retained": 40,
+      "totalBytes": 8456876,
+      "retainedBytes": 8456876,
+      "pageErrors": []
+    },
+    "clockPolicy": "legacy real clock; golden and visual fixed 2026-11-16T12:00:00+08:00",
+    "sha256": {
+      "inputs.json": "716ff404c2a24e5fcb8f2598fbda063599815e40bcca71d3655c3c1f30e4cd45",
+      "results.json": "abb6f97b7eafe51c903bce212d0fcd2befeff44446f397294fe237fedd146a79",
+      "logs/1.log": "53e38bacb78021793e46a16d7a2c040917955761b29e7e88a05f2ee7a7b85450",
+      "logs/2.log": "fd377163c64fca57a4ca77335a13f95618ac3e31c681e618f5f547ad63921626",
+      "logs/3.log": "62bbaf7d5677eefad2e0657010f0141e72c4ae5f920f3c442ac41fd449943119",
+      "source/tools/.cache/phase0/RESULTS-all.json": "9829ef798697b4483902ee05f4d446dd39f771c8430f52548724e171526c9a32",
+      "source/tools/.cache/phase0/FLAKES.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source/tools/.cache/phase0/test_all.py.log": "fa28a5acf4c54ab5f221e6743424a77656805eb7e2d3a323f9d645b866d39cc2",
+      "source/tools/.cache/phase0/browserall.py.log": "566b9aedf2a13e10e73d4921bdf50839d03889f7601644025bfceeaaad2b54bb",
+      "source/tools/.cache/phase0/node.log": "083628e212506ed56a91474783e2ccab2ed14e5428d9a139a7c3d9b18abd4db7",
+      "source/tools/.cache/phase0/smoke.log": "6edae49504b558f7a043fa0b39aa4b78916eda99c0beaff9c594dab89e9fb084",
+      "source/tools/.cache/phase0/tour/20261225T083506.427004Z-coverage.json": "71e35e653f90e8908e05c4cdfad3fbf872c61a8d690d98567ab7cdc0c8486894"
+    }
+  },
+  "visual": {
+    "referenceDate": "2026-11-16T12:00:00+08:00",
+    "method": "Chrome 页面倍率由 cssVisualViewport.zoom 复核，缩放时 DPR 对应，visualViewport.scale 为 1。Hit 是每个矩形 9×9 采样的命中百分比。行标识以所有指定单元格 100% 为准，按钮中心、按钮边界和焦点另计。",
+    "design": {
+      "REG": {
+        "config": {
+          "pages": [
+            "login",
+            "dashboard",
+            "office",
+            "people",
+            "training",
+            "consultations",
+            "technology",
+            "quality",
+            "departments",
+            "beds",
+            "contacts",
+            "data",
+            "styleguide"
+          ],
+          "stress": false,
+          "clock": "2026-11-16T12:00:00+08:00",
+          "platform": "darwin",
+          "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+          "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+          "browser": "159.0.8154.113"
+        },
+        "before": {
+          "folder": "workbench-design-2w782_xs",
+          "reportSha256": "c694300ff8ef69060931a5a81d1df44270b55e1493fffb4cb9dad7fe84d63b1b",
+          "cases": 104,
+          "images": 190,
+          "issues": 0,
+          "manual": {}
+        },
+        "after": {
+          "folder": "workbench-design-s_77j97p",
+          "reportSha256": "d2decae1e7d234d895727f795be62ecca627f94c5eef848b7d362742b652b74a",
+          "cases": 104,
+          "images": 190,
+          "issues": 0,
+          "manual": {}
+        }
+      },
+      "STRESS": {
+        "config": {
+          "pages": [
+            "people",
+            "departments"
+          ],
+          "stress": true,
+          "clock": "2026-11-16T12:00:00+08:00",
+          "platform": "darwin",
+          "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+          "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+          "browser": "159.0.8154.113"
+        },
+        "before": {
+          "folder": "workbench-design-jfnf7xdc",
+          "reportSha256": "4158494ecfb6da8aa454d0ddba1e2b34dd92d3ab543a7bb02ef53946ca9911bc",
+          "cases": 16,
+          "images": 30,
+          "issues": 0,
+          "manual": {
+            "departments-1440-100": [
+              "工作区标题分成 2 行，核对留白与操作区"
+            ],
+            "departments-1280-100": [
+              "工作区标题分成 2 行，核对留白与操作区"
+            ],
+            "departments-1024-100": [
+              "工作区标题分成 5 行，核对留白与操作区"
+            ],
+            "departments-1920-200": [
+              "工作区标题分成 7 行，核对留白与操作区"
+            ],
+            "departments-1440-200": [
+              "工作区标题分成 2 行，核对留白与操作区"
+            ],
+            "departments-1280-200": [
+              "工作区标题分成 2 行，核对留白与操作区"
+            ],
+            "departments-1024-200": [
+              "工作区标题分成 3 行，核对留白与操作区"
+            ]
+          }
+        },
+        "after": {
+          "folder": "workbench-design-sv94looh",
+          "reportSha256": "51b85b46593353f929ddbc38c37cb68336df82299392eac25288d7a80f89efa6",
+          "cases": 16,
+          "images": 30,
+          "issues": 0,
+          "manual": {
+            "departments-1440-100": [
+              "工作区标题分成 2 行，核对留白与操作区"
+            ],
+            "departments-1280-100": [
+              "工作区标题分成 2 行，核对留白与操作区"
+            ],
+            "departments-1024-100": [
+              "工作区标题分成 5 行，核对留白与操作区"
+            ],
+            "departments-1920-200": [
+              "工作区标题分成 7 行，核对留白与操作区"
+            ],
+            "departments-1440-200": [
+              "工作区标题分成 2 行，核对留白与操作区"
+            ],
+            "departments-1280-200": [
+              "工作区标题分成 2 行，核对留白与操作区"
+            ],
+            "departments-1024-200": [
+              "工作区标题分成 3 行，核对留白与操作区"
+            ]
+          }
+        }
+      }
+    },
+    "definitions": {
+      "quality": "正向六次再反向六次，结论框露出完整高度",
+      "department": "紧凑目录展开后主动滚动、返回并保持展开，原按钮完整可见，仅 3 档适用",
+      "importFocus": "新增和冲突两种预览返回时焦点落在摘要",
+      "importTitle": "新增记录标题完整显示",
+      "reasonAfterTab": "冲突后再按一次 Tab，原因完整显示，无确认入口",
+      "rowIdentity": "末列操作与本行标识同屏",
+      "rowIdentityAfterClose": "关闭后本行标识仍在视野内",
+      "sameButton": "关闭后焦点回到原按钮",
+      "horizontalOverflow": "表宽超过容器的场景数",
+      "employeeNoUnbroken": "同一千人名单首 200 个六位工号都未折行的场景数"
+    },
+    "denominators": {
+      "quality": 8,
+      "department": 3,
+      "importFocus": 16,
+      "importTitle": 8,
+      "reasonAfterTab": 8,
+      "rowIdentity": 32,
+      "rowIdentityAfterClose": 32,
+      "sameButton": 32,
+      "horizontalOverflow": 32,
+      "employeeNoUnbroken": 8
+    },
+    "counts": {
+      "before": {
+        "quality": 7,
+        "department": 0,
+        "importFocus": 0,
+        "importTitle": 5,
+        "reasonAfterTab": 5,
+        "rowIdentity": 20,
+        "rowIdentityAfterClose": 20,
+        "sameButton": 32,
+        "horizontalOverflow": 12,
+        "employeeNoUnbroken": 3
+      },
+      "after": {
+        "quality": 8,
+        "department": 3,
+        "importFocus": 16,
+        "importTitle": 8,
+        "reasonAfterTab": 8,
+        "rowIdentity": 32,
+        "rowIdentityAfterClose": 32,
+        "sameButton": 32,
+        "horizontalOverflow": 0,
+        "employeeNoUnbroken": 8
+      }
+    },
+    "individual": [
+      {
+        "window": [
+          1920,
+          1080
+        ],
+        "zoom": 100,
+        "cssPixels": [
+          1920,
+          1080
+        ],
+        "before": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 535,
+            "center": true,
+            "obstructionEnd": 431,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status"
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 528,
+              "afterY": 528,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": false,
+            "summaryOnBlock": false,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 1614,
+              "availablePx": 1614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            },
+            "training": {
+              "tablePx": 1614,
+              "availablePx": 1614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 96
+            },
+            "consultations": {
+              "tablePx": 1614,
+              "availablePx": 1614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "technology": {
+              "tablePx": 1614,
+              "availablePx": 1614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 208
+          }
+        },
+        "after": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 535,
+            "center": true,
+            "obstructionEnd": 431,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status",
+            "wrappedToolbarHeight": 66,
+            "wrappedControlHit": 100
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 528,
+              "afterY": 528,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": true,
+            "summaryOnBlock": true,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 1614,
+              "availablePx": 1614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            },
+            "training": {
+              "tablePx": 1614,
+              "availablePx": 1614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 96
+            },
+            "consultations": {
+              "tablePx": 1614,
+              "availablePx": 1614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "technology": {
+              "tablePx": 1614,
+              "availablePx": 1614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 208
+          }
+        }
+      },
+      {
+        "window": [
+          1440,
+          900
+        ],
+        "zoom": 100,
+        "cssPixels": [
+          1440,
+          900
+        ],
+        "before": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 265,
+            "center": true,
+            "obstructionEnd": 162,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status"
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 524,
+              "afterY": 524,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": false,
+            "summaryOnBlock": false,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 1172,
+              "availablePx": 1172,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 1172,
+              "availablePx": 1172,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "consultations": {
+              "tablePx": 1172,
+              "availablePx": 1172,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "technology": {
+              "tablePx": 1172,
+              "availablePx": 1172,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 130
+          }
+        },
+        "after": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 356,
+            "center": true,
+            "obstructionEnd": 253,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status",
+            "wrappedToolbarHeight": 66,
+            "wrappedControlHit": 100
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 524,
+              "afterY": 524,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": true,
+            "summaryOnBlock": true,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 1172,
+              "availablePx": 1172,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 1172,
+              "availablePx": 1172,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "consultations": {
+              "tablePx": 1172,
+              "availablePx": 1172,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "technology": {
+              "tablePx": 1172,
+              "availablePx": 1172,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 130
+          }
+        }
+      },
+      {
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 100,
+        "cssPixels": [
+          1280,
+          720
+        ],
+        "before": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 157,
+            "center": true,
+            "obstructionEnd": 126,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status"
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 516,
+              "afterY": 516,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": false,
+            "summaryOnBlock": false,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 1034,
+              "availablePx": 1034,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 1034,
+              "availablePx": 1034,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "consultations": {
+              "tablePx": 1034,
+              "availablePx": 1034,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "technology": {
+              "tablePx": 1034,
+              "availablePx": 1034,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 105
+          }
+        },
+        "after": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 134,
+            "center": true,
+            "obstructionEnd": 126,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status",
+            "wrappedToolbarHeight": 66,
+            "wrappedControlHit": 100
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 516,
+              "afterY": 516,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": true,
+            "summaryOnBlock": true,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 1034,
+              "availablePx": 1034,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 1034,
+              "availablePx": 1034,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "consultations": {
+              "tablePx": 1034,
+              "availablePx": 1034,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "technology": {
+              "tablePx": 1034,
+              "availablePx": 1034,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 105
+          }
+        }
+      },
+      {
+        "window": [
+          1024,
+          768
+        ],
+        "zoom": 100,
+        "cssPixels": [
+          1024,
+          768
+        ],
+        "before": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 137,
+            "center": true,
+            "obstructionEnd": 126,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status"
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 510,
+              "afterY": 510,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": false,
+            "summaryOnBlock": false,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 810,
+              "availablePx": 810,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            },
+            "training": {
+              "tablePx": 810,
+              "availablePx": 810,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "consultations": {
+              "tablePx": 810,
+              "availablePx": 810,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "technology": {
+              "tablePx": 810,
+              "availablePx": 810,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 200,
+            "firstWidth": 66
+          }
+        },
+        "after": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 134,
+            "center": true,
+            "obstructionEnd": 126,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status",
+            "wrappedToolbarHeight": 66,
+            "wrappedControlHit": 100
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 510,
+              "afterY": 510,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": true,
+            "summaryOnBlock": true,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 810,
+              "availablePx": 810,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            },
+            "training": {
+              "tablePx": 810,
+              "availablePx": 810,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "consultations": {
+              "tablePx": 810,
+              "availablePx": 810,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "technology": {
+              "tablePx": 810,
+              "availablePx": 810,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 84
+          }
+        }
+      },
+      {
+        "window": [
+          1920,
+          1080
+        ],
+        "zoom": 200,
+        "cssPixels": [
+          960,
+          540
+        ],
+        "before": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 286,
+            "center": true,
+            "obstructionEnd": 126,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status"
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 500,
+              "afterY": 500,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": false,
+            "summaryOnBlock": false,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 768,
+              "availablePx": 746,
+              "horizontalOverflowPx": 22,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            },
+            "training": {
+              "tablePx": 746,
+              "availablePx": 746,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            },
+            "consultations": {
+              "tablePx": 768,
+              "availablePx": 746,
+              "horizontalOverflowPx": 22,
+              "identityHit": [
+                78,
+                78,
+                78
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                78,
+                78,
+                78
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            },
+            "technology": {
+              "tablePx": 746,
+              "availablePx": 746,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 200,
+            "firstWidth": 58
+          }
+        },
+        "after": {
+          "quality": {
+            "reversePx": 40,
+            "totalPx": 40,
+            "focused": true,
+            "top": 286,
+            "center": true,
+            "obstructionEnd": 126,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 66,
+            "centerTarget": "select.qcf-status",
+            "wrappedToolbarHeight": 66,
+            "wrappedControlHit": 100
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 500,
+              "afterY": 492,
+              "focus": true,
+              "px": 40,
+              "height": 40,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": true,
+            "summaryOnBlock": true,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 746,
+              "availablePx": 746,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 746,
+              "availablePx": 746,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            },
+            "consultations": {
+              "tablePx": 746,
+              "availablePx": 746,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            },
+            "technology": {
+              "tablePx": 746,
+              "availablePx": 746,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 178
+          }
+        }
+      },
+      {
+        "window": [
+          1440,
+          900
+        ],
+        "zoom": 200,
+        "cssPixels": [
+          720,
+          450
+        ],
+        "before": {
+          "quality": {
+            "reversePx": 3,
+            "totalPx": 44,
+            "focused": true,
+            "top": 89,
+            "center": false,
+            "obstructionEnd": 130,
+            "first": 100,
+            "reverse13Centers": 12,
+            "last": 100,
+            "reverseHit": 11,
+            "toolbarHeight": 70,
+            "centerTarget": "button.primary"
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": false,
+              "expandedBefore": true,
+              "beforeY": 310,
+              "afterY": 94,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            },
+            "wheel": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": false,
+              "expandedBefore": true,
+              "beforeY": 270,
+              "afterY": 54,
+              "focus": true,
+              "px": 38,
+              "height": 44,
+              "hit": 89
+            },
+            "compact": {
+              "dept": "合成外科",
+              "query": "",
+              "expanded": false,
+              "expandedBefore": false,
+              "beforeY": 310,
+              "afterY": 310,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": false,
+            "summaryOnBlock": false,
+            "successSummaryHit": 100,
+            "successTitleHit": 0,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 89,
+            "reasonAfterTab": 89,
+            "batchNoticeHit": 0,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 768,
+              "availablePx": 690,
+              "horizontalOverflowPx": 78,
+              "identityHit": [
+                44,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                44,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 6,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 704,
+              "availablePx": 690,
+              "horizontalOverflowPx": 14,
+              "identityHit": [
+                78
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                78
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "consultations": {
+              "tablePx": 768,
+              "availablePx": 690,
+              "horizontalOverflowPx": 78,
+              "identityHit": [
+                44,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                44,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            },
+            "technology": {
+              "tablePx": 690,
+              "availablePx": 690,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 200,
+            "firstWidth": 58
+          }
+        },
+        "after": {
+          "quality": {
+            "reversePx": 44,
+            "totalPx": 44,
+            "focused": true,
+            "top": 239,
+            "center": true,
+            "obstructionEnd": 130,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 70,
+            "centerTarget": "select.qcf-status",
+            "wrappedToolbarHeight": 108,
+            "wrappedControlHit": 100
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 310,
+              "afterY": 310,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            },
+            "wheel": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 270,
+              "afterY": 270,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            },
+            "compact": {
+              "dept": "合成外科",
+              "query": "",
+              "expanded": false,
+              "expandedBefore": false,
+              "beforeY": 310,
+              "afterY": 310,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": true,
+            "summaryOnBlock": true,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 690,
+              "availablePx": 690,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 690,
+              "availablePx": 690,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "consultations": {
+              "tablePx": 690,
+              "availablePx": 690,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "technology": {
+              "tablePx": 690,
+              "availablePx": 690,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 162
+          }
+        }
+      },
+      {
+        "window": [
+          1280,
+          720
+        ],
+        "zoom": 200,
+        "cssPixels": [
+          640,
+          360
+        ],
+        "before": {
+          "quality": {
+            "reversePx": 44,
+            "totalPx": 44,
+            "focused": true,
+            "top": 216,
+            "center": true,
+            "obstructionEnd": 104,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 70,
+            "centerTarget": "select.qcf-status"
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": false,
+              "expandedBefore": true,
+              "beforeY": 287,
+              "afterY": 72,
+              "focus": true,
+              "px": 12,
+              "height": 44,
+              "hit": 22
+            },
+            "wheel": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": false,
+              "expandedBefore": true,
+              "beforeY": 216,
+              "afterY": 1,
+              "focus": true,
+              "px": 0,
+              "height": 44,
+              "hit": 0
+            },
+            "compact": {
+              "dept": "合成外科",
+              "query": "",
+              "expanded": false,
+              "expandedBefore": false,
+              "beforeY": 287,
+              "afterY": 287,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": false,
+            "summaryOnBlock": false,
+            "successSummaryHit": 33,
+            "successTitleHit": 0,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 0,
+            "reasonAfterTab": 0,
+            "batchNoticeHit": 0,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 768,
+              "availablePx": 614,
+              "horizontalOverflowPx": 154,
+              "identityHit": [
+                0,
+                20
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                0,
+                20
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                20,
+                0
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 704,
+              "availablePx": 614,
+              "horizontalOverflowPx": 90,
+              "identityHit": [
+                78
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                78
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 11,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 65
+            },
+            "consultations": {
+              "tablePx": 768,
+              "availablePx": 614,
+              "horizontalOverflowPx": 154,
+              "identityHit": [
+                0,
+                52,
+                67
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                0,
+                52,
+                67
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            },
+            "technology": {
+              "tablePx": 614,
+              "availablePx": 614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                67
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                67
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 200,
+            "firstWidth": 58
+          }
+        },
+        "after": {
+          "quality": {
+            "reversePx": 44,
+            "totalPx": 44,
+            "focused": true,
+            "top": 216,
+            "center": true,
+            "obstructionEnd": 104,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 70,
+            "centerTarget": "select.qcf-status",
+            "wrappedToolbarHeight": 108,
+            "wrappedControlHit": 100
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 287,
+              "afterY": 287,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            },
+            "wheel": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 216,
+              "afterY": 216,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            },
+            "compact": {
+              "dept": "合成外科",
+              "query": "",
+              "expanded": false,
+              "expandedBefore": false,
+              "beforeY": 287,
+              "afterY": 287,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": true,
+            "summaryOnBlock": true,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 614,
+              "availablePx": 614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 614,
+              "availablePx": 614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 99
+            },
+            "consultations": {
+              "tablePx": 614,
+              "availablePx": 614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "technology": {
+              "tablePx": 614,
+              "availablePx": 614,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 141
+          }
+        }
+      },
+      {
+        "window": [
+          1024,
+          768
+        ],
+        "zoom": 200,
+        "cssPixels": [
+          512,
+          384
+        ],
+        "before": {
+          "quality": {
+            "reversePx": 44,
+            "totalPx": 44,
+            "focused": true,
+            "top": 228,
+            "center": true,
+            "obstructionEnd": 104,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 70,
+            "centerTarget": "select.qcf-status"
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": false,
+              "expandedBefore": true,
+              "beforeY": 299,
+              "afterY": 84,
+              "focus": true,
+              "px": 24,
+              "height": 44,
+              "hit": 56
+            },
+            "wheel": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": false,
+              "expandedBefore": true,
+              "beforeY": 230,
+              "afterY": 15,
+              "focus": true,
+              "px": 0,
+              "height": 44,
+              "hit": 0
+            },
+            "compact": {
+              "dept": "合成外科",
+              "query": "",
+              "expanded": false,
+              "expandedBefore": false,
+              "beforeY": 299,
+              "afterY": 299,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": false,
+            "summaryOnBlock": false,
+            "successSummaryHit": 78,
+            "successTitleHit": 0,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 0,
+            "reasonAfterTab": 0,
+            "batchNoticeHit": 0,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 768,
+              "availablePx": 486,
+              "horizontalOverflowPx": 282,
+              "identityHit": [
+                0,
+                0
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                0,
+                0
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                0,
+                0
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 704,
+              "availablePx": 486,
+              "horizontalOverflowPx": 218,
+              "identityHit": [
+                0
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                0
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 98
+            },
+            "consultations": {
+              "tablePx": 768,
+              "availablePx": 486,
+              "horizontalOverflowPx": 282,
+              "identityHit": [
+                0,
+                0,
+                52
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                0,
+                0,
+                52
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            },
+            "technology": {
+              "tablePx": 597,
+              "availablePx": 486,
+              "horizontalOverflowPx": 111,
+              "identityHit": [
+                6
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                6
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 95
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 200,
+            "firstWidth": 58
+          }
+        },
+        "after": {
+          "quality": {
+            "reversePx": 44,
+            "totalPx": 44,
+            "focused": true,
+            "top": 228,
+            "center": true,
+            "obstructionEnd": 104,
+            "first": 100,
+            "reverse13Centers": 13,
+            "last": 100,
+            "reverseHit": 100,
+            "toolbarHeight": 70,
+            "centerTarget": "select.qcf-status",
+            "wrappedToolbarHeight": 108,
+            "wrappedControlHit": 100
+          },
+          "departments": {
+            "key": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 299,
+              "afterY": 299,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            },
+            "wheel": {
+              "dept": "合成外科",
+              "query": "外",
+              "expanded": true,
+              "expandedBefore": true,
+              "beforeY": 230,
+              "afterY": 230,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            },
+            "compact": {
+              "dept": "合成外科",
+              "query": "",
+              "expanded": false,
+              "expandedBefore": false,
+              "beforeY": 299,
+              "afterY": 299,
+              "focus": true,
+              "px": 44,
+              "height": 44,
+              "hit": 100
+            }
+          },
+          "preview": {
+            "summaryOnSuccess": true,
+            "summaryOnBlock": true,
+            "successSummaryHit": 100,
+            "successTitleHit": 100,
+            "firstTab": "summary",
+            "secondTab": "button#office-import-confirm",
+            "reasonHit": 100,
+            "reasonAfterTab": 100,
+            "batchNoticeHit": 100,
+            "confirmBlocked": true,
+            "afterConflictTabElement": "body.maintenance-layout",
+            "confirmTabHit": 100
+          },
+          "tables": {
+            "people": {
+              "tablePx": 486,
+              "availablePx": 486,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100
+              ],
+              "action": "编辑",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                9,
+                99
+              ],
+              "detailRightClipPx": 0,
+              "detailsIdentityHit": [
+                100,
+                100
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "training": {
+              "tablePx": 486,
+              "availablePx": 486,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "详情",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                5,
+                10
+              ],
+              "detailRightClipPx": 0,
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "consultations": {
+              "tablePx": 486,
+              "availablePx": 486,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100,
+                100,
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100,
+                100,
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                6,
+                6
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            },
+            "technology": {
+              "tablePx": 486,
+              "availablePx": 486,
+              "horizontalOverflowPx": 0,
+              "identityHit": [
+                100
+              ],
+              "action": "查看",
+              "actionCenter": true,
+              "sameFocusAfterClose": true,
+              "identityHitAfterClose": [
+                100
+              ],
+              "ariaTableHeaderCellCounts": [
+                1,
+                7,
+                14
+              ],
+              "focused": true,
+              "focusVisible": true,
+              "buttonHit": 100
+            }
+          },
+          "employeeNumbers": {
+            "examined": 200,
+            "wrapped": 0,
+            "firstWidth": 106
+          }
+        }
+      }
+    ],
+    "extensions": {
+      "data": [
+        [
+          1024,
+          200
+        ],
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ]
+      ],
+      "people": [
+        [
+          1024,
+          200
+        ],
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ]
+      ],
+      "training": [
+        [
+          1024,
+          200
+        ],
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ]
+      ],
+      "consult": [
+        [
+          1024,
+          200
+        ],
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ]
+      ],
+      "technology": [
+        [
+          1024,
+          200
+        ],
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ]
+      ],
+      "quality": [
+        [
+          1024,
+          200
+        ],
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ]
+      ],
+      "dept": [
+        [
+          1024,
+          200
+        ],
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ]
+      ],
+      "qcwrap": [
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ],
+        [
+          1024,
+          200
+        ]
+      ],
+      "crossmonth": [
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ],
+        [
+          1024,
+          200
+        ]
+      ],
+      "stress_test": [
+        [
+          1920,
+          100
+        ],
+        [
+          1440,
+          100
+        ],
+        [
+          1280,
+          100
+        ],
+        [
+          1024,
+          100
+        ],
+        [
+          1920,
+          200
+        ],
+        [
+          1440,
+          200
+        ],
+        [
+          1280,
+          200
+        ],
+        [
+          1024,
+          200
+        ]
+      ],
+      "close_and_lock": [
+        [
+          1024,
+          100
+        ],
+        [
+          1024,
+          200
+        ]
+      ]
+    },
+    "narrowTests": {
+      "height": 650,
+      "scalePercent": 100,
+      "perLedger": [
+        {
+          "module": "people",
+          "widths": [
+            1440,
+            1153,
+            1110,
+            1081,
+            1056,
+            1024,
+            1000,
+            961,
+            960,
+            950,
+            900,
+            840,
+            810,
+            800,
+            785,
+            770,
+            761,
+            760,
+            738,
+            720,
+            680,
+            640,
+            565,
+            541,
+            512,
+            487,
+            469,
+            450,
+            420,
+            390,
+            360,
+            320
+          ],
+          "gridAt": [
+            961,
+            960,
+            950,
+            785,
+            770,
+            761,
+            760,
+            738,
+            720,
+            680,
+            640,
+            565,
+            541,
+            512,
+            487,
+            469,
+            450,
+            420,
+            390,
+            360,
+            320
+          ]
+        },
+        {
+          "module": "training",
+          "widths": [
+            1440,
+            1153,
+            1110,
+            1081,
+            1056,
+            1024,
+            1000,
+            961,
+            960,
+            950,
+            900,
+            840,
+            810,
+            800,
+            785,
+            770,
+            761,
+            760,
+            738,
+            720,
+            680,
+            640,
+            565,
+            541,
+            512,
+            487,
+            469,
+            450,
+            420,
+            390,
+            360,
+            320
+          ],
+          "gridAt": [
+            961,
+            960,
+            950,
+            785,
+            770,
+            761,
+            760,
+            738,
+            720,
+            680,
+            640,
+            565,
+            541,
+            512,
+            487,
+            469,
+            450,
+            420,
+            390,
+            360,
+            320
+          ]
+        },
+        {
+          "module": "consultations",
+          "widths": [
+            1440,
+            1153,
+            1110,
+            1081,
+            1056,
+            1024,
+            1000,
+            961,
+            960,
+            950,
+            900,
+            840,
+            810,
+            800,
+            785,
+            770,
+            761,
+            760,
+            738,
+            720,
+            680,
+            640,
+            565,
+            541,
+            512,
+            487,
+            469,
+            450,
+            420,
+            390,
+            360,
+            320
+          ],
+          "gridAt": [
+            961,
+            960,
+            950,
+            785,
+            770,
+            761,
+            760,
+            738,
+            720,
+            680,
+            640,
+            565,
+            541,
+            512,
+            487,
+            469,
+            450,
+            420,
+            390,
+            360,
+            320
+          ]
+        },
+        {
+          "module": "technology",
+          "widths": [
+            1440,
+            1153,
+            1110,
+            1081,
+            1056,
+            1024,
+            1000,
+            961,
+            960,
+            950,
+            900,
+            840,
+            810,
+            800,
+            785,
+            770,
+            761,
+            760,
+            738,
+            720,
+            680,
+            640,
+            565,
+            541,
+            512,
+            487,
+            469,
+            450,
+            420,
+            390,
+            360,
+            320
+          ],
+          "gridAt": [
+            961,
+            960,
+            950,
+            785,
+            770,
+            761,
+            760,
+            738,
+            720,
+            680,
+            640,
+            565,
+            541,
+            512,
+            487,
+            469,
+            450,
+            420,
+            390,
+            360,
+            320
+          ]
+        }
+      ],
+      "rounds": {
+        "ranges1": {
+          "sha256": "464d405e6926c50c31019d493c4d665e7943197350a0cc33f44ee4e45ad9200d",
+          "exceptions": [
+            {
+              "key": "people",
+              "width": 487,
+              "whole": 0,
+              "layout": 0,
+              "over": [
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  29,
+                  32
+                ]
+              ]
+            },
+            {
+              "key": "people",
+              "width": 469,
+              "whole": 0,
+              "layout": 0,
+              "over": [
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  28,
+                  32
+                ]
+              ]
+            },
+            {
+              "key": "people",
+              "width": 450,
+              "whole": 0,
+              "layout": 0,
+              "over": [
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  26,
+                  32
+                ]
+              ]
+            },
+            {
+              "key": "people",
+              "width": 420,
+              "whole": 0,
+              "layout": 0,
+              "over": [
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  24,
+                  32
+                ]
+              ]
+            },
+            {
+              "key": "people",
+              "width": 390,
+              "whole": 0,
+              "layout": 0,
+              "over": [
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  21,
+                  32
+                ]
+              ]
+            },
+            {
+              "key": "people",
+              "width": 360,
+              "whole": 0,
+              "layout": 0,
+              "over": [
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  19,
+                  32
+                ]
+              ]
+            },
+            {
+              "key": "people",
+              "width": 320,
+              "whole": 0,
+              "layout": 0,
+              "over": [
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ],
+                [
+                  "TD",
+                  "",
+                  15,
+                  32
+                ]
+              ]
+            },
+            {
+              "key": "training",
+              "width": 320,
+              "whole": 0,
+              "layout": 0,
+              "over": [
+                [
+                  "TD",
+                  "已开展\n2026-1",
+                  62,
+                  72
+                ],
+                [
+                  "SPAN",
+                  "2026-11-02",
+                  62,
+                  72
+                ],
+                [
+                  "TD",
+                  "已开展\n2026-1",
+                  62,
+                  72
+                ],
+                [
+                  "SPAN",
+                  "2026-11-09",
+                  62,
+                  72
+                ]
+              ]
+            },
+            {
+              "key": "technology",
+              "width": 565,
+              "whole": 8,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 541,
+              "whole": 32,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 512,
+              "whole": 61,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 487,
+              "whole": 86,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 469,
+              "whole": 104,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 450,
+              "whole": 123,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 420,
+              "whole": 153,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 390,
+              "whole": 183,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 360,
+              "whole": 213,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 320,
+              "whole": 253,
+              "layout": 0,
+              "over": []
+            }
+          ]
+        },
+        "ranges2": {
+          "sha256": "4b9286e3389a47a81932e58625c5c4cda7b9f59f040fb24628ba0dee4ad43c2f",
+          "exceptions": [
+            {
+              "key": "technology",
+              "width": 565,
+              "whole": 8,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 541,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 512,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 487,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 469,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 450,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 420,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 390,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 360,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            },
+            {
+              "key": "technology",
+              "width": 320,
+              "whole": 13,
+              "layout": 0,
+              "over": []
+            }
+          ]
+        },
+        "ranges3": {
+          "sha256": "b457bbc380c37a5e3b43c6f36bd1be97236bacbf01f03934746919ea515f9caf",
+          "exceptions": []
+        }
+      }
+    },
+    "measurementFiles": {
+      "orig": {
+        "measurementsSha256": "8ffcfa1e8adeb43471cd51d88eade65e674b8923ec0dc57ce5e1dc07c27d7764",
+        "shots": 229
+      },
+      "codeorig": {
+        "measurementsSha256": "bc9d875ae163c99b56f62b376583b86414960ddc43356e5d395cacba1e167b7c",
+        "shots": 8
+      },
+      "detailold": {
+        "measurementsSha256": "b18f69361eb03c572abc32f8e08ad034f914c9f368b447dfcfeb3c9ee865053d",
+        "shots": 8
+      },
+      "fixed": {
+        "measurementsSha256": "19a0361c669f04b84b0e58222d9c5cef6b856e58a9c66feca3890611409c5fcb",
+        "shots": 228
+      },
+      "codefinal": {
+        "measurementsSha256": "ac06a6816797b4bdc36123ac6d1e0c304c7c657cc40ef62cde21ba82d042054f",
+        "shots": 8
+      },
+      "trial": {
+        "measurementsSha256": "80dc04b8c2c6f1403eaedfc5606ec5b2f40f28cadf746db221b38b86d05e6128",
+        "shots": 6
+      },
+      "extended": {
+        "measurementsSha256": "8e1583327fa03789ff82dec79a0401fd5a78ccdbb992a8a15e68487b6d12e163",
+        "shots": 42
+      },
+      "extraedges": {
+        "measurementsSha256": "3c3fff3e8cc527aac43e600b35cbf68c78820ce7b7da77efe6f601f6ed3cb6c1",
+        "shots": 8
+      },
+      "stresskeys": {
+        "measurementsSha256": "bad284354c1bc6df421c50b9841844621fbdd80840c23db7dd97882ca0ceeb40",
+        "shots": 8
+      },
+      "locktrial": {
+        "measurementsSha256": "fa1284ad903970d669cefd7295f7b0404d2cfaca4797956cc8b7ecede33c42f0",
+        "shots": 0
+      }
+    }
+  },
+  "gallery": {
+    "gallerySha256": "42b586048c59aae0a60dee8dd099fe8ac213bef2808dd61d730fc1371e19b14a",
+    "browser": "159.0.8154.113",
+    "checks": [
+      {
+        "viewport": [
+          1380,
+          960
+        ],
+        "anchors": 7,
+        "pairs": 15,
+        "extra": 6,
+        "labels": 36,
+        "pageOverflow": false,
+        "race": {
+          "openWhenOldCloseArrived": true,
+          "correctSource": true,
+          "originalWidth": 1440,
+          "caption": "改后 · 时限 01 · 反向定位",
+          "fitOnOpen": true,
+          "canvasScroll": [
+            0,
+            0
+          ],
+          "loaded": true
+        },
+        "toggleViaImageAndKeyboard": true,
+        "closeButtonRestoredFocus": true,
+        "escapeRestoredFocus": true,
+        "clearedAfterClose": true,
+        "errors": []
+      },
+      {
+        "viewport": [
+          390,
+          820
+        ],
+        "anchors": 7,
+        "pairs": 15,
+        "extra": 6,
+        "labels": 36,
+        "pageOverflow": false,
+        "race": {
+          "openWhenOldCloseArrived": true,
+          "correctSource": true,
+          "originalWidth": 1440,
+          "caption": "改后 · 时限 01 · 反向定位",
+          "fitOnOpen": true,
+          "canvasScroll": [
+            0,
+            0
+          ],
+          "loaded": true
+        },
+        "toggleViaImageAndKeyboard": true,
+        "closeButtonRestoredFocus": true,
+        "escapeRestoredFocus": true,
+        "clearedAfterClose": true,
+        "errors": []
+      }
+    ],
+    "initialLayoutSha256": "7401b006f3f7066713a12bf6e5f2762e841e799779b5d902d95efddf45813f53",
+    "archiveCheck": "首轮归档校验退出 1，误将排版前的初稿当作 reportA。对照最初生成和测试命令，分别核实初稿、首次实测和修正件三个 SHA-256，未改文件。",
+    "file": "四档办理对照.html",
+    "bytes": 4827295,
+    "images": [
+      {
+        "key": "REG:people-1024-100",
+        "version": "before",
+        "label": "改前 · 人员管理首屏",
+        "sha256": "c6108f17d18f3b4290bc583a46b3930b571336da508fa1eddebd6990e2216a86",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "REG:people-1024-100",
+        "version": "after",
+        "label": "改后 · 人员管理首屏",
+        "sha256": "d8cc0540864e7c31a7c5a02224333061ae92a6042bc4af118edf25cf575ae097",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "STRESS:people-1920-200",
+        "version": "before",
+        "label": "改前 · 宽屏放大后的名单",
+        "sha256": "bf7df814053607ba963797fb38e239a61b67ae5394d72e056706d6b578bbb743",
+        "pixels": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "key": "STRESS:people-1920-200",
+        "version": "after",
+        "label": "改后 · 宽屏放大后的名单",
+        "sha256": "f2d45cac118e4aa8ece0b4fb8f6e958ef153eeda07949338e775256d59a1b3c0",
+        "pixels": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "key": "quality-1440-200-reverse6",
+        "version": "before",
+        "label": "改前 · 时限 01 · 反向定位",
+        "sha256": "6630d7c4aa4c5073df3d37572a5b96b078b1bb4d289a881868571bedebfd79df",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "key": "quality-1440-200-reverse6",
+        "version": "after",
+        "label": "改后 · 时限 01 · 反向定位",
+        "sha256": "906706471b3c8b93b3e511ba601c2774147172571a8a904874a5630240e2a46b",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "key": "departments-1024-200-wheelreturn",
+        "version": "before",
+        "label": "改前 · 科室 · 滚动后返回",
+        "sha256": "beeb30287bf1610ccd53f4e72d9d5fe162ea1b09fa44402d3f205e34c7b715fc",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "departments-1024-200-wheelreturn",
+        "version": "after",
+        "label": "改后 · 科室 · 滚动后返回",
+        "sha256": "f2e5c5602231524239390796ae8a2972dae1c15f5ce1b09432365a2f11f0cab3",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "departments-1280-200-keyreturn",
+        "version": "before",
+        "label": "改前 · 科室 · 键盘返回",
+        "sha256": "6c78eba09fc194163b4e650a4003f7c3b90ae446bef5e02d1cfd5219314f5a6c",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "key": "departments-1280-200-keyreturn",
+        "version": "after",
+        "label": "改后 · 科室 · 键盘返回",
+        "sha256": "351e96c85c0de3d966007995f4c2fd0ebfd384f8e614c92df4c09af998312f7c",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "key": "data-1280-200-allows",
+        "version": "before",
+        "label": "改前 · 新增记录 · 预览就绪",
+        "sha256": "93389cd9b0b8dc0c3fee193d174b2701516c3f39980bdc7671633ff328f33600",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "key": "data-1280-200-allows",
+        "version": "after",
+        "label": "改后 · 新增记录 · 预览就绪",
+        "sha256": "f83949dd4e5b701c7107a34c203b907e43811762e973eed11f050478f4466b14",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "key": "data-1024-200-conflict",
+        "version": "before",
+        "label": "改前 · 同号不同内容 · 结果刚返回",
+        "sha256": "35448caaeb154e40281e41e9dfe7e02ddba63a54b39fb21ef908c381e2e837e0",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "data-1024-200-conflict",
+        "version": "after",
+        "label": "改后 · 同号不同内容 · 结果刚返回",
+        "sha256": "adf0bf34c3131d7447bd8914b98fabc172946c751e69e63cdf63e7fc72589928",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "data-1024-200-conflicttab",
+        "version": "before",
+        "label": "改前 · 冲突 · 再按一次 Tab",
+        "sha256": "35448caaeb154e40281e41e9dfe7e02ddba63a54b39fb21ef908c381e2e837e0",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "data-1024-200-conflicttab",
+        "version": "after",
+        "label": "改后 · 冲突 · 再按一次 Tab",
+        "sha256": "99c793be3b8efb8136a4777d1cced459ca3cbb09b37560b6573999796197f6cb",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "people-1440-200-detailsfocus",
+        "version": "before",
+        "label": "改前 · 人员 · 末列详情",
+        "sha256": "0307acb965251fa2047bab13ae8f6d088d3123f2559aad84f4d5fee958bbc4a5",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "key": "people-1440-200-detailsfocus",
+        "version": "after",
+        "label": "改后 · 人员 · 末列详情",
+        "sha256": "457b787c25a0d884145709afd762da9c8eed37bc053aa398bc7dfd0638181f16",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "key": "people-1024-200-tabrow",
+        "version": "before",
+        "label": "改前 · 人员 · 末列编辑",
+        "sha256": "af5805e8463dfd6871ae93af602c02c85f95cf2ecd33f749cc365a0f32f3178f",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "people-1024-200-tabrow",
+        "version": "after",
+        "label": "改后 · 人员 · 末列编辑",
+        "sha256": "2aabdfc9d10c1dd03dcdf0f501ff46f864b8bc4ea2fd9afcf6f96f2390d05655",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "people-1024-100-code",
+        "version": "before",
+        "label": "改前 · 人员 · 六位工号",
+        "sha256": "5620d7d2b1a827c67efa190ed8c41a0930ae4e47f02c0d3ca084a690a6c02a81",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "people-1024-100-code",
+        "version": "after",
+        "label": "改后 · 人员 · 六位工号",
+        "sha256": "7a534e2cf95d1778ee77b9aa7a850bb6feca8851f9fb0a9a95641ca66b2f1a95",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "training-1280-200-tabrow",
+        "version": "before",
+        "label": "改前 · 培训 · 第二行详情",
+        "sha256": "7d65696133ba0c0f0fcd96d200edab3522831b680cb11d68600849a8433b20c7",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "key": "training-1280-200-tabrow",
+        "version": "after",
+        "label": "改后 · 培训 · 第二行详情",
+        "sha256": "df6ae6567dea02371024dbd11da7229d4261c09c8cae327767597c2bd30870d3",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "key": "training-1024-200-tabrow",
+        "version": "before",
+        "label": "改前 · 培训 · 长主题与科室",
+        "sha256": "04ba8a4c8adfd4920a4e0062d36fe027fe3b82c3da0c776157644c31a0bf660b",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "training-1024-200-tabrow",
+        "version": "after",
+        "label": "改后 · 培训 · 长主题与科室",
+        "sha256": "f22d3d2b1add5fddb1863447d9a655303d59560232028d3aeced327f14c350b7",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "consultations-1024-200-tabrow",
+        "version": "before",
+        "label": "改前 · 会诊 · 逐例申请单",
+        "sha256": "1ea5e2b68ea543c51b084fac8cf48b5cc33135e5773f1f1a2624e0b6794f5526",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "consultations-1024-200-tabrow",
+        "version": "after",
+        "label": "改后 · 会诊 · 逐例申请单",
+        "sha256": "ce1d41adb5b6868b08af9b7d223faff63e10b7b8b2dd755fc94bcb7f06eede29",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "technology-1024-200-tabrow",
+        "version": "before",
+        "label": "改前 · 技术 · 同名分科项目",
+        "sha256": "0b5e6a5bfdeaa0b7163e7556d3b35306e21495d9a27d7215adfd509959ff9b20",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "technology-1024-200-tabrow",
+        "version": "after",
+        "label": "改后 · 技术 · 同名分科项目",
+        "sha256": "ba125be9941766a63bae29897fa8dd5bb76505826bc06710463f577ff27b2d54",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "quality-1440-200-reversewrap",
+        "version": "extra",
+        "label": "补测 · 工具栏变为两行",
+        "sha256": "451cf0fe524bee0c0e3969ce95c280f629daec10306d8c9b192d82a3b345390c",
+        "pixels": [
+          1440,
+          900
+        ]
+      },
+      {
+        "key": "data-1280-200-lastconflict",
+        "version": "extra",
+        "label": "补测 · 末行阻断",
+        "sha256": "28a955cbd776294583545d097e348d9b5781ef005e0c1b161bbb99d676cd949a",
+        "pixels": [
+          1280,
+          720
+        ]
+      },
+      {
+        "key": "data-1024-200-lastrow",
+        "version": "extra",
+        "label": "补测 · 末行核对",
+        "sha256": "e26785251d45a8c8b482316fce16d194ed5132e42294d2f8c04ddfcaa82cb290",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "people-1024-200-codeaction",
+        "version": "extra",
+        "label": "补测 · 跨页选择后查工号",
+        "sha256": "291b099af0d61a0fa833ce80067b1ca0e7e449117a6850b3d872f6c615687984",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "technology-1024-200-project1",
+        "version": "extra",
+        "label": "补测 · 同名技术 · 合成内科",
+        "sha256": "4f7c3f60a197c55334f465f40f9326b7ff5a96336568c32962437d41d884cb65",
+        "pixels": [
+          1024,
+          768
+        ]
+      },
+      {
+        "key": "technology-1024-200-project2",
+        "version": "extra",
+        "label": "补测 · 同名技术 · 合成外科",
+        "sha256": "99e8eeb318e23bab175ef11917d32f4826d6b0e2d3f63aa9d742302c18775518",
+        "pixels": [
+          1024,
+          768
+        ]
+      }
+    ],
+    "firstAttempt": {
+      "folder": "reportA",
+      "sha256": "ba288791f29828c331732be75f806405504bf9911c8faf662658bf473cde6586",
+      "where": "viewgallery.py:44",
+      "error": "EncodingError: The source image cannot be decoded.",
+      "cause": "上一张图的 close 事件可能清空刚打开的新图。"
+    },
+    "corrected": {
+      "folder": "reportB",
+      "verified": [
+        [
+          1380,
+          960,
+          36
+        ],
+        [
+          390,
+          820,
+          36
+        ]
+      ],
+      "action": "Enter 打开、核图名和原尺寸、切换原始尺寸、Esc 关闭、焦点回原图",
+      "exit": 0,
+      "reviewScriptSha256": "d5a5a81da6a93cee62807c0ebd198d417dd883912b5fef6f6dc7f64c78cc3e03"
+    },
+    "finalPathFirstProbe": {
+      "exit": 1,
+      "where": "Page.wait_for_function",
+      "cause": "离线页 CSP 禁止动态求值，检查脚本的等待表达式被拒。",
+      "change": "保留原文件和 CSP，直接监听原生 close 事件。最终路径的两组结果见 checks。"
+    }
+  }
+}

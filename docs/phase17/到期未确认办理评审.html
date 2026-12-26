@@ -1,0 +1,1845 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>医务工作台 · 到期未确认办理评审（合成演练）</title>
+<style>
+:root { color-scheme: light; --color-bg-app: #f4f7fb; --color-bg-card: #ffffff; --color-bg-subtle: #f8fafc; --color-bg-hover: #f1f5f9; --color-bg-selected: #eff6ff; --color-bg-disabled: #f1f5f9; --color-overlay: rgb(15 23 42 / 32%); --color-border: #e2e8f0; --color-divider: #edf1f5; --color-border-strong: #cbd5e1; --color-border-control: var(--color-border-strong); --color-text-primary: #0f172a; --color-text-secondary: #52627a; --color-text-placeholder: #64748b; --color-text-zero: #64748b; --color-text-disabled: #94a3b8; --color-text-on-primary: #ffffff; --color-primary: #1d4ed8; --color-primary-hover: #1e40af; --color-primary-active: #1e40af; --color-primary-soft: #eff6ff; --color-primary-border: #bfdbfe; --color-focus: var(--color-primary); --color-success: #15803d; --color-success-text: #166534; --color-success-bg: #f0fdf4; --color-success-border: #bbf7d0; --color-warning: #d97706; --color-warning-text: #92400e; --color-warning-bg: #fffbeb; --color-warning-border: #fde68a; --color-danger: #dc2626; --color-danger-text: #b91c1c; --color-danger-bg: #fef2f2; --color-danger-border: #fecaca; --font-sans: system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC", "Microsoft YaHei",
+    "Noto Sans CJK SC", sans-serif; --font-numeric: var(--font-sans); --font-mono: ui-monospace, "SFMono-Regular", Consolas,
+    "Liberation Mono", monospace; --font-weight-regular: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700; --font-size-h1: 2rem; --font-size-h2: 1.375rem; --font-size-h3: 1rem; --font-size-body: 0.875rem; --font-size-label: 0.8125rem; --font-size-caption: 0.75rem; --font-size-metric: 2.25rem; --font-size-phone: 1.125rem; --font-weight-heading: 700; --font-weight-body: 400; --font-weight-label: 500; --font-weight-metric: 600; --font-weight-phone: 600; --line-height-heading: 1.3; --line-height-body: 1.6; --line-height-caption: 1.5; --line-height-number: 1.2; --numeric-variant: tabular-nums lining-nums; --numeric-letter-spacing: 0; --space-0: 0; --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --page-padding: var(--space-6); --page-max-width: 1728px; --section-gap: var(--space-4); --card-padding: var(--space-6); --field-gap: var(--space-4); --control-gap: var(--space-2); --table-cell-padding-x: var(--space-4); --table-cell-padding-y: var(--space-3); --control-height: 2.5rem; --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-card: var(--radius-lg); --radius-control: var(--radius-md); --radius-dialog: var(--radius-xl); --radius-circle: 50%; --border-width: 1px; --shadow: 0 1px 2px rgb(15 23 42 / 3%); --chart-grade-2: #5287d3; --chart-grade-3: #82a7d9; --chart-grade-4: #a7bddb; --shadow-primary-control: 0 1px 3px color-mix(in srgb, var(--color-primary) 15%, transparent); --focus-width: 2px; --focus-offset: 2px; --work-text: color-mix(in srgb, var(--color-text-primary) 56%, var(--color-text-secondary)); --chart-blue: color-mix(in srgb, var(--color-primary) 91%, var(--color-bg-card)); --chart-teal: color-mix(in srgb, color-mix(in srgb, var(--color-success) 60%, var(--color-primary)) 80%, var(--color-bg-card)); --font-size-nav: .9375rem; --font-size-brand: 1.25rem; --font-size-home-title: 1.7rem; --font-size-card-title: 1.1875rem; --font-size-summary: 1.375rem; --font-size-medium-metric: 1.875rem; --shell-width: 218px; --shell-bar: 68px; --shell-gap: var(--space-6); --dashboard-inset: 22px; --dashboard-gap: var(--space-4); --dashboard-chart-height: 414px; --dashboard-header-height: 60px; --chart-label: 164px; --chart-number: 66px; --chart-rows: 6; }
+@media (max-width: 760px){:root { --font-size-h1: 1.5rem; --font-size-body: 1rem; --font-size-metric: 2rem; --page-padding: var(--space-4); --card-padding: var(--space-4); --section-gap: var(--space-4); --control-height: 2.75rem; }}
+* { box-sizing: border-box; }
+body { margin: 0px; }
+button { cursor: pointer; padding: 8px 15px; }
+button:disabled { cursor: not-allowed; }
+.quiet { padding: 6px 10px; }
+h2 { margin: 0px; }
+h3 { margin: 0px; }
+p { margin: 4px 0px; }
+.actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.panel { overflow: hidden; margin-bottom: 22px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; padding: 21px 23px; gap: 12px; }
+.panel-body { padding: 22px; }
+.table-wrap { overflow: auto; }
+table { width: 100%; white-space: nowrap; }
+th { text-align: left; padding: 12px 18px; }
+td { padding: 15px 18px; }
+.link { padding: 0px; }
+.notice { padding: 11px 15px; margin-bottom: 18px; }
+.hidden { display: none; }
+dialog { padding: 0px; max-width: 850px; width: calc(100% - 40px); max-height: 90vh; }
+.dialog-head { padding: 23px 27px; display: flex; justify-content: space-between; align-items: center; }
+.close { padding: 0px 8px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 25px 27px; }
+.dialog-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 17px 27px; }
+.form-error { padding: 0px 27px 12px; }
+.toast { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); padding: 12px 24px; z-index: 100; }
+.utility-body { padding: 24px; }
+.row-actions { display: flex; gap: 10px; }
+@media (max-width: 760px){.form-grid, .details, .settings-grid { grid-template-columns: 1fr; }
+.actions { gap: 5px; }}
+.panel { margin-bottom: 20px; }
+.panel-head { padding: 16px 20px; }
+.panel-body { padding: 18px 20px; }
+th { padding: 10px 16px; }
+td { padding: 12px 16px; }
+.detail-back { margin: 0px 0px 8px; padding: 5px 9px; }
+.detail-back[hidden] { display: none; }
+#detail > .dialog-head { position: sticky; top: 0px; z-index: 1; }
+body { min-height: 100vh; }
+button { padding: 8px 13px; }
+button:disabled { cursor: not-allowed; }
+.page-heading .actions button, .export-link { padding: 9px 12px; }
+.panel { margin-bottom: 22px; }
+.panel-head { padding: 16px 20px; }
+.panel-body { padding: 18px 20px; }
+.table-wrap { max-width: 100%; overscroll-behavior-x: contain; }
+th { padding: 11px 17px; position: sticky; top: 0px; z-index: 1; }
+td { padding: 13px 17px; }
+.row-actions { gap: 9px; }
+.notice { padding: 12px 15px; }
+dialog { max-height: 90vh; }
+.dialog-head, #detail > .dialog-head { padding: 19px 24px; }
+.dialog-head .eyebrow { margin-bottom: 4px; }
+.close { padding: 0px 7px; }
+.dialog-foot { padding: 16px 24px; }
+#editor .dialog-foot { position: sticky; bottom: 0px; z-index: 2; }
+.form-grid { padding: 23px 24px; gap: 17px; }
+.utility-body { padding: 22px 24px; }
+.detail-back { padding: 5px 9px; }
+@media (max-width: 760px){.panel { margin-bottom: 19px; }
+.panel-head { padding: 15px 16px; flex-wrap: wrap; gap: 9px; }
+.panel-body { padding: 16px; }
+th { padding: 10px 13px; }
+td { padding: 12px 13px; }
+.table-wrap { width: 100%; }
+dialog { width: calc(100% - 18px); max-height: 94vh; }
+.dialog-head, #detail > .dialog-head { padding: 16px 18px; }
+.dialog-foot { padding: 14px 17px; }
+.form-grid { padding: 19px 18px; grid-template-columns: minmax(0px, 1fr); gap: 16px; }
+.utility-body { padding: 19px 18px; }}
+@media (prefers-reduced-motion: reduce){* { scroll-behavior: auto; }}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; }
+.skip-link { position: fixed; left: 108px; top: 8px; transform: translateY(-160%); z-index: 200; padding: 12px 18px; }
+.skip-link:focus { transform: none; }
+button, a, input, select, textarea, summary { touch-action: manipulation; }
+dialog { overscroll-behavior: contain; scroll-padding: 80px 0px 90px; }
+@media (pointer: coarse){button:not(.link), input:not([type="checkbox"]), select, summary { min-height: 44px; }
+.row-actions .link { min-height: 44px; display: inline-flex; align-items: center; }
+.close { min-width: 44px; min-height: 44px; }}
+#editor .dialog-head { position: sticky; top: 0px; z-index: 3; }
+* { box-sizing: border-box; }
+body { margin: 0px; min-height: 100vh; font: var(--font-weight-body) var(--font-size-body)/var(--line-height-body) var(--font-sans); color: var(--color-text-primary); background: var(--color-bg-app); }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea, summary { touch-action: manipulation; }
+button { cursor: pointer; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-control); background: var(--color-bg-card); color: var(--color-text-primary); min-height: var(--control-height); padding: var(--space-2) var(--space-4); font-weight: var(--font-weight-medium); transition: background-color 120ms, border-color 120ms; }
+button:hover { background: var(--color-bg-hover); border-color: var(--color-border-control); }
+button:active { background: var(--color-bg-selected); }
+button.primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-text-on-primary); }
+button.primary:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+button.primary:active { background: var(--color-primary-active); }
+a { color: var(--color-primary); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.link, button.link, .quiet { border: 0px; background: none; box-shadow: none; color: var(--color-primary); }
+.link, button.link { min-height: 0px; padding: 0px; text-align: inherit; }
+.link:hover, .quiet:hover { background: var(--color-bg-selected); color: var(--color-primary-hover); }
+:where(button, a, input, select, textarea, summary):focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+input, textarea { caret-color: var(--color-primary); }
+input, select, textarea, .toolbar input, .toolbar select, .field input, .field select, .field textarea, .utility-body input, .utility-body select, .workspace-directory-search input, .workspace-contact-search input, #quick-contact-search, .workspace-mobile-picker select { background: var(--color-bg-card); color: var(--color-text-primary); border: 1px solid var(--color-border-control); border-radius: var(--radius-control); min-height: var(--control-height); padding: var(--space-2) var(--space-3); font-size: var(--font-size-body); max-width: 100%; }
+input[type="checkbox"], input[type="radio"] { min-height: 0px; padding: 0px; accent-color: var(--color-primary); }
+input::placeholder, textarea::placeholder { color: var(--color-text-placeholder); opacity: 1; }
+button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: 1; cursor: not-allowed; color: var(--color-text-disabled); background: var(--color-bg-disabled); border-color: var(--color-border); box-shadow: none; }
+h1, h2, h3 { font-family: var(--font-sans); font-weight: var(--font-weight-heading); line-height: var(--line-height-heading); letter-spacing: 0px; color: var(--color-text-primary); }
+h1 { font-size: var(--font-size-h1); font-weight: 750; margin: 0px; }
+h2 { font-size: var(--font-size-h2); }
+h3, .panel-head h3, .workspace-section-heading h3 { font-size: var(--font-size-h3); }
+p, small, .small, .subtext, .count, .date-label, footer, .details dt { color: var(--color-text-secondary); }
+small, .small, .subtext, .count, footer, .field small, .activity small, .panel-head small, .workspace-directory-heading > span, .workspace-directory-item small, .workspace-section-heading p, .workspace-ward-heading p, .workspace-phone-extra, .workspace-phone-heading > span, .workspace-contact-footer { font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+.eyebrow { display: none; }
+.panel, .workspace-directory { background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); box-shadow: var(--shadow); color: var(--color-text-primary); }
+.panel-head, .workspace-directory-heading { background: var(--color-bg-card); border-bottom: 1px solid var(--color-divider); }
+.panel-body { padding: var(--card-padding); }
+table { border-collapse: collapse; border-spacing: 0px; font-variant-numeric: var(--numeric-variant); }
+th { background: var(--color-bg-subtle); color: var(--color-text-secondary); font-size: var(--font-size-label); font-weight: var(--font-weight-label); border-bottom: 1px solid var(--color-border); padding: var(--table-cell-padding-y) var(--table-cell-padding-x); }
+td { color: var(--color-text-primary); font-size: var(--font-size-body); border-bottom: 1px solid var(--color-divider); padding: var(--table-cell-padding-y) var(--table-cell-padding-x); }
+tbody tr:hover { background: var(--color-bg-hover); }
+.toolbar, .dialog-head, .dialog-foot, .grade-summary, .bed-ward, .activity, .history-item, .contact-line, .activity-record, .department-section, .detail-section, .workspace-phone-record, .workspace-directory-footer, .workspace-section-heading { border-color: var(--color-divider); }
+.badge.amber, .notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-warning-border); border-radius: var(--radius-control); }
+.notice { font-size: var(--font-size-caption); }
+#plan-alert { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+#plan-alert span { flex: 1 1 18rem; }
+#plan-alert-list td { white-space: normal; overflow-wrap: anywhere; }
+dialog { color: var(--color-text-primary); background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-dialog); box-shadow: var(--shadow); }
+dialog::backdrop { background: var(--color-overlay); }
+.dialog-head, #detail > .dialog-head { background: var(--color-bg-card); border-bottom: 1px solid var(--color-divider); }
+.dialog-foot { background: var(--color-bg-card); border-top: 1px solid var(--color-divider); }
+.dialog-head h2 { font-size: var(--font-size-h2); }
+.close { color: var(--color-text-secondary); background: none; border: 0px; font-size: 24px; min-width: 40px; padding: 0px; }
+.form-error { color: var(--color-danger-text); font-size: var(--font-size-caption); }
+.details dd, .utility-body { color: var(--color-text-primary); font-size: var(--font-size-body); }
+.toast { background: var(--color-text-primary); color: var(--color-text-on-primary); border-radius: var(--radius-control); box-shadow: var(--shadow); font-size: var(--font-size-body); }
+.phone, .bed-number, .details dd, .stat strong, .member-summary strong, input[name="employee_no"], input[name="number"] { font-variant-numeric: var(--numeric-variant); letter-spacing: var(--numeric-letter-spacing); }
+.skip-link { background: var(--color-bg-card); color: var(--color-primary); border: 2px solid var(--color-focus); border-radius: var(--radius-control); }
+#main-content:focus { outline: none; }
+.panel > .panel-head:first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+* { scrollbar-color: var(--color-border-control) var(--color-bg-subtle); }
+@media (max-width: 760px){button, input:not([type="checkbox"]):not([type="radio"]), select, summary, .close { min-height: 44px; }
+.close { min-width: 44px; }
+input, select, textarea, .toolbar input, .toolbar select, .field input, .field select, .field textarea, .utility-body input, .utility-body select, .workspace-directory-search input, .workspace-contact-search input, #quick-contact-search, .workspace-mobile-picker select { font-size: 16px; }
+.row-actions .link { min-height: 44px; display: inline-flex; align-items: center; }
+.panel-body { padding: var(--card-padding); }}
+@media (prefers-reduced-motion: reduce){* { transition: none; scroll-behavior: auto; }}
+.search-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px; color: var(--color-text-secondary); font-size: 14px; }
+.search-options label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.search-options input[type="checkbox"] { width: 16px; height: 16px; min-height: 0px; margin: 0px; accent-color: var(--color-primary); }
+@media (max-width: 760px){.search-options label { min-height: 44px; }}
+.search-input-row { display: flex; align-items: center; gap: 8px; min-width: 0px; min-height: 44px; }
+.search-input-row > input { flex: 1 1 0%; min-width: 0px; width: 100%; }
+.search-input-row > .search-clear { flex: 0 0 auto; min-height: 36px; padding-inline: 12px; }
+.search-input-row > .search-clear[hidden] { display: none; }
+.search-help { margin: 4px 0px 8px; font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+@media (max-width: 760px){.search-input-row > .search-clear, .search-result-channel .search-copy-number { min-height: 44px; }
+.search-help { font-size: 14px; }}
+#global-search-popover { position: fixed; z-index: 30; display: flex; flex-direction: column; min-width: 0px; max-height: 360px; background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow); }
+#global-search-popover[hidden] { display: none; }
+.search-results-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; border-bottom: 1px solid var(--color-divider); flex: 0 0 auto; }
+.search-dropdown-tools { padding: 8px 16px 0px; flex: 0 0 auto; }
+#global-search-popover .search-options { margin-top: 0px; }
+.search-results-title { font-size: 16px; }
+#global-search-count { color: var(--color-text-secondary); font-size: 14px; }
+.search-results-heading button { margin-left: auto; }
+#global-search-popover #global-results { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; min-height: 0px; margin: 0px; padding: 0px 16px 12px; }
+@media (max-width: 760px){.search-results-heading { padding: 8px 12px; gap: 8px; }
+.search-dropdown-tools { padding-inline: 12px; }
+.search-results-heading button { min-height: 44px; }
+#global-search-popover #global-results { padding-inline: 12px; }}
+html:has(.workspace) { scroll-padding-top: calc(var(--shell-bar) + var(--space-3)); }
+.app-header, .workspace { font-variant-numeric: var(--numeric-variant); }
+.app-header, .topbar, .dashboard-layout #main-content { font-family: "PingFang SC", "Microsoft YaHei", var(--font-sans); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+.app-header { position: fixed; inset: 0px auto 0px 0px; z-index: 12; display: flex; flex-direction: column; width: var(--shell-width); overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--color-border); background: var(--color-bg-card); }
+.brand-row, .brand { display: flex; align-items: center; min-height: var(--shell-bar); flex: 0 0 auto; }
+.brand { padding-inline: var(--space-6); gap: 10px; color: var(--color-text-primary); font-size: var(--font-size-brand); font-weight: var(--font-weight-bold); white-space: nowrap; }
+.brand:hover, #nav a:hover { text-decoration: none; }
+.brand svg { width: 36px; height: 36px; color: var(--color-primary); }
+.brand-pulse { stroke: var(--color-bg-card); fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+#nav:not([hidden]) { display: flex; flex: 1 0 auto; flex-direction: column; padding: var(--space-5) 15px 22px; }
+.nav-group { display: grid; gap: var(--space-1); }
+.nav-group[role="group"] { margin-top: var(--space-6); }
+.nav-group:nth-last-child(2) { margin-bottom: var(--space-5); }
+.nav-group:last-child { margin-top: auto; border-top: 1px solid var(--color-divider); padding-top: 17px; }
+.nav-title { margin: 0 14px var(--space-1); color: var(--color-text-secondary); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); }
+#nav a { display: flex; align-items: center; white-space: nowrap; gap: 14px; padding-inline: 15px; min-height: 46px; border-radius: var(--radius-control); color: var(--work-text); font-size: var(--font-size-nav); font-weight: var(--font-weight-medium); }
+#nav svg, .sidebar-foot svg, .topbar > button svg, .account-menu svg, .date-field svg, .dashboard-search-icon, .plan-tools svg, .cockpit-chart-toolbar svg, .cockpit-expand svg, .metric-icon { display: block; flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: currentcolor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+#nav a:hover, #nav a.active { color: var(--color-primary); background: var(--color-bg-selected); }
+#nav a.active { font-weight: var(--font-weight-bold); }
+#nav a.active::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: var(--radius-circle); background: currentcolor; }
+.sidebar-foot { display: flex; align-items: center; min-height: 58px; margin-inline: 14px; padding-inline: var(--space-2); gap: var(--space-2); border-top: 1px solid var(--color-divider); color: var(--color-text-secondary); font-size: var(--font-size-caption); }
+.sidebar-foot svg { width: 16px; height: 16px; }
+.nav-mask, .cockpit-menu-toggle, .cockpit-nav-close { display: none; }
+body:not(.login-page) > .workspace { margin-left: var(--shell-width); }
+.workspace > main, .workspace > footer { width: 100%; max-width: var(--page-max-width); margin-inline: auto; padding: var(--space-6) var(--shell-gap); }
+.workspace > footer { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; }
+.dashboard-layout .workspace > footer { display: none; }
+.topbar { position: sticky; top: 0px; z-index: 10; display: flex; align-items: center; gap: var(--space-6); height: var(--shell-bar); padding-inline: calc((100% - min(100%,var(--page-max-width))) / 2 + var(--shell-gap)); color: var(--work-text); background: var(--color-bg-card); border-bottom: 1px solid var(--color-border); }
+.quick-search:not([hidden]) { display: flex; align-items: center; gap: 10px; min-width: 0px; height: 42px; max-width: 466px; flex: 1 1 0%; position: relative; color: var(--color-text-secondary); border: 1px solid var(--color-border-control); background: var(--color-bg-subtle); border-radius: var(--radius-control); }
+.quick-search:focus-within { background: var(--color-bg-card); outline: var(--focus-width) solid var(--color-primary-border); border-color: var(--color-primary); }
+#global-control { min-width: 0px; flex: 1 1 0%; }
+.dashboard-search-icon { position: absolute; left: 12px; pointer-events: none; }
+#global-search { padding: 0px 54px 0px 42px; background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; outline: none; text-overflow: ellipsis; }
+#global-search::placeholder { color: var(--color-text-secondary); }
+.quick-search kbd { position: absolute; right: 12px; pointer-events: none; display: grid; place-items: center; width: 22px; height: 23px; background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: var(--font-weight-medium) var(--font-size-label)/1 var(--font-sans); }
+.quick-search .search-clear { position: absolute; right: 6px; padding-inline: var(--space-1); }
+.quick-contact-trigger:not([hidden]), .account-menu summary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: var(--space-2); color: var(--work-text); font-weight: var(--font-weight-medium); padding: 0px; white-space: nowrap; }
+.quick-contact-trigger { margin-left: auto; min-width: 40px; }
+.quick-contact-trigger:hover, .account-menu summary:hover { color: var(--color-primary); }
+.account-menu { position: relative; padding-left: var(--space-6); }
+.account-menu::before { content: ""; position: absolute; inset: 11px auto 11px 0px; border-left: 1px solid var(--color-border); }
+.account-menu summary { cursor: pointer; list-style: none; }
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-avatar { display: grid; place-items: center; width: 34px; height: 34px; color: var(--color-primary); font-size: var(--font-size-nav); background: var(--color-primary-soft); border-radius: var(--radius-circle); }
+.account-menu svg { width: 15px; height: 15px; }
+.account-popover { position: absolute; inset: calc(100% + 4px) 0px auto auto; z-index: 1; width: min(220px, 85vw); padding: var(--space-2); background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); box-shadow: var(--shadow); }
+.account-popover p { padding: var(--space-2); font-size: var(--font-size-caption); }
+.account-popover button { width: 100%; min-height: 44px; color: var(--color-text-primary); border: 0px; text-align: start; }
+.account-popover button:hover { background: var(--color-bg-hover); }
+.plan-tools { display: flex; align-items: center; flex: 0 0 auto; min-height: 44px; gap: 6px; padding-inline: var(--space-3) 5px; border-radius: var(--radius-control); background: var(--color-warning-bg); color: var(--color-warning-text); }
+.plan-tools button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0px; border: 0px; gap: var(--space-2); color: inherit; background: none; font-weight: var(--font-weight-medium); white-space: nowrap; }
+.plan-tools button:hover { color: var(--color-primary-hover); text-decoration: underline; text-underline-offset: 4px; }
+.plan-tools b { display: grid; place-items: center; font-size: var(--font-size-caption); min-width: 21px; min-height: 21px; padding-inline: 5px; border: 1px solid var(--color-warning-border); border-radius: var(--radius-xl); }
+.plan-tools [data-plan-overdue] { font-size: var(--font-size-label); gap: 0px; }
+.plan-tools [data-plan-overdue]::before { content: ""; border-left: 1px solid var(--color-warning-border); margin-inline: 2px 10px; height: 16px; }
+.plan-prefix { margin-right: 4px; }
+.plan-arrow { font-size: var(--font-size-h3); margin-left: 6px; }
+.plan-tools [data-plan-dismiss] { font-size: var(--font-size-phone); width: 30px; }
+.page-heading { display: flex; gap: var(--space-3) var(--space-4); align-items: center; justify-content: space-between; margin-bottom: var(--dashboard-gap); flex-wrap: wrap; }
+.heading-title { min-width: 0px; flex: 1 1 260px; }
+#breadcrumb { color: var(--color-text-secondary); font-size: var(--font-size-label); }
+#breadcrumb:empty, #page-subtitle:empty, #actions:empty { display: none; }
+#page-subtitle { margin: var(--space-1) 0 0; font-size: var(--font-size-label); }
+.page-heading #page-title { font-weight: var(--font-weight-bold); font-family: inherit; font-size: var(--font-size-home-title); letter-spacing: 0px; line-height: 1.25; margin: 0px; }
+.top-actions { display: flex; align-items: center; gap: 10px; color: var(--color-text-secondary); font-size: var(--font-size-label); }
+.date-field { display: flex; align-items: center; padding-left: 12px; background: var(--color-bg-card); border: 1px solid var(--color-border-control); border-radius: var(--radius-control); }
+.date-field svg { width: 17px; height: 17px; }
+.date-field:focus-within { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+#asof { width: 113px; min-height: 38px; border: 0px; background: none; padding: 0px 0px 0px 6px; font: var(--font-weight-medium) var(--font-size-body)/1.3 var(--font-sans); color: var(--work-text); }
+#asof::-webkit-calendar-picker-indicator { display: none; }
+#weekday { color: var(--work-text); font-weight: var(--font-weight-medium); font-size: var(--font-size-body); }
+.date-field button { background: none; border: 0px; width: 32px; min-height: 38px; padding: 0px 6px; color: inherit; }
+.date-field button:hover { color: var(--color-primary); }
+#today { white-space: nowrap; }
+#actions { min-width: 0px; justify-content: flex-end; }
+#actions button { min-height: 44px; }
+.dashboard-layout .workspace > main { padding-block: 0 var(--space-8); }
+.dashboard-layout .page-heading { min-height: 76px; margin-bottom: 0px; }
+.dashboard-layout .heading-title { flex: 0 0 auto; margin-right: auto; }
+.dashboard-layout #content { display: grid; gap: var(--dashboard-gap); }
+.dashboard-layout .panel { margin: 0px; min-width: 0px; }
+.dashboard-layout .dashboard-card-header { display: flex; gap: var(--space-2); align-items: center; justify-content: space-between; min-height: var(--dashboard-header-height); padding: 0 var(--dashboard-inset); border-bottom: 0px; flex-wrap: nowrap; }
+.dashboard-card-header h3 { margin: 0px; font-weight: 650; font-family: inherit; font-size: var(--font-size-card-title); }
+.dashboard-card-header > button { min-height: 44px; padding: 0px; white-space: nowrap; }
+.workspace-stats { display: grid; grid-template-columns: 0.96fr 1.2fr 0.98fr 1.2fr 0.96fr; min-height: 118px; padding: var(--space-4) 0; border-radius: var(--radius-card); border: 1px solid var(--color-border); background: var(--color-bg-card); }
+.workspace-stats button { border: 0px; padding: 0px; background: none; }
+.stat { display: flex; align-items: center; justify-content: center; min-width: 0px; gap: var(--space-5); position: relative; }
+.stat + .stat::before { content: ""; position: absolute; inset: 0px auto 0px 0px; border-left: 1px solid var(--color-border); }
+.metric-layout, .metric-aside { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; white-space: nowrap; }
+.metric-layout { gap: 7px; }
+.stat-label { display: flex; align-items: center; gap: 6px; color: var(--work-text); font-size: var(--font-size-body); font-weight: 550; }
+.stat-label::after, .metric-aside > :first-child::after, .ring-link::after, .composition-rehired::after, .composition-duty-chart button span:last-child::after, .cockpit-bed-card .dashboard-card-header button::after, [data-plan-list]::after, .cockpit-plans .dashboard-count::after { content: ""; display: inline-block; width: 5px; height: 5px; border-top: 1px solid; border-right: 1px solid; transform: rotate(45deg); margin: 0px 3px 1px 5px; }
+.stat-label::after { color: var(--color-text-secondary); margin-left: 2px; }
+.metric-icon { width: 26px; height: 26px; padding: 5px; border-radius: var(--radius-sm); color: var(--color-primary); background: var(--color-primary-soft); }
+.metric-layout strong { font-family: var(--font-numeric); font-size: var(--font-size-metric); letter-spacing: -0.025em; line-height: 1.12; font-weight: 650; color: var(--color-text-primary); }
+.stat small { color: var(--color-text-secondary); font-size: var(--font-size-body); font-weight: var(--font-weight-regular); margin-left: 3px; letter-spacing: 0px; }
+.duty-stat strong, .duty-breakdown b { color: var(--color-primary); }
+.away-stat .metric-icon { color: var(--color-warning-text); background: var(--color-warning-bg); }
+.away-stat strong { color: var(--color-warning-text); }
+.metric-aside { font-size: var(--font-size-label); color: var(--color-text-secondary); gap: var(--space-3); }
+.metric-secondary-value b, .approved-number { font-size: var(--font-size-phone); font-weight: var(--font-weight-semibold); }
+.approved-number { color: var(--color-danger-text); }
+.metric-aside small { font-size: var(--font-size-label); }
+.workspace-stats button:hover .stat-label, .duty-breakdown:hover { color: var(--color-primary-hover); text-decoration: underline; text-underline-offset: 4px; }
+.cockpit-principal, .cockpit-secondary { display: grid; min-width: 0px; gap: var(--dashboard-gap); }
+.cockpit-principal { grid-template-columns: minmax(0px, 1.47fr) minmax(0px, 1fr); }
+.cockpit-principal > .panel { display: flex; flex-direction: column; height: var(--dashboard-chart-height); }
+.cockpit-modes { display: flex; padding: 3px; gap: 2px; background: var(--color-bg-app); border-radius: var(--radius-control); }
+.cockpit-modes button { min-height: 32px; padding: 0px 12px; white-space: nowrap; color: var(--color-text-secondary); font-size: var(--font-size-label); font-weight: var(--font-weight-medium); border-radius: var(--radius-sm); }
+.cockpit-modes button[aria-pressed="true"] { background: var(--color-bg-card); box-shadow: var(--shadow); color: var(--color-primary); font-weight: var(--font-weight-semibold); }
+#cockpit-chart { --chart-details: 0px; --chart-scrollbar: 0px; --plot-columns: var(--chart-label) minmax(0,1fr) calc(var(--chart-details) + var(--chart-number)); display: flex; flex: 1 1 0%; flex-direction: column; padding-inline: calc(var(--dashboard-inset) - 6px); min-height: 0px; }
+.cockpit-chart-toolbar { display: flex; align-items: center; gap: var(--space-4); min-height: 44px; padding: 0 calc(var(--chart-scrollbar) + 6px) 0 6px; font-size: var(--font-size-label); color: var(--color-text-secondary); }
+#cockpit-category { appearance: none; min-height: 34px; padding: 0px 29px 0px 10px; font-size: var(--font-size-label); color: var(--work-text); border-radius: var(--radius-sm); cursor: pointer; }
+.cockpit-filter { position: relative; flex: 0 0 auto; }
+.cockpit-filter::after { content: ""; position: absolute; width: 6px; height: 6px; top: calc(50% - 5px); right: 14px; border-right: 1px solid; border-bottom: 1px solid; transform: rotate(45deg); pointer-events: none; }
+.cockpit-legend, .cockpit-legend > span { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.cockpit-legend > span { gap: 6px; white-space: nowrap; }
+.cockpit-legend i, .composition-label::before { display: inline-block; width: 9px; height: 9px; border-radius: var(--radius-circle); }
+[data-cockpit-sort] { display: flex; align-items: center; margin-left: auto; padding: 0px; min-height: 36px; gap: var(--space-1); font-size: inherit; font-weight: var(--font-weight-medium); color: var(--color-text-secondary); white-space: nowrap; }
+[data-cockpit-sort] svg { width: 17px; height: 17px; }
+.chart-columns, .cockpit-chart-value { display: grid; text-align: right; grid-template-columns: var(--chart-number); }
+.chart-columns, .cockpit-chart-value > span { display: none; }
+.cockpit-bars { flex: 1 1 0%; min-height: 0px; margin-top: 4px; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; scroll-snap-type: y; }
+.cockpit-bars:focus-visible, #cockpit-chart .table-wrap:focus-visible { outline: var(--focus-width) solid var(--color-focus); }
+.cockpit-chart-line { position: relative; height: calc(100% / var(--chart-rows)); scroll-snap-align: start; }
+.cockpit-chart-row, .cockpit-axis { display: grid; align-items: center; grid-template-columns: var(--plot-columns); padding-inline: 0px 6px; }
+.cockpit-chart-row { width: 100%; height: 100%; min-height: 0px; padding-block: 0px; font-size: var(--font-size-body); background: none; border: 0px; color: var(--work-text); border-radius: var(--radius-sm); }
+.cockpit-chart-row:hover { background: var(--color-bg-subtle); }
+.cockpit-chart-row[aria-pressed="true"] { color: var(--color-primary); background: var(--color-bg-selected); }
+.cockpit-chart-row:focus-visible { outline-offset: -2px; }
+.cockpit-chart-name { padding: 0px 6px 0px 26px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; text-align: left; font-weight: var(--font-weight-medium); }
+.cockpit-track { display: flex; align-items: center; height: calc(100% - 5px); background: repeating-linear-gradient(90deg,var(--color-divider) 0 1px,transparent 1px 25%); position: relative; }
+.cockpit-track::after { content: ""; position: absolute; inset: 0px 0px 0px auto; border-right: 1px solid var(--color-divider); }
+.cockpit-stack { display: flex; height: 13px; overflow: hidden; border-radius: 0 var(--radius-xl) var(--radius-xl) 0; }
+.cockpit-bars, .cockpit-axis, .chart-columns { font-variant-numeric: var(--numeric-variant); }
+.cockpit-chart-value > span:nth-child(2) { color: var(--color-warning-text); }
+.cockpit-chart-value b { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+.cockpit-chart-value small { margin-left: var(--space-1); font-weight: var(--font-weight-regular); font-size: var(--font-size-label); }
+.cockpit-legend .on-duty, .cockpit-segment.on-duty { background: var(--chart-blue); }
+.cockpit-legend .off-duty, .cockpit-segment.off-duty { background: var(--color-warning); }
+.cockpit-axis { height: 38px; flex: 0 0 auto; padding-right: calc(6px + var(--chart-scrollbar)); color: var(--color-text-secondary); font-size: var(--font-size-caption); }
+.cockpit-axis > div { display: flex; justify-content: space-between; }
+.cockpit-axis > div span { width: 0px; display: flex; justify-content: center; }
+.chart-range { display: flex; align-items: center; width: max-content; white-space: nowrap; }
+.chart-range button { width: 28px; min-height: 32px; padding: 0px; background: none; border: 0px; color: var(--color-text-secondary); font-size: var(--font-size-phone); }
+.chart-range button:disabled { color: var(--color-text-disabled); }
+.chart-range button:enabled:hover { color: var(--color-primary); background: var(--color-primary-soft); }
+#chart-range { min-width: 4.7em; font-weight: var(--font-weight-medium); text-align: center; }
+.composition-card { display: flex; flex: 1 1 0%; flex-direction: column; position: relative; min-height: 0px; }
+.composition-header h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.composition-bar { display: grid; flex: 1 1 0%; min-height: 0px; margin-inline: var(--dashboard-inset); grid-template-columns: minmax(0px, 48fr) minmax(0px, 52fr); grid-template-rows: minmax(0px, 1fr) minmax(32%, auto); align-items: center; column-gap: 8%; position: relative; }
+.composition-breakdown { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-around; gap: 8%; padding: 0 2% var(--space-3); min-width: 0px; }
+.composition-ring { aspect-ratio: 1 / 1; flex: 0 0 45%; max-width: 194px; min-height: 0px; min-width: 0px; padding: 0px; position: relative; display: grid; place-items: center; border: 0px; border-radius: var(--radius-circle); background: conic-gradient(var(--chart-blue) 0 var(--composition-share),var(--chart-teal) var(--composition-share) 100%); }
+.composition-ring:not(.is-empty)::before { content: ""; position: absolute; inset: 0px; border-radius: var(--radius-circle); background: conic-gradient(var(--color-bg-card) 0 .32%, transparent .32% calc(var(--composition-share) - .32%), var(--color-bg-card) calc(var(--composition-share) - .32%) calc(var(--composition-share) + .32%), transparent calc(var(--composition-share) + .32%) 99.68%, var(--color-bg-card) 99.68%); }
+.composition-center { position: absolute; inset: 12.25%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--space-1); background: var(--color-bg-card); border-radius: var(--radius-circle); }
+.composition-center small, .composition-headcount small { font-size: var(--font-size-label); font-weight: var(--font-weight-regular); }
+.composition-total strong { font-size: var(--font-size-h1); font-family: var(--font-numeric); line-height: 1.2; font-weight: 650; }
+.composition-total small, .cockpit-grade-stat .dashboard-count small { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; white-space: nowrap; }
+.ring-link { font-size: var(--font-size-caption); color: var(--color-primary); font-weight: var(--font-weight-semibold); }
+.composition-ring:hover strong { color: var(--color-primary); }
+.composition-values { min-width: 0px; max-width: 236px; flex: 1 1 0%; }
+.composition-stat { display: block; }
+.composition-stat + .composition-stat { border-top: 1px solid var(--color-divider); }
+.composition-readout { width: 100%; display: grid; align-items: end; grid-template-columns: 1fr auto; gap: 5px; border: 0px; background: none; color: inherit; padding: 15px 0px; line-height: 1.2; text-align: left; }
+.composition-label { font-weight: var(--font-weight-medium); color: var(--work-text); grid-column: 1 / -1; }
+.composition-label::before { content: ""; margin-right: 6px; background: var(--chart-blue); }
+.composition-stat + .composition-stat .composition-label::before { background: var(--chart-teal); }
+.composition-headcount { white-space: nowrap; }
+.composition-headcount strong { font-weight: 650; font-family: var(--font-numeric); font-size: var(--font-size-home-title); }
+.composition-percentage { color: var(--color-text-secondary); font-size: var(--font-size-nav); padding-bottom: 2px; }
+.composition-portraits, .composition-links { grid-area: 2 / 2; justify-self: end; }
+.composition-duty-chart { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: 1fr 1fr; align-content: center; width: 100%; padding-right: min(44%, 182px); height: 100%; border-top: 1px solid var(--color-divider); color: var(--color-text-secondary); font-size: var(--font-size-label); font-weight: 550; }
+.composition-duty-chart > button { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; min-height: 48px; width: 100%; gap: 4px; padding: var(--space-1) 0; border: 0px; background: none; color: var(--work-text); font-size: inherit; white-space: nowrap; }
+.composition-duty-chart button:hover, .composition-links summary:hover { color: var(--color-primary); }
+.composition-duty-chart button b { font-size: var(--font-size-h3); }
+.composition-duty-track { display: flex; grid-column: 1 / -1; height: 8px; background: var(--color-bg-app); border-radius: var(--radius-md); overflow: hidden; }
+.composition-duty-track span:first-child { background: var(--chart-blue); }
+.composition-duty-track span:last-child { background: var(--chart-teal); }
+.composition-duty-chart > span { line-height: 2.2; white-space: nowrap; }
+.composition-duty-chart > span + span { text-align: right; }
+.composition-links { z-index: 1; display: grid; width: 77%; justify-items: end; font-size: var(--font-size-label); }
+.composition-links > button.link, .composition-links summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+.composition-links summary::after { content: "⌄"; padding-left: 6px; }
+.department-quick-info { position: absolute; inset: auto 0px 96px; max-height: calc(100% - 96px); overflow: auto; padding: var(--space-4); color: var(--work-text); background: var(--color-bg-card); border-radius: var(--radius-card); border: 1px solid var(--color-border); box-shadow: var(--shadow); }
+.department-quick-info > div { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-block: var(--space-1); flex-wrap: wrap; }
+.cockpit-secondary { grid-template-columns: minmax(256px, 1.08fr) minmax(0px, 1.95fr) minmax(254px, 1fr); }
+.cockpit-secondary > section { display: flex; flex-direction: column; min-height: 320px; }
+.cockpit-secondary .panel-body { padding: 0 var(--dashboard-inset) var(--space-4); flex: 1 1 0%; min-width: 0px; }
+.dashboard-count { display: inline-flex; align-items: baseline; white-space: nowrap; gap: var(--space-1); }
+.dashboard-count small { font-size: var(--font-size-label); font-weight: var(--font-weight-regular); }
+.cockpit-secondary .dashboard-card-header .dashboard-count strong { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); font-size: var(--font-size-phone); }
+.cockpit-grade-body, .cockpit-grade-grid, .cockpit-plans { display: flex; flex-direction: column; justify-content: space-between; }
+.cockpit-grade-grid { flex: 1 1 0%; }
+.cockpit-grade-stat { display: grid; grid-template-columns: 3.2em minmax(0,1fr) minmax(max(2.4em,calc(var(--grade-digits, 3) * 1ch)),auto) 3.8em; gap: 6px; align-items: center; min-height: 44px; width: 100%; padding: 0px; border: 0px; text-align: right; }
+.grade-name { text-align: left; font-weight: var(--font-weight-regular); }
+.grade-track { display: flex; height: 8px; background: var(--color-bg-app); border-radius: var(--radius-control); }
+.grade-track span { border-radius: inherit; background: var(--chart-blue); }
+.cockpit-grade-stat .dashboard-count { justify-self: end; }
+.grade-percentage { font-size: var(--font-size-label); color: var(--color-text-secondary); font-weight: var(--font-weight-regular); }
+.cockpit-bed-card .dashboard-card-header button { color: var(--color-text-secondary); }
+.cockpit-bed-card .panel-body { display: flex; align-items: stretch; padding-bottom: 18px; }
+.bed-resource-columns { width: 100%; min-width: 0px; display: flex; align-items: stretch; gap: 28px; }
+.bed-resource-table { table-layout: fixed; flex: 1 1 0px; width: 0px; min-width: 0px; border-collapse: collapse; }
+.bed-resource-number { width: 3.5em; }
+.bed-resource-share { width: 3.8em; }
+.bed-resource-table :is(th, td) { border: 0px; padding: 0px; text-align: right; height: 32px; white-space: normal; font-weight: var(--font-weight-regular); }
+.bed-resource-table th { height: 35px; background: none; color: var(--color-text-secondary); font-size: var(--font-size-label); border-bottom: 1px solid var(--color-border); }
+.bed-resource-table td { vertical-align: bottom; }
+.bed-resource-table :is(th, td):first-child { text-align: left; }
+.bed-resource-table :is(th, td):nth-child(2) { text-align: center; }
+.bed-resource-table td:last-child { color: var(--color-text-secondary); white-space: nowrap; font-size: var(--font-size-label); }
+.bed-resource-table button.link { min-height: 30px; width: 100%; }
+.bed-resource-table .bed-resource-name { color: var(--color-text-primary); font-weight: var(--font-weight-regular); overflow-wrap: anywhere; }
+.bed-resource-table .bed-resource-count { text-align: center; font-weight: var(--font-weight-semibold); }
+.cockpit-plans > button { width: 100%; display: flex; flex: 1 1 0%; gap: var(--space-1); align-items: center; justify-content: space-between; padding: var(--space-2) 0; text-align: left; color: var(--color-text-primary); font-size: var(--font-size-label); font-weight: var(--font-weight-semibold); }
+.cockpit-plans button + button { border-top: 1px solid var(--color-divider); }
+.cockpit-plans button > span:first-child small { display: block; margin-top: 3px; font-size: var(--font-size-caption); font-weight: var(--font-weight-regular); }
+.cockpit-plans .dashboard-count { color: var(--color-text-secondary); }
+.cockpit-plans .dashboard-count strong { color: var(--color-primary); font-size: var(--font-size-summary); font-weight: var(--font-weight-semibold); }
+.cockpit-plans [data-cockpit-activity="overdue"] strong { color: var(--color-danger-text); }
+.cockpit-plans p { margin: 7px 0px 0px; font-size: var(--font-size-caption); }
+@media (min-width: 1201px){#cockpit-chart[data-mode="staff"] { --chart-details: 98px; }
+#cockpit-chart[data-mode="staff"] :is(.chart-columns, .cockpit-chart-value) { display: grid; grid-template-columns: repeat(2,49px) var(--chart-number); }
+.cockpit-chart-value > span { display: block; }}
+@media (min-width: 1650px){:root { --shell-width: 240px; --shell-gap: var(--space-8); --dashboard-inset: 26px; --dashboard-gap: var(--space-5); --dashboard-chart-height: 456px; --font-size-card-title: var(--font-size-brand); --chart-label: 190px; --chart-rows: 7; }
+.stat { gap: 36px; }
+.composition-breakdown { gap: 9%; padding-inline: 4%; }
+.composition-ring { max-width: 212px; }
+.composition-duty-chart { padding-right: min(48%, 236px); }
+.bed-resource-columns { gap: 46px; }}
+@media (max-width: 1380px){:root { --shell-width: 204px; --shell-gap: var(--space-5); --dashboard-inset: 18px; --chart-label: 160px; --chart-number: 62px; }
+.topbar { gap: var(--space-5); }
+.brand { padding-inline: var(--space-4); }
+.stat { gap: 18px; }
+.composition-breakdown { gap: 6%; padding-inline: 0px; }
+.composition-total strong, .composition-headcount strong { font-size: var(--font-size-h2); }
+.bed-resource-columns { gap: 18px; }
+.cockpit-secondary { grid-template-columns: minmax(234px, 1fr) minmax(0px, 2fr) minmax(242px, 1fr); }
+.cockpit-grade-stat, .bed-resource-table { font-size: var(--font-size-label); }
+.bed-resource-table button { font-size: inherit; }}
+@media (max-width: 1250px){.metric-icon { width: 20px; height: 22px; background: none; padding: 2px; }
+.metric-aside > :first-child::after { content: none; }
+.stat-label { gap: 4px; }}
+@media (max-width: 1200px){:root { --shell-width: 180px; --shell-gap: var(--space-4); --shell-bar: 64px; --dashboard-inset: 16px; --dashboard-gap: 14px; --chart-label: 146px; --chart-number: 58px; --font-size-brand: var(--font-size-phone); --font-size-home-title: 1.5rem; --font-size-card-title: var(--font-size-phone); }
+.brand { padding-inline: 15px; gap: var(--space-2); }
+.brand svg { width: 30px; height: 30px; }
+#nav:not([hidden]) { padding-inline: 11px; }
+#nav a { gap: var(--space-2); padding-inline: var(--space-3); }
+.topbar { gap: var(--space-4); }
+.account-label { display: none; }
+.quick-search:not([hidden]) { max-width: 396px; }
+.workspace-stats { min-height: 114px; grid-template-columns: 0.95fr 1.25fr 0.94fr 1.28fr 0.88fr; }
+.metric-layout strong { font-size: var(--font-size-medium-metric); }
+.stat { gap: var(--space-3); }
+.stat-label { font-size: var(--font-size-label); }
+.metric-secondary-value b, .approved-number { font-size: var(--font-size-h3); }
+.cockpit-principal { grid-template-columns: minmax(0px, 1.4fr) minmax(0px, 1fr); }
+.cockpit-modes button { padding-inline: 9px; }
+.cockpit-chart-toolbar { gap: 10px; }
+.cockpit-legend { gap: var(--space-1) var(--space-2); font-size: var(--font-size-caption); }
+.cockpit-legend > span { gap: var(--space-1); }
+.cockpit-legend i { width: 7px; height: 7px; }
+.cockpit-chart-row { font-size: var(--font-size-label); }
+.cockpit-chart-name { padding-inline: 24px 4px; }
+.composition-breakdown { gap: 5%; }
+.composition-ring { flex-basis: 48%; }
+.composition-percentage, .composition-duty-chart, .composition-center small, .composition-label { font-size: var(--font-size-caption); }
+.composition-duty-chart { padding-right: 38%; }
+.composition-duty-chart button b { font-size: var(--font-size-body); }
+.cockpit-secondary { grid-template-columns: repeat(2, minmax(0px, 1fr)); }
+.cockpit-bed-card { grid-area: 2 / 1 / 3 / 3; }
+.bed-resource-columns { gap: var(--space-12); }
+.cockpit-grade-stat, .bed-resource-table { font-size: var(--font-size-body); }
+.bed-resource-table :is(th, td) { height: 36px; }
+.bed-resource-number { width: 4.2rem; }
+.bed-resource-share { width: 4.5rem; }}
+@media (max-width: 1090px){#nav a { font-size: var(--font-size-body); }
+.topbar { gap: 14px; }
+.account-menu { padding-left: 0px; }
+.account-menu::before { content: none; }
+.stat { gap: 10px; }
+.stat small { margin-left: 2px; font-size: var(--font-size-caption); }
+.metric-icon { width: 17px; height: 19px; padding: 1px; }
+.metric-aside { gap: 14px; }
+.cockpit-modes button { padding-inline: 7px; font-size: var(--font-size-caption); }
+.cockpit-chart-toolbar { gap: var(--space-2); }
+.composition-headcount strong, .composition-total strong { font-size: var(--font-size-card-title); }}
+@media (max-height: 830px){:root { --shell-bar: 60px; --dashboard-chart-height: 368px; --dashboard-header-height: 56px; --chart-rows: 5; }
+#nav:not([hidden]) { padding-block: 13px; }
+#nav a { min-height: 44px; }
+.nav-group[role="group"] { margin-top: 14px; }
+.nav-group:last-child { padding-top: 10px; }
+.nav-group:nth-last-child(2) { margin-bottom: var(--space-3); }
+.sidebar-foot { min-height: 52px; }
+.dashboard-layout .page-heading { min-height: 64px; }
+.workspace-stats { min-height: 108px; padding-block: 10px; }
+.composition-ring { max-width: 174px; }
+.composition-bar { grid-template-rows: minmax(0px, 1fr) minmax(31%, auto); }
+.composition-readout { padding-block: 10px; }}
+@media (max-width: 990px){.quick-contact-trigger > span, .account-menu svg, .metric-prefix { display: none; }
+.metric-layout strong { font-size: var(--font-size-home-title); }
+.composition-duty-chart { padding-right: 35%; }
+.composition-duty-chart button span:last-child::after { content: none; }}
+@media (max-width: 900px){:root { --shell-width: 0px; --shell-gap: 14px; --dashboard-gap: var(--space-3); --dashboard-inset: 15px; --chart-label: 142px; }
+.app-header { width: min(230px, 94vw); z-index: 36; }
+body:not(.cockpit-menu-open) .app-header { display: none; }
+.cockpit-menu-toggle, .cockpit-nav-close { display: grid; place-items: center; min-width: 38px; min-height: 44px; padding: 0px; color: var(--work-text); }
+.cockpit-nav-close { margin-left: auto; font-size: var(--font-size-h2); }
+.topbar { gap: var(--space-3); }
+.stat { gap: var(--space-2); }
+.cockpit-principal { grid-template-columns: minmax(0px, 1.36fr) minmax(0px, 1fr); }}
+@media (max-width: 815px){:root { --dashboard-inset: 18px; --chart-label: 158px; }
+.workspace-stats { grid-template-columns: repeat(5, minmax(0px, 1fr)); padding-block: var(--space-3); min-height: 0px; }
+.stat { flex-direction: column; justify-content: flex-start; gap: 6px; }
+.metric-layout { align-items: center; min-height: 61px; gap: var(--space-1); }
+.metric-icon, .stat-label::after, .plan-label, .plan-prefix, .plan-due { display: none; }
+.metric-aside { flex-direction: row; align-items: baseline; gap: var(--space-1); min-height: 30px; }
+.plan-tools { padding-inline: var(--space-2); gap: var(--space-1); }
+.plan-tools [data-plan-overdue]::before { margin-inline: 2px 5px; }
+.cockpit-principal { grid-template-columns: minmax(0px, 1fr); }
+.cockpit-principal #cockpit-selection { height: auto; min-height: 286px; }
+.composition-bar { grid-template-columns: minmax(0px, 1fr) minmax(0px, 1.1fr); row-gap: var(--space-2); }
+.composition-ring { max-width: 170px; }
+.composition-duty-chart { padding-right: 40%; min-height: 104px; }
+.composition-links { width: 65%; }
+.workspace > main { padding-top: var(--space-3); }
+.top-actions, .page-heading { flex-wrap: wrap; }
+#actions { justify-content: flex-start; }}
+@media (max-width: 660px){:root { --shell-bar: 104px; --shell-gap: var(--space-3); --dashboard-inset: 14px; --dashboard-chart-height: 436px; --dashboard-header-height: 52px; --chart-label: 116px; --chart-number: 54px; --font-size-home-title: 1.3125rem; --font-size-card-title: var(--font-size-h3); --chart-rows: 6; }
+.topbar { flex-wrap: wrap; padding-block: var(--space-1) var(--space-2); gap: 5px; align-content: center; }
+.quick-search:not([hidden]) { order: 2; flex: 0 0 100%; max-width: none; }
+.quick-search kbd { display: none; }
+.plan-tools [data-plan-overdue] { font-size: var(--font-size-caption); }
+.plan-tools button { gap: var(--space-1); }
+.plan-tools [data-plan-dismiss] { width: 24px; }
+.brand-row, .brand { min-height: 56px; }
+.dashboard-layout .page-heading { padding-block: var(--space-3); gap: var(--space-2); min-height: 70px; }
+.top-actions { gap: var(--space-1); }
+.date-field { padding-left: var(--space-2); }
+.date-field > svg, #weekday { display: none; }
+#asof, #global-search, #quick-contact-search { font-size: var(--font-size-h3); }
+#asof { width: 125px; padding: 0px; }
+.workspace-stats { grid-template-columns: repeat(6, minmax(0px, 1fr)); padding-block: 14px 0px; }
+.stat { grid-column: span 2; gap: var(--space-1); }
+.stat:nth-child(n+4) { grid-column: span 3; margin-top: 10px; padding-block: 12px; border-top: 1px solid var(--color-border); align-items: center; }
+.stat:nth-child(4)::before { content: none; }
+.metric-aside { font-size: var(--font-size-caption); }
+.dashboard-layout .overview-departments .dashboard-card-header { flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 14px; padding-bottom: 5px; }
+.cockpit-modes { width: 100%; }
+.cockpit-modes button { flex: 1 1 auto; padding-inline: 3px; font-size: var(--font-size-label); }
+.cockpit-chart-toolbar { font-size: var(--font-size-caption); }
+#cockpit-category { padding-inline: 6px 25px; font-size: var(--font-size-caption); }
+.cockpit-legend { flex: 1 1 0%; }
+.cockpit-chart-name { padding-inline: 24px 4px; white-space: normal; font-size: var(--font-size-caption); line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.chart-range button { width: 21px; }
+#chart-range { min-width: 4em; }
+.composition-ring { max-width: 166px; }
+.composition-links { width: 78%; }
+.composition-center { gap: 1px; }
+.composition-readout { gap: 3px; padding-block: 11px; }
+.cockpit-secondary { grid-template-columns: minmax(0px, 1fr); }
+.cockpit-bed-card { grid-area: auto; }
+.bed-resource-columns { display: block; }
+.bed-resource-table { width: 100%; }
+.bed-resource-table + .bed-resource-table thead { display: none; }
+.bed-resource-table :is(th, td) { height: 40px; }
+.cockpit-secondary > section.cockpit-bed-card { min-height: 0px; }
+.sidebar-foot { min-height: 44px; }}
+@media (max-width: 485px){.plan-label { display: inline; }
+
+.cockpit-chart-toolbar { flex-wrap: wrap; gap: 0 var(--space-2); padding-block: 4px; }}
+@media (max-width: 368px){.plan-label, .date-label { display: none; }
+.metric-aside { flex-wrap: wrap; justify-content: center; }
+.cockpit-modes button { font-size: var(--font-size-caption); }
+.composition-duty-chart { padding-right: 32%; }
+.composition-duty-chart button span:last-child::after { display: none; }}
+@media (pointer: coarse){.bed-resource-table button.link, .cockpit-modes button, #cockpit-category { min-height: 44px; }}
+@media (forced-colors: active){#nav a.active, .cockpit-chart-row[aria-pressed="true"], .cockpit-modes button[aria-pressed="true"] { outline: var(--focus-width) solid currentColor; outline-offset: -3px; }
+.cockpit-segment, .composition-ring, .composition-duty-track span { border: 1px solid; }}
+
+/* Review interaction, with the same tokens as the dashboard. */
+#procedure, #procedure * {box-sizing:border-box}
+#procedure {--inset:20px; color:var(--color-text-primary); font-size:var(--font-size-body); font-variant-numeric:tabular-nums lining-nums; overflow-wrap:anywhere; line-height:1.6}
+.demo-icon {display:inline-block; flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; vertical-align:middle}
+.demo-head, .demo-foot, .demo-person, .demo-meta, .demo-row, .demo-subject, .demo-dates, .demo-choices, .demo-controls {display:flex;align-items:center;gap:10px}
+.demo-head,.demo-foot {padding-inline:var(--inset)}
+.demo-head {min-height:64px; border-bottom:1px solid var(--color-border); gap:8px}
+#drawer-title {margin:0;flex:1;min-width:0;font-size:var(--font-size-h2);line-height:1.35;font-weight:700;outline:none}
+#procedure .demo-icon-btn {display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;flex:none;border:none;background:transparent;color:var(--color-text-secondary);box-shadow:none}
+#procedure .demo-icon-btn:hover {color:var(--color-primary);background:var(--color-bg-selected)}
+.demo-icon-btn:first-child {margin-inline-start:-10px}
+.demo-icon-btn:last-child {margin-inline-end:-9px}
+.demo-icon-btn .demo-icon {width:22px;height:22px}
+.demo-body {min-width:0;padding:var(--inset);scrollbar-width:thin;scrollbar-color:var(--color-border-strong) transparent}
+.demo-foot {min-height:72px;justify-content:flex-end;border-top:1px solid var(--color-border);padding-block:14px;flex-wrap:wrap;gap:8px}
+.demo-foot button {min-height:42px;white-space:nowrap}
+.demo-left {margin-right:auto}
+.demo-meta {justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding-bottom:16px;border-bottom:1px solid var(--color-border);color:var(--color-text-secondary)}
+.demo-meta b {color:var(--color-text-primary);font-weight:600}
+.demo-person {flex-wrap:wrap;gap:4px 14px;padding-block:20px 16px;color:var(--color-text-secondary);font-size:var(--font-size-label)}
+.demo-person strong {font-size:var(--font-size-card-title);color:var(--color-text-primary);font-weight:700}
+.demo-body>.demo-person:first-child {padding-top:0}
+.demo-rows {border-block:1px solid var(--color-border)}
+.demo-row {padding:16px 0;justify-content:space-between}
+.demo-row + .demo-row {border-top:1px solid var(--color-border)}
+.demo-subject,.demo-dates {flex-wrap:wrap;gap:5px 12px}
+.demo-subject strong {font-size:var(--font-size-h3);font-weight:650}
+.demo-subject span, .demo-row>div {min-width:0}
+.demo-subject strong+span::before {content:"";border-inline-start:1px solid var(--color-border-strong);margin-right:12px}
+.demo-dates {font-size:var(--font-size-label);margin-top:5px;color:var(--color-text-secondary)}
+.demo-late {color:var(--color-warning-text);font-size:var(--font-size-label);font-weight:600}
+#procedure [data-act="pick"] {display:inline-flex;justify-content:center;align-items:center;gap:4px;flex:none;min-height:42px;padding:6px 10px 6px 14px;color:var(--color-primary);border-color:var(--color-primary-border);background:var(--color-primary-soft);font-weight:600}
+#procedure [data-act="pick"]:hover {color:var(--color-primary-hover);border-color:var(--color-primary)}
+.demo-muted,.demo-help,.demo-more {font-size:var(--font-size-label);color:var(--color-text-secondary);margin:16px 0 0;line-height:1.65}
+.demo-notice {display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--radius-control);background:var(--color-primary-soft);color:var(--color-primary-hover);margin:18px 0 0;font-size:var(--font-size-body);line-height:1.65}
+.demo-notice:first-child {margin-top:0}
+.demo-notice .demo-icon {margin-top:2px}
+.demo-notice.ok {background:var(--color-success-bg);color:var(--color-success-text)}
+.demo-notice.error,#form-issue {background:var(--color-danger-bg);color:var(--color-danger-text)}
+.demo-notice.caution {background:var(--color-warning-bg);color:var(--color-warning-text)}
+.demo-facts,.demo-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin:20px 0 0;padding-block:18px;border-block:1px solid var(--color-border)}
+.demo-facts dt {font-size:var(--font-size-label);color:var(--color-text-secondary)}
+.demo-facts dd {margin:4px 0 0;font-weight:550}
+.demo-changes {display:flex;flex-direction:column;gap:16px}
+.demo-changes>div {display:grid;align-items:baseline;grid-template-columns:110px minmax(0,1fr);gap:6px 14px}
+.demo-changes dd {margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo-changes dd span,.demo-changes .demo-icon {color:var(--color-text-secondary);font-weight:400}
+.demo-changes dd strong {color:var(--color-primary)}
+.demo-fields {border-bottom:0;padding-bottom:0}
+#activity-form label {font-size:var(--font-size-label);display:block;font-weight:600;color:var(--color-text-primary);margin:0 0 6px}
+#activity-form input {max-width:100%;min-width:0;width:100%;display:block;min-height:42px;font-variant-numeric:tabular-nums lining-nums}
+#activity-form [readonly] {color:var(--color-text-secondary);background:var(--color-bg-subtle);border-color:var(--color-border)}
+#activity-form [aria-invalid] {border-color:var(--color-danger-text)}
+#form-issue {padding:10px 12px;border-radius:var(--radius-control);margin:14px 0 0}
+.demo-help {margin:7px 0 18px}
+.demo-choices {gap:14px;flex-wrap:wrap}
+#procedure .demo-choices button {font-size:var(--font-size-label);min-height:36px}
+.demo-more summary {cursor:pointer;list-style:revert}
+.demo-more p {margin:8px 0 0}
+.demo-controls {flex-wrap:wrap;gap:6px 10px}
+.demo-controls select,.demo-controls button {width:auto;padding:4px 8px;min-height:34px;font-size:var(--font-size-label)}
+#procedure[hidden],#feedback[hidden],#today-notice[hidden],#today-notice button[hidden],#workbench[hidden],#staff[hidden],#form-issue[hidden],#empty-notice[hidden] {display:none}
+@media (max-width:520px){
+ #procedure {--inset:16px}
+ #drawer-title {font-size:var(--font-size-card-title)}
+ .demo-fields,.demo-changes>div {grid-template-columns:minmax(0,1fr);gap:10px}
+ .demo-changes>div {gap:4px}
+ .demo-foot {padding-block:10px;min-height:62px}
+ .demo-foot button {padding-inline:12px}
+ .demo-facts {gap:14px}
+ .demo-row {padding-block:13px}
+ .demo-person {padding-block:16px 12px}
+ .demo-head {min-height:56px}
+ .demo-meta {padding-bottom:12px}
+}
+@media(max-width:398px){
+ .demo-foot .demo-left {display:none}
+ .demo-person {gap:3px 9px}
+ .demo-subject {gap:2px 8px}
+ .demo-subject strong+span::before {margin-right:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog#procedure[open] {animation:slide-review .18s cubic-bezier(.16,1,.3,1)}
+ @keyframes slide-review {from {transform:translateX(20px);clip-path:inset(0 0 0 3%)} to {transform:none;clip-path:inset(0)}}
+}
+
+.in-review {overflow:hidden}
+body ::selection {background:var(--color-primary-border);color:var(--color-text-primary)}
+.topbar:focus-visible {outline:var(--focus-width) solid var(--color-focus);outline-offset:-2px}
+#procedure {margin:0 0 0 auto;position:fixed;inset:0;padding:0;width:min(480px,100%);max-width:100%;height:100%;max-height:none;overflow:hidden;border:0;border-radius:var(--radius-dialog) 0 0 var(--radius-dialog);background:var(--color-bg-card);box-shadow:var(--shadow)}
+#procedure[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#procedure[data-layout="wide"] {width:min(640px,100%)}
+#procedure::backdrop {background:var(--color-overlay)}
+#procedure[data-state="locked"]::backdrop {background:var(--color-bg-app)}
+.demo-locked > :not(#procedure) {visibility:hidden}
+#procedure .demo-body {overflow-y:auto;overscroll-behavior:contain}
+#historical.demo-history {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding-block:6px;font-size:var(--font-size-label)}
+#historical .demo-history-message {display:flex;align-items:center;gap:2px 10px;flex-wrap:wrap;line-height:1.55}
+#history-scope {font-weight:400}
+#now-label {font-weight:650}
+#scene {background:var(--color-bg-card);color:var(--color-text-primary);border:1px solid var(--color-border-strong);cursor:pointer}
+#sidebar[inert],.quick-search[inert] {user-select:none}
+.topbar .account-menu {pointer-events:none}
+.topbar .account-menu .account-label {display:inline}
+.topbar [data-plan-today] b {flex:0 0 auto;width:max-content}
+.topbar .plan-tools.tucked :is(.plan-label,[data-plan-dismiss]) {display:none}
+#main-content #page-title:focus-visible {outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
+#staff {position:fixed;inset:var(--shell-bar) 0 0 var(--shell-width);z-index:9;background:var(--color-bg-app);padding:var(--space-6) var(--shell-gap);overflow:hidden}
+#staff h1 {font-size:var(--font-size-home-title);margin:0 0 18px}
+.staff-tabs {display:flex;align-items:center;gap:24px;margin-bottom:16px;color:var(--color-text-secondary)}
+.staff-tabs b {color:var(--color-primary);padding:8px 0;border-bottom:2px solid currentColor}
+.staff-ledger {padding:20px;background:var(--color-bg-card);border-radius:var(--radius-card);border:1px solid var(--color-border)}
+.staff-ledger h3 {margin:0 0 10px}
+.staff-ledger p {margin:0 0 18px;color:var(--color-text-secondary)}
+.staff-line {display:grid;grid-template-columns:90px 220px 160px 140px;gap:12px;padding:14px;border-top:1px solid var(--color-border)}
+.staff-line[data-current=true] {background:var(--color-bg-selected);color:var(--color-primary)}
+#feedback {position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:12;width:max-content;max-width:calc(100% - 32px);border-radius:var(--radius-control);color:var(--color-bg-card);background:var(--color-text-primary);padding:12px 18px;pointer-events:none}
+@media(max-width:1210px){#history-scope{display:none}}
+@media(max-width:815px){
+ .topbar .plan-tools .plan-due{display:inline}
+.topbar .account-menu .account-avatar{display:none}.topbar .account-menu{padding-left:8px}#historical .demo-history-message{flex-grow:1}}
+@media(max-width:660px){
+ #procedure {border-radius:0}
+ #historical .demo-history-message {font-size:var(--font-size-caption);gap:3px 6px}
+ #historical.demo-history{gap:6px}
+ .topbar .account-menu .account-label{font-size:var(--font-size-caption)}
+ #main-content .dashboard-card-header h3{font-size:var(--font-size-h3)}
+}
+@media(max-width:485px){
+ #historical .demo-controls{justify-content:space-between;width:100%}
+ .topbar .quick-contact-trigger:not([hidden]){display:none}
+ .topbar #today-notice{margin-left:auto}
+
+ .topbar .plan-tools [data-plan-overdue] {display:inline-flex}
+ .topbar .plan-tools .plan-label,.topbar .plan-tools .plan-prefix {display:none}
+ .topbar .plan-tools .plan-due {display:inline}
+ .topbar .account-menu {padding-left:6px}
+ .topbar .account-menu summary svg {display:none}
+}
+@media(max-width:365px){
+ .topbar .account-menu {display:none}
+ .topbar .cockpit-menu-toggle {display:none}
+}
+@media(max-height:540px){
+ #procedure .demo-meta {padding-bottom:6px; font-size:var(--font-size-label)}
+ #procedure .demo-body {padding-block:10px}
+ #procedure .demo-row,#procedure .demo-person {padding-block:8px}
+ #procedure .demo-body>.demo-person:first-child {padding-top:0}
+ #procedure .demo-notice {padding:7px 10px;margin-top:10px;font-size:var(--font-size-label)}
+ #procedure .demo-notice:first-child {margin-top:0}
+ #procedure .demo-muted,#procedure .demo-more {margin-top:7px}
+ #procedure .demo-facts {gap:7px 16px;margin-top:10px;padding-block:10px}
+ #procedure .demo-facts dd {margin-top:0}
+ #procedure .demo-fields {padding-top:10px;margin-top:12px}
+ #procedure .demo-help {margin:5px 0 10px}
+}
+@media(min-width:480px) and (max-height:540px){
+ #procedure .demo-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #procedure .demo-changes>div {grid-template-columns:106px minmax(0,1fr);gap:5px 10px}
+ #procedure .demo-facts:not(.demo-changes)>div {display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+}
+@media(max-height:500px){
+ #procedure .demo-head {min-height:48px}
+ #procedure .demo-foot {min-height:56px;padding-block:7px}
+}
+</style></head>
+<body class="dashboard-layout">
+<header class="app-header" id="sidebar" inert>
+ <div class="brand-row">
+  <a class="brand" href="#dashboard" aria-label="返回全院总览">
+   <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M17 2h6a4 4 0 0 1 4 4v7h7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7v7a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4v-7H6a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4h7V6a4 4 0 0 1 4-4Z"></path><path class="brand-pulse" d="M6 20h7l3-7 6 14 3-7h9"></path></svg>
+   医务工作台
+  </a>
+  <button type="button" class="quiet cockpit-nav-close" data-cockpit-menu-close="" aria-label="关闭菜单">×</button>
+ </div>
+ <nav id="nav" aria-label="主要功能">
+  <div class="nav-group">
+   <a href="#dashboard" data-section="dashboard" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.4"></rect><rect x="14" y="3" width="7" height="7" rx="1.4"></rect><rect x="3" y="14" width="7" height="7" rx="1.4"></rect><rect x="14" y="14" width="7" height="7" rx="1.4"></rect></svg>全院总览</a>
+   <a href="#office" data-section="office"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="5" rx="1.5"></rect><path d="M8 4.5H5a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 5 21.5h14a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 19 4.5h-3M8 13l3 3 5-6"></path></svg>日常办公</a>
+  </div>
+  <div class="nav-group" role="group" aria-labelledby="staff-group">
+   <span class="nav-title" id="staff-group">人员与培养</span>
+   <a href="#data/people" data-section="people"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"></circle><path d="M2 21a7 7 0 0 1 14 0m0-16a3.5 3.5 0 0 1 0 6.5m2 3a6.5 6.5 0 0 1 4 6.5"></path></svg>人员管理</a>
+   <a href="#people/training" data-section="training"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"></path></svg>业务培训</a>
+  </div>
+  <div class="nav-group" role="group" aria-labelledby="medical-group">
+   <span class="nav-title" id="medical-group">医政管理</span>
+   <a href="#consultations" data-section="consultations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a9 9 0 1 1 3 3l-5 1 2-4Zm8-9v6m-3-3h6"></path></svg>会诊管理</a>
+   <a href="#technology" data-section="technology"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 2h6v4H9zM9 13h6m-3-3v6"></path></svg>医疗技术管理</a>
+  </div>
+  <div class="nav-group" role="group" aria-labelledby="quality-group">
+   <span class="nav-title" id="quality-group">医疗质量与安全</span>
+   <a href="#quality" data-section="quality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5zM8.5 11l2.5 2.5 5-5"></path></svg>病历质控</a>
+  </div>
+  <div class="nav-group" role="group" aria-labelledby="resource-group">
+   <span class="nav-title" id="resource-group">科室与资源</span>
+   <a href="#departments" data-section="departments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M2 21h20M9 21v-5h6v5M9 7h1m4 0h1M9 11h1m4 0h1"></path></svg>科室管理</a>
+   <a href="#beds/workspace" data-section="beds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V5m18 15v-7H3m0 4h18M7 13V9h3v4m2 0V8h6a3 3 0 0 1 3 3v2"></path></svg>病区与床位</a>
+   <a href="#contacts" data-section="contacts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="15" height="19" rx="2"></rect><circle cx="12.5" cy="9" r="2.3"></circle><path d="M9 17a3.5 3.5 0 0 1 7 0M2.5 7H6m-3.5 5H6m-3.5 5H6"></path></svg>院内通讯录</a>
+  </div>
+  <div class="nav-group">
+   <a href="#data" data-section="data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8.5" ry="3.5"></ellipse><path d="M3.5 6v12c0 4.7 17 4.7 17 0V6M3.5 12c0 4.7 17 4.7 17 0"></path></svg>数据管理</a>
+  </div>
+ </nav>
+ <div class="sidebar-foot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4"></path></svg>合成资料 · 离线演练</div>
+</header><div class="workspace"><header class="topbar" tabindex="-1" aria-label="全院总览顶栏">
+  <button type="button" class="quiet cockpit-menu-toggle" data-cockpit-menu="" aria-expanded="false" aria-controls="sidebar" aria-label="菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"></path></svg></button>
+  <section class="quick-search" inert aria-label="全局搜索">
+   <h3 class="sr-only">全局搜索</h3>
+   <svg class="dashboard-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg>
+   <div id="global-control"><div class="search-input-row"><input id="global-search" name="global-search" autocomplete="off" spellcheck="false" aria-label="搜索科室、人员、床号或联系方式"  role="combobox" aria-autocomplete="list" aria-haspopup="dialog"  aria-expanded="false" placeholder="2026-12-23 · 查人员、科室、床号或联系方式…" value="" aria-keyshortcuts="/"><button type="button" class="quiet search-clear" data-clear-search="global-search" aria-label="清空搜索科室、人员、床号或联系方式" hidden="">清空</button></div></div>
+   <kbd aria-hidden="true">/</kbd>
+   </section>
+  <button type="button" class="quiet quick-contact-trigger" data-cockpit-contacts="" aria-label="快速联系"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l3 6-2 2a16 16 0 0 0 5 5l2-2 5 3v3c-1 2-5 2-8 0A26 26 0 0 1 4 11C2 8 2 4 5 3Z"></path></svg><span>快速联系</span></button>
+  <div id="today-notice"><div class="plan-tools" id="plan-alert" role="status">
+  <button type="button" data-plan-today="" aria-label="今日需核对 1 人，查看名单" title="今日需核对 1 人，查看名单 · 2026-12-25">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 5 3 5 3 7H3c0-2 3-2 3-7m4 10a2.5 2.5 0 0 0 4 0M12 2v2"></path></svg>
+   <span class="plan-label">今日需核对</span><b>1<span class="sr-only"> 人</span></b>
+  </button>
+  <button type="button" data-plan-overdue="" aria-label="今天 1 人到期未确认"><span class="plan-prefix">其中 </span>1 人<span class="plan-due">到期</span>未确认<span class="plan-arrow" aria-hidden="true">›</span></button>
+  <button type="button" data-plan-dismiss="" aria-label="收起今日提醒" title="收起今日提醒">×</button>
+ </div></div>
+  <details class="account-menu" inert><summary><span class="account-avatar" aria-hidden="true">演</span><span class="account-label">合成演练</span></summary></details></header><main id="main-content" tabindex="-1">
+  <div class="page-heading">
+   <div class="heading-title">
+    <span id="breadcrumb"></span>
+    <h1 id="page-title" tabindex="-1">全院总览</h1>
+    <p id="page-subtitle"></p>
+   </div>
+   <div class="top-actions">
+    <label for="asof" class="date-label">查看日期</label>
+    <div class="date-field">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18M7 14h1m3 0h1m3 0h1M7 17h1m3 0h1"></path></svg>
+     <input type="date" id="asof" min="2026-12-23" max="2026-12-25" value="2026-12-23"><span id="weekday" aria-hidden="true">周三</span>
+     <button type="button" data-date-picker="" aria-label="打开日历"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+    </div>
+    <button id="today" class="quiet" type="button">回到今天</button>
+   </div>
+   <div id="actions" class="actions"><button type="button" data-go="quality" id="quality-home" title="当前待直抽 0、待审阅 0、待复核 0 条，含其他月份">病历质控</button></div>
+  </div>
+  <div id="historical" class="notice demo-history">
+ <div class="demo-history-message"><strong id="now-label"></strong><span id="asof-caption"></span><span id="history-scope"></span></div>
+ <div class="demo-controls">
+ <select id="scene" aria-label="演练情景，异常仅触发一次" title="演练情景，异常仅触发一次">
+  <option value="normal">正常办理</option><option value="read">读取失败</option><option value="handled">他处已处理</option>
+  <option value="conflict">保存冲突</option><option value="midnight">办理跨日</option><option value="lock">锁定工作台</option>
+ </select>
+ <button id="reset" type="button">还原示例</button>
+</div></div>
+  <h2 class="sr-only">全院资源与科室情况</h2>
+  <div id="content"><div class="stats workspace-stats" role="group" aria-label="全院指标">
+   <button class="stat" data-go="data/people/active"><span class="metric-layout metric-content"><span class="stat-label"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"></circle><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"></path></svg>在职人员</span><strong>122<small> 人</small></strong></span></button>
+   <div class="stat duty-stat stat-split">
+    <button class="stat-main metric-layout metric-content" data-go="data/people/on-duty"><span class="stat-label"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"></circle><path d="M3 21v-3a6 6 0 0 1 10-4m2 4 3 3 5-7"></path></svg>目前在岗</span><strong>116<small> 人</small></strong></button>
+    <button class="metric-aside duty-breakdown" data-show-on-duty-rotations="" aria-label="查看在岗轮转人员">
+     <span><span class="metric-prefix">在岗</span>轮转</span>
+     <span class="metric-secondary-value"><b>0</b><small>人</small></span>
+    </button>
+   </div>
+   <button class="stat away-stat" data-show-off-duty="" aria-label="查看脱岗人员，6 人"><span class="metric-layout metric-content"><span class="stat-label"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"></circle><path d="M3 21v-3a6 6 0 0 1 10-4m3 2 6 6m0-6-6 6"></path></svg>当前脱岗</span><strong>6<small> 人</small></strong></span></button>
+   <button class="stat stat-split bed-stat" data-go="beds/summary">
+    <span class="metric-layout metric-content"><span class="stat-label"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V5m18 16V11H3m0 6h18M7 11V7h4v4m2 0V7h5v4"></path></svg>开放床位</span><strong>278<small> 张</small></strong></span>
+    <span class="metric-aside approved-beds"><span>核定<span class="sr-only">床位</span></span><span class="approved-value"><strong class="approved-number">300</strong><small> 张</small></span></span>
+   </button>
+   <button class="stat" data-go="departments/active"><span class="metric-layout metric-content"><span class="stat-label"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M8 7h1m6 0h1M8 11h1m6 0h1"></path></svg>启用科室</span><strong>8<small> 个</small></strong></span></button>
+  </div>
+   <div class="overview-columns cockpit-principal">
+    <section class="panel overview-departments">
+     <div class="panel-head dashboard-card-header">
+      <h3>科室概况</h3>
+      <div class="cockpit-modes" role="group" aria-label="科室概况展示方式">
+       <button type="button" class="quiet small" data-cockpit-mode="staff" aria-pressed="true" aria-controls="cockpit-chart">人员状态</button><button type="button" class="quiet small" data-cockpit-mode="grades" aria-pressed="false" aria-controls="cockpit-chart">职称结构</button><button type="button" class="quiet small" data-cockpit-mode="beds" aria-pressed="false" aria-controls="cockpit-chart">床位分布</button><button type="button" class="quiet small" data-cockpit-mode="table" aria-pressed="false" aria-controls="cockpit-chart">表格</button>
+      </div>
+     </div>
+     <div id="cockpit-chart" data-mode="staff" style="--chart-scrollbar: 0px;"><div class="cockpit-chart-toolbar">
+   <label class="cockpit-filter">
+   <select id="cockpit-category" aria-label="科室类别" aria-describedby="cockpit-dept-count">
+    <option value="" selected="">全部科室 8</option><option value="临床">临床科室</option><option value="医技">医技科室</option>
+   </select>
+   <small id="cockpit-dept-count" class="sr-only">8 个一级科室，含下级汇总</small>
+  </label>
+   <div class="cockpit-legend"><span><i class="on-duty" aria-hidden="true"></i>在岗</span><span><i class="off-duty" aria-hidden="true"></i>脱岗</span></div>
+   <button type="button" class="quiet small" data-cockpit-sort="" aria-pressed="true" aria-label="按人数排序">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M3 10h7M3 15h4m10-9v14l-4-4m4 4 4-4"></path></svg>
+    人数降序
+   </button>
+   <span class="chart-columns" aria-hidden="true"><span>在岗</span><span>脱岗</span><span>总数</span></span>
+  </div><div class="cockpit-bars" aria-label="科室在岗及脱岗人数，可上下滚动" role="region" tabindex="0"><div class="cockpit-chart-line ">
+    
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-1" aria-pressed="true" aria-label="康复一科，29 人，查看科室明细" aria-describedby="chart-parts-0" title="在岗 26 人，脱岗 3 人">
+     <span class="cockpit-chart-name" title="康复一科">康复一科</span>
+     <span class="cockpit-track" id="chart-parts-0"><span class="cockpit-stack" data-bar-width="90.625" style="width: 90.625%;">
+      <span class="cockpit-segment on-duty" data-bar-width="89.65517241379311" style="width: 89.6552%;"><span class="sr-only">在岗 26</span></span> <span class="cockpit-segment off-duty" data-bar-width="10.344827586206897" style="width: 10.3448%;"><span class="sr-only">脱岗 3</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>26</span><span>3</span><b>29<small>人</small></b></span>
+    </button>
+   </div><div class="cockpit-chart-line ">
+    
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-2" aria-pressed="false" aria-label="康复二科，22 人，查看科室明细" aria-describedby="chart-parts-1" title="在岗 21 人，脱岗 1 人">
+     <span class="cockpit-chart-name" title="康复二科">康复二科</span>
+     <span class="cockpit-track" id="chart-parts-1"><span class="cockpit-stack" data-bar-width="68.75" style="width: 68.75%;">
+      <span class="cockpit-segment on-duty" data-bar-width="95.45454545454545" style="width: 95.4545%;"><span class="sr-only">在岗 21</span></span> <span class="cockpit-segment off-duty" data-bar-width="4.545454545454546" style="width: 4.54545%;"><span class="sr-only">脱岗 1</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>21</span><span>1</span><b>22<small>人</small></b></span>
+    </button>
+   </div><div class="cockpit-chart-line ">
+    
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-3" aria-pressed="false" aria-label="神经内科，18 人，查看科室明细" aria-describedby="chart-parts-2" title="在岗 17 人，脱岗 1 人">
+     <span class="cockpit-chart-name" title="神经内科">神经内科</span>
+     <span class="cockpit-track" id="chart-parts-2"><span class="cockpit-stack" data-bar-width="56.25" style="width: 56.25%;">
+      <span class="cockpit-segment on-duty" data-bar-width="94.44444444444444" style="width: 94.4444%;"><span class="sr-only">在岗 17</span></span> <span class="cockpit-segment off-duty" data-bar-width="5.555555555555555" style="width: 5.55556%;"><span class="sr-only">脱岗 1</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>17</span><span>1</span><b>18<small>人</small></b></span>
+    </button>
+   </div><div class="cockpit-chart-line ">
+    
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-4" aria-pressed="false" aria-label="骨科，16 人，查看科室明细" aria-describedby="chart-parts-3" title="在岗 15 人，脱岗 1 人">
+     <span class="cockpit-chart-name" title="骨科">骨科</span>
+     <span class="cockpit-track" id="chart-parts-3"><span class="cockpit-stack" data-bar-width="50" style="width: 50%;">
+      <span class="cockpit-segment on-duty" data-bar-width="93.75" style="width: 93.75%;"><span class="sr-only">在岗 15</span></span> <span class="cockpit-segment off-duty" data-bar-width="6.25" style="width: 6.25%;"><span class="sr-only">脱岗 1</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>15</span><span>1</span><b>16<small>人</small></b></span>
+    </button>
+   </div><div class="cockpit-chart-line ">
+    
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-5" aria-pressed="false" aria-label="中医科，13 人，查看科室明细" aria-describedby="chart-parts-4" title="在岗 13 人，脱岗 0 人">
+     <span class="cockpit-chart-name" title="中医科">中医科</span>
+     <span class="cockpit-track" id="chart-parts-4"><span class="cockpit-stack" data-bar-width="40.625" style="width: 40.625%;">
+      <span class="cockpit-segment on-duty" data-bar-width="100" style="width: 100%;"><span class="sr-only">在岗 13</span></span> <span class="cockpit-segment off-duty" data-bar-width="0" style="width: 0%;"><span class="sr-only">脱岗 0</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>13</span><span>0</span><b>13<small>人</small></b></span>
+    </button>
+   </div><div class="cockpit-chart-line ">
+    
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-6" aria-pressed="false" aria-label="心内科，10 人，查看科室明细" aria-describedby="chart-parts-5" title="在岗 10 人，脱岗 0 人">
+     <span class="cockpit-chart-name" title="心内科">心内科</span>
+     <span class="cockpit-track" id="chart-parts-5"><span class="cockpit-stack" data-bar-width="31.25" style="width: 31.25%;">
+      <span class="cockpit-segment on-duty" data-bar-width="100" style="width: 100%;"><span class="sr-only">在岗 10</span></span> <span class="cockpit-segment off-duty" data-bar-width="0" style="width: 0%;"><span class="sr-only">脱岗 0</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>10</span><span>0</span><b>10<small>人</small></b></span>
+    </button>
+   </div><div class="cockpit-chart-line ">
+    
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-7" aria-pressed="false" aria-label="内科，8 人，查看科室明细" aria-describedby="chart-parts-6" title="在岗 8 人，脱岗 0 人">
+     <span class="cockpit-chart-name" title="内科">内科</span>
+     <span class="cockpit-track" id="chart-parts-6"><span class="cockpit-stack" data-bar-width="25" style="width: 25%;">
+      <span class="cockpit-segment on-duty" data-bar-width="100" style="width: 100%;"><span class="sr-only">在岗 8</span></span> <span class="cockpit-segment off-duty" data-bar-width="0" style="width: 0%;"><span class="sr-only">脱岗 0</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>8</span><span>0</span><b>8<small>人</small></b></span>
+    </button>
+   </div><div class="cockpit-chart-line ">
+    
+    <button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-8" aria-pressed="false" aria-label="外科，6 人，查看科室明细" aria-describedby="chart-parts-7" title="在岗 6 人，脱岗 0 人">
+     <span class="cockpit-chart-name" title="外科">外科</span>
+     <span class="cockpit-track" id="chart-parts-7"><span class="cockpit-stack" data-bar-width="18.75" style="width: 18.75%;">
+      <span class="cockpit-segment on-duty" data-bar-width="100" style="width: 100%;"><span class="sr-only">在岗 6</span></span> <span class="cockpit-segment off-duty" data-bar-width="0" style="width: 0%;"><span class="sr-only">脱岗 0</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>6</span><span>0</span><b>6<small>人</small></b></span>
+    </button>
+   </div></div>
+   <div class="cockpit-axis">
+    <span class="chart-range">
+     <button type="button" data-chart-page="-1" aria-label="上一页科室" disabled="">‹</button>
+     <span id="chart-range" role="status">1–6 / 8</span>
+     <button type="button" data-chart-page="1" aria-label="下一页科室">›</button>
+    </span>
+    <div aria-hidden="true"><span>0</span><span>8</span><span>16</span><span>24</span><span>32</span></div>
+   </div></div>
+    </section>
+    <aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="康复一科">康复一科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 20 人，占 69.0%；医技 9 人，占 31.0%" aria-description="在职及返聘人员总数 29 人；在岗人员构成 · 26 人，医生 73.1%，医技 26.9%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="68.96551724137932" data-overview-people="all" data-department="sample-id-1" aria-label="查看康复一科在职人员名单，共 29 人" style="--composition-share: 68.96551724137932%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>29</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>20</strong><small> 人</small></span>
+        <span class="composition-percentage">69.0%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>9</strong><small> 人</small></span>
+        <span class="composition-percentage">31.0%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-1">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-1">当前脱岗 3 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-1">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-1">开放床位 50 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-9">林知远</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-10">示例职工0018</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-11">示例职工0019</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-12">示例职工0020</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-13">示例职工0021</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-1"><span>在岗人员构成</span><span><b>26</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="73.1" style="width: 73.1%;"></span><span data-bar-width="26.9" style="width: 26.9%;"></span></div>
+     <span>医生 73.1%</span><span>医技 26.9%</span>
+    </div>
+   </div>
+  </div></aside>
+   </div><div class="cockpit-secondary">
+   <section class="panel cockpit-summary-card cockpit-grade-card">
+    <div class="panel-head dashboard-card-header"><h3>职称结构</h3><span class="dashboard-count" aria-label="已登记职称人数"><strong>122</strong><small>人</small></span></div>
+    <div class="panel-body cockpit-grade-body">
+     <div class="cockpit-grade-grid"><button type="button" class="cockpit-grade-stat" data-cockpit-grade="正高" aria-label="正高 19 人，占已登记职称人数15.6%，查看名单" style="--grade-digits: 3;">
+    <span class="grade-name">正高</span><span class="grade-track" aria-hidden="true"><span data-bar-width="36.53846153846153" style="width: 36.5385%;"></span></span>
+    <span class="dashboard-count"><strong>19</strong><small>人</small></span><span class="grade-percentage">15.6%</span>
+   </button><button type="button" class="cockpit-grade-stat" data-cockpit-grade="副高" aria-label="副高 18 人，占已登记职称人数14.8%，查看名单" style="--grade-digits: 3;">
+    <span class="grade-name">副高</span><span class="grade-track" aria-hidden="true"><span data-bar-width="34.61538461538461" style="width: 34.6154%;"></span></span>
+    <span class="dashboard-count"><strong>18</strong><small>人</small></span><span class="grade-percentage">14.8%</span>
+   </button><button type="button" class="cockpit-grade-stat" data-cockpit-grade="中级" aria-label="中级 52 人，占已登记职称人数42.6%，查看名单" style="--grade-digits: 3;">
+    <span class="grade-name">中级</span><span class="grade-track" aria-hidden="true"><span data-bar-width="100" style="width: 100%;"></span></span>
+    <span class="dashboard-count"><strong>52</strong><small>人</small></span><span class="grade-percentage">42.6%</span>
+   </button><button type="button" class="cockpit-grade-stat" data-cockpit-grade="初级" aria-label="初级 33 人，占已登记职称人数27.0%，查看名单" style="--grade-digits: 3;">
+    <span class="grade-name">初级</span><span class="grade-track" aria-hidden="true"><span data-bar-width="63.46153846153846" style="width: 63.4615%;"></span></span>
+    <span class="dashboard-count"><strong>33</strong><small>人</small></span><span class="grade-percentage">27.0%</span>
+   </button><button type="button" class="cockpit-grade-stat" data-cockpit-grade="未定级" aria-label="未定级 0 人，占已登记职称人数0.0%，查看名单" style="--grade-digits: 3;">
+    <span class="grade-name">未定级</span><span class="grade-track" aria-hidden="true"><span data-bar-width="0" style="width: 0%;"></span></span>
+    <span class="dashboard-count"><strong>0</strong><small>人</small></span><span class="grade-percentage">0.0%</span>
+   </button></div>
+     
+    </div>
+   </section>
+   <section class="panel cockpit-summary-card cockpit-bed-card">
+    <div class="panel-head dashboard-card-header"><h3>床位资源</h3><button type="button" class="quiet" data-cockpit-bed-summary="" aria-label="查看全院开放床位分配汇总，共 278 张"><span class="dashboard-count" aria-label="全院开放床位"><strong>278</strong><small>张</small></span></button></div>
+    <div class="panel-body"><div class="bed-resource-columns"><table class="bed-resource-table is-full"><caption class="sr-only">全部科室及其他归属，占比以全院开放床位计算</caption><colgroup><col class="bed-resource-dept"><col class="bed-resource-number"><col class="bed-resource-share"></colgroup><thead><tr><th scope="col">科室</th><th scope="col">床位数</th><th scope="col">占比</th></tr></thead><tbody><tr><td><button type="button" class="link bed-resource-name" data-overview-people="beds" data-department="sample-id-1" title="康复一科" aria-label="查看康复一科床位明细">康复一科</button></td><td><button type="button" class="link bed-resource-count" data-overview-people="beds" data-department="sample-id-1" data-bed-resource-count="" aria-label="查看康复一科50张床位">50</button></td><td>18.0%</td></tr><tr><td><button type="button" class="link bed-resource-name" data-overview-people="beds" data-department="sample-id-2" title="康复二科" aria-label="查看康复二科床位明细">康复二科</button></td><td><button type="button" class="link bed-resource-count" data-overview-people="beds" data-department="sample-id-2" data-bed-resource-count="" aria-label="查看康复二科45张床位">45</button></td><td>16.2%</td></tr><tr><td><button type="button" class="link bed-resource-name" data-overview-people="beds" data-department="sample-id-3" title="神经内科" aria-label="查看神经内科床位明细">神经内科</button></td><td><button type="button" class="link bed-resource-count" data-overview-people="beds" data-department="sample-id-3" data-bed-resource-count="" aria-label="查看神经内科40张床位">40</button></td><td>14.4%</td></tr><tr><td><button type="button" class="link bed-resource-name" data-overview-people="beds" data-department="sample-id-4" title="骨科" aria-label="查看骨科床位明细">骨科</button></td><td><button type="button" class="link bed-resource-count" data-overview-people="beds" data-department="sample-id-4" data-bed-resource-count="" aria-label="查看骨科36张床位">36</button></td><td>12.9%</td></tr></tbody></table><table class="bed-resource-table is-full"><caption class="sr-only">全部科室及其他归属，占比以全院开放床位计算</caption><colgroup><col class="bed-resource-dept"><col class="bed-resource-number"><col class="bed-resource-share"></colgroup><thead><tr><th scope="col">科室</th><th scope="col">床位数</th><th scope="col">占比</th></tr></thead><tbody><tr><td><button type="button" class="link bed-resource-name" data-overview-people="beds" data-department="sample-id-5" title="中医科" aria-label="查看中医科床位明细">中医科</button></td><td><button type="button" class="link bed-resource-count" data-overview-people="beds" data-department="sample-id-5" data-bed-resource-count="" aria-label="查看中医科32张床位">32</button></td><td>11.5%</td></tr><tr><td><button type="button" class="link bed-resource-name" data-overview-people="beds" data-department="sample-id-6" title="心内科" aria-label="查看心内科床位明细">心内科</button></td><td><button type="button" class="link bed-resource-count" data-overview-people="beds" data-department="sample-id-6" data-bed-resource-count="" aria-label="查看心内科30张床位">30</button></td><td>10.8%</td></tr><tr><td><button type="button" class="link bed-resource-name" data-overview-people="beds" data-department="sample-id-7" title="内科" aria-label="查看内科床位明细">内科</button></td><td><button type="button" class="link bed-resource-count" data-overview-people="beds" data-department="sample-id-7" data-bed-resource-count="" aria-label="查看内科24张床位">24</button></td><td>8.6%</td></tr><tr><td><button type="button" class="link bed-resource-name" data-overview-people="beds" data-department="sample-id-8" title="外科" aria-label="查看外科床位明细">外科</button></td><td><button type="button" class="link bed-resource-count" data-overview-people="beds" data-department="sample-id-8" data-bed-resource-count="" aria-label="查看外科21张床位">21</button></td><td>7.6%</td></tr></tbody></table></div></div>
+   </section>
+   <section class="panel cockpit-plan-card">
+    <div class="panel-head dashboard-card-header"><h3>近期人员安排</h3><small>查看日 12月23日</small></div>
+    <div class="panel-body cockpit-plans">
+     <button type="button" class="quiet" data-cockpit-activity="returning">
+   <span>预计返回<small>12月23日至1月22日</small></span><span class="dashboard-count"><strong>6</strong><small>人</small></span>
+  </button>
+     <button type="button" class="quiet" data-cockpit-activity="overdue">
+   <span>到期未确认<small>12月23日 前应返回</small></span><span class="dashboard-count"><strong data-historic-count>0</strong><small>人</small></span>
+  </button>
+     <button type="button" class="quiet" data-cockpit-ending="">
+   <span>轮转阶段将结束<small>12月23日至1月22日</small></span><span class="dashboard-count"><strong>0</strong><small>人</small></span>
+  </button>
+     <p class="small">未来 30 天安排可能重叠，不相加。</p>
+    </div>
+   </section>
+  </div></div>
+ </main><footer>医务工作台 · 本地版 <span id="footer-date">数据日期 2026-12-23</span></footer></div>
+<section id="staff" hidden aria-hidden="true"></section>
+<dialog id="procedure" aria-labelledby="drawer-title"></dialog>
+<div id="feedback" role="status" hidden></div>
+<template id="original-row"><button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-1" aria-pressed="true" aria-label="康复一科，29 人，查看科室明细" aria-describedby="chart-parts-0" title="在岗 26 人，脱岗 3 人">
+     <span class="cockpit-chart-name" title="康复一科">康复一科</span>
+     <span class="cockpit-track" id="chart-parts-0"><span class="cockpit-stack" data-bar-width="90.625" style="width: 90.625%;">
+      <span class="cockpit-segment on-duty" data-bar-width="89.65517241379311" style="width: 89.6552%;"><span class="sr-only">在岗 26</span></span> <span class="cockpit-segment off-duty" data-bar-width="10.344827586206897" style="width: 10.3448%;"><span class="sr-only">脱岗 3</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>26</span><span>3</span><b>29<small>人</small></b></span>
+    </button></template>
+<template id="returned-row"><button type="button" class="cockpit-chart-row" data-cockpit-select="sample-id-1" aria-pressed="true" aria-label="康复一科，29 人，查看科室明细" aria-describedby="chart-parts-0" title="在岗 27 人，脱岗 2 人">
+     <span class="cockpit-chart-name" title="康复一科">康复一科</span>
+     <span class="cockpit-track" id="chart-parts-0"><span class="cockpit-stack" data-bar-width="90.625" style="width: 90.625%;">
+      <span class="cockpit-segment on-duty" data-bar-width="93.10344827586206" style="width: 93.1034%;"><span class="sr-only">在岗 27</span></span> <span class="cockpit-segment off-duty" data-bar-width="6.896551724137931" style="width: 6.89655%;"><span class="sr-only">脱岗 2</span></span>
+     </span></span>
+     <span class="cockpit-chart-value"><span>27</span><span>2</span><b>29<small>人</small></b></span>
+    </button></template>
+<template id="selection-back"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="康复一科">康复一科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 20 人，占 69.0%；医技 9 人，占 31.0%" aria-description="在职及返聘人员总数 29 人；在岗人员构成 · 27 人，医生 74.1%，医技 25.9%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="68.96551724137932" data-overview-people="all" data-department="sample-id-1" aria-label="查看康复一科在职人员名单，共 29 人" style="--composition-share: 68.96551724137932%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>29</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>20</strong><small> 人</small></span>
+        <span class="composition-percentage">69.0%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>9</strong><small> 人</small></span>
+        <span class="composition-percentage">31.0%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-1">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-1">当前脱岗 2 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-1">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-1">开放床位 50 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-9">林知远</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-10">示例职工0018</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-11">示例职工0019</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-12">示例职工0020</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-13">示例职工0021</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-1"><span>在岗人员构成</span><span><b>27</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="74.1" style="width: 74.1%;"></span><span data-bar-width="25.9" style="width: 25.9%;"></span></div>
+     <span>医生 74.1%</span><span>医技 25.9%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<template id="selection-0"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="康复一科">康复一科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 20 人，占 69.0%；医技 9 人，占 31.0%" aria-description="在职及返聘人员总数 29 人；在岗人员构成 · 26 人，医生 73.1%，医技 26.9%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="68.96551724137932" data-overview-people="all" data-department="sample-id-1" aria-label="查看康复一科在职人员名单，共 29 人" style="--composition-share: 68.96551724137932%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>29</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>20</strong><small> 人</small></span>
+        <span class="composition-percentage">69.0%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>9</strong><small> 人</small></span>
+        <span class="composition-percentage">31.0%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-1">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-1">当前脱岗 3 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-1">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-1">开放床位 50 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-9">林知远</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-10">示例职工0018</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-11">示例职工0019</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-12">示例职工0020</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-13">示例职工0021</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-1"><span>在岗人员构成</span><span><b>26</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="73.1" style="width: 73.1%;"></span><span data-bar-width="26.9" style="width: 26.9%;"></span></div>
+     <span>医生 73.1%</span><span>医技 26.9%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<template id="selection-1"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="康复二科">康复二科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 15 人，占 68.2%；医技 7 人，占 31.8%" aria-description="在职及返聘人员总数 22 人；在岗人员构成 · 21 人，医生 66.7%，医技 33.3%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="68.18181818181817" data-overview-people="all" data-department="sample-id-2" aria-label="查看康复二科在职人员名单，共 22 人" style="--composition-share: 68.18181818181817%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>22</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>15</strong><small> 人</small></span>
+        <span class="composition-percentage">68.2%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>7</strong><small> 人</small></span>
+        <span class="composition-percentage">31.8%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-2">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-2">当前脱岗 1 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-2">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-2">开放床位 45 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-14">示例职工0046</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-15">示例职工0047</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-16">示例职工0048</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-17">示例职工0049</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-18">示例职工0050</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-2"><span>在岗人员构成</span><span><b>21</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="66.7" style="width: 66.7%;"></span><span data-bar-width="33.3" style="width: 33.3%;"></span></div>
+     <span>医生 66.7%</span><span>医技 33.3%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<template id="selection-2"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="神经内科">神经内科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 12 人，占 66.7%；医技 6 人，占 33.3%" aria-description="在职及返聘人员总数 18 人；在岗人员构成 · 17 人，医生 64.7%，医技 35.3%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="66.66666666666666" data-overview-people="all" data-department="sample-id-3" aria-label="查看神经内科在职人员名单，共 18 人" style="--composition-share: 66.66666666666666%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>18</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>12</strong><small> 人</small></span>
+        <span class="composition-percentage">66.7%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>6</strong><small> 人</small></span>
+        <span class="composition-percentage">33.3%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-3">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-3">当前脱岗 1 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-3">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-3">开放床位 40 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-19">示例职工0068</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-20">示例职工0069</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-21">示例职工0070</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-22">示例职工0071</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-23">示例职工0072</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-3"><span>在岗人员构成</span><span><b>17</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="64.7" style="width: 64.7%;"></span><span data-bar-width="35.3" style="width: 35.3%;"></span></div>
+     <span>医生 64.7%</span><span>医技 35.3%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<template id="selection-3"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="骨科">骨科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 11 人，占 68.8%；医技 5 人，占 31.3%" aria-description="在职及返聘人员总数 16 人；在岗人员构成 · 15 人，医生 73.3%，医技 26.7%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="68.75" data-overview-people="all" data-department="sample-id-4" aria-label="查看骨科在职人员名单，共 16 人" style="--composition-share: 68.75%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>16</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>11</strong><small> 人</small></span>
+        <span class="composition-percentage">68.8%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>5</strong><small> 人</small></span>
+        <span class="composition-percentage">31.3%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-4">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-4">当前脱岗 1 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-4">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-4">开放床位 36 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-24">示例职工0086</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-25">示例职工0087</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-26">示例职工0088</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-27">示例职工0089</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-28">示例职工0090</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-4"><span>在岗人员构成</span><span><b>15</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="73.3" style="width: 73.3%;"></span><span data-bar-width="26.7" style="width: 26.7%;"></span></div>
+     <span>医生 73.3%</span><span>医技 26.7%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<template id="selection-4"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="中医科">中医科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 9 人，占 69.2%；医技 4 人，占 30.8%" aria-description="在职及返聘人员总数 13 人；在岗人员构成 · 13 人，医生 69.2%，医技 30.8%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="69.23076923076923" data-overview-people="all" data-department="sample-id-5" aria-label="查看中医科在职人员名单，共 13 人" style="--composition-share: 69.23076923076923%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>13</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>9</strong><small> 人</small></span>
+        <span class="composition-percentage">69.2%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>4</strong><small> 人</small></span>
+        <span class="composition-percentage">30.8%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-5">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-5">当前脱岗 0 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-5">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-5">开放床位 32 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-29">示例职工0102</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-30">示例职工0103</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-31">示例职工0104</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-32">示例职工0105</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-33">示例职工0106</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-5"><span>在岗人员构成</span><span><b>13</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="69.2" style="width: 69.2%;"></span><span data-bar-width="30.8" style="width: 30.8%;"></span></div>
+     <span>医生 69.2%</span><span>医技 30.8%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<template id="selection-5"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="心内科">心内科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 7 人，占 70.0%；医技 3 人，占 30.0%" aria-description="在职及返聘人员总数 10 人；在岗人员构成 · 10 人，医生 70.0%，医技 30.0%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="70" data-overview-people="all" data-department="sample-id-6" aria-label="查看心内科在职人员名单，共 10 人" style="--composition-share: 70%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>10</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>7</strong><small> 人</small></span>
+        <span class="composition-percentage">70.0%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>3</strong><small> 人</small></span>
+        <span class="composition-percentage">30.0%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-6">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-6">当前脱岗 0 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-6">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-6">开放床位 30 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-34">示例职工0115</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-35">示例职工0116</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-36">示例职工0117</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-37">示例职工0118</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-38">示例职工0119</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-6"><span>在岗人员构成</span><span><b>10</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="70.0" style="width: 70%;"></span><span data-bar-width="30.0" style="width: 30%;"></span></div>
+     <span>医生 70.0%</span><span>医技 30.0%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<template id="selection-6"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="内科">内科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 6 人，占 75.0%；医技 2 人，占 25.0%" aria-description="在职及返聘人员总数 8 人；在岗人员构成 · 8 人，医生 75.0%，医技 25.0%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="75" data-overview-people="all" data-department="sample-id-7" aria-label="查看内科在职人员名单，共 8 人" style="--composition-share: 75%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>8</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>6</strong><small> 人</small></span>
+        <span class="composition-percentage">75.0%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>2</strong><small> 人</small></span>
+        <span class="composition-percentage">25.0%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-7">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-7">当前脱岗 0 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-7">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-7">开放床位 24 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-39">示例职工0125</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-40">示例职工0126</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-41">示例职工0127</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-42">示例职工0128</button><small>副高</small></div><div><button class="link" data-detail="people" data-id="sample-id-43">示例职工0129</button><small>中级</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-7"><span>在岗人员构成</span><span><b>8</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="75.0" style="width: 75%;"></span><span data-bar-width="25.0" style="width: 25%;"></span></div>
+     <span>医生 75.0%</span><span>医技 25.0%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<template id="selection-7"><aside id="cockpit-selection" class="panel" aria-live="polite"><div class="composition-card">
+   <header class="composition-header dashboard-card-header">
+    <h3 title="外科">外科</h3><button type="button" class="link small" data-cockpit-clear="">返回全院</button>
+   </header>
+   <div class="composition-bar" role="group" aria-label="医生 5 人，占 83.3%；医技 1 人，占 16.7%" aria-description="在职及返聘人员总数 6 人；在岗人员构成 · 6 人，医生 83.3%，医技 16.7%">
+    <div class="composition-breakdown">
+     <button type="button" class="composition-ring" data-composition-share="83.33333333333334" data-overview-people="all" data-department="sample-id-8" aria-label="查看外科在职人员名单，共 6 人" style="--composition-share: 83.33333333333334%;">
+      <span class="composition-center"><small>在职人员</small><span class="composition-total"><span class="dashboard-count"><strong>6</strong><small>人</small></span></span><span class="ring-link">查看名单</span></span>
+     </button>
+     <div class="composition-values">
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="doctors" aria-label="医生" title="查看医生名单">
+        <span class="composition-label">医生</span>
+        <span class="composition-headcount"><strong>5</strong><small> 人</small></span>
+        <span class="composition-percentage">83.3%</span>
+       </button>
+      </span>
+      <span class="composition-stat">
+       <button type="button" class="composition-readout" data-cockpit-category-list="technicians" aria-label="医技" title="查看医技名单">
+        <span class="composition-label">医技</span>
+        <span class="composition-headcount"><strong>1</strong><small> 人</small></span>
+        <span class="composition-percentage">16.7%</span>
+       </button>
+      </span>
+     </div>
+    </div>
+    <div class="composition-links">
+   <button type="button" class="link" data-overview-department="sample-id-8">科室概况 →</button>
+   <details><summary>更多明细</summary>
+    <div class="department-quick-info">
+     <p>本科室 · 2026-12-23</p>
+     <div class="row-actions"><button type="button" class="link" data-overview-people="off_duty" data-department="sample-id-8">当前脱岗 0 人</button><button type="button" class="link" data-overview-people="rotation" data-department="sample-id-8">当前轮转 0 人</button><button type="button" class="link" data-overview-people="beds" data-department="sample-id-8">开放床位 21 张</button></div>
+     <div><button class="link" data-detail="people" data-id="sample-id-44">测试医生</button><small>副主任医师</small></div><div><button class="link" data-detail="people" data-id="sample-id-45">示例职工0133</button><small>中级</small></div><div><button class="link" data-detail="people" data-id="sample-id-46">示例职工0134</button><small>正高</small></div><div><button class="link" data-detail="people" data-id="sample-id-47">示例职工0135</button><small>初级</small></div><div><button class="link" data-detail="people" data-id="sample-id-48">示例职工0136</button><small>副高</small></div>
+    </div>
+   </details>
+  </div>
+    <div class="composition-duty-chart">
+     <button type="button" data-overview-people="on_duty" data-department="sample-id-8"><span>在岗人员构成</span><span><b>6</b> 人</span></button>
+     <div class="composition-duty-track" aria-hidden="true"><span data-bar-width="83.3" style="width: 83.3%;"></span><span data-bar-width="16.7" style="width: 16.7%;"></span></div>
+     <span>医生 83.3%</span><span>医技 16.7%</span>
+    </div>
+   </div>
+  </div></aside></template>
+<script>
+'use strict';
+(() => {
+const $ = (selector, root=document) => root.querySelector(selector);
+const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
+const text = value => String(value??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const drawer = $('#procedure'), inline = drawer.tagName!=='DIALOG';
+const shift = (day,n) => new Date(Date.parse(day+'T00:00:00Z')+86400000*n).toISOString().slice(0,10);
+const md = day => day && (Number(day.slice(5,7))+'月'+Number(day.slice(8))+'日');
+const pretty = day => day.slice(0,4)+'年'+md(day);
+const valid = day=> /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) && shift(day,0)===day;
+const lag = end=>Math.round((Date.parse(today)-Date.parse(end))/86400000);
+const button = (action,label,kind='',extra='')=>`<button type="button" data-act="${action}" class="${kind}" ${extra}>${text(label)}</button>`;
+const icon = name=>`<svg class="demo-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${({close:'M6 6l12 12M18 6 6 18',back:'M15 18l-6-6 6-6',right:'M9 6l6 6-6 6',check:'M5 12l4 4L19 6',clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',warn:'M12 8v5m0 3v.1M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'})[name]}"/></svg>`;
+const person=Object.freeze({id:'sample-17',name:'林知远',no:'0017',department:'康复一科'});
+const seed=[
+  {id:'study-17',person:person.id,kind:'进修',dest:'市康复中心',start:'2026-12-01',end:'2026-12-23'},
+  {id:'course-17',person:person.id,kind:'培训',dest:'康复评定技能班',start:'2026-12-16',end:'2026-12-24'}
+];
+const firstDay='2026-12-25', firstView='2026-12-23';
+let today,viewDay,dept,records,revision,origin,mode,source,token,draft,scene,busy=false,dirty=false,discardTo='',priorMode='',rowToFocus='',toastTimer;
+const entries=at=>Array.from(records.values()).map(r=>({...r,...(r.change?.effective<=at?r.change:{})}));
+const active=at=>entries(at).filter(r=>!r.returned && r.start<=at);
+function projection(at){
+  const live=active(at), due=live.filter(r=>r.end<at);
+  const ids=new Set(due.map(r=>r.person));
+  // This fixture contains one employee with two overlapping detached activities.
+  const expected=due.length?'':live.map(r=>r.end).sort().at(-1)||'';
+  const near=Boolean(expected && expected<=shift(at,7));
+  return {due,people:ids.size,expected,near,reminder:ids.size||Number(near),off:live.length>0};
+}
+function history(){
+  const h=projection(viewDay);
+  $('#asof').value=viewDay;
+  $('#asof').max=today;
+  $('[data-historic-count]').textContent=h.people;
+  $('#now-label').textContent=(inline?'':'演练 · ')+'今天 '+md(today);
+  if(inline) {
+    $('#dept-proxy').value=String(dept);
+    $('#summary-day').textContent=md(viewDay);
+    return;
+  }
+  renderDashboard(h);
+}
+function refreshHome(){
+  history();
+  const now=projection(today);
+  $('#today-notice').hidden=!now.reminder;
+  $('[data-plan-overdue]').hidden=!now.people;
+  $('[data-plan-today]').setAttribute('aria-label','今日需核对 '+now.reminder+' 人，查看名单');
+  $('[data-plan-today]').title=pretty(today)+' · 今日需核对 '+now.reminder+' 人';
+  $('[data-plan-overdue]').setAttribute('aria-label','今天 '+now.people+' 人到期未确认');
+  $('[data-plan-overdue]').title='按 '+today+' 的人员安排核对';
+  if($('#empty-notice')) $('#empty-notice').hidden=!!now.reminder;
+  $('#scene').value=scene;
+}
+function start(){
+  today=firstDay; viewDay=firstView; dept=0; scene='normal'; revision=1;
+  mode='home'; origin=source=token=draft=null; dirty=false; rowToFocus='';
+  records=new Map(seed.map(r=>[r.id,{...r}]));
+  if(!inline) $('.cockpit-bars').scrollTop=0;
+  refreshHome();
+  clearTimeout(toastTimer);$('#feedback').hidden=true;
+}
+function feedback(message){
+  clearTimeout(toastTimer);
+  const box=$('#feedback'); box.textContent=message; box.hidden=!message;
+  if(message&&!inline) toastTimer=setTimeout(()=>{box.hidden=true},6200);
+}
+function cue(sel){
+  const el=$(sel);
+  if(el && el.getClientRects().length) {el.focus({preventScroll:true});return true}
+  return false;
+}
+function remember(trigger){
+  feedback('');
+  origin={target:trigger,day:viewDay,dept,y:scrollY,x:scrollX,chart:$('.cockpit-bars')?.scrollTop||0};
+  source=trigger==='[data-plan-today]'?'all':'overdue';
+  rowToFocus='';
+}
+function goHome(message=''){
+  if(busy)return;
+  const old=origin;
+  mode='home'; dirty=false; draft=token=source=null; origin=null;
+  if(inline){drawer.hidden=true;$('#workbench').hidden=false}
+  else {if(drawer.open)drawer.close();document.documentElement.classList.remove('in-review');staffContext(null)}
+  drawer.replaceChildren();delete drawer.dataset.state;delete drawer.dataset.asof;delete drawer.dataset.revision;
+  if(old){viewDay=old.day;dept=old.dept}
+  refreshHome();feedback(message);
+  if(old){
+    if(!inline){$('.cockpit-bars').scrollTop=old.chart;window.scrollTo(old.x,old.y)}
+    if(!cue(old.target)&&!cue('[data-plan-today]')){
+      const visible=inline||$('#page-title').getBoundingClientRect().top>=$('.topbar').getBoundingClientRect().bottom-1;
+      cue(visible?'#page-title':'.topbar');
+    }
+  }
+}
+function paint(state,title,body,actions,opts={}){
+  mode=state;
+  const staff=['record','form','preview','discard','saving','checking'].includes(state);
+  if(!inline)staffContext(staff?token:null);
+  const back=opts.back?`<button type="button" class="demo-icon-btn" data-act="${opts.back}" aria-label="${text(opts.backLabel||'返回上一步')}">${icon('back')}</button>`:'';
+  const close=opts.noClose?'':`<button type="button" class="demo-icon-btn" data-act="exit" aria-label="关闭并返回总览">${icon('close')}</button>`;
+  drawer.dataset.state=state;drawer.dataset.layout=staff?'wide':'normal';
+  drawer.innerHTML=`<header class="demo-head">${back}<h2 tabindex="-1" id="drawer-title">${text(title)}</h2>${close}</header>
+    <div class="demo-body">${body}</div>
+    <div class="demo-foot">${actions}</div>`;
+  if(inline){$('#workbench').hidden=true;drawer.hidden=false}
+  else {
+    document.documentElement.classList.add('in-review');
+    if(!drawer.open)drawer.showModal();
+  }
+  $('.demo-body',drawer).scrollTop=0;
+  cue(opts.focus||'#drawer-title')||cue('#drawer-title');
+}
+const returnHome=()=>button('exit','返回总览');
+const summary=(s,level='')=>`<p role="status" class="demo-notice ${level}">${icon(level==='ok'?'check':level==='error'?'warn':'clock')}<span>${text(s)}</span></p>`;
+const identity=()=>`<div class="demo-person"><strong>${text(person.name)}</strong><span>工号 ${text(person.no)}</span><span>${text(person.department)}</span></div>`;
+const intro=(r)=>`${identity()}<div class="demo-subject"><strong>${text(r.kind)}</strong><span>${text(r.dest)}</span><span class="demo-late">逾期 ${lag(r.end)} 天</span></div>`;
+function roster(message='',style='',focusId=''){
+  dirty=false;draft=token=null;
+  const {due,people,expected,near}=projection(today);
+  const count=`${people} 人 · ${due.length} 条安排`;
+  const title=source==='all'?'人员安排提醒':'今日到期未确认';
+  const heading=`<div class="demo-meta"><time>${pretty(today)}${inline&&today!==viewDay?' · 总览查看 '+md(viewDay):''}</time><b>${due.length?count:(near&&source==='all'?'1 人':'0 人')}</b></div>`;
+  const content=due.length?`<section aria-label="到期人员及安排">${identity()}
+    <div class="demo-rows">${due.map(r=>`<div class="demo-row">
+      <div><div class="demo-subject"><strong>${text(r.kind)}</strong><span>${text(r.dest)}</span></div>
+      <div class="demo-dates">预计 ${md(r.end)} 结束<span class="demo-late">逾期 ${lag(r.end)} 天</span></div></div>
+      <button type="button" data-act="pick" data-id="${text(r.id)}" aria-label="核对${text(r.kind)}，${text(r.dest)}，${md(r.end)}到期">核对${icon('right')}</button>
+    </div>`).join('')}</div>
+    <p class="demo-muted">${due.length>1?'逐条核对，办完一条后另一条仍留在名单中。':'核对后可在人员管理登记返回或调整日期。'}</p></section>`:
+    source==='all'&&near?identity()+summary('预计 '+pretty(expected)+' 返回，仍在 7 天提醒范围内。今天没有到期未确认的安排。'):
+    summary('今天的到期安排已全部核对。','ok');
+  const alert=message?summary(message,style):'';
+  paint('list',title,heading+alert+content,returnHome(),{focus:due.some(r=>r.id===focusId)?'[data-id="'+CSS.escape(focusId)+'"]':'#drawer-title'});
+  drawer.dataset.asof=today;
+  drawer.dataset.revision=String(revision);
+}
+function takeScenario(which){
+  if(scene!==which)return false;
+  scene='normal';$('#scene').value=scene;return true;
+}
+function stop(title,info,retry=false){
+  dirty=false; draft=null;
+  const held=token;
+  paint('blocked',title,summary(info,'error')+(held?`<p class="demo-muted">${text(person.name)} · ${text(held.kind)} · ${text(held.dest)}</p>`:'')+'<p class="demo-muted">本次没有保存，也没有改选其他安排。</p>',returnHome()+button(retry?'retry':'refresh',retry?'重新读取':'刷新名单','primary'));
+}
+function check(){
+  if(!token||token.date!==today){stop('办理日期已变化','今天已是 '+pretty(today)+'。请刷新名单，按新日期重新核对。');return null}
+  const fresh=projection(today).due.find(r=>r.id===token.id&&r.person===token.person);
+  if(!fresh){stop('该安排已不在待核对名单','这条安排已在别处处理，原来的办理入口已失效。');return null}
+  if(token.revision!==revision){stop('资料已更新','核对期间资料发生变化。请刷新名单，再核对原安排。');return null}
+  return fresh;
+}
+function loading(label,done){
+  if(busy)return;
+  busy=true;drawer.setAttribute('aria-busy','true');
+  $$('button,input,select',drawer).forEach(el=>el.disabled=true);
+  const footer=$('.demo-foot',drawer);
+  footer.replaceChildren(); const p=document.createElement('span');p.role='status';p.textContent=label;footer.append(p);
+  setTimeout(()=>{
+    busy=false;drawer.removeAttribute('aria-busy');done();
+  },150);
+}
+function selectRecord(id,retry=false){
+  if(!retry){
+    const r=records.get(id);
+    if(!r){stop('找不到原安排','请刷新后再次核对。');return}
+    rowToFocus=id;
+    token=Object.freeze({id,person:r.person,date:drawer.dataset.asof,revision:Number(drawer.dataset.revision),kind:r.kind,dest:r.dest});
+  }
+  loading('正在核对这条安排…',()=>{
+    if(takeScenario('read')){stop('暂时无法读取安排','还没有核对当前状态。可重新读取同一条安排。',true);return}
+    if(takeScenario('handled')){
+      records.get(token.id).change={returned:today,effective:today};revision++;
+    }
+    if(check())detail();
+  });
+}
+function detail(){
+  const r=check();if(!r)return;
+  dirty=false;draft=null;
+  const info=`<div class="demo-meta"><span>人员管理 / 人员安排</span><b>今天 ${md(today)}</b></div>${intro(r)}
+    <dl class="demo-facts">
+      <div><dt>开始日期</dt><dd>${r.start}</dd></div><div><dt>预计结束日期</dt><dd>${r.end}</dd></div>
+      <div><dt>是否脱岗</dt><dd>脱岗</dd></div><div><dt>实际返回日期</dt><dd>未登记</dd></div>
+    </dl>`;
+  paint('record','核对人员安排',info+summary('按今天的记录办理。返回总览后，仍查看 '+md(viewDay)+' 的资料。'),
+    button('list','返回名单','quiet demo-left')+button('extend','延期／调整')+button('return','登记返回','primary'),
+    {back:'list',backLabel:'返回名单'});
+}
+function edit(type,restore=false){
+  const r=check();if(!r)return;
+  const returned=type==='return';
+  if(!restore) draft={type,value:returned?today:'',reason:returned?'登记实际返回':'调整预计结束日期'};
+  const key=returned?'returned':'end';
+  const minimum=returned?r.start:today;
+  const field=returned?'实际返回日期':'预计结束日期';
+  const help=returned?'填写实际回岗的第一天，生效日与实际返回日一致。':'原预计结束日为 '+md(r.end)+'，本例可延至今天或以后。';
+  const shortcuts=returned?'':`<div class="demo-choices">${['2026-12-30','2027-01-05'].map(d=>button('preset',md(d),'link small','data-day="'+d+'"')).join('')}</div>`;
+  const form=`<div class="demo-meta"><span>人员管理 / 人员安排</span><b>今天 ${md(today)}</b></div>
+    ${intro(r)}
+    <p class="demo-muted">原安排 ${r.start} 至 ${r.end} · 脱岗</p>
+    <form id="activity-form" novalidate autocomplete="off">
+      <div class="demo-fields">
+        <div><label for="change-date">${field} *</label>
+        <input type="date" id="change-date" name="${key}" min="${minimum}" ${returned?'max="'+today+'"':''} required aria-describedby="date-guidance form-issue" value="${text(draft.value)}">${shortcuts}</div>
+        <div><label for="effective">本次生效／基准日期</label>
+        <input type="date" id="effective" name="_effective" value="${returned?text(draft.value):today}" readonly></div>
+      </div>
+      <p class="demo-help" id="date-guidance">${help}</p>
+      <label for="reason">修改原因</label>
+      <input id="reason" type="text" name="_reason" placeholder="仅填写合成示例" value="${text(draft.reason)}">
+      <p id="form-issue" role="alert" hidden></p>
+    </form>
+    <details class="demo-more"><summary>查看其余安排字段</summary><p>记录状态为有效，备注、院内接收科室及支援任务均为空。本次只演练日期变更。</p></details>`;
+  paint('form',returned?'登记返回／提前结束':'延期／调整',form,
+    button('cancel','取消')+'<button type="submit" form="activity-form" class="primary">核对并保存</button>',{back:'cancel',backLabel:'返回核对安排'});
+  $('#activity-form').addEventListener('submit',e=>{e.preventDefault();if(!busy)preview()});
+  $('#activity-form').addEventListener('input',()=>{
+    draft.value=$('#change-date').value;
+    draft.reason=$('#reason').value;
+    if(returned)$('#effective').value=draft.value;
+    $('#change-date').removeAttribute('aria-invalid');$('#form-issue').hidden=true;dirty=true;
+  });
+}
+function preview(){
+  const r=check();if(!r)return;
+  const returned=draft.type==='return';
+  const value=$('#change-date').value, effective=$('#effective').value;
+  let error='';
+  if(!valid(value))error=returned?'请填写实际返回日期。':'请选择新的预计结束日期。';
+  else if(returned&&value<r.start)error='实际返回日期不能早于开始日期 '+r.start+'。';
+  else if(returned&&value>today)error='本次演练仅登记截至今天已经发生的返回。';
+  else if(returned&&effective!==value)error='登记返回的生效日期应与实际返回日期一致。';
+  else if(!returned&&value<today)error='本次演练延期，请选择今天或以后的日期。';
+  else if(!returned&&effective!==today)error='本次延期示例从今天生效。';
+  if(error){
+    $('#form-issue').hidden=false;$('#form-issue').textContent=error;
+    $('#change-date').setAttribute('aria-invalid','true');$('#change-date').focus();$('#form-issue').scrollIntoView({block:'nearest'});return;
+  }
+  const reason=$('#reason').value.trim()||'手动维护';
+  draft={value,effective,reason,type:draft.type};dirty=true;
+  loading('正在核对修改…',()=>{
+    if(!check())return;
+    const newEnd=returned?r.end:value;
+    const stillDue=projection(today).due.filter(a=>a.id!==r.id).length+Number(!returned&&newEnd<today);
+    const impact=stillDue?'保存后，今天还有 '+stillDue+' 条安排到期未确认。':'保存后，今天没有到期未确认的安排。';
+    const dayNote=effective<today&&effective<=viewDay?'这次补登记会影响 '+md(viewDay)+' 的历史统计。':effective<=viewDay?'总览会按生效日重新统计。':md(viewDay)+' 的历史统计保持不变。';
+    const changes=`${intro(r)}<dl class="demo-facts demo-changes">
+      <div><dt>${returned?'实际返回日期':'预计结束日期'}</dt><dd><span>${returned?'未登记':r.end}</span>${icon('right')}<strong>${value}</strong></dd></div>
+      <div><dt>生效日期</dt><dd>${effective}</dd></div>
+      <div><dt>修改原因</dt><dd dir="auto">${text(reason)}</dd></div>
+    </dl>`;
+    paint('preview','核对本次修改',changes+summary(impact+dayNote,effective<=viewDay?'caution':'')+
+      '<p class="demo-muted">合成演练，确认后仅更新本页示例。</p>',button('revise','返回修改')+button('commit','确认保存','primary'),{back:'revise',backLabel:'返回修改'});
+  });
+}
+function commit(){
+  if(mode!=='preview'||busy)return;
+  const candidate=Object.freeze({...draft});
+  loading('正在保存演练结果…',()=>{
+    if(takeScenario('conflict'))revision++;
+    if(takeScenario('midnight')){today=shift(today,1);revision++;if(inline)$('#asof').max=today}
+    if(takeScenario('lock')){
+      dirty=false;token=draft=null;rowToFocus='';
+      if(!inline) document.body.classList.add('demo-locked');
+      paint('locked','工作台已锁定',summary('锁定演练已清除未保存的输入。本次没有写入，解锁后请重新核对。','caution'),
+        button('unlock','模拟解锁','primary'),{noClose:true});
+      return;
+    }
+    const r=check();if(!r)return;
+    const returned=candidate.type==='return';
+    records.get(r.id).change={effective:candidate.effective,reason:candidate.reason,
+      ...(returned?{returned:candidate.value}:{end:candidate.value})};
+    revision++;dirty=false;draft=token=null;
+    const now=projection(today);
+    const done=r.kind+(returned?'已登记 '+md(candidate.value)+' 返回':'已延期至 '+pretty(candidate.value))+'。';
+    refreshHome();
+    if(now.due.length){roster(done+'请继续核对剩余安排。','ok');return}
+    goHome(done+(now.near?'到期项已清，仍在 7 天预计返回提醒内。':'今天已无到期未确认安排。'));
+  });
+}
+function leave(to){
+  if(busy||mode==='locked')return;
+  if(mode==='discard'){resume();return}
+  if(dirty){
+    discardTo=to;priorMode=mode;
+    paint('discard','放弃未保存的修改？',summary('当前填写的日期和原因尚未保存。放弃后将清除本次输入。','caution'),
+      button('discard','放弃修改')+button('stay','继续填写','primary'),{noClose:true,focus:'[data-act="stay"]'});
+  }else if(to==='detail')detail();else goHome();
+}
+function resume(){
+  if(mode!=='discard')return;
+  edit(draft.type,true);
+  if(priorMode==='preview')preview();
+}
+function escape(){
+  if(busy||mode==='locked'||mode==='home')return;
+  if(mode==='preview'){edit(draft.type,true);return}
+  if(mode==='record'){roster('','',rowToFocus);return}
+  leave(mode==='form'?'detail':'home');
+}
+const actions={
+  exit:()=>leave('home'),list:()=>roster('','',rowToFocus),
+  pick:b=>selectRecord(b.dataset.id),retry:()=>selectRecord(token.id,true),
+  refresh:()=>{refreshHome();roster(projection(today).due.length?'名单已更新，请按当前记录核对。':'')},
+  return:()=>edit('return'),extend:()=>edit('extend'),cancel:()=>leave('detail'),
+  preset:b=>{const field=$('#change-date');field.value=b.dataset.day;field.dispatchEvent(new Event('input',{bubbles:true}));field.focus()},
+  revise:()=>edit(draft.type,true),commit,stay:resume,
+  discard:()=>{dirty=false;draft=null;if(discardTo==='detail')detail();else goHome('已放弃本次修改。')},
+  unlock:()=>{document.body.classList.remove('demo-locked');goHome('已模拟解锁，请从今日提醒重新选择安排。')}
+};
+drawer.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b||busy||!drawer.contains(b))return;
+  actions[b.dataset.act]?.(b);
+});
+if(!inline)drawer.addEventListener('cancel',e=>{e.preventDefault();escape()});
+else document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();escape()}});
+for(const selector of ['[data-plan-today]','[data-plan-overdue]']){
+  $(selector).addEventListener('click',()=>{
+    if(mode!=='home')return;
+    remember(selector);roster();
+  });
+}
+$('#asof').addEventListener('change',e=>{
+  if(valid(e.target.value)&&e.target.value>=firstView&&e.target.value<=today)viewDay=e.target.value;
+  feedback('');history();
+});
+$('#scene').addEventListener('change',e=>{
+  scene=e.target.value;
+  feedback(({read:'选中安排时会模拟一次读取失败。',handled:'选中安排时会模拟该条已在别处处理。',conflict:'确认保存时会模拟资料发生变化。',midnight:'确认保存时会模拟跨到次日。',lock:'确认保存时会模拟锁定并清空输入。'})[scene]||'');
+});
+$('#reset').addEventListener('click',()=>{
+  if(mode!=='home'||busy)return;
+  start();cue('[data-plan-overdue]');feedback('已还原合成示例。');
+});
+const chart=$('.cockpit-bars'), main=$('#main-content'), staff=$('#staff');
+const chartRows=()=>$$('[data-cockpit-select]');
+const chartHeight=()=>$('.cockpit-chart-line').getBoundingClientRect().height||44;
+function range(){
+  const n=chartRows().length,visible=Math.max(1,Math.round(chart.clientHeight/chartHeight()));
+  const first=Math.min(n-1,Math.round(chart.scrollTop/chartHeight()));
+  $('#chart-range').textContent=(first+1)+'–'+Math.min(n,first+visible)+' / '+n;
+  $('[data-chart-page="-1"]').disabled=first<=0;
+  $('[data-chart-page="1"]').disabled=first+visible>=n;
+}
+chart.addEventListener('scroll',range,{passive:true});window.addEventListener('resize',range);
+for(const btn of $$('[data-chart-page]'))btn.addEventListener('click',()=>{
+  chart.scrollBy({top:Number(btn.dataset.chartPage)*chartHeight()*Math.max(1,Math.round(chart.clientHeight/chartHeight())),behavior:'instant'});
+});
+chart.addEventListener('click',e=>{
+  const row=e.target.closest('[data-cockpit-select]');
+  if(!row)return;
+  dept=chartRows().indexOf(row);showDepartment(projection(viewDay));
+  feedback('');
+});
+function contextOnly(root){
+  for(const node of $$('a,button,input,select,summary',root)){
+    if(!node.matches('[data-cockpit-select],[data-chart-page],#asof,#today,[data-date-picker],#scene,#reset,[data-plan-overdue],[data-plan-today],[data-plan-dismiss],summary[data-example-more]')){
+      node.inert=true;
+      node.removeAttribute('href');
+    }
+  }
+}
+function replaceWith(id,sel){
+  $(sel).replaceWith($('#'+id).content.firstElementChild.cloneNode(true));
+}
+function showDepartment(h){
+  chartRows().forEach((row,i)=>row.setAttribute('aria-pressed',String(i===dept)));
+  const expanded=$('#cockpit-selection details')?.open;
+  replaceWith(!h.off&&dept===0?'selection-back':'selection-'+dept,'#cockpit-selection');
+  const aside=$('#cockpit-selection');
+  $$('p',aside).forEach(el=>{if(el.textContent.includes('2026-12-23'))el.textContent=el.textContent.replace('2026-12-23',viewDay)});
+  if($('summary',aside)){
+    $('summary',aside).dataset.exampleMore='';
+    $('details',aside).open=!!expanded;
+  }
+  contextOnly(aside);
+}
+function renderDashboard(h){
+  $('#weekday').textContent='周'+'日一二三四五六'[new Date(viewDay+'T00:00:00Z').getUTCDay()];
+  $('#global-search').placeholder=viewDay+' · 查人员、科室、床号或联系方式…';
+  $('#footer-date').textContent='数据日期 '+viewDay;
+  $('#asof-caption').textContent='正在查看 '+viewDay+' 的资料';
+  $('#history-scope').textContent='顶栏按今天核对，近期人员安排按查看日统计。';
+  $('#today').disabled=viewDay===today;
+  const plan=$('.cockpit-plan-card');
+  $('.panel-head small',plan).textContent='查看日 '+md(viewDay);
+  $$('[data-cockpit-activity="returning"] small:first-child,[data-cockpit-ending] small:first-child',plan).forEach(el=>el.textContent=md(viewDay)+'至'+md(shift(viewDay,30)));
+  $('[data-cockpit-activity="overdue"] span:first-child small',plan).textContent=md(viewDay)+' 前应返回';
+  $('[data-cockpit-activity="returning"] strong',plan).textContent=5+Number(!!h.expected&&h.expected<=shift(viewDay,30));
+  $('.duty-stat strong').firstChild.data=h.off?'116':'117';
+  $('.away-stat strong').firstChild.data=h.off?'6':'5';
+  $('.away-stat').setAttribute('aria-label','查看脱岗人员，'+(h.off?6:5)+' 人');
+  const updated=$('#'+(h.off?'original-row':'returned-row')).content.firstElementChild.cloneNode(true);
+  const first=chartRows()[0];
+  if(first.title!==updated.title)first.replaceWith(updated);
+  showDepartment(h);range();
+}
+function staffContext(t){
+  const isStaff=Boolean(t);
+  staff.hidden=!isStaff;
+  for(const label of ['dashboard','people']){
+    const link=$('[data-section="'+label+'"]');
+    const current=(label==='people')===isStaff;
+    link.classList.toggle('active',current);
+    if(current)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  }
+  if(!isStaff){staff.replaceChildren();$('#global-search').placeholder=viewDay+' · 查人员、科室、床号或联系方式…';return}
+  $('#global-search').placeholder=today+' · 查人员、科室、床号或联系方式…';
+  staff.innerHTML=`<h1>人员管理</h1><div class="staff-tabs"><span>人员名册</span><b>人员安排</b><span>人员流向</span></div>
+    <div class="staff-ledger"><h3>人员安排</h3><p>${text(person.name)}　${text(person.no)}　·　${today}</p>
+    <div class="staff-line"><span>类型</span><span>事项及去向</span><span>预计结束日期</span><span>状态</span></div>
+    ${entries(today).map(r=>`<div class="staff-line" data-current="${t.id===r.id}"><b>${text(r.kind)}</b><span>${text(r.dest)}</span><span>${r.end}</span><span>${r.returned?'已返回':r.end<today?'到期未确认':'进行中'}</span></div>`).join('')}</div>`;
+}
+$('#today').addEventListener('click',()=>{viewDay=today;history()});
+$('[data-date-picker]').addEventListener('click',()=>{if($('#asof').showPicker)$('#asof').showPicker();else $('#asof').focus()});
+$('[data-plan-dismiss]').addEventListener('click',()=>{
+  $('.plan-tools').classList.add('tucked');cue('[data-plan-today]');
+});
+$('#reset').addEventListener('click',()=>$('.plan-tools').classList.remove('tucked'));
+for(const root of [main,$('#sidebar'),$('.topbar')])contextOnly(root);
+start();
+requestAnimationFrame(range);
+})();
+</script></body></html>

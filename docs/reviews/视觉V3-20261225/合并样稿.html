@@ -1,0 +1,582 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><title>医务工作台 · V3 合并样稿</title><style>
+:root{
+ --blue:#1d4ed8;
+ --hover:#1e40af;
+ --ice:#eff6ff;
+ --white:#fff;
+ --red:#b91c1c;
+ --ochre:#92400e;
+ --gold:#d97706;
+ --amber:#fffbeb;
+ --green:#166534;
+ --mint:#f0fdf4;
+ --ink:#112f50;
+ --muted:#45627e;
+ --border:#d4e2f0;
+ --line:#dee4eb;
+ --input:#6484a1;
+ --bg:#ecf4fc;
+ --pale:#f3f8ff;
+ --chart:#3072e4;
+ --teal:#107f7a;
+ --track:#edf2f9;
+ --bars:var(--chart);
+ --tint:#e9f4ff;
+ --rail:218px;
+ --bar:68px;
+ --pad:24px;
+ --gap:16px;
+ --p:20px;
+ --dr:46px;
+ --sm:13px;
+ --body:14px;
+ --title:32px;
+ --h2:22px;
+ --metric:36px;
+ --ctrl:8px;
+ --radius:12px;
+ --lift:0 1px 2px rgb(15 23 42 / 3%);
+ --bold:660;
+ --cardline:transparent;
+ --cardtop:1px solid var(--cardline);
+ --railbg:var(--white);
+ --railink:#163650;
+ --railsub:#4c637b;
+ --railhint:#59708a;
+ --railhover:#edf6ff;
+ --railfocus:var(--blue);
+ --railactive:var(--blue);
+ --railfill:#e0eeff;
+ --brand:var(--blue);
+ --railline:var(--border);
+ --campus:#94bad9;
+ --signal:#e7f0ff;
+ --glyph:var(--blue);
+ --head:#ebf4ff;
+ --tagink:#405775;
+ --tagbg:#eff3f8;
+ --tagborder:transparent;
+ --active:#dfedff;
+ --stripe:#fafbfc;
+ --sheet:#f0f7ff;
+ --taskline:transparent;
+ --icon-size:26px;
+ --glyphbg:var(--tint);
+ --block:6px;
+ --thick:9px;
+ --ring:77%;
+ --round:20px;
+ --weight:600;
+ --cap:3px;
+ --face:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ --mono:"SFMono-Regular",Menlo,Consolas,monospace;
+ --black:#17233b;
+ --veil:rgb(10 30 55 /.36);
+ --warnink:#83410c;
+ --sky:#c9e0ff;
+ --charcoal:#4b607e;
+ --weakred:#fff1f1;
+ --drawer:16px;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--body)/1.5 var(--face);font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}
+b,strong{font-weight:var(--bold)}h1,h2,h3,p{margin:0}h1{font-size:var(--title);line-height:1.25;letter-spacing:.01em;font-weight:720}h2{font-size:var(--h2);line-height:1.4;font-weight:680}h3{font-size:17px}
+button,select,input,textarea,a{font:inherit;color:inherit;background:transparent;border:0;margin:0;padding:0}
+button,a,select{cursor:pointer}button,a{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;line-height:1.4;font-weight:550}
+button:disabled{cursor:default;color:var(--muted);background:var(--pale)}
+button:not(:disabled):hover,a:hover{color:var(--hover);background-color:var(--ice)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;z-index:2;position:relative}
+.skip{position:absolute;top:-100px;background:var(--white);color:var(--blue);padding:10px}.skip:focus{top:6px;left:8px;z-index:8}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+small,.muted,.hint,.minor,.labels,.endnote,.deptname{color:var(--muted);font-size:var(--sm);font-weight:450}
+small{line-height:1.5} .red{color:var(--red)}.amber{color:var(--ochre)}
+input,select,textarea{max-width:100%;background:var(--white);border:1px solid var(--input);border-radius:var(--ctrl);padding:8px 12px;min-height:40px}input::placeholder,textarea::placeholder{opacity:1;color:var(--muted)}
+select{padding-right:20px;text-overflow:ellipsis}textarea{resize:vertical}
+.link,.quiet,.primary,.close,.tools a{border-radius:var(--ctrl);min-height:40px;padding:6px 14px;flex-shrink:0}
+.link,.quiet,.tools a{color:var(--blue);font-size:var(--sm)}
+.link{padding-inline:4px}.link svg,.substrip svg,.kname>svg,.notice svg:last-child,.minirow svg{width:14px;height:14px;vertical-align:middle}
+.quiet,.close,.tools a{border:1px solid var(--border);color:var(--ink);background:var(--white)}
+.primary{background:var(--blue);color:var(--white);min-height:44px}button.primary:not(:disabled):hover{color:var(--white);background:var(--hover)}
+#rail{position:fixed;inset:0 auto 0 0;width:var(--rail);border-right:1px solid var(--railline);background:var(--railbg);color:var(--railink);padding:0 14px;overflow:auto;display:flex;flex-direction:column;scrollbar-width:thin}
+.brand{height:var(--bar);flex:none;display:flex;align-items:center;gap:11px;font-size:19px;font-weight:710;padding:0 9px;white-space:nowrap;letter-spacing:.02em}
+.brand svg{width:35px;height:35px;stroke-width:0}
+#rail nav{padding:14px 0;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--railline)}
+#rail nav button,#rail nav .mutednav{display:flex;align-items:center;justify-content:start;text-align:left;padding:0 14px;gap:13px;min-height:44px;border-radius:var(--ctrl);font-size:15px}
+.mutednav{color:var(--railsub)}#rail nav button{font-weight:580}
+.cat{font-size:12px;color:var(--railhint);padding:18px 13px 3px;font-weight:500;letter-spacing:.055em}
+#rail button:hover{background:var(--railhover);color:var(--railink)}
+#rail button:focus-visible{outline-color:var(--railfocus)}
+#rail nav [aria-current=page]{background:var(--railfill);color:var(--railactive);font-weight:650}
+#rail nav [aria-current=page]::after{content:"";border-radius:50%;background:currentColor;width:6px;height:6px;margin-left:auto}
+.railnote{margin-top:auto;color:var(--railhint);font-size:12px}
+.railnote span{display:flex;align-items:center;gap:8px;padding:15px 10px;border-top:1px solid var(--railline)}
+.railnote span svg{width:16px}.campus{display:block;width:calc(100% + 27px);margin:-8px -14px -1px;height:auto;color:var(--campus)}
+#wrap{margin-left:var(--rail)}#bar,.tools,#mobile,.hd,.title,.pager,.clock,.kname,.kline,.keys,.endnote,.sidebox,.substrip,.filters,.search,.who,.identity,.minirow,.bedline,.qbar,.casehead,.dialoghead,.dialogend{display:flex;align-items:center;gap:10px}
+#bar{padding:10px var(--pad);background:var(--white);border-bottom:1px solid var(--border);min-height:var(--bar);gap:12px;flex-wrap:wrap}
+.stamp{font-size:var(--sm);font-weight:700;color:var(--blue);letter-spacing:.02em}.stamp b{color:var(--muted);font-weight:550;margin-left:4px}
+.tools{margin-left:auto}.tools a,.tools .quiet{padding:6px 10px}.tools svg{width:16px}
+#mobile,.narrow,.searchline{display:none}
+main{max-width:1728px;margin:auto;padding:var(--pad);display:grid;gap:var(--gap);padding-bottom:40px}
+.title,.hd,.endnote,.pager,.minirow,.clock,.substrip,.bedline,.dialoghead{justify-content:space-between}
+.title,.hd,.qbar,.kline,.filters{flex-wrap:wrap}
+.title{min-height:44px}.title h1{margin-right:auto}
+.notice,.clock{font-size:var(--sm);border-radius:var(--ctrl);min-height:44px;padding:6px 12px}
+.notice{color:var(--ochre);background:var(--amber);gap:10px;border:1px solid color-mix(in srgb,var(--gold) 36%,var(--amber))}.noticebox{display:flex;gap:4px}.noticebox .notice{padding-inline:9px;gap:5px}.noticebox .notice:hover{color:var(--ochre);background:var(--white)}
+.clock{background:var(--white);border:1px solid var(--border);gap:8px}.clock svg{color:var(--muted)}.clock:has(select){border-color:var(--input)}.clock select{border:none;min-height:30px;padding:0 2px;font-weight:600}
+.card{border:1px solid var(--cardline);border-top:var(--cardtop);box-shadow:var(--lift);background:var(--white);border-radius:var(--radius)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);padding:16px 0}
+.kpi{min-height:84px;padding:1px clamp(14px,1.5vw,28px);display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:8px;text-align:left;border-inline-start:1px solid var(--border)}
+.kpi:first-child{border:0}.kpi:focus-visible{border-radius:var(--ctrl)}.kname{color:var(--muted);font-size:var(--body);gap:8px}
+.kname i{display:grid;place-items:center;color:var(--glyph);background:var(--glyphbg);width:var(--icon-size);height:var(--icon-size);border-radius:var(--ctrl)}
+.kname i svg{width:17px;height:17px}.kname>svg{margin-left:auto;color:var(--muted)}
+.kline{gap:6px;justify-content:flex-start;align-items:baseline}.kline strong,.donut strong{font-size:var(--metric);line-height:1.22;letter-spacing:-.025em;white-space:nowrap}
+.kline small{margin-left:6px}.kpi.away strong,.away .kname i{color:var(--ochre)}.away .kname i{background:var(--amber)}
+.minor{font-size:12px;white-space:nowrap}.minor:not(.red){color:var(--blue)}
+.overview,.lower,.master,.qwrap{display:grid;gap:var(--gap);align-items:start}
+.overview{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:stretch}
+.lower{grid-template-columns:1fr 1fr 1fr}.lower .card{align-self:stretch}
+.hd{min-height:36px}.hd h2{flex:1 1 9em}.hd .link,.hd .quiet{min-height:34px}
+section.dept,.mix,.rank,.mini,.stages,.qcard,.listbox{padding:var(--p)}
+.drow{display:grid;width:100%;text-align:right;grid-template-columns:1.15fr 1.55fr .48fr .48fr .48fr;align-items:center;gap:10px;padding:0 6px;min-height:var(--dr);font-weight:480}
+.drow span:first-child,.keys{text-align:left}.drow span:first-child{font-weight:550}.drow[aria-pressed=true]{color:var(--blue);background:var(--ice)}
+.drow+.drow{border-top:1px solid var(--line)}.keys{gap:5px}.labels{min-height:40px;font-size:var(--sm);font-weight:500}
+.dept .labels{margin-top:6px}.dlist .drow:nth-child(even):not([aria-pressed=true]):not(:hover){background:var(--stripe)}.dlist{max-height:calc(6 * var(--dr));overflow:auto;scrollbar-width:thin}.drow:focus-visible,.kpi:focus-visible{outline-offset:-3px}
+.track{height:var(--thick);display:flex;overflow:hidden;border-radius:var(--round);background:var(--track)}
+.track i{background:var(--bars)}.dot{display:inline-block;width:9px;height:9px;border-radius:var(--round);margin-right:6px;background:var(--chart)}.dot.d1{background:var(--teal)}.track i+i,.dot.orange{background:var(--gold)}
+.endnote{min-height:34px;margin-top:6px}.endnote .link{min-height:32px}
+.sidebox>.card{width:100%;height:100%}.mix{display:flex;flex-direction:column}
+.split{display:flex;gap:6%;align-items:center;margin:auto 0;justify-content:space-evenly;padding:20px 0}
+.donut{width:48%;max-width:206px;aspect-ratio:1;display:grid;grid-template-columns:100%;place-items:center;border-radius:50%;background:conic-gradient(var(--white) 0 var(--seam),var(--chart) var(--seam) calc(var(--pct) - var(--seam)),var(--white) calc(var(--pct) - var(--seam)) calc(var(--pct) + var(--seam)),var(--teal) calc(var(--pct) + var(--seam)) calc(100% - var(--seam)),var(--white) calc(100% - var(--seam)));flex:none}
+.donut>span{background:var(--white);width:var(--ring);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.donut:hover span{color:var(--blue)}em{font:500 12px/1.5 var(--face);color:var(--blue);display:flex;align-items:center}em svg{width:13px}
+.legend{flex:1}.legendrow{display:grid;text-align:left;gap:5px;grid-template-columns:1fr auto;padding:14px 4px;width:100%}.legendrow strong{font-size:20px;grid-row:2}.legendrow>small{grid-column:2;grid-row:2;align-self:baseline}.legendrow+.legendrow{border-top:1px solid var(--line)}
+.substrip{border-top:1px solid var(--border);padding-top:14px}.substrip button{display:grid;gap:3px;text-align:left;justify-items:start;flex:1;padding:6px 0}.substrip strong{font-size:19px;white-space:nowrap}
+.minirow{width:100%;border-top:1px solid var(--line);min-height:67px;text-align:left;padding:12px 0;gap:12px}.minirow small:not(strong small){display:block;margin-top:2px}
+.minirow strong{font-size:20px}.minirow>:last-child{flex:none}.minirow svg{vertical-align:middle}
+.bedline{display:grid;grid-template-columns:1fr 44px 60px;text-align:center;border-bottom:1px solid var(--line)}.bedline>span{text-align:left}.bedline small{text-align:right}.bedline,.rank>.hd~div{min-height:35px;font-size:var(--sm)}.rank>.hd~div{display:grid;grid-template-columns:44px 1fr 40px;gap:10px;align-items:center;text-align:right}.rank>.hd~div span:first-child{text-align:left}
+
+.listfoot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px 0 0;color:var(--muted);font-size:var(--sm)}.filters{gap:12px}.filters select{width:min(20%,240px)}.search{flex:1;position:relative}.search svg{position:absolute;left:12px;color:var(--muted)}.search input{width:100%;padding-left:38px}
+.pager{gap:10px;flex-wrap:wrap}.pager .quiet{min-height:34px;padding:4px 9px}
+.results{margin:10px 0}.results h2 small{margin-left:5px}
+.master{grid-template-columns:minmax(0,1fr) minmax(262px,27%)}
+.master:has(.empty){grid-template-columns:1fr}
+.personrow,.qrow{display:grid;align-items:center;gap:10px;padding:0 12px;grid-template-columns:minmax(120px,1fr) 1.42fr 1fr .68fr 66px}
+.qrow{grid-template-columns:1fr 1.6fr .82fr .88fr 92px;padding-block:5px}
+.row{min-height:45px;border-bottom:1px solid var(--line);text-align:left}
+.qrow.row{min-height:60px}
+.personrow.labels{position:sticky;top:0;z-index:1}.personrow.row,.personrow .open{scroll-margin-top:56px}.records .labels{background:var(--head);border-block:1px solid var(--line);border-radius:var(--cap);min-height:36px}
+.records .labels span:last-child{text-align:right;padding-right:6px}
+.row:nth-child(odd){background:var(--stripe)}.row:hover,.row:focus-within{background:var(--pale)}
+@media(min-width:1150px){.row[data-active=true]{box-shadow:inset 3px 0 var(--blue);background:var(--active)}}
+.who{gap:11px}.who small{font:500 var(--sm)/1.45 var(--mono)}.who b,.qrow>span,.who small{white-space:nowrap}
+.qrow .who{flex-direction:column;gap:0;align-items:start}.qrow .who small{font-family:inherit}
+.deptname{display:block;margin-top:1px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:var(--sm);padding:2px 7px;border:1px solid var(--tagborder);border-radius:calc(var(--ctrl) * .65);background:var(--tagbg);color:var(--tagink);font-weight:500;white-space:nowrap}
+.tag.green{color:var(--muted);background:none;border-color:transparent}.tag.green:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.tag.warm{background:var(--amber);color:var(--ochre)}.tag.blue{background:var(--ice);color:var(--blue)}
+@media(min-width:1150px){.row[data-active=true] .tag.stage{background:var(--white)}}
+.open{min-height:44px;justify-self:end;font-weight:600}.deadline{font-weight:550;font-size:var(--sm)}.deadline.red{font-weight:680}
+.ref{font-family:var(--mono);font-size:var(--sm);font-weight:550;color:var(--blue);min-height:28px}.ref:hover{text-decoration:underline;text-underline-offset:3px}
+.qmetrics{display:grid;grid-template-columns:repeat(6,1fr);margin-top:14px}.qmetrics button{border-inline-start:1px solid var(--border);flex-direction:column;min-height:64px;gap:4px}
+.qmetrics button:first-child{border:0}.qmetrics strong{font-size:22px;line-height:1.2}.qmetrics span{font-size:var(--sm);color:var(--muted)}.qmetrics button[aria-pressed=true] span{color:var(--blue)}
+.qbar{gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.qbar button:not(.link){border-radius:var(--ctrl);padding:8px 14px;min-height:42px;font-size:var(--body);color:var(--muted)}
+.qbar button[aria-pressed=true],.qmetrics [aria-pressed=true]{color:var(--blue);background:var(--ice);font-weight:650}
+.qbar .hint{padding-left:14px;border-left:1px solid var(--border)}.qbar .link{margin-left:auto}
+.inspector{border:1px solid var(--taskline);position:sticky;top:16px;background:var(--sheet);border-radius:var(--radius);padding:var(--p)}
+.inspector .hd{min-height:26px}.inspector h2{font-size:16px}.inspector .primary{width:100%;margin-top:18px}.inspector h3{margin:8px 0}
+.identity,.casehead{gap:11px;margin:15px 0}.identity .seal{display:grid;place-items:center;border-radius:50%;height:46px;width:46px;font-weight:650;font-size:19px;background:var(--signal);color:var(--blue)}.identity h3{margin:0 0 4px}.identity .tag{vertical-align:middle}
+.casehead b{font:600 15px var(--mono)}
+.facts{margin-top:14px;border-block:1px solid var(--border);padding:10px 0}.fact{display:flex;justify-content:space-between;align-items:start;padding:8px 0;gap:12px}.fact small{flex:none}.fact b{text-align:right;font-weight:550}
+.subhead{margin:20px 0 8px;font-size:16px;font-weight:650}.empty{padding:44px;display:grid;gap:10px;justify-items:center}
+dialog{padding:0;position:fixed;margin:0 0 0 auto;inset:0;border:none;max-width:100%;width:480px;height:100dvh;max-height:100dvh;color:var(--ink);border-radius:var(--drawer) 0 0 var(--drawer);overscroll-behavior:contain;overflow-y:auto;scroll-padding-block:14px}
+dialog::backdrop{background:var(--veil)}body:has(dialog[open]){overflow:hidden}.dialoghead,.dialogend{padding:14px 22px;border-bottom:1px solid var(--border)}.dialogbody{padding:18px 24px}.dialogbody p{line-height:1.75;margin:8px 0 18px}.dialogend{justify-content:flex-end;border:0;border-top:1px solid var(--border)}
+.close{width:40px;height:40px;padding:0}.dialogbody label{display:grid;gap:8px;font-weight:600;margin:16px 0}.dialogbody :is(input,textarea,select){width:100%;font-weight:400;scroll-margin:12px}#confirm button{margin:8px 10px 0 0}
+.activeunit{font-size:var(--sm);color:var(--muted);padding-top:6px}.activeunit button{min-height:34px}
+:is(section.dept,.mix,.rank,.mini,.stages)>.hd h2::before{content:"";display:inline-block;width:4px;height:.95em;margin-right:10px;background:var(--chart);border-radius:2px;vertical-align:-.06em}
+.kname i{border-radius:50%}
+
+.records .labels{border-radius:var(--ctrl) var(--ctrl) 0 0}
+.tag{border-radius:20px}
+.substrip{background:var(--pale);border-top:0;padding:7px 10px;border-radius:var(--ctrl)}
+@media(min-width:1640px){
+ :root{--rail:240px;--gap:20px;--dr:50px;--p:24px}
+ .dlist{max-height:calc(7 * var(--dr))}
+}
+@media(max-width:1360px){
+ :root{--rail:204px;--p:16px;--pad:20px;--gap:16px;--metric:28px;--dr:44px}
+ .qrow,.personrow{padding-inline:10px;gap:8px}.kline{gap:4px}.kname{font-size:13px}.drow{gap:6px}.legendrow strong{font-size:18px}.kpi{padding-inline:12px}.overview{grid-template-columns:1.35fr 1fr}.qbar .hint{font-size:12px}.dlist{max-height:calc(var(--dr)*5)}
+}
+@media(max-width:1149px){
+ :root{--rail:180px;--p:14px;--gap:14px;--pad:16px;--title:24px;--metric:26px;--h2:17px;--sm:13px;--icon-size:20px}
+ #rail{padding-inline:10px}.brand{padding:0 2px;font-size:17px}.brand svg{width:31px}#rail nav button,#rail nav .mutednav{font-size:14px;gap:9px;padding-inline:9px}
+ .tools{gap:6px}.stamp b,.wide{display:none}.narrow{display:inline}
+ .notice,.clock{padding-inline:8px}.kpi{padding-inline:10px}.kname>svg{display:none}.kline{gap:4px}.kline strong{font-size:24px}.kline small{margin-left:2px}.kpis{padding-block:12px}.kname i svg{width:15px}.hd h2{flex-basis:6em}.legendrow strong{font-size:16px}.legendrow>small{font-size:12px}.donut strong{font-size:23px}.substrip{gap:2px}
+ .drow{grid-template-columns:1.35fr 1.3fr .5fr .5fr .5fr;gap:5px}.split{gap:4%}.inspector{display:none}.master{grid-template-columns:1fr}
+ .filters{gap:8px}.qrow{grid-template-columns:1fr 1.4fr .7fr .8fr 96px}.pager{gap:6px}.ref{min-height:28px}
+}
+@media(max-height:950px){.campus{max-height:68px}#rail nav{padding-block:9px;gap:3px}.cat{padding-top:15px}.railnote span{padding-block:12px}}
+@media(max-height:888px){.campus{display:none}}
+@media(min-width:971px) and (max-width:1240px){.kpis{grid-template-columns:.96fr 1.16fr .9fr 1.08fr .9fr}.kline{gap:3px}.kline small{margin-left:2px}}
+@media(max-height:810px){#rail nav{padding-top:6px;gap:2px}.cat{padding-top:10px}.railnote span{padding-block:8px}}
+@media(max-height:755px){.railnote{display:none}.cat{padding-top:6px}#rail nav{gap:1px}}
+@media(max-width:970px){
+ #rail{display:none}#wrap{margin:0}#mobile{display:flex;gap:4px;flex:1}#mobile button{min-height:44px;flex:1;border-radius:var(--ctrl)}#mobile [aria-current=page]{color:var(--blue);background:var(--ice);font-weight:650}
+ #bar{min-height:54px;padding-block:4px}.stamp,.kname i{display:none}.kline{flex-direction:column}.kpi{justify-content:start}.kname{gap:4px}.kline strong{font-size:22px}.lower{grid-template-columns:1fr 1fr}.minirow{flex-wrap:wrap}.overview{grid-template-columns:1fr}.dlist{max-height:calc(5 * var(--dr))}.qrow{grid-template-columns:1fr 1.4fr .8fr .9fr 88px}.filters select{width:21%}
+}
+@media(max-width:760px){
+ :root{--gap:12px;--pad:12px;--p:14px;--title:22px;--bar:50px;--sm:13px;--metric:24px}
+ #mobile{padding:4px 12px}#mobile button{min-height:36px}.title{min-height:38px;gap:8px}.title h1{margin-right:auto}.title .link{order:2}
+ .noticebox{order:5}#bar{gap:6px;min-height:48px;padding:1px 12px}#mobile{padding:0}
+ #mobile svg,.tools svg,.tabs,.more,.pager small{display:none}.tools .link{min-height:34px;padding-inline:2px}.tools a,.tools .quiet{border:0;color:var(--blue);padding:0 4px;min-height:34px}
+ .kpis{padding-block:8px}.kname{font-size:13px}.kline{flex-direction:column;gap:2px}.kpi{padding-inline:7px;min-height:72px;gap:3px}.kline strong{font-size:21px}.donut strong{font-size:24px}
+ input,textarea,select{font-size:16px}.clock select{max-width:170px;font-size:14px}
+ .searchline{display:flex;gap:6px;align-items:center}.searchline .quiet,.searchline button{min-height:40px;padding:6px 10px}.listbox .filters,.filters .search,.filters .primary{display:none}
+ .listbox:has([aria-expanded=true]) .filters{display:flex;margin-top:8px}.listbox .filters select{flex:1}.listbox .filters .link{order:3}
+ .qmetrics{grid-template-columns:repeat(3,1fr);gap:5px 0;margin-top:4px}.qmetrics button{flex-direction:row;min-height:42px;gap:10px}.qmetrics button:nth-child(4){border-left:0}.qmetrics strong{font-size:18px}
+ .qbar{padding-bottom:5px;margin-bottom:5px;gap:4px}.qbar .hint{padding-left:0;border-left:0;font-size:12px;order:4;flex-basis:100%}.qbar button:not(.link){padding:6px 9px;min-height:36px}
+ .personrow{grid-template-columns:1fr 1.32fr .76fr 57px;padding-inline:6px}.who{flex-direction:column;align-items:start;gap:0}.personrow .who small{order:1}.personrow.labels{min-height:32px}
+ .qrow{grid-template-columns:1fr 1.45fr 1fr 78px;padding:8px 5px;gap:4px 8px}.qrow>:nth-child(1),.qrow>:nth-child(2),.qrow>:nth-child(5){grid-row:1/3}.qrow>:nth-child(5){grid-column:4;gap:2px}.qrow>:nth-child(3),.qrow>:nth-child(4){grid-column:3}.qrow>:nth-child(4){grid-row:2;font-size:12px}
+ .qrow.labels{display:none}.qrow .tag{padding:2px 4px;font-size:12px}.qrow .deptname{display:block;margin:0;font-size:12px}.qrow button svg{display:none}.qrow .who small{font-size:12px}
+ .open{gap:2px}.records .open{font-size:13px;min-height:44px;padding-block:0}.records .personrow{min-height:48px;padding-block:3px}
+ .lower{grid-template-columns:1fr}.drow{grid-template-columns:1.4fr 1.2fr .56fr .56fr .56fr}.drow .keys{font-size:12px;gap:1px}.keys .dot{margin-right:0}.drow.labels{font-size:12px}
+ .qcard,.listbox{padding:10px 12px}.hd.results{margin:3px 0;min-height:36px}.results h2{flex-basis:auto;font-size:15px}.stages{padding-block:6px}.tag{font-size:12px}.who b{white-space:normal}.hd .quiet,.hd .link{padding-inline:5px}.activeunit{padding-top:1px}
+}
+@media(min-width:501px) and (max-width:760px){
+ #mobile button,.noticebox .notice,.tools .quiet,.tools a,.tools .link{font-size:13px;min-height:44px}
+ .noticebox{order:0}.noticebox .notice{padding:3px 7px}.noticebox svg,.clock svg{display:none}
+ .title:has(.noticebox){display:grid;grid-template-columns:auto 1fr auto;gap:6px}.title h1{font-size:20px}
+ .title .clock{font-size:12px;padding:2px 6px;gap:2px}.clock select{font-size:14px;padding-right:1px}
+ .title .noticebox{justify-self:center}
+ main[data-screen=home]{gap:8px;padding:8px 10px 20px}
+ section.dept{padding-block:6px}.dept .labels{min-height:30px;margin-top:0}.dept .hd{min-height:36px}
+}
+@media(min-width:501px) and (max-width:620px){
+ .title:has(.noticebox){grid-template-columns:1fr auto;row-gap:3px}
+ .title .noticebox{grid-column:1/-1;grid-row:2;justify-self:stretch}
+ .noticebox .notice{flex:1}.tools{gap:4px}#mobile button{font-size:13px;padding:0}
+ .kline strong{font-size:20px}.kpi{padding-inline:5px}
+}
+@media(max-width:500px){
+ .noticebox{width:100%;flex-wrap:wrap}.kpi:nth-child(odd){border-left:none}.kpi:nth-child(even){border-left:1px solid var(--border)}#bar{flex-direction:column;align-items:stretch}.tools{margin:0;justify-content:center}.title h1{width:100%}#mobile button{font-size:13px}#mobile svg{display:none}.notice{font-size:12px;gap:4px;flex-wrap:wrap}.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(odd){border:0}.kpi:nth-child(4){border-left:1px solid var(--border)}
+ .drow{grid-template-columns:1.2fr .65fr .65fr .65fr}.drow>:nth-child(2){display:none}.personrow{grid-template-columns:.9fr 1.2fr auto;padding-inline:0}.personrow>:nth-child(4){grid-row:2;grid-column:1}.personrow>:nth-child(2){grid-row:1/3;grid-column:2}.personrow>:nth-child(5){grid-row:1/3;grid-column:3}.personrow.labels{display:none}
+ .qrow{grid-template-columns:1fr 1.3fr 80px;gap:4px}.qrow>:nth-child(1){grid-area:1/1}.qrow>:nth-child(2){grid-area:1/2}.qrow>:nth-child(3){grid-area:2/1}.qrow>:nth-child(4){grid-area:2/2}.qrow>:nth-child(5){grid-column:3}
+ .dialogbody{padding:14px}.qmetrics span{font-size:12px}.qmetrics button{gap:5px}.split{gap:12px}.legendrow>small{grid-column:1;grid-row:3}.kpi{padding-inline:7px}.clock{font-size:12px}.searchline .quiet,.searchline button{padding-inline:5px}.pager{gap:2px}.pager .quiet{font-size:12px;padding:4px}.qrow .ref{font-size:12px}.qbar button:not(.link){padding-inline:4px}.filters .link{flex:0 0 auto}
+}
+
+</style></head>
+<body><a class="skip" href="#main" onclick="event.preventDefault();main.focus()">跳到主要内容</a><aside id="rail"></aside><div id="wrap"><header id="bar"></header><main id="main" tabindex="-1"></main></div><dialog aria-labelledby="dlgTitle"></dialog><script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n.toLocaleString('zh-CN');
+const map={
+ logo:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ office:'M8 5H5v16h14V5h-3 M9 3h6v4H9z M9 12h6 M9 16h5',
+ people:'M3 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M13 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0 M16 4a3.5 3.5 0 0 1 0 6 M18 13q4 1 3 7',
+ training:'M2 9l10-5 10 5-10 5z M6 12v5q6 4 12 0v-5 M22 9v7',
+ meet:'M4 16H3V4h18v12H10l-6 4z M7 9h10 M7 12h5',
+ tech:'M9 3h6 M10 4v6L4 19q0 2 2 2h12q2 0 2-2l-6-9V4 M8 14h8',
+ qc:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8.5 11.5l2.5 2.5 5-5',
+ dept:'M4 21V3h16v18 M2 21h20 M10 21v-5h4v5 M8 7h2 M14 7h2 M8 11h2 M14 11h2',
+ bed:'M2 5v15 M22 20v-8a3 3 0 0 0-3-3h-7v6 M2 15h20 M10 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
+ book:'M6 3h14v18H6z M3 7h4 M3 12h4 M3 17h4 M15 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M10 16q3-5 6 0',
+ data:'M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0 M3 6v12a9 3 0 0 0 18 0V6 M3 12a9 3 0 0 0 18 0',
+ day:'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M9 15h1 M14 15h1',
+ arrow:'M9 6l6 6-6 6',back:'M15 6l-6 6 6 6',close:'M6 6l12 12 M6 18 18 6',
+ bell:'M5 10a7 7 0 0 1 14 0v3l2 4H3l2-4z M10 20q2 2 4 0',
+ find:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0 M16 16l5 5',
+ on:'M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2a5 5 0 0 1 5-5h3 M14 17l2 2 5-6',
+ away:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l4 2',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 11v5 M12 8h.01',
+ right:'M4 12h16 M14 6l6 6-6 6',compare:'M3 5h18v14H3z M12 5v14',tick:'M5 12l4 4 10-10',menu:'M3 6h18M3 12h18M3 18h18'
+};
+const icon=k=>`<svg focusable="false" aria-hidden="true" viewBox="0 0 24 24"><path d="${map[k]}"/></svg>`;
+const btn=(a,label,c='',attrs='')=>`<button type="button" class="${c}" data-do="${a}" ${attrs}>${label}</button>`;
+const nav=[['home','全院总览'],['office','日常办公'],'人员与培养',['people','人员管理'],['training','业务培训'],'医政管理',['meet','会诊管理'],['tech','医疗技术管理'],'医疗质量与安全',['qc','病历质控'],'科室与资源',['dept','科室管理'],['bed','病区与床位'],['book','院内通讯录'],['data','数据管理']];
+const modes={B:'雾蓝分区'},pages={home:'全院总览',people:'人员管理',qc:'病历质控'};
+const date=['2026-11-16','2026-11-09'];
+const units=['神经康复一科','骨与关节康复科','综合内科','神经康复二科','重症康复科','心肺康复科','儿童康复科','中医针灸科','康复治疗中心','医学影像科','检验科','心血管与呼吸系统疾病多学科联合诊疗中心'];
+const totals=[168,146,134,120,105,98,91,84,78,63,53,36], beds=[118,98,86,80,62,58,40,34,0,0,0,24];
+const roles=['主任医师','副主任医师','主治医师','医师','主任技师','副主任技师','主管技师','技师'];
+const given='予安|嘉宁|清和|小满|泽言|雨桐|知远|景行|思源|林溪|若兰|子涵|亦辰|明哲|书言|云舒|念初|嘉怡|希文|清妍|安宁|沐阳|可欣|季川|承宇|之遥|青禾|晓青|以恒|星辰|舒然|文昕|思齐|秋月|向荣|楠|越|悦|齐|林|晗|婧|霖|茜|晨|航|彤|雪|皓|洋|芸|立|睿|婉|畅|岚|君|浩|梅|宇|阳|欣|桐|旭|朗|馨|宁|薇|博|哲|鸿|静|莹|健'.split('|');
+const surnames=[...'周陈许林吴顾李孙王赵董杨卢徐韩张钱郑陆沈宋秦许薛'];
+const persons=[],count=totals.reduce((a,b)=>a+b,0);
+for(let n=0;n<count;n++){
+ let r=(n*241)%count,u=0; while(r>=totals[u])r-=totals[u++];
+ const med=u<8||u===11?n%4!==1:u===9&&n%2===0;
+ const rank=(n*7+u+Math.floor(n/5))%10;
+ persons.push({n,id:String(n+1).padStart(4,'0'),name:surnames[n%surnames.length]+given[(n*13+Math.floor(n/surnames.length))%given.length],u,med,rank:(rank<1?0:rank<3?1:rank<7?2:3)+(med?0:4)});
+}
+const reminders=[36,5,12,31,48,59,85],expired=reminders.slice(0,3);
+const rotating=p=>p.n%27===1;
+const currentUnit=p=>rotating(p)?(p.u+1)%units.length:p.u;
+const inUnit=(p,u)=>u<0||currentUnit(p)===u;
+const members=u=>persons.filter(p=>inUnit(p,u));
+function status(p,d=state.when){
+ if(reminders.includes(p.n)||p.n===101||p.n%31===8||d&&([15,24].includes(p.n)||p.n%43===3))return '脱岗';
+ return rotating(p)?'轮转':'在岗';
+}
+const qs=['待直抽','待回收','待审阅','待回报','待复核','已办结'],qa=['开始检查','查看派发','审阅','查看回报','复核','查看明细'];
+const tasks=[];
+for(const [q,size] of [3,5,6,4,2,11].entries()) for(let j=0;j<size;j++){
+ const idx=tasks.length;
+ tasks.push({id:'ZK-'+(1101+idx),q,dept:(idx*7+2)%12,mo:11,day:16+((j+q)%7),kind:q===0?'运行病历':['归档常规','运行病历','VTE 专项','住院危急值'][idx%4]});
+}
+tasks.push({id:'ZK-1027',q:4,dept:1,mo:10,day:15,kind:'归档常规'},{id:'ZK-1028',q:2,dept:5,mo:10,day:16,kind:'运行病历'},{id:'ZK-1029',q:3,dept:11,mo:10,day:18,kind:'VTE 专项'});
+tasks.sort((a,b)=>a.day-b.day||a.id.localeCompare(b.id));
+const actionable=t=>[0,2,4].includes(t.q),due=t=>t.q===5?'已办结':t.day===15?'昨日到期':t.day===16?'今日到期':'11 月 '+t.day+' 日';
+const initial=()=>({when:0,dep:-1,query:'',unit:-1,scope:'全部',page:0,queue:-1,person:'0001',task:'ZK-1027',table:false,extra:false,expanded:false});
+let state=initial(),mode='B',page='home',opener,backTo=null;
+const main=$('main'),dlg=$('dialog');
+const dot=(s,c='')=>`<span class="tag ${c}">${s}</span>`;
+const rankName=p=>p.n%97===32?'待补充':p.n%41===6?'未定级':roles[p.rank];
+const hdr=(t,after='',c='')=>`<div class="hd ${c}"><h2>${t}</h2>${after}</div>`;
+const opts=(arr,idx)=>arr.map((a,i)=>`<option value="${i}" ${idx===i?'selected':''}>${a}</option>`).join('');
+const heading=(content='')=>`<header class="title"><h1>${pages[page]}</h1>${content}</header>`;
+const clock=()=>`<label class="clock">${icon('day')}${state.when?'历史回看':'查看日期'}<select aria-label="查看日期" data-switch="date">${opts(['2026-11-16　今天','2026-11-09　周一'],state.when)}</select></label>`;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const jump=(to)=>{location.hash=mode+'/'+to;if(page===to)render()};
+
+const brand=`<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="var(--brand)"/><path fill="white" d="M14.6 8h6.8v6.6H28v6.8h-6.6V28h-6.8v-6.6H8v-6.8h6.6z"/><path fill="var(--brand)" d="M7 18.1h6.2l1.5-2.8 2.4 5.3 2.4-7 2.4 4.5H29v1.4h-8l-1.2-2.4-2.4 7.1-2.7-5.9-.6 1.2H7z"/></svg>`;
+const campus=`<svg class="campus" viewBox="0 0 222 92" aria-hidden="true">
+ <g stroke-width=".9" stroke-linejoin="round">
+ <path d="M0 83h222M16 83V54l28-6v35M44 64l22-5V30l42-13 37 12v54M66 30l42 11 37-12M108 41v42M70 28V17l36-10 35 10v10M106 7v10M145 45l35 10v28M180 67l25-5v21M62 83V71l17-4 19 5v11M62 71l18 5 18-4M80 76v7"/>
+ <path d="M73 39l28 7m-28-1 28 7m-28-1 28 7m-28-1 28 7M114 46l25-8m-25 14 25-8m-25 14 25-8m-25 14 25-8m-25 14 25-8m-25 14 25-8M150 54l25 7m-25-1 25 7m-25-1 25 7M22 59l17-4m-17 10 17-4m-17 10 17-4M49 68l12-3"/>
+ <path d="M122 20v8m-4-4 8 1" stroke-width="2.8"/>
+ <path d="M5 83V72m0 6q-9-4 0-14 9 10 0 14M192 83V68m0 10q-12-4 0-20 12 16 0 20M213 83V69m0 8q-10-4 0-15 10 11 0 15M35 83V72m0 5q-9-3 0-13 9 10 0 13"/>
+ </g></svg>`;
+function shell(){
+ document.body.dataset.mode=mode;
+ $('#rail').innerHTML=`<div class="brand">${brand}医务工作台</div><nav aria-label="工作台入口">${nav.map(a=>typeof a==='string'?`<div class="cat">${a}</div>`:a[0] in pages?btn('page:'+a[0],icon(a[0])+a[1],'',page===a[0]?'aria-current="page"':''):`<span class="mutednav" title="仅示意导航位置">${icon(a[0])}${a[1]}</span>`).join('')}</nav><div class="railnote">${campus}<span>${icon('qc')}离线评审 · 合成数据</span></div>`;
+ $('#bar').innerHTML=`<span class="stamp">V3　合成样稿 <b>雾蓝分区　/　细线表格</b></span><nav id="mobile" aria-label="评审页">${Object.keys(pages).map(p=>btn('page:'+p,icon(p)+pages[p],'',p===page?'aria-current="page"':'')).join('')}</nav><div class="tools">${btn('reset','重置','link')}${btn('help',icon('info')+'试用说明','quiet')}<a href="视觉规范V3.html#${page}">${icon('back')}规范提案</a></div>`;
+}
+function stats(list){
+ const off=list.filter(p=>status(p)==='脱岗').length,on=list.length-off,rot=list.filter(p=>status(p)==='轮转').length,med=list.filter(p=>p.med).length;
+ return {n:list.length,off,on,rot,med};
+}
+function topMetrics(){
+ const t=stats(persons);
+ const parts=[['people','在职人员',count,'人','roster:all',''],['on','目前在岗',t.on,'人','roster:on','轮转 '+t.rot+' 人'],['away','当前脱岗',t.off,'人','roster:off',''],['bed','开放床位',beds.reduce((a,b)=>a+b),'张','beds','核定 620 张'],['dept','启用科室',units.length,'个','units','']];
+ return `<section class="card kpis" aria-label="全院指标">${parts.map(([ic,k,n,un,a,sub])=>btn(a,`<span class="kname"><i>${icon(ic)}</i>${k}${icon('arrow')}</span><span class="kline"><strong>${num(n)}<small>${un}</small></strong>${sub?`<span class="minor ${ic==='bed'?'red':''}">${sub}</span>`:''}</span>`,'kpi '+ic)).join('')}</section>`;
+}
+function notice(){
+ return `<div class="noticebox">${btn('notice',icon('bell')+`今日需核对 ${reminders.length} 人`,'notice')}${btn('overdue',`到期未确认 ${expired.length} 人`,'notice')}</div>`;
+}
+function profile(){
+ const u=state.dep,l=members(u),s=stats(l),pct=(s.med*100/s.n).toFixed(1);
+ return `<section class="card mix">${hdr(u<0?'全院人员构成':units[u],u<0?btn('roster:all','查看名单 '+icon('arrow'),'link'):btn('unit:-1','返回全院','link'))}
+ <div class="split"><button data-do="roster:unit" class="donut" style="--pct:${pct}%;--seam:${s.med===0||s.med===s.n?0:0.25}%" aria-label="查看${u<0?'全院':units[u]} ${s.n} 人"><span><small>${u<0?'在职人员':'科室人员'}</small><strong>${num(s.n)}</strong><em>看名单 ${icon('arrow')}</em></span></button>
+ <div class="legend">${[['医生',s.med,pct],['医技',s.n-s.med,(100-Number(pct)).toFixed(1)]].map(([name,v,p],i)=>btn('roster:'+(i?'tech':'med'),`<span><i class="dot d${i}"></i>${name}</span><strong>${v} <small>人</small></strong><small>${p}%</small>`,'legendrow')).join('')}</div></div>
+ <div class="substrip">${[['目前在岗',s.on,'active'],['其中轮转',s.rot,'rot'],['当前脱岗',s.off,'absent']].map(([k,v,a])=>btn('roster:'+a,`<small>${k}</small><strong>${num(v)}<small> 人</small>${icon('arrow')}</strong>`)).join('')}</div></section>`;
+}
+function deptList(){
+ const table=state.table,maxCount=Math.max(1,...units.map((u,i)=>members(i).length));
+ return `<section class="card dept">${hdr('科室概况',btn('flip',icon(table?'home':'office')+(table?'图形':'表格'),'quiet'))}
+ <div class="drow labels"><span>科室名称</span>${table?'<span>开放床位</span>':'<span class="keys"><i class="dot"></i>在岗　<i class="dot orange"></i>脱岗</span>'}<span>在岗</span><span>脱岗</span><span>合计</span></div>
+ <div class="dlist" tabindex="0" role="region" aria-label="12 个科室">${units.map((u,i)=>{const s=stats(members(i));return btn('unit:'+i,`<span>${u}</span>${table?`<span>${beds[i]}</span>`:`<span class="track" aria-hidden="true"><i style="width:${s.on*100/maxCount}%"></i><i style="width:${s.off*100/maxCount}%"></i></span>`}<span>${s.on}</span><span class="amber">${s.off}</span><b>${s.n}</b>`,'drow',`data-deptrow aria-pressed="${state.dep===i}"`)}).join('')}</div>
+ <div class="endnote"><small>12 个科室 · 按当前所在汇总，可滚动选科</small>${state.dep>=0?btn('unit:-1','清除选择','link'):''}</div></section>`;
+}
+function mini(){
+ return `<section class="card mini">${hdr('近期人员安排',`<small>按查看日 ${date[state.when].slice(5)}</small>`)}
+ ${[['预计返回','自查看日起 30 天',planned(0)],['到期未确认','截至查看日',planned(1)],['轮转阶段将结束','自查看日起 30 天',planned(2)]].map(([k,t,ids],i)=>btn('upcoming:'+i,`<span>${k}<small>${t}</small></span><strong>${ids.length} <small>人</small> ${icon('arrow')}</strong>`,'minirow')).join('')}</section>`;
+}
+function home(){
+ const known=persons.filter(p=>rankName(p)!=='待补充').length;const rank=`<section class="card rank">${hdr('职称结构','<small>已登记 '+num(known)+' 人</small>')}${['正高','副高','中级','初级','未定级','待补充'].map((k,i)=>{const n=persons.filter(p=>rankName(p)==='待补充'?i===5:rankName(p)==='未定级'?i===4:p.rank%4===i).length;return `<div><span>${k}</span>${i===5?`<small>未计入已登记</small>`:`<span class="track"><i style="width:${n*100/known}%"></i></span>`}<b>${n}</b></div>`}).join('')}</section>`;
+ const bed=`<section class="card mini">${hdr('床位资源',btn('beds','600 张 '+icon('arrow'),'link'))}${units.map((u,i)=>beds[i]?`<div class="bedline"><span>${u}</span><b>${beds[i]}</b><small>${(beds[i]*100/beds.reduce((a,b)=>a+b)).toFixed(1)}%</small></div>`:'').join('')}</section>`;
+ return heading(notice()+clock())+topMetrics()+`<div class="overview">${deptList()}<div class="sidebox">${profile()}</div></div><div class="lower">${rank}${bed}${mini()}</div>`;
+}
+const scopes=['全部','目前在岗','当前脱岗','在岗轮转','医生','医技','在职人员'];
+const byID=id=>persons.find(p=>p.id===id);
+const byTask=id=>tasks.find(t=>t.id===id);
+function inScope(p,key){
+ return [true,status(p)!=='脱岗',status(p)==='脱岗',status(p)==='轮转',p.med,!p.med,true][scopes.indexOf(key)];
+}
+function roster(){return persons.filter(p=>inUnit(p,state.unit)&&inScope(p,state.scope)&&(!state.query.trim()||p.name.includes(state.query.trim())||p.id.includes(state.query.trim())));}
+const size=200;
+const statusLabel=p=>dot(status(p),status(p)==='脱岗'?'warm':status(p)==='轮转'?'blue':'green');
+const short=(label,value)=>`<div class="fact"><small>${label}</small><b>${value}</b></div>`;
+function bio(p,day=state.when){
+ return `<div class="identity"><span class="seal">${p.name[0]}</span><div><h3>${p.name} ${dot(status(p,day),status(p,day)==='脱岗'?'warm':status(p,day)==='轮转'?'blue':'green')}</h3><small>工号 ${p.id}　·　${rankName(p)}</small></div></div><div class="facts">${short('正式所属',units[p.u])}${short('当前所在',units[currentUnit(p)])}${short('查看日期',date[day])}${short('人员类别',p.med?'医生':'医技')}</div>`;
+}
+function personPanel(p,full){
+ return bio(p)+`<div class="subhead">人员安排</div><p>${status(p)==='脱岗'?(rotating(p)?'轮转期间脱岗 · 返回信息待核对':'外出进修 · 返回信息待核对'):status(p)==='轮转'?'在岗轮转 · '+units[currentUnit(p)]:'在本科室工作'}</p>`+(full?`<p class="muted">此处演示核对与返回，未接入人员资料维护。</p>`:btn('person:'+p.id,'查看档案 '+icon('arrow'),'primary'));
+}
+const empty=()=>`<div class="empty"><b>没有符合条件的记录</b>${btn('clear','清除筛选','quiet')}</div>`;
+function people(){
+ const l=roster(),pg=Math.max(1,Math.ceil(l.length/size));state.page=Math.min(state.page,pg-1);
+ const rows=l.slice(size*state.page,size*(1+state.page));
+ const active=rows.find(p=>p.id===state.person)||rows[0];if(active)state.person=active.id;
+ const activeUnit=state.unit<0?'':`<div class="activeunit">当前所在 · ${units[state.unit]} ${btn('removeunit','清除科室','link')}</div>`;
+ const toolbar=`<form id="search" class="filters"><label class="search">${icon('find')}<input type="search" maxlength="40" name="query" aria-label="姓名或工号" placeholder="姓名或工号，如 0037" value="${esc(state.query)}"></label><select aria-label="当前所在科室" data-switch="unit"><option value="-1">当前所在 · 全部</option>${opts(units,state.unit)}</select><select aria-label="人员范围" data-switch="scope">${opts(['全部人员',...scopes.slice(1)],scopes.indexOf(state.scope))}</select><button class="primary">查询</button>${btn('clear','清除','link')}</form>`;
+ const findbar=`<div class="searchline"><label class="search">${icon('find')}<input type="search" maxlength="40" form="tiny" name="query" placeholder="姓名或工号" aria-label="姓名或工号" value="${esc(state.query)}"></label><form id="tiny"><button class="primary">查询</button></form>${btn('toggle','筛选'+(state.unit!==-1||state.scope!=='全部'?' · 已选':''),'quiet',`aria-expanded="${state.extra}"`)}</div>`;
+ const pager=`<div class="pager"><small>${l.length?state.page*size+1:0}–${Math.min((state.page+1)*size,l.length)} / ${num(l.length)} 人</small>${btn('prev',icon('back')+'上页','quiet',state.page?'':'disabled')}${btn('next','下页'+icon('arrow'),'quiet',state.page+1<pg?'':'disabled')}</div>`;
+ return heading((backTo?btn('return',icon('back')+'返回总览','link'):'')+clock())+`<section class="card listbox">${findbar}${toolbar}${activeUnit}<div class="hd results"><h2>${state.scope==='全部'?'人员名册':state.scope} <small>${num(l.length)} 人</small></h2>${pager}</div>
+ <div class="master"><div class="records"><div class="personrow labels"><span>工号 · 姓名</span><span>当前所在</span><span class="more">职称</span><span>状态</span><span>操作</span></div>
+ ${rows.map(p=>`<article class="personrow row" data-record="${p.id}" data-active="${p.id===state.person}"><div class="who"><small>${p.id}</small><b>${p.name}</b></div><span class="unittext">${units[currentUnit(p)]}${rotating(p)&&status(p)==='脱岗'?'<small> · 轮转</small>':''}</span><span class="more">${rankName(p)}</span><div>${statusLabel(p)}</div>${btn('pick:'+p.id,`<span class="wide">核对</span><span class="narrow">档案</span> ${icon('arrow')}`,'link open',`aria-label="${p.id} ${p.name} 核对人员档案" ${innerWidth>=1150?`aria-pressed="${p.id===state.person}"`:''}`)}</article>`).join('')||empty()}</div>
+ ${active?`<aside class="inspector" aria-live="polite">${hdr('当前人员')}${personPanel(active,false)}</aside>`:''}</div>${l.length>size?`<div class="listfoot"><span>第 ${state.page+1} / ${pg} 页　·　共 ${num(l.length)} 人</span>${btn('up','回到筛选与分页','link')}</div>`:''}</section>`;
+}
+function taskDetails(t,full=false){
+ const editor=t.q===0;
+ return `<div class="casehead">${dot(qs[t.q],actionable(t)?'stage':'')}<b>${t.id}</b></div><h3>${t.kind}</h3>
+ <div class="facts">${short('受检科室',units[t.dept])}${short('任务月','2026 年 '+t.mo+' 月')}${short('截止日期','11 月 '+t.day+' 日')}${short('当前步骤',qa[t.q])}</div>
+ ${full?(editor?`<div class="subhead">时限核查 · 操作演示</div><p>仅用虚构内容试填。可用 Tab 和 Shift + Tab 在各项之间移动。</p>
+ <label>核对依据<input id="basis" maxlength="60" placeholder="仅填写虚构说明"></label>
+ <label>时限结论<select id="finding"><option>证据待核</option><option>已核对</option><option>未到期</option><option>不适用</option></select></label>
+ <label>说明<textarea id="memo" rows="2" maxlength="120" placeholder="仅供试用，关闭前可放弃"></textarea></label>`:`<div class="subhead">${qa[t.q]} · 记录摘要</div><p>${['','派发表已导出，待线下回收。','记录已提交，等待医务科审阅。','已登记整改要求，等待科室回报。','已登记线下回报，依据位置见合成登记单。待医务科复核。','该任务已办结。'][t.q]}</p>`):btn('case:'+t.id,qa[t.q]+icon('arrow'),'primary')}`;
+}
+function qc(){
+ const current=tasks.filter(t=>t.mo===11),my=tasks.filter(actionable);
+ const list=(state.queue===-1?my:state.queue===6?current:current.filter(t=>t.q===state.queue));
+ const active=list.find(t=>t.id===state.task)||list[0];if(active)state.task=active.id;
+ const headingRow=heading(`<span class="clock">${icon('day')}任务月　2026 年 11 月</span>`);
+ const strip=`<section class="card stages">${hdr('本月检查进度',btn('queue:6','本月全部 '+current.length+' 条 '+icon('arrow'),'link'))}<div class="qmetrics">${qs.map((k,q)=>btn('queue:'+q,`<span>${k}</span><strong>${current.filter(t=>t.q===q).length}</strong>`,'',`aria-pressed="${q===state.queue}"`)).join('')}</div></section>`;
+
+ const line=`<div class="qbar">
+ ${btn('queue:-1',icon('qc')+'医务科待办 <b>'+my.length+'</b>','',`aria-pressed="${state.queue===-1}"`)}
+ ${btn('queue:6','本月台账','',`aria-pressed="${state.queue!==-1}"`)}
+ <span class="hint">${state.queue===-1?'含上月 '+my.filter(t=>t.mo===10).length+' 条 · 按截止日期排列':(qs[state.queue]||'全部进度')+' · 本月 '+list.length+' 条'}</span>
+ ${btn('progress','本月进度 '+icon('arrow'),'link')}</div>`;
+ const body=`<section class="card qcard">${line}<div class="master"><div class="records"><div class="qrow labels"><span>病历代号 · 任务月</span><span>检查项目 / 科室</span><span>进度</span><span>截止</span><span>操作</span></div>
+ ${list.map(t=>`<article class="qrow row" data-record="${t.id}" data-active="${t.id===state.task}"><div class="who">${btn('peek:'+t.id,t.id,'ref','aria-label="核对 '+t.id+' 摘要"')}<small class="${t.mo!==11?'amber':''}">${t.mo} 月</small></div><div><b>${t.kind}</b><small class="deptname">${units[t.dept]}</small></div><div>${dot(qs[t.q],actionable(t)?'stage':'')}</div><span class="deadline ${t.day<16&&t.q!==5?'red':t.day===16&&t.q!==5?'amber':''}">${due(t)}</span>${btn('case:'+t.id,qa[t.q]+icon('arrow'),'link open',`aria-label="${qa[t.q]} ${t.id}"`)}</article>`).join('')||empty()}</div>
+ ${active?`<aside class="inspector" aria-live="polite">${hdr('当前任务')}${taskDetails(active)}</aside>`:''}</div></section>`;
+ return headingRow+`<div class="qwrap">${body}${strip}</div>`;
+}
+function render(target,top=false){
+ const y=window.scrollY;
+ shell();main.innerHTML=({home,people,qc})[page]();main.dataset.compact=String(!state.expanded);main.dataset.screen=page;main.dataset.mode=mode;
+ document.title=pages[page]+' · '+modes[mode]+' · V3 评审';
+ const mark=target&&$('[data-do="'+target+'"]');
+ if(mark)mark.focus({preventScroll:true});
+ window.scrollTo(0,top?0:y);
+ if(mark&&!top){const b=mark.getBoundingClientRect();if(b.bottom>innerHeight||b.y<0)mark.scrollIntoView({block:'center'})}
+}
+function route(){
+ if(dlg.open&&$('#basis')&&($('#basis').value||$('#memo').value||$('#finding').selectedIndex>0)){
+  history.replaceState(null,'','#'+mode+'/'+page);if(!$('#confirm'))closeModal();return;
+ }
+ const [a,b]=location.hash.slice(1).split('/');
+ if(main.dataset.screen===b && main.dataset.mode===a)return;
+ 
+ mode=Object.hasOwn(modes,a)?a:'B'; page=Object.hasOwn(pages,b)?b:'home';
+ if(dlg.open)dlg.close();
+ render('',true);
+ if(backTo&&backTo.page===page){const r=backTo;backTo=null;$('.dlist').scrollTop=r.dscroll;window.scrollTo(0,r.scroll);$('[data-do="'+r.action+'"]')?.focus({preventScroll:true});}
+}
+function modal(title,body,foot=btn('done','返回原处','primary')){
+ if(!dlg.open)opener=document.activeElement;
+ dlg.innerHTML=`<div class="dialoghead"><h2 id="dlgTitle">${title}</h2>${btn('done',icon('close'),'close','aria-label="关闭" autofocus')}</div><div class="dialogbody">${body}</div><div class="dialogend">${foot}</div>`;
+ if(!dlg.open)dlg.showModal();
+ dlg.scrollTop=0;$('.dialoghead .close').focus({preventScroll:true});
+}
+function closeModal(){
+ if($('#basis')&&($('#basis').value||$('#memo').value||$('#finding').selectedIndex>0)&&!$('#confirm')){
+ const f=document.createElement('div');f.id='confirm';f.innerHTML=`<p>放弃本次试填内容？</p>${btn('resume','继续核对','quiet')}${btn('discard','放弃并返回','primary')}`;
+ $('.dialogend').replaceChildren(f);$('[data-do="resume"]').focus();return;
+ }
+ if($('#confirm')){resume();return}
+ dismiss();
+}
+function resume(){$('.dialogend').innerHTML=btn('done','返回原处','primary');$('#memo').focus()}
+function dismiss(){dlg.close();if(opener?.isConnected)opener.focus({preventScroll:true});dlg.replaceChildren()}
+// 模拟阶段均覆盖两个查看日。一组于 11 月 28 日结束，另一组在 12 月 31 日结束。
+const stageEnd=p=>p.n%5===1?'2026-11-28':'2026-12-31';
+const endingSoon=p=>rotating(p)&&Date.parse(stageEnd(p))>=Date.parse(date[state.when])&&Date.parse(stageEnd(p))-Date.parse(date[state.when])<=30*86400000;
+const planned=i=>i===2?persons.filter(endingSoon).map(p=>p.n):i?(state.when?[15,24]:expired):(state.when?[36,5,12,31,48,59,85,101]:[31,48,59,85,101]);
+function names(ids,live){
+ return ids.map(n=>{const p=persons[n];return `<div class="minirow"><span><b>${p.name}</b>　${p.id}<small>${units[currentUnit(p)]}</small></span>${live?dot(expired.includes(n)?'到期未确认':'近期到期',expired.includes(n)?'warm':''):''}</div>`}).join('');
+}
+document.addEventListener('input',e=>{if(e.target.name==='query')for(const el of document.querySelectorAll('input[name=query]'))el.value=e.target.value});
+function eventHandler(e){
+ const b=e.target.closest('button[data-do]');if(!b)return;
+ const key=b.dataset.do,[a,v]=key.split(':');
+ if(a==='page'){if(v!=='home'&&v!==page)backTo=null;jump(v);return}
+ if(a==='progress'){$('.stages').scrollIntoView({block:'start'});$('.stages button').focus({preventScroll:true});return}
+ if(a==='toggle'){state.extra=!state.extra;b.setAttribute('aria-expanded',String(state.extra));return}
+ if(a==='reset'){state=initial();backTo=null;render(key,true);return}
+ if(a==='help')return modal('怎样核对合并稿',`<p>评审版只制作总览、人员、质控。其他入口仅标示位置。可随时重置筛选、范围与查看日期，点“规范提案”查看三页的设计依据。所有数据均为虚构。</p><h3>01　核对时间</h3><p>回看 11 月 9 日，再看今日提醒。试选一个科室，比较全院指标和科室人数。从综合内科点进名单，查工号 0002。正式所属是骨与关节康复科，当前所在是综合内科。</p><h3>02　连续查人</h3><p>到人员管理搜索 0037 或选择当前科室，打开档案再返回。宽屏可直接点“核对”切换右栏。</p><h3>03　跨月复核</h3><p>到病历质控确认上月的 ZK-1027，再进入 ZK-1101 试填。放大后反向 Tab 检查时限结论是否被挡住。</p><p>样稿没有保存、派发或送审功能。试填请用虚构信息。刷新后复原。</p>`);
+ if(a==='done')return closeModal();
+ if(a==='resume')return resume();
+ if(a==='discard')return dismiss();
+ 
+ if(a==='overdue')return modal('今日到期未确认 · 11 月 16 日',names(expired,true));
+ if(a==='notice')return modal('今日需核对 · 7 人','<p class="muted">按今天 2026-11-16 核对 · 其中 3 人到期未确认</p>'+names(reminders,true));
+ if(a==='upcoming')return modal((['预计返回','到期未确认','轮转阶段将结束'][+v])+' · '+date[state.when],names(planned(+v),false));
+ if(a==='beds'||a==='units')return modal(a==='beds'?'开放床位 · 600 张':'启用科室 · 12 个',units.map((u,i)=>`<div class="minirow">${u}<b>${a==='beds'?beds[i]+' 张':members(i).length+' 人'}</b></div>`).join(''));
+ if(a==='person')return modal('人员档案',personPanel(byID(v),true));
+ if((a==='case'||a==='peek')&&state.task!==v){
+ state.task=v;
+ const inspector=$('.qcard .inspector');
+ if(inspector)inspector.innerHTML=hdr('当前任务')+taskDetails(byTask(v));
+ for(const row of document.querySelectorAll('.qrow[data-record]'))row.dataset.active=String(row.dataset.record===v);
+ }
+ if(a==='case')return modal('病历核对 · 模拟操作',taskDetails(byTask(v),true));
+ if(a==='roster'){
+ const selected=['unit','active','rot','absent','med','tech'].includes(v);
+ state.unit=selected?state.dep:-1;state.query='';state.page=0;
+ state.scope=scopes[({all:6,on:1,off:2,unit:6,active:1,rot:3,absent:2,med:4,tech:5})[v]];
+ backTo={page:'home',action:key,scroll:scrollY,dscroll:$('.dlist').scrollTop};jump('people');return;
+ }
+ if(a==='return'){jump('home');return}
+ if(a==='peek'){
+ if(innerWidth<1150)return modal('任务摘要',taskDetails(byTask(v)));
+ return;
+ }
+ if(a==='pick'){
+  state.person=v;
+  $('.inspector').innerHTML=hdr('当前人员')+personPanel(byID(v),false);
+  for(const row of document.querySelectorAll('.personrow[data-record]')){
+   row.dataset.active=String(row.dataset.record===v);
+   if(innerWidth>=1150)$('.open',row).setAttribute('aria-pressed',row.dataset.active);
+  }
+  if(innerWidth<1150)return modal('人员档案',personPanel(byID(v),true));
+  return;
+ }
+ if(a==='unit'){state.dep=state.dep===+v?-1:+v}
+ if(a==='flip')state.table=!state.table;
+ if(a==='removeunit'){state.unit=-1;state.page=0;render();$('input[name=query]'+(innerWidth<=760?'[form=tiny]':':not([form])')).focus();return}
+ if(a==='clear'){state.query='';state.unit=-1;state.scope='全部';state.page=0;
+ render();$('input[name=query]'+(innerWidth<=760?'[form=tiny]':':not([form])')).focus();return}
+ if(a==='scope'){state.scope=v;state.page=0;state.query='';state.unit=-1}
+ if(a==='up'){
+  const target=$('input[name=query]'+(innerWidth<=760?'[form=tiny]':':not([form])'));
+  target.focus({preventScroll:true});window.scrollTo(0,0);return
+ }
+ if(a==='next')state.page++;
+ if(a==='prev')state.page--;
+ if(a==='queue'){state.queue=+v;state.task='';state.expanded=false}
+ const old=$('.dlist')?.scrollTop;render(key);
+ if(old!=null)$('.dlist').scrollTop=old;
+ if(a==='unit'&&state.dep>=0&&innerWidth<=970){
+ const back=$('.mix .link');back.focus({preventScroll:true});back.scrollIntoView({block:'center'});
+ }
+ if(a==='unit'&&v==='-1'){$('.dlist').focus();$('.dlist').scrollIntoView({block:'nearest'})}
+ if(a==='next'||a==='prev'||a==='queue'){
+ const first=$('.records .open');first?.focus({preventScroll:true});$('.records').scrollIntoView({block:'start'});
+ }
+}
+document.addEventListener('click',eventHandler);
+document.addEventListener('submit',e=>{e.preventDefault();state.query=e.target.elements.query.value;state.page=0;render();$('input[name=query][form=tiny]').getClientRects().length?$('input[form=tiny]').focus({preventScroll:true}):$('#search input').focus({preventScroll:true})});
+document.addEventListener('change',e=>{
+ const k=e.target.dataset.switch;if(!k)return;
+ const n=Number(e.target.value);const draft=page==='people'?$('#search input').value:null;
+ if(k==='date'){state.when=n;state.page=0}
+ if(k==='scope'){state.scope=scopes[n];state.page=0}
+ if(k==='unit'){state.unit=n;state.page=0}
+ render();
+ if(draft!==null)for(const input of document.querySelectorAll('input[name=query]'))input.value=draft;
+ $('[data-switch="'+k+'"]').focus({preventScroll:true});
+});
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
+dlg.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();if(!e.repeat)closeModal();return}
+ if(e.key==='Tab'){const arr=[...dlg.querySelectorAll('button,input,textarea,select')];if(e.shiftKey&&e.target===arr[0]||!e.shiftKey&&e.target===arr.at(-1)){e.preventDefault();(e.shiftKey?arr.at(-1):arr[0]).focus()}}});
+matchMedia('(min-width:1150px)').addEventListener('change',e=>{
+ if(page==='people')for(const row of document.querySelectorAll('.personrow[data-record]')){
+  if(e.matches)$('.open',row).setAttribute('aria-pressed',row.dataset.active);
+  else $('.open',row).removeAttribute('aria-pressed');
+ }
+});
+window.addEventListener('hashchange',route);route();
+
+</script></body></html>

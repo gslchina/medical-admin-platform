@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>医务工作台 · 十一入口对照</title>
+<style>
+:root{color-scheme:light;--ink:#112f50;--sub:#45627e;--line:#d4e2f0;--blue:#1d4ed8;--pale:#ecf4fc;--paper:white;--round:10px;--ring:3px solid var(--blue)}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums lining-nums}
+main{max-width:2200px;margin:auto;padding:clamp(12px,2vw,36px)}header, .head, .controls,.readout,.bar,.modes{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.head,.bar{justify-content:space-between}header{margin-bottom:18px}header div{flex:1 1 440px}h1,h2,p{margin:0}h1{font-size:clamp(23px,2vw,32px);letter-spacing:.02em}h2{font-size:19px}
+.small,small,.readout,.caption{color:var(--sub);font-size:14px}strong{font-weight:650}
+.panel,figure{background:var(--paper);border:1px solid var(--line);border-radius:var(--round)}.panel{padding:14px 18px}
+.controls{align-items:end}label{display:grid;gap:4px;font-size:14px;color:var(--sub);min-width:0;flex:1 1 148px}label:first-child{flex-grow:2}
+select,button{font:inherit;font-size:15px;min-width:0;min-height:44px;max-width:100%;padding:7px 13px;background:var(--paper);border:1px solid #6484a1;color:var(--ink);border-radius:7px;cursor:pointer}
+select{width:100%}button:not([aria-pressed=true]):hover,select:hover{color:var(--blue);border-color:var(--blue);background:#f0f7ff}
+button[aria-pressed=true],#close{color:white;background:var(--blue);border-color:var(--blue)}
+:focus-visible{outline:var(--ring);outline-offset:3px}.modes{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;gap:7px}
+.modes button{border-color:var(--line)}.modes button[aria-pressed=true]{border-color:var(--blue)}
+.readout{padding:15px 0 6px;gap:8px 18px}.readout strong{font-size:18px;color:var(--ink)}.readout span{overflow-wrap:anywhere}
+#note{min-height:26px;color:var(--sub);font-size:15px}
+#pair{margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0;min-width:0}.head{padding:10px 14px}.head strong{font-size:16px}.head button{font-size:14px;min-height:44px}
+.shot{display:block;padding:0;border-radius:0 0 var(--round) var(--round);border:none;border-top:1px solid var(--line);overflow:hidden;width:100%}.shot img{width:100%;height:auto;display:block}
+.shot:focus-visible{outline-offset:-4px}.caption{padding:6px 0}dialog{width:96vw;height:94dvh;padding:0;background:var(--paper);color:var(--ink);max-width:96vw;max-height:94dvh;border:0;border-radius:var(--round)}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgb(6 26 52 / .70)}.bar{padding:10px 14px;border-bottom:1px solid var(--line)}.bar strong{flex:1 1 235px}
+#view{flex:1;overflow:auto;min-height:0;background:var(--pale);overscroll-behavior:contain}
+#view:focus-visible{outline-offset:-3px}#large{display:block;width:100%;margin:auto}#view.native #large{width:auto;max-width:none}
+[hidden]{display:none!important}#error{font-weight:600;color:#9e2323}footer{padding:10px 0 12px;overflow-wrap:anywhere}
+@media(max-width:780px){#pair{grid-template-columns:minmax(0,1fr)}.panel{padding:12px}.modes{gap:6px}.modes button{padding-inline:10px}header{gap:8px;margin-bottom:12px}.controls{gap:10px}.bar{gap:6px}.bar strong{flex-basis:100%}}
+</style>
+</head>
+<body><main>
+<header><div><h1>医务工作台 · 十一入口对照</h1><p class="small">视觉 V3　／　工作区自查　／　合成资料</p></div>
+<p class="small">固定时钟　2026-11-16 12:00　UTC+8<br>Chrome 159 · macOS　　待用户验收</p></header>
+<section class="panel" aria-label="选择对照条件">
+<div class="controls">
+<label>主入口与附页<select id="page"></select></label>
+<label>原始视口<select id="size"><option value="1920">1920 × 1080</option><option value="1440" selected>1440 × 900</option><option value="1280">1280 × 720</option><option value="1024">1024 × 768</option></select></label>
+<label>浏览器缩放<select id="zoom"><option value="100">100%</option><option value="200">200%</option></select></label>
+<button id="prev">上一页</button><button id="next">下一页</button>
+</div>
+<div class="modes" role="group" aria-label="对照项目"></div>
+</section>
+<section aria-labelledby="title">
+<div class="readout" aria-live="polite"><h2 id="title">读取本地图组…</h2><span id="measure"></span><span id="count"></span></div>
+<p id="note"></p><p role="alert" id="error" hidden></p>
+<div id="pair"></div>
+<p class="caption">选图放大，或按 Tab 选中图片后按 Enter。按 Esc 关闭并回到原图。整页可在放大后上下滚动。</p>
+</section>
+<footer class="small">十一入口按相同视口配对。常规办理、长名称压力和原样稿各用独立合成资料。首屏行数只计没有被工具栏或窗口下缘遮住的整条记录。<br>本页只读取同目录的「图组」及上级目录的原始样稿图片。与项目一同保留即可离线查阅。</footer>
+<noscript>请启用本地脚本以查看对照图片。</noscript>
+</main>
+<dialog aria-labelledby="zoomTitle">
+<div class="bar"><strong id="zoomTitle"></strong><button id="scale" aria-controls="view">原始尺寸</button><button id="close" autofocus>关闭</button></div>
+<div tabindex="0" id="view" aria-label="放大图，可滚动"><img id="large" alt=""></div>
+</dialog>
+<script>
+'use strict';
+const cases={"dashboard":["全院总览","总览分析","roster","在岗名单","关闭名单，返回查看日的在岗人数。","查看日和今日提醒各用原口径。五项指标不随选科变化，环图两组数据持续可见。"],"office":["日常办公","任务办理","report","任务关联报表","恢复搜索词、已展开任务和未保存的文字。","台账与日历保持主次。逾期和待办都有文字，展开后仍能找到关联报表。"],"people":["人员管理","标准台账","edit","编辑人员","关闭编辑，焦点回到同一人的操作。","保留工号、正式所属、当前所在和全部筛选。选中、当前操作和指针悬停各有标识。"],"training":["业务培训","分阶段业务","assess","成绩与补考","从成绩返回场次，关闭后回原任务。","任务和场次分层。计划、实到、原成绩与补考沿用原办理顺序。"],"consultations":["会诊管理","标准台账","edit","编辑会诊","从编辑返回详情，关闭后保留原筛选。","日期、受邀与实到并列核对，讨论及回报状态可定位到记录。"],"technology":["医疗技术管理","分阶段业务","detail","项目详情","取消编辑，回到原技术项目。","区分项目、缺件与到期提示。准入和个人授权保留各自入口。"],"quality":["病历质控","任务办理","timecenter","时限检查","原待办重新渲染后，焦点回同一记录。","保留任务月、月度检查、前五条待办及全部入口。当前动作和等待反馈分别呈现。"],"departments":["科室管理","列表与常驻摘要","linked","关联通讯录","从通讯录返回同一科室的原入口。","长科名先用可用宽度，再换行。选科、查看日、人员和床位范围保持一致。"],"beds":["病区与床位","列表与常驻摘要","maintenance","床位维护","按查看日和病区编号找回列表中的病区。","病区目录与当前对象对应。核定、开放、已分配和明细按原口径列出。"],"contacts":["院内通讯录","标准台账","detail","联系方式","退出维护和详情，原记录位于工具栏下方。","主号、分机与复制按钮对齐。窄容器改为带字段名的排列，保留前导零。"],"data":["数据管理","工具与配置","previewrow","迁入预览","关闭预览，回到原迁入按钮。","区分导出快照和导入生效日。迁入冲突有定位，整库恢复另行确认。"],"styleguide":["组件样张","开发核对","","","","共享组件演示三档密度、六种用法及键盘返回。样张不进入导航或打包。"],"login":["登录页","回归核对","","","","独立登录页沿用原样式。此处仅比较隔离环境的空白登录表单。"]}, $=s=>document.querySelector(s);
+const page=$('#page'),size=$('#size'),zoom=$('#zoom'),pair=$('#pair'),modes=$('.modes'),dialog=$('dialog'),view=$('#view'),large=$('#large');
+const sets=[
+ ['compare','改前与实装','before','final','改前','V3 实装'],
+ ['first','首轮与修正','first','final','首轮实装','复验实装'],
+ ['ref','原样稿','concept','final','合并样稿 · 缩减字段','实装 · 原有完整业务'],
+ ['flow','办理与返回','step','back','','返回位置'],
+ ['focus','返回修正','earlierBack','back','首轮返回','修正后返回'],
+ ['long','压力场景','longBefore','longNow','改前 · 压力','实装 · 压力'],
+ ['row','所在行','tabrow','tabback','键盘移至操作','关窗回到原行'],
+ ['bulk','千人名单','page-select','page-back','选择范围','翻页与返回'],
+ ['block','迁入条件','allows','reason','可以确认','阻断原因']
+];
+const params=new URLSearchParams(location.hash.slice(1));
+for(const [k,v] of Object.entries(cases))page.add(new Option(v[0],k));
+for(const item of [page,size,zoom]){
+ const s=params.get(item.id);
+ if(Array.from(item.options).some(o=>o.value===s))item.value=s;
+}
+let current=null,mode=params.get('mode')||'compare',lastButton=null,version=0;
+const setText=(s,txt)=>{$(s).textContent=txt};
+const fail=txt=>{$('#error').hidden=false;setText('#error',txt)};
+const source=n=>typeof n==='number'?'data:image/webp;base64,'+current.images[n]:n;
+function fit(native){
+ view.classList.toggle('native',native);
+ setText('#scale',native?'适合宽度':'原始尺寸');
+ view.scrollTo(0,0);
+}
+function showPicture(ref,btn,title){
+ lastButton=btn;
+ setText('#zoomTitle',title);
+ large.alt=title;
+ large.src=source(ref);
+ fit(false);
+ if(!dialog.open)dialog.showModal();
+ view.scrollTo(0,0);
+}
+$('#scale').onclick=()=>fit(!view.classList.contains('native'));
+$('#close').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{
+ if(dialog.open)return;
+ large.removeAttribute('src');
+ if(lastButton?.isConnected)lastButton.focus({preventScroll:true});
+ lastButton=null;
+});
+function frame(refs,label,w,h){
+ const figure=document.createElement('figure'),head=document.createElement('figcaption'),caption=document.createElement('strong');
+ head.className='head';
+ caption.textContent=label;
+ head.append(caption);
+ const btn=document.createElement('button'),image=document.createElement('img');
+ const title=cases[page.value][0]+' · '+label;
+ btn.className='shot';btn.setAttribute('aria-label','放大图片，'+title);
+ image.alt=title;image.width=w;image.height=h;image.src=source(refs[0]);
+ image.onerror=()=>{if(image.isConnected)fail('图片读取失败。请核对项目内的原始样稿和图组文件。')};
+ btn.append(image);btn.onclick=()=>showPicture(refs[0],btn,title);
+ if(refs.length>1){
+  const all=document.createElement('button');
+  all.textContent='查看整页';all.setAttribute('aria-label',label+'，查看整页');
+  all.onclick=()=>showPicture(refs[1],all,title+' · 整页');
+  head.append(all);
+ }
+ figure.append(head,btn);pair.append(figure);
+}
+function draw(){
+ if(!current||current.id!==page.value)return;
+ const key=[page.value,size.value,zoom.value].join('-'),row=current.entries[key],c=cases[page.value];
+ const available=sets.filter(s=>row[s[2]]&&row[s[3]]);
+ const choice=available.find(s=>s[0]===mode)||available[0];
+ mode=choice[0];
+ if(modes.dataset.key!==page.value){
+  modes.replaceChildren();modes.dataset.key=page.value;
+  for(const item of available){
+   const btn=document.createElement('button');
+   btn.textContent=item[1];btn.dataset.mode=item[0];btn.onclick=()=>{mode=item[0];draw()};
+   modes.append(btn);
+  }
+ }
+ for(const item of modes.children)item.setAttribute('aria-pressed',String(item.dataset.mode===mode));
+ const w=Number(size.value),h={1920:1080,1440:900,1280:720,1024:768}[w],z=Number(zoom.value)/100;
+ setText('#title',c[0]+' · '+c[1]);setText('#measure','可用视口 '+w/z+' × '+h/z+' CSS 像素');
+ const counts=row.counts,at=mode==='first'?1:0;
+ setText('#count',counts&&['first','compare'].includes(mode)?'首屏完整记录　'+counts[at]+' 条 → '+counts[2]+' 条':'');
+ const notes={ref:'样稿与实装仅比层次、配色和区域比例。两边字段量、数据和操作不同。',flow:c[4],focus:c[4],long:'两侧使用相同的长科名和千人名单。'+c[5],bulk:'每页 200 人，共 5 页。跨页全选并清空后按姓名筛选，预览只含工号 000037。未执行写入。',row:'核对焦点所在行的标识、首列和操作。放大时允许内部滚动或带字段名重排。',block:'两次预览使用不同的合成文件。阻断时保留原因，不进入写入操作。'};
+ setText('#note',notes[mode]||c[5]);
+ $('#error').hidden=true;
+ pair.replaceChildren();frame(row[choice[2]],choice[4]||c[3],w,h);frame(row[choice[3]],choice[5],w,h);
+}
+function readPage(){
+ const id=page.value,seq=++version;
+ if(current?.id===id){draw();return}
+ current=null;pair.replaceChildren();modes.replaceChildren();modes.dataset.key='';
+ for(const s of ['#measure','#note','#count'])setText(s,'');
+ setText('#title','正在读取'+cases[id][0]+'…');$('#error').hidden=true;
+ const script=document.createElement('script');
+ script.src='./图组/'+id+'.js';
+ script.onerror=()=>{if(seq===version)fail('缺少本地图组。请与「图组」目录一起打开。');script.remove()};
+ script.onload=()=>script.remove();document.head.append(script);
+}
+function showAlbum(id,entries,images){
+ if(id!==page.value)return;
+ current={id,entries,images};draw();
+}
+for(const [sel,by] of [['#prev',-1],['#next',1]])$(sel).onclick=()=>{
+ page.selectedIndex=(page.selectedIndex+by+page.length)%page.length;readPage();
+};
+page.onchange=readPage;size.onchange=zoom.onchange=draw;
+readPage();
+</script>
+</body>
+</html>
