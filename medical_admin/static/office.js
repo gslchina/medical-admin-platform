@@ -1198,6 +1198,17 @@ const TrainingUI=(()=>{
  };
  function setData(next){
   data=next;people=new Map(next.people.map(p=>[p.id,p]));departments=new Map(next.departments.map(d=>[d.id,d]));
+  // 筛选可能隐藏另一条同号记录，编号始终按全部可关联的任务判断。
+  data.taskNumbers=new Map();
+  for(const r of data.items)if(r.kind==='task'){
+   const suffix=r.id.slice(-6).toLowerCase();
+   data.taskNumbers.set(suffix,(data.taskNumbers.get(suffix)||0)+1);
+  }
+ }
+ function taskNumber(r){
+  if(r.kind!=='task')return '';
+  const suffix=r.id.slice(-6);
+  return ' · 编号 '+esc(data.taskNumbers.get(suffix.toLowerCase())>1?r.id:suffix);
  }
  function clearSession(){
   ++sequence;data=returnFocus=null;people.clear();departments.clear();busy=false;
@@ -1214,7 +1225,7 @@ const TrainingUI=(()=>{
    $('#actions').innerHTML=action('period','期间总结')+action('department','登记科室汇总')+action('new','＋ 新建培训','','primary');
    home.removeAttribute('aria-live');
    home.innerHTML=`<section class="panel"><div class="toolbar training-filters">
-    <input type="search" class="search" id="training-query" aria-label="搜索主题、来源或承办人" placeholder="搜索主题、来源或承办人">
+    <input type="search" class="search" id="training-query" aria-label="搜索培训主题、编号、来源或承办人" placeholder="主题、编号、来源或承办人">
     <select id="training-department" aria-label="组织科室">${departmentOptions('',true)}</select>
     <select id="training-state" aria-label="台账范围">${choices(['全部记录','医务科组织','科室汇总','待跟进','待报送','待补考'],'全部记录')}</select>
     <input id="training-person" type="search" aria-label="按姓名或工号查培训" placeholder="按姓名或工号查培训">
@@ -1235,10 +1246,12 @@ const TrainingUI=(()=>{
  function draw(){
   if(!$('#training-list'))return;
   const q=$('#training-query').value,department=$('#training-department').value,stage=$('#training-state').value;
-  const term=$('#training-person').value.trim();
+  const term=$('#training-person').value.trim(),number=q.trim().toLowerCase();
   const rows=[];
   for(const r of data.items){
-   if(department&&r.department!==department||!filtered([r.title,r.source,r.owner,r.period].join(' '),q))continue;
+   const byNumber=r.kind==='task'&&(number===r.id.toLowerCase()||number===r.id.slice(-6).toLowerCase());
+   if(department&&r.department!==department)continue;
+   if(!byNumber&&!filtered([r.title,r.source,r.owner,r.period].join(' '),q))continue;
    const s=r.stats,aggregate=r.kind==='department',tags=flags(r);
    if(stage==='医务科组织'&&aggregate||stage==='科室汇总'&&!aggregate||stage==='待跟进'&&!tags.length||
       stage==='待报送'&&!s.report_pending||stage==='待补考'&&!s.retake.length)continue;
@@ -1250,7 +1263,7 @@ const TrainingUI=(()=>{
     return `<span class="subtext">${esc(person(id))} · ${dayText(dates.join('、')||'应到')} · <span class="training-status">${esc(status)}</span></span>`;
    }).join('');
    const range=aggregate?[r.start,r.end].join(' 至 '):r.finished?'完成于 '+r.finished:r.start||r.end?[r.start,r.end].filter(Boolean).join(' 至 '):r.sessions.map(t=>t.date||t.planned).sort().at(-1)||'日期待定';
-   rows.push(`<tr><td>${action('detail',r.title,r.id,'link')}<span class="subtext">${esc(dept(r.department))} · ${esc(r.source)}${r.owner?' · '+esc(r.owner):''}</span>${persons}</td>
+   rows.push(`<tr><td>${action('detail',r.title,r.id,'link')}<span class="subtext">${esc(dept(r.department))} · ${esc(r.source)}${taskNumber(r)}${r.owner?' · '+esc(r.owner):''}</span>${persons}</td>
     <td>${aggregate?'科室汇总':r.finished?'已完成':s.events?'已开展':'待开展'}<span class="subtext">${dayText(range)}</span></td>
     <td>${times(s)}<span class="subtext">${known(s)}</span></td>
     <td><div class="row-actions">${tags.map(t=>badge(t,'amber')).join('')||'—'}</div></td>
@@ -1286,7 +1299,7 @@ const TrainingUI=(()=>{
   const materialCount=data.files.filter(f=>f.item===r.id).length;
   drawer(r.title,`<section id="training-detail">
    <div class="row-actions">${action('edit','修改资料')}${action('copy','沿用到下期')}${action('report','撰写总结')}</div>
-   <p>${esc(dept(r.department))} · ${esc(r.source)} ${r.period?esc(r.period):''} ${r.owner?' · 承办人 '+esc(r.owner):''}</p>
+   <p>${esc(dept(r.department))} · ${esc(r.source)}${taskNumber(r)} ${r.period?esc(r.period):''} ${r.owner?' · 承办人 '+esc(r.owner):''}</p>
    ${r.audience?`<p>培训对象　${esc(r.audience)}</p>`:''}
    ${notice?`<details class="training-fold"><summary>关联事项　${esc(notice.title)} · 附件 ${notice.files.length} 份</summary>
     ${notice.owners.length?`<p>经办人　${notice.owners.map(id=>esc(person(id))).join('、')}</p>`:''}
@@ -2038,10 +2051,12 @@ const ConsultationUI=(()=>{
  function attach(r,id){
   const p=r.partners.find(v=>v.id===id);
   const slots=['邀请证明',...(p.method?[p.method+'审批原档']:[]),'随附材料','联系凭证','审批截图'];
+  const missing=['邀请证明',p.method+'审批原档'].filter(slot=>r.missing.includes(p.hospital+' · '+slot));
   const initial=!data.archive.configured;
   drawer('留存原档 · '+p.hospital,`<form id="consult-upload" autocomplete="off">
    <p>审批截图和联系凭证只作补充。相同材料再次上传会保留旧版。</p>
-   ${pick('slot','材料类别',choices(slots))}
+   <label class="field"><span><span id="consult-slot-label">材料类别</span>${missing.length?`　<small id="consult-slot-hint">该院尚缺${esc(missing.join('、'))}</small>`:''}</span>
+    <select name="slot" aria-labelledby="consult-slot-label"${missing.length?' aria-describedby="consult-slot-hint"':''}>${choices(slots)}</select></label>
    ${!p.method?'<p class="small">留存审批原档前，请先在会诊记录中选择纸质或钉钉。</p>':''}
    ${text('original','选择文件（单个不超过 10 MB）','','file','required')}
    ${initial?'<p class="consult-missing">首次留存请设置独立原档密码。以后调阅或换机恢复都需要它，请另行妥善保管。忘记后无法找回。</p>':''}

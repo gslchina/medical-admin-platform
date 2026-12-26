@@ -242,7 +242,7 @@ dialog { padding-top: 0px; padding-right: 0px; padding-bottom: 0px; padding-left
 .field.full { grid-column-start: 1; grid-column-end: -1; }
 .dialog-foot { display: flex; justify-content: flex-end; row-gap: 10px; column-gap: 10px; padding-top: 17px; padding-right: 27px; padding-bottom: 17px; padding-left: 27px; }
 .form-error { padding-top: 0px; padding-right: 27px; padding-bottom: 12px; padding-left: 27px; }
-.toast { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); padding-top: 12px; padding-right: 24px; padding-bottom: 12px; padding-left: 24px; z-index: 100; }
+.toast { pointer-events: none; position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); padding-top: 12px; padding-right: 24px; padding-bottom: 12px; padding-left: 24px; z-index: 100; }
 .details { display: grid; grid-template-columns: 1fr 1fr; row-gap: 16px; column-gap: 30px; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; }
 .details dd { margin-top: 3px; margin-right: 0px; margin-bottom: 0px; margin-left: 0px; white-space-collapse: preserve; text-wrap-mode: wrap; }
 .section-title { padding-top: 15px; padding-right: 24px; padding-bottom: 15px; padding-left: 24px; display: flex; justify-content: space-between; align-items: center; }
@@ -2171,6 +2171,16 @@ body > .workspace {
   .workspace > main { padding-top: var(--space-3); }
   .top-actions, .page-heading { flex-wrap: wrap; }
   #actions { justify-content: flex-start; }
+}
+@media (min-width:420px) {
+  body:has(#consult-list [data-consult="reset"]) .toast-brief {
+    /* Keep the centre of the empty list clear for the return action. */
+    left: auto;
+    right: var(--shell-gap);
+    transform: none;
+    max-width: calc((100% - var(--shell-width)) / 2 - var(--shell-gap) - 4rem);
+    padding: var(--space-2) var(--space-4);
+  }
 }
 @media (max-width:660px) {
   :root {

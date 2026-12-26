@@ -71,6 +71,15 @@ export async function render(){
  const techOf=r=>lookup(data.catalog,projectOf(r)?.technology||r.id);
  const dep=id=>lookup(data.departments,id)?.name||'原科室';
  const person=id=>lookup(data.people,id);
+ function repeated(rows,key){
+  const seen=new Set(),duplicates=new Set();
+  for(const row of rows){
+   const value=key(row);
+   if(seen.has(value))duplicates.add(value);
+   seen.add(value);
+  }
+  return duplicates;
+ }
  const who=id=>person(id)?person(id).name+' · '+person(id).number:'原人员';
  const projectTitle=p=>techOf(p).name+' · '+dep(p.department);
  const projectLabel=r=>sub(techOf(r).name,dep(projectOf(r).department));
@@ -88,7 +97,10 @@ export async function render(){
   try{
    const next=await api('/api/technology?'+new URLSearchParams({on,year}));
    if(off()||turn!==sequence)return;
-   data=next;layout();
+   data=next;
+   data.sameNames=repeated(data.people,p=>p.name);
+   data.sameNumbers=repeated(data.training,t=>t.id.slice(-6).toLowerCase());
+   layout();
   }catch(error){
    if(off()||turn!==sequence)return;
    $('#actions').replaceChildren();
@@ -96,6 +108,7 @@ export async function render(){
   }finally{if(turn===sequence)host.removeAttribute('aria-busy');}
  }
  function layout(){
+  const scopeHint=tab==='authorization'?' aria-describedby="mt-auth-scope"':'';
   const historyDate=`<label>授权回看日 <input type="date" id="mt-on" value="${esc(data.on)}"></label>`;
   $('#actions').innerHTML=btn('new-catalog','登记技术','','quiet')+btn('new-project','＋ 登记申报','','primary');
   $('#actions').querySelectorAll('[data-mt]').forEach(b=>{b.onclick=event=>{if(!off())handle(event);};});
@@ -109,8 +122,8 @@ export async function render(){
     <nav class="tabs mt-tabs" aria-label="医疗技术台账">${tabs}</nav>
     ${tab==='annual'?`<div class="toolbar"><label>汇总年度 <input type="number" min="1" max="9999" id="mt-year" value="${esc(data.year)}"></label>
      ${btn('export','导出年度汇总','','quiet')}</div>`:`<div class="toolbar mt-filters">
-     <input type="search" class="search" id="mt-query" aria-label="搜索技术、编号、科室或人员" placeholder="技术、编号、科室或人员" value="${esc(query)}">
-     <select id="mt-department" aria-label="按科室筛选">${opts([['','全部科室'],...data.departments.map(d=>[d.id,d.name])],department)}</select>
+     <input type="search" class="search" id="mt-query"${scopeHint} aria-label="搜索技术、编号、科室或人员" placeholder="技术、编号、科室或人员" value="${esc(query)}">
+     <select id="mt-department"${scopeHint} aria-label="按科室筛选">${opts([['','全部科室'],...data.departments.map(d=>[d.id,d.name])],department)}</select>
      <select id="mt-status" aria-label="按状态筛选">${opts([['','全部状态'],...statusOptions().map(s=>[s,s])],status)}</select>
      ${tab==='authorization'?historyDate:''}
      ${['evaluation','achievement','authorization'].includes(tab)?btn('new-'+tab,captions[tab],'','quiet'):''}</div>`}
@@ -155,7 +168,9 @@ export async function render(){
   if(tab==='project'){
    const issues=r.issues;
    const next=issues.length?`<span class="mt-attention">${esc(issues[0])}${issues.length>1?' 等 '+issues.length+' 项':''}</span>`:'暂无待办';
-   return [projectLabel(r),esc(person(r.owner)?.name||'原人员'),esc(r.technical)+' / '+esc(r.ethics),
+   const owner=person(r.owner);
+   const sameName=owner?.number&&data.sameNames.has(owner.name);
+   return [projectLabel(r),sameName?sub(owner.name,owner.number):esc(owner?.name||'原人员'),esc(r.technical)+' / '+esc(r.ethics),
     badge(r.status,statusTone(r.status)),next,esc(r.next_due||'—'),view];
   }
   if(tab==='authorization'){
@@ -177,7 +192,8 @@ export async function render(){
   const rows=matching(),prefix=annualKey?data.year+' 年 · '+annual.find(a=>a[0]===annualKey)[1]:metrics.find(m=>m[0]===metric)?.[1]||'';
   summary.innerHTML=`<span>${esc(prefix||labels[tab])}　${rows.length} 条</span>
    ${prefix||query||department||status?btn('reset','清除筛选'):''}${annualKey?btn('tab','返回年度汇总','annual'):''}
-   ${tab==='project'&&data.kpis.overdue.count?btn('overdue','仅看评价逾期'):''}`;
+   ${tab==='project'&&data.kpis.overdue.count?btn('overdue','仅看评价逾期'):''}
+   ${tab==='authorization'?'<span id="mt-auth-scope">可搜索被授权人和项目负责人，按项目科室筛选。</span>':''}`;
   const first=!data.catalog.length?'catalog':!data.project.length&&tab!=='catalog'?'project':tab;
   content.innerHTML=rows.length?table(columns[tab],rows.map(rowCells)):
    data[tab].length?empty('没有匹配的记录','可更换查找条件或查看全部。',btn('reset','查看全部')):
@@ -191,7 +207,11 @@ export async function render(){
   if(key==='technology')options=data.catalog.map(r=>[r.id,r.code+' · '+r.name]);
   if(key==='department')options=data.departments.map(r=>[r.id,r.name+(r.status==='启用'?'':' · '+r.status)]);
   if(key==='owner'||key==='person')options=data.people.map(r=>[r.id,who(r.id)+' · '+dep(r.department)]);
-  if(key==='office'||key==='training')options=data[key].map(r=>[r.id,r.title+' · '+r.id.slice(-6)]);
+  if(key==='office')options=data.office.map(r=>[r.id,r.title+' · '+r.id.slice(-6)]);
+  if(key==='training')options=data.training.map(({id,title})=>{
+   const suffix=id.slice(-6);
+   return [id,title+' · '+(data.sameNumbers.has(suffix.toLowerCase())?id:suffix)];
+  });
   if(key==='project')options=data.project.map(r=>[r.id,projectTitle(r)]);
   if(options){
    if(entry[key]&&!options.some(([id])=>id===entry[key]))options.unshift([entry[key],'原记录不可用 · 保留原关联']);

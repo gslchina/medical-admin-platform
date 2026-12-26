@@ -808,7 +808,9 @@ let toastTimer;
 function toast(msg){
  if(workstationLocked)return;
  const box=$('#toast');
- box.textContent=msg;box.classList.remove('hidden');
+ box.textContent=msg;
+ box.classList.toggle('toast-brief',box.textContent.length<=12);
+ box.classList.remove('hidden');
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>box.classList.add('hidden'),4000);
 }
@@ -2720,6 +2722,13 @@ function importDialog(k){
    if(!current())return;
    if(!Number.isSafeInteger(p.revision)||p.revision<0)return showError('未取得数据版本，请重新预检。');
    output.innerHTML=importPreviewHTML(k,p,file.name,at);
+   if(p.errors.length){
+    const summary=output.querySelector('[role="status"]');
+    summary.tabIndex=-1;
+    summary.focus({preventScroll:true});
+    output.scrollIntoView({block:'start',inline:'nearest'});
+    return;
+   }
    const confirmButton=output.querySelector('#import-commit');
    if(!confirmButton)return;
    confirmButton.onclick=async()=>{
@@ -2757,7 +2766,7 @@ function importPreviewHTML(k,p,filename,at){
  const count=p.changes.length;
  const people=p.changes.filter(c=>c.entity==='people').length;
  const totals=k==='contacts'&&count?`（联系人 ${count-people} 条，人员档案 ${people} 条）`:'';
- const summary=errors.length?`发现 ${errors.length} 处错误，请修正后整批重新预检`:`待保存 ${count} 条${totals}`;
+ const summary=errors.length?`发现 ${errors.length} 处错误，整批未写入。请修正后重新预检。`:`待保存 ${count} 条${totals}`;
  function describe({entity,field,before,after}){
   const target=entity==='people'?'人员档案':entity==='contacts'?'联系人':schemas[entity].label;
   const label=field==='short_phone'?'分机':schemas[entity].fields.find(f=>f.key===field).label;

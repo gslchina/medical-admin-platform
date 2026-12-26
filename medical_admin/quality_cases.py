@@ -108,6 +108,63 @@ def _submit(con, row, body, when):
                               channel='direct') for event, result in results])
 
 
+REPLY_FIELDS = ('cause', 'measures', 'proof')
+
+
+def _reply_comparison(con, row, history):
+    """Describe the latest review cycle. No previous content leaves this function."""
+    unavailable = dict(status='unavailable', changed=[])
+    revision = row['revision']
+    if len(history) != revision or len(history) < 2 or history[-1]['action'] != 'reply':
+        return unavailable
+    previous = history[-2]
+    first = previous['action'] == 'rectify'
+    if first:
+        if row['feedback'] or any(h['action'] in ('reply', 'redo') for h in history[:-1]):
+            return unavailable
+    elif (previous['action'] != 'redo' or not previous['note'] or previous['note'] != row['feedback']
+          or len(history) < 3 or history[-3]['action'] != 'reply'):
+        return unavailable
+
+    # Timestamps can coincide. Use this case's consecutive, versioned events only.
+    start = revision - (1 if first else 2)
+    snapshots = con.execute(
+        'SELECT revision, snapshot FROM quality_history WHERE item=? AND revision BETWEEN ? AND ? '
+        'ORDER BY revision', (row['id'], start, revision)).fetchall()
+    if len(snapshots) != revision - start + 1:
+        return unavailable
+    try:
+        replies = []
+        for number, raw in snapshots:
+            event = history[number - 1]
+            snapshot = json.loads(raw)
+            if (event['revision'] != number or snapshot['revision'] != number
+                    or snapshot['id'] != row['id'] or snapshot['task'] != row['task']):
+                return unavailable
+            if event['action'] == 'rectify':
+                if snapshot['state'] != 'rectify' or snapshot['response']:
+                    return unavailable
+                continue
+            response = json.loads(snapshot['response'])
+            fields = {key: text(response[key], 1200) for key in REPLY_FIELDS}
+            if event['action'] == 'redo':
+                if (snapshot['state'] != 'rectify' or snapshot['feedback'] != event['note']
+                        or fields != replies[0]):
+                    return unavailable
+            elif snapshot['state'] == 'replied':
+                replies.append(fields)
+            else:
+                return unavailable
+        if snapshot['response'] != row['response'] or snapshot['feedback'] != row['feedback']:
+            return unavailable
+    except (KeyError, TypeError, ValueError, RecursionError):
+        return unavailable
+    if first:
+        return dict(status='first', changed=[])
+    return dict(status='compared', changed=[key for key in REPLY_FIELDS
+                                           if replies[0][key] != replies[1][key]])
+
+
 def _review(con, row, action, body, when):
     if action in ('review', 'return', 'rectify'):
         _state(row, ('submitted',))
@@ -122,7 +179,7 @@ def _review(con, row, action, body, when):
         return _write(con, row, when, action, state, note, feedback=note)
     if action == 'reply':
         _state(row, ('rectify',))
-        response = {key: text(body.get(key), 1200) for key in ('cause', 'measures', 'proof')}
+        response = {key: text(body.get(key), 1200) for key in REPLY_FIELDS}
         return _write(con, row, when, action, 'replied', '医务科登记线下回报', response=dump(response))
     if action in ('verify', 'redo'):
         _state(row, ('replied',))
@@ -267,6 +324,8 @@ def handle(con, action, b, *, when=None):
         item['history'] = [dict(r) for r in con.execute(
             'SELECT revision,action,at,note FROM quality_history WHERE item=? ORDER BY revision',
             (row['id'],))]
+        if row['state'] == 'replied':
+            item['replyComparison'] = _reply_comparison(con, row, item['history'])
         return item
     _version(row, b.get('revision'))
     if action in ('draft', 'submit_case'):

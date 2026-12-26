@@ -23,6 +23,21 @@ const actionFor=r=>r.state==='returned'?(direct(r)?'补充检查':'重新导出'
 const decision=r=>({yes:'缺陷病历',no:'非缺陷病历'})[r.defect];
 const record=r=>r.ref+(r.event?' · '+r.event:'');
 
+function reviewHint(comparison){
+ const fields={cause:'原因分析',measures:'整改措施',proof:'落实及佐证位置'};
+ let message='无法与上次回报比较';
+ if(comparison?.status==='first')message='首次回报';
+ if(comparison?.status==='compared'&&Array.isArray(comparison.changed)&&
+    comparison.changed.every(key=>Object.hasOwn(fields,key))){
+  const labels=comparison.changed.map(key=>fields[key]);
+  message=labels.length===0?'三项回报内容与上次相同':
+   labels.length===1?'较上次仅“'+labels[0]+'”有变化':'较上次有变化的项目为'+labels.join('、');
+ }
+ const hint=note(message+'。仍需医务科复核。');
+ hint.dataset.replyComparison='';
+ return hint;
+}
+
 export function create(loading){
  const host=block('mq-stack');
  host.id='quality-workspace';
@@ -416,11 +431,19 @@ export function create(loading){
    facts.append(line('主治医师工号 '+(item.physician_no||'未提供'),
     !editable&&decision(item)?strong('人工判定 · '+decision(item)):null));
   }
-  if(item.feedback)facts.append(warning('处理意见　'+item.feedback));
-  if(item.request)facts.append(warning('整改要求　'+item.request));
+  const comparing=item.state==='replied'&&item.replyComparison?.status==='compared';
+  const feedback=item.feedback&&warning((comparing?'上次退回意见　':'处理意见　')+item.feedback);
+  const request=item.request&&warning('整改要求　'+item.request);
+  if(comparing&&feedback&&request)facts.append(line(feedback,request));
+  else{
+   if(feedback)facts.append(feedback);
+   if(request)facts.append(request);
+  }
   if(item.response){
    const rep=JSON.parse(item.response);
-   facts.append(strong('科室回报 · 医务科登记'),note('原因　'+rep.cause),note('措施　'+rep.measures),note('落实及佐证　'+rep.proof));
+   const title=strong(item.state==='rectify'?'上次回报 · 医务科登记':'科室回报 · 医务科登记');
+   const hint=item.state==='replied'?reviewHint(item.replyComparison):null;
+   facts.append(block('mq-caption',title,hint,note('原因　'+rep.cause),note('措施　'+rep.measures),note('落实及佐证　'+rep.proof)));
   }
   const result=item.result,checks=stack();
   if(!editable&&result.grade)facts.append(line(strong(result.grade+'级'),'扣分 '+result.deduction,

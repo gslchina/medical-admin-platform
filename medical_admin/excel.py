@@ -4,7 +4,7 @@ from datetime import date, datetime
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from .schema import SCHEMAS, UNASSIGNED, MOBILE, is_business_department
-from .db import ValidationError, iso
+from .db import DuplicateRecord, ValidationError, iso
 from .metrics import GRADE_LEVELS, medical_metrics
 
 MAX_ROWS=5000
@@ -105,6 +105,28 @@ def _preview_diffs(entity, old, data, state):
         diffs.append(dict(entity=entity,field=key,before=before,after=after))
     return diffs
 
+def _locate_write_conflicts(entity, sources, errors, failure, at):
+    """Explain rejected writes, without interpreting a database message or changing its verdict."""
+    rejected = (failure.field, failure.value) if isinstance(failure, DuplicateRecord) and failure.entity==entity else None
+    located = False
+    for key, entries in sources.items():
+        if len(entries)>1:
+            rows = '、'.join(str(item['row']) for item in entries)
+            label = '人员档案' if entity=='people' else '联系人'
+            action = '重复新增' if key[0]=='employee_no' else '重复更新'
+            message = f"{action}同一{label}（{entries[0]['name']}，{at} 生效）。请合并到一行后重新预检。"
+        elif key==rejected and key[0]=='employee_no' and failure.effective>at:
+            rows = entries[0]['row']
+            message = f"工号 {key[1]} 在 {failure.effective} 已有档案，提前新增会重复建档，请核对生效日期"
+        else:
+            continue
+        errors.append(dict(row=rows, message=message))
+        located |= key==rejected
+        for item in entries:item['status']='冲突'
+    if failure and not located:
+        errors.append(dict(row='整批', message=str(failure)))
+
+
 def _check_new_contacts(store, state, at, sources, errors):
     if not sources:return
     # A new link persists into later snapshots. Only the last revision per contact and day counts.
@@ -181,7 +203,7 @@ def preview(store, entity, raw, at, sheet=None):
         if not any(columns): raise ValidationError('未识别表头，请下载模板后填写，表头须位于第一行')
         s=store.current(at)
         key={'people':'employee_no','departments':'name','wards':'name','beds':'number','contacts':'name','settings':'name','buildings':'name'}.get(entity)
-        changes=[];errors=[];items=[];phone_sources={};new_contacts={};activity_seen={}
+        changes=[];errors=[];items=[];phone_sources={};new_contacts={};activity_seen={};write_sources={}
         for n,values in enumerate(source,2):
             if all(v is None or (isinstance(v,str) and not v.strip()) for v in values):continue
             try:
@@ -238,6 +260,9 @@ def preview(store, entity, raw, at, sheet=None):
                 item=dict(row=n,status='无变化' if identical else ('更新' if old else '新增'),
                           name=_preview_name(entity,data,s),diffs=diffs)
                 items.append(item)
+                if not identical and (entity=='people' or (entity=='contacts' and old)):
+                    identity = ('id',old['id']) if old else ('employee_no',data['employee_no'])
+                    write_sources.setdefault(identity,[]).append(item)
                 if entity=='contacts' and old is None and data['person']:
                     new_contacts.setdefault(data['person'],[]).append(item)
                 for key_name,value in phones.items():
@@ -247,9 +272,12 @@ def preview(store, entity, raw, at, sheet=None):
                 items.append(dict(row=n,status='错误',name='',diffs=[]))
         _check_new_contacts(store,s,at,new_contacts,errors)
         _linked_phone_changes(store,s,at,phone_sources,changes,errors)
+        failure = None
         if changes and not errors:
             try:store.apply(changes,dry_run=True)
-            except ValidationError as e:errors.append(dict(row='整批',message=str(e)))
+            except ValidationError as e:failure=e
+        if errors or failure:
+            _locate_write_conflicts(entity, write_sources, errors, failure, at)
         return dict(changes=[] if errors else changes,items=items,errors=errors,sheet=ws.title,sheets=wb.sheetnames)
     finally:wb.close()
 

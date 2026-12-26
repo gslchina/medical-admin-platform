@@ -20,6 +20,12 @@ class ClosingConnection(sqlite3.Connection):
 class ValidationError(ValueError):
     pass
 
+class DuplicateRecord(ValidationError):
+    """A stable diagnostic for import previews. Keep the original validation message."""
+    def __init__(self, message, entity, field, value, effective=None):
+        super().__init__(message)
+        self.entity, self.field, self.value, self.effective = entity, field, value, effective
+
 class Conflict(ValidationError):
     pass
 
@@ -217,7 +223,8 @@ class Store:
                     ward=state['wards'].get(row['ward'],{})
                     val=(ward.get('building',''),val)
                 if val in seen:
-                    raise ValidationError(f'{at}：{SCHEMAS[entity]["label"]}的{key}重复：{val}')
+                    raise DuplicateRecord(f'{at}：{SCHEMAS[entity]["label"]}的{key}重复：{val}',
+                                          entity, key, val, at)
                 seen.add(val)
         buildings = state['buildings']
         if schema_version != '5':
@@ -327,7 +334,7 @@ class Store:
                 entity = change['entity']
                 record_id = change.get('id') or str(uuid.uuid4())
                 if (entity,record_id) in touched:
-                    raise ValidationError('同一批次中不能重复修改同一条记录')
+                    raise DuplicateRecord('同一批次中不能重复修改同一条记录', entity, 'id', record_id)
                 touched.add((entity,record_id))
                 existing = c.execute('SELECT 1 FROM versions WHERE entity=? AND id=?',(entity,record_id)).fetchone()
                 if change.get('id') and not existing:
