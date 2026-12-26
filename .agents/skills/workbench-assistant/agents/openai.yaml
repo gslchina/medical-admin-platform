@@ -1,0 +1,6 @@
+interface:
+  display_name: "项目助手"
+  short_description: "结合医务工作台的上文接着做，判断进度、可用范围和需要你决定的事"
+  default_prompt: "用 $workbench-assistant 看看现在到哪了，建议我下一步先做什么。"
+policy:
+  allow_implicit_invocation: true

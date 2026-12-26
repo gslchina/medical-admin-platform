@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-24",
+  "scope": "获准的本地提交及当时工作区，临时合成库。保留提案预验和提交后复验，不代表独立检出或发布版本。",
+  "approval": {
+    "proposal": "导航验收调整提案.md#精确差异",
+    "confirmed": "三文件精确差异及一笔本地提交",
+    "localCommit": "879728e95a409bb399f304581eff1a2f40c61a2a",
+    "commitCount": 1,
+    "businessFilesCommitted": 0,
+    "stagedAfter": 0,
+    "runnerPriorHunksUnstaged": true,
+    "pushed": false,
+    "identity": "Codex <codex@localhost>，沿用前两笔保护变更的署名，仅对本次命令生效"
+  },
+  "commitMatchesCandidateTree": true,
+  "workspaceMatchesCandidateInputs": true,
+  "postCommitPreflight": {
+    "command": "python -B tools/dev_check.py --json",
+    "exit": 1,
+    "reviewPaths": [
+      "tools/run_phase0.py"
+    ],
+    "note": "仅提示核对前两轮保留在工作区的运行器改动。已与改前逐块比对，正式保护通过。",
+    "navigation": {
+      "sidebar": 11,
+      "counts": {
+        "tests/browser_workflow.py": 11,
+        "tests/browser_workbench_navigation.py": 11
+      },
+      "different": []
+    },
+    "groups": {
+      "specification": "MASTER_SPEC.md §2.1, D4",
+      "groupOrder": [
+        "人员与培养",
+        "医政管理",
+        "医疗质量与安全",
+        "科室与资源"
+      ],
+      "linkCount": 11,
+      "namesRoutesAndGroupsMatch": true,
+      "oldTenInSameRelativeOrder": true,
+      "headOnlyLinkCount": 10
+    },
+    "outsideScope": [],
+    "errors": []
+  },
+  "versionCheck": {
+    "command": "python -B tools/verify.py version --json",
+    "exit": 1,
+    "inputCount": 293,
+    "deliveryDifferenceCount": 29
+  },
+  "isolatedFull": {
+    "statuses": [
+      0,
+      0,
+      0
+    ],
+    "reportSHA256": "09748f092ad1f76e16de323939f21481ca201af5a2ef29411c5a41443ab9334f",
+    "sameTestIdsAndOutcomes": true
+  },
+  "originalHead": "1b812ea2828b586698cc203ce112ca33b02d583e",
+  "originalIndex": "3d2808cb9f2a558bd0b73c155af12e37d631b306da363012de4ec79095df5ac6",
+  "originalInputs": "3220ffb6c72c83ac4bf470bad64b197cdaa416a2e81da07c012171267ff6a76b",
+  "originalFullReport": "ddf8903c3d5e2227514e5db9d3ba154cce3ecb0ce15edcf8988825bedcf02a3d",
+  "candidateTree": "93154bbbbd1566f4d8b52a74c72aefbdfeb7083e",
+  "candidateIndex": "fbb423cf8fd4a8d769cfb73b4336ae41d5fe5dadb5bc6f2c0a1f8382de6482aa",
+  "candidateInputs": "0c800fa1669bba94df0ab0a2741ebcd6d0b61e3cff44c4c519311516b88aad73",
+  "changedInputs": {
+    "docs/phase0/APPROVED_TEST_CHANGES.json": {
+      "before": "f22661102ef89819ca5a3d4f14f91753675954d5985ab03ab290b24fe0ed2d26",
+      "candidate": "13a685a8db8c9ffe2477754ff345957592eb30ca242a30830fb1c864c338e5bf"
+    },
+    "tests/browser_workflow.py": {
+      "before": "b719189bd524fd397391e5217ee2862ebebd46ac650f05cf5cde850e9ad48148",
+      "candidate": "a1205c062fb4423e25e8b32d40332cb870316bfd91f0055ee2c25d498b0431e5"
+    },
+    "tools/run_phase0.py": {
+      "before": "8ebd763f1bf339320c2b66e249e942aa756efd5a23fb1ee8903e8f5dd393dd3e",
+      "candidate": "288c42b216eb75154ff7fd7de3de23b2fb0b79264d8098e1f68ba1b4f0d7a625"
+    }
+  },
+  "patchSHA256": "fbca7a10b7a9a6c0958691e78bf323f82aacd5fb8c94b9525a58642c438eacdf",
+  "focus": {
+    "ids": [
+      "browser_csp_tour.CSPTour.test_whole_application",
+      "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+      "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile"
+    ],
+    "initial": "Playwright 未在解释器默认路径中，未运行用例。沿用此前已备妥的验收环境。",
+    "beforeExit": 1,
+    "beforeFailures": 3,
+    "expected": 10,
+    "actual": 11,
+    "afterExit": 0,
+    "afterPassed": 3,
+    "baselineLogSHA256": "1d783bac52ea8fa6a3553062159a9ea98c8c2d2ce3a31e4bebc2d04aa7266404",
+    "candidateLogSHA256": "b81c0276011097183567a504d52cb94667da3ed7eb4f9ddf26dff725a6f342f2"
+  },
+  "guard": {
+    "previousGuardRejection": "old_guard 7 Frozen test update history differs from the reviewed transition: docs/phase0/APPROVED_TEST_CHANGES.json",
+    "rejections": [
+      "raw_lf 7 Frozen raw working-tree bytes changed: tests/browser_workflow.py",
+      "index_changed 7 Frozen reviewed test bytes changed in index or working tree: tests/browser_workflow.py",
+      "raw_registry 7 Frozen raw working-tree bytes changed: docs/phase0/APPROVED_TEST_CHANGES.json",
+      "extra_path 7 Eleven-entry review must contain exactly three paths",
+      "split_review 7 Eleven-entry review must contain exactly three paths",
+      "wrong_workflow 7 Reviewed test SHA-256 mismatch: tests/browser_workflow.py",
+      "wrong_approval 7 Reviewed test SHA-256 mismatch: docs/phase0/APPROVED_TEST_CHANGES.json",
+      "intervening_change 7 Frozen test update history differs from the reviewed transition: tests/browser_workflow.py",
+      "formula_changed 7 Frozen reviewed test bytes changed in index or working tree: tests/browser_phase0_formulas.py"
+    ],
+    "laterCommit": "valid_later 0 PASS a1205c062fb4423e25e8b32d40332cb870316bfd91f0055ee2c25d498b0431e5",
+    "protectedTestCount": 14,
+    "sourceScopeUnchanged": true,
+    "retainedBaselineChecks": 40
+  },
+  "rejectedNavigationChanges": [
+    "wrong route",
+    "wrong group title",
+    "wrong order",
+    "missing quality",
+    "multiple selected"
+  ],
+  "postCommitFull": {
+    "command": "python -B tools/verify.py all",
+    "statuses": [
+      0,
+      0,
+      0
+    ],
+    "reportSHA256": "00de221aaf0d424f5c66a089922a3a26a0d10a35dcd1f45251861a0868dd3dd5",
+    "backend": {
+      "executed": 436,
+      "passed": 435,
+      "skipped": [
+        [
+          "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+          "Windows case-insensitive file identity"
+        ]
+      ],
+      "testIDsUnchanged": true
+    },
+    "browser": {
+      "executed": 339,
+      "passed": 339,
+      "skipped": [],
+      "testIDsUnchanged": true
+    },
+    "classification": {
+      "knownFailures": {},
+      "expectedFailures": [],
+      "unregisteredFailures": [],
+      "unexpectedSuccesses": [],
+      "missingRegisteredTests": []
+    },
+    "csp": {
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 3,
+      "exitCode": 0
+    },
+    "tour": {
+      "steps": 55,
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 3,
+      "exitCode": 0
+    },
+    "node": 0,
+    "smoke": 0,
+    "capture": {
+      "exitCode": 0,
+      "captured": 40,
+      "pageErrors": []
+    },
+    "nodePassed": 15,
+    "supplemental": [
+      {
+        "command": "node --test tests/qc_suggest.test.js",
+        "exitCode": 0,
+        "passed": 4
+      },
+      {
+        "command": "python -B tests/browser_qc_portal.py --channel chrome",
+        "exitCode": 0,
+        "passed": 6,
+        "steps": [
+          "Office dashboard OK",
+          "Monthly dispatch OK",
+          "Three sessions through remediation and verification OK",
+          "Workbook upload, submission and replay OK",
+          "XLSX summary and archive direct check OK",
+          "Mixed specialty and stage filters OK"
+        ]
+      }
+    ]
+  },
+  "visual": {
+    "fixed": "2026-12-24T12:00:00+08:00",
+    "viewports": [
+      "1920×1080",
+      "1440×1080",
+      "1280×900",
+      "1024×900",
+      "720×525 @2x",
+      "768×900",
+      "390×900"
+    ],
+    "views": {
+      "pairs": 17,
+      "measurementsEqual": true,
+      "differingPairs": {
+        "overview-1920x1.png": {
+          "pixels": 3,
+          "maxChannelDelta": 1
+        },
+        "quality-1024x1.png": {
+          "pixels": 1,
+          "maxChannelDelta": 2
+        },
+        "quality-1280x1.png": {
+          "pixels": 2,
+          "maxChannelDelta": 2
+        },
+        "quality-768x1.png": {
+          "pixels": 4,
+          "maxChannelDelta": 7
+        }
+      }
+    },
+    "scroll": {
+      "pairs": 4,
+      "measurementsEqual": true,
+      "differingPairs": {},
+      "diagnosis": "原定向测试的长截图在改前 1024 和候选 390 宽度出现首屏重复拼接。两版分别滚到页面底部实测，滚动距离为 482 和 1221 像素。导航、页面头部和指标区各仅一处，首屏与底部的 4 对视口截图逐像素一致。未改截图规则、原测试或基线。"
+    },
+    "comparison": "相同合成资料，固定日期，200% 使用 720×525 双倍像素等效视口。总览、窄屏菜单和病历质控共 17 对，布局尺寸、入口、分组和选中项一致。13 对逐像素相同，另 4 对共 10 个像素存在轻微色阶差异。产品源码和资源没有变化。",
+    "userReview": "本次仅测试及历史保护候选自查，不涉及界面变更。"
+  }
+}

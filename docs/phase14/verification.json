@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-25",
+  "scope": "本机未提交工作区，项目开发协作。未安装、未提交或推送，非发布或正式业务验收。",
+  "environment": {
+    "platform": "Darwin",
+    "arch": "arm64",
+    "python": "3.13.12",
+    "playwright": "1.66.1",
+    "browser": "Chrome 159.0.8154.113"
+  },
+  "version": {
+    "head": "879728e95a409bb399f304581eff1a2f40c61a2a",
+    "index": "fbb423cf8fd4a8d769cfb73b4336ae41d5fe5dadb5bc6f2c0a1f8382de6482aa",
+    "before": "bb61b1335c72f7e9c7c49398396221fb169ecd59c3619d019f3bff85111468fe",
+    "after": "7e4e26e043ec2ad35c282998980fa6833ddcf4369700a3a8ba849c3c1ec17706",
+    "beforeCount": 295,
+    "afterCount": 298,
+    "same": {
+      "head": true,
+      "index": true,
+      "delivery_changes": true
+    },
+    "deliveryChanges": 29,
+    "untrackedDeliveryInputs": 16,
+    "inputChanges": {
+      "AGENTS.md": "e7f26ab7b044612bdbedf4d086b1ed5fcf88ad5f3a5b12d4a1013f2cce587734",
+      "tests/test_coordination.py": "f0c26be1096bbbd5ce540ce94912783b03667230a82b9bd844743f021f2bece4",
+      "tests/test_dev_check.py": "2a2fe48d66326b0897b5c90494d462c39b0f6bf043e8c3a1bfafdd10c421dbb9",
+      "tests/test_verification.py": "08e862bc6ea4e81c621e73015a2b5194d7290d8ed30a1529934de0457dde8e0f",
+      "tools/coordination.py": "f34c3483d0cfd72806140974f9472013e870152a1f8b7035e528fb1df6905a6e",
+      "tools/dev_check.py": "034c51d7788274a0be1ae428d037a200a022c8ed27ecbccf48672f9edcc0b913",
+      "tools/impact.py": "ca65b26e3a76e11e2d4e0d24c9bf2d28a41e1b8cec12257459d0603b7ec52973",
+      "tools/verify.py": "3a738a58e9aad02d00da89718b94fbf2cf18fc0aeb0482f1c802705aa95416c7"
+    },
+    "protectedRunnerSHA256": "288c42b216eb75154ff7fd7de3de23b2fb0b79264d8098e1f68ba1b4f0d7a625"
+  },
+  "baseline": {
+    "test_dev_check": 13,
+    "test_verification": 11
+  },
+  "coordination": {
+    "folder": "medical-verify-z6d3ld0e",
+    "commands": [
+      [
+        ".venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_coordination",
+        "test_dev_check",
+        "test_verification"
+      ]
+    ],
+    "statuses": [
+      0
+    ],
+    "start": "2026-12-25T00:58:11+00:00",
+    "end": "2026-12-25T00:58:22+00:00",
+    "sha256": {
+      "inputs.json": "afef6968cbae02112499a1e0dfacdcb9589c5cd5dc21343ad7f0bb5436b6324e",
+      "results.json": "4934d1957e510d5146da79bfd2068d0c919683222ce184278198e211b5e9f999",
+      "logs/1.log": "a7a1efa7424ac12d73a99c5448c8d73240819ac713c3a80c6c603067f1a5b228"
+    },
+    "executed": 44,
+    "passed": 44,
+    "moduleCounts": {
+      "test_coordination": 11,
+      "test_dev_check": 15,
+      "test_verification": 18
+    }
+  },
+  "concurrency": {
+    "repositories": 10,
+    "processesPerRepository": 12,
+    "exclusiveWinsPerRepository": 1,
+    "rejectedPerRepository": 5,
+    "independentWinsPerRepository": 6,
+    "atomicRevisionsPerRepository": 7,
+    "crash": {
+      "simulatedExit": 17,
+      "uncommittedEvents": 1000,
+      "lastSavedRevision": 2,
+      "takeoverRevision": 3,
+      "sqliteQuickCheck": "ok"
+    }
+  },
+  "all": {
+    "folder": "medical-verify-q274x5c0",
+    "supplementaryNode": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    "portal": [
+      "Office dashboard OK",
+      "Monthly dispatch OK",
+      "Three sessions through remediation and verification OK",
+      "Workbook upload, submission and replay OK",
+      "XLSX summary and archive direct check OK",
+      "Mixed specialty and stage filters OK"
+    ],
+    "commands": [
+      [
+        ".venv/bin/python",
+        "-B",
+        "tools/run_phase0.py",
+        "--suite",
+        "all"
+      ],
+      [
+        "node",
+        "--test",
+        "tests/qc_suggest.test.js"
+      ],
+      [
+        ".venv/bin/python",
+        "-B",
+        "tests/browser_qc_portal.py",
+        "--channel",
+        "chrome"
+      ]
+    ],
+    "statuses": [
+      0,
+      0,
+      0
+    ],
+    "start": "2026-12-25T00:58:32+00:00",
+    "end": "2026-12-25T01:07:31+00:00",
+    "sha256": {
+      "inputs.json": "afef6968cbae02112499a1e0dfacdcb9589c5cd5dc21343ad7f0bb5436b6324e",
+      "results.json": "2fad1e9c3be9f99dc5cc4e32196f09a0c728666330528d5510b206b48a345e72",
+      "logs/1.log": "5b4a8f0b05eeb6a4ccfc19ad6a7596279c98d875a940bae56676b2c6617f1b93",
+      "logs/2.log": "a60c68e971d9b912be3c9136df335db894b68adc9db0cd1c9b304985e959f405",
+      "logs/3.log": "62bbaf7d5677eefad2e0657010f0141e72c4ae5f920f3c442ac41fd449943119",
+      "source/tools/.cache/phase0/RESULTS-all.json": "454a163294a1300b6a0dcf7ed4d3ecfee02a284306b37837a8f28204b464d19c"
+    },
+    "backend": {
+      "executed": 471,
+      "passed": 470,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "expectedFailures": 0,
+      "unexpectedSuccesses": 0,
+      "skipReasons": [
+        [
+          "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+          "Windows case-insensitive file identity"
+        ]
+      ]
+    },
+    "browser": {
+      "executed": 341,
+      "passed": 341,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "expectedFailures": 0,
+      "unexpectedSuccesses": 0,
+      "skipReasons": []
+    },
+    "classification": {
+      "knownFailures": {},
+      "expectedFailures": [],
+      "unregisteredFailures": [],
+      "unexpectedSuccesses": [],
+      "missingRegisteredTests": []
+    },
+    "smoke": 0,
+    "node": 0,
+    "protectedApprovals": 14,
+    "protectedScreenshots": 40,
+    "screenshots": {
+      "captured": 40,
+      "retained": 40,
+      "totalBytes": 8456725,
+      "exitCode": 0,
+      "pageErrors": []
+    },
+    "cspApplicationViolations": 0,
+    "tourSteps": 55,
+    "tourApplicationViolations": 0,
+    "screenshotManifestSHA256": "68e507af3597f580555aaf2c035bc72ecd5aa1c67fa8ca7e06692d84a5a51c6f"
+  },
+  "checks": {
+    "coordination": {
+      "match": true,
+      "reason": "同版同组结果可供核对，仍须检查实际覆盖及跳过项"
+    },
+    "all": {
+      "match": true,
+      "reason": "同版同组结果可供核对，仍须检查实际覆盖及跳过项"
+    },
+    "modules": {
+      "match": false,
+      "reason": "本机尚无该组的协作验证记录",
+      "coverage": {
+        "test_module_integration": 4,
+        "test_1c_migrations": 9,
+        "test_backup_pool": 7,
+        "test_restore_identity": 3,
+        "test_quality_scope": 4
+      }
+    },
+    "lifecycle": {
+      "match": false,
+      "reason": "本机尚无该组的协作验证记录",
+      "coverage": {
+        "browser_workspace_lifecycle": 11,
+        "browser_operation_safety": 7,
+        "browser_1b_idle_session": 7,
+        "browser_quality": 13,
+        "browser_data_tools": 4,
+        "browser_person_archive": 7,
+        "browser_workbench_navigation": 19
+      }
+    },
+    "package": {
+      "match": false,
+      "reason": "本机尚无该组的协作验证记录",
+      "coverage": {
+        "test_qc_packaging": 3,
+        "test_phase2_package": 1,
+        "test_packaging_inputs": 4,
+        "test_macos_build_environment": 1,
+        "test_windows_build_environment": 1,
+        "test_verification": 18
+      }
+    }
+  },
+  "firstFailures": {
+    "first-fail": "fa7ff35662b2efb43d1662203e132731ec981dd66e0f9704b3988a0e43067c7b",
+    "preflight-new-first": "5e30adeb1ac9b3ff488fdaafcb35761cf77fbe73ed47022f54f7d14836762463",
+    "ver-first": "3908c3571f5e2842f8c1600359f6145429a39c7f9502f38cbc5faae295ef41f6",
+    "extend-before": "840e6c73fbe4926acab36d5c802df77f6892a381fc9ae404cdde54e216f52959",
+    "full-coverage-before": "d9221996b6c621899ff4fb330de42d3858ff0690c3adc2b120899e16575fb307",
+    "full-coverage-no-method": "a96b666941d92bfb8d94329704600f3f90c0d1c9ae9aad3014cb4f441c5af8bf"
+  }
+}

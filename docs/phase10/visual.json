@@ -1,0 +1,1293 @@
+{
+  "pairs": [
+    {
+      "view": "overview",
+      "viewport": 1920,
+      "scale": 1,
+      "before": {
+        "name": "overview",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 123,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "overview",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 123,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "overview-1920x1.png",
+      "changedPixels": 0,
+      "box": null,
+      "imageSize": [
+        1920,
+        1080
+      ],
+      "sha256": [
+        "beb4b86f345248e62be85a2d47bc659ba991722d141c42240ef462828baae05c",
+        "beb4b86f345248e62be85a2d47bc659ba991722d141c42240ef462828baae05c"
+      ],
+      "images": [
+        "visual/before-overview-1920x1.png",
+        "visual/before-overview-1920x1.png"
+      ]
+    },
+    {
+      "view": "office",
+      "viewport": 1920,
+      "scale": 1,
+      "before": {
+        "name": "office",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 148.390625,
+        "newY": 99.59375,
+        "calendarY": 424.1875,
+        "header": 66,
+        "clip": []
+      },
+      "after": {
+        "name": "office",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 149.796875,
+        "newY": 92,
+        "calendarY": 427,
+        "header": 84,
+        "clip": []
+      },
+      "file": "office-1920x1.png",
+      "changedPixels": 107306,
+      "box": [
+        271,
+        92,
+        1889,
+        940
+      ],
+      "imageSize": [
+        1920,
+        1080
+      ],
+      "sha256": [
+        "bfed92aff2e5eb3d5aba790e2845af99dabe1048efda1c2df774eb9dbbe60ccd",
+        "df21b6493b51cae053eef28f5b3529d002caecf01141887bbf4bcb0628051819"
+      ],
+      "images": [
+        "visual/before-office-1920x1.png",
+        "visual/after-office-1920x1.png"
+      ]
+    },
+    {
+      "view": "backups",
+      "viewport": 1920,
+      "scale": 1,
+      "before": {
+        "name": "backups",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "backups",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "backups-1920x1.png",
+      "changedPixels": 4525,
+      "box": [
+        276,
+        22,
+        1039,
+        375
+      ],
+      "imageSize": [
+        1920,
+        1080
+      ],
+      "sha256": [
+        "72621110e5b4897410c1281dbd6cd2bae8bbc3e887b578561fc836077fcb3990",
+        "85477c09d8b28b53739cf25f7358aa3b2f6726e649bcec884c964b4cf141bcb2"
+      ],
+      "images": [
+        "visual/before-backups-1920x1.png",
+        "visual/after-backups-1920x1.png"
+      ]
+    },
+    {
+      "view": "restore",
+      "viewport": 1920,
+      "scale": 1,
+      "before": {
+        "name": "restore",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "restore",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "restore-1920x1.png",
+      "changedPixels": 88022,
+      "box": [
+        276,
+        22,
+        1386,
+        715
+      ],
+      "imageSize": [
+        1920,
+        1080
+      ],
+      "sha256": [
+        "358d5062a4af9c75efecaa6a10ae109b790ccd5e79e0d452f668432120fd547a",
+        "393a90bfecb0c1252014c07751f1beba078a01f2d5efd90f8fa5f8142d6c934b"
+      ],
+      "images": [
+        "visual/before-restore-1920x1.png",
+        "visual/after-restore-1920x1.png"
+      ]
+    },
+    {
+      "view": "quality",
+      "viewport": 1920,
+      "scale": 1,
+      "before": {
+        "name": "quality",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "quality",
+        "viewport": 1920,
+        "scale": 1,
+        "width": 1920,
+        "scroll": 1920,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "quality-1920x1.png",
+      "changedPixels": 13,
+      "box": [
+        276,
+        22,
+        1796,
+        154
+      ],
+      "imageSize": [
+        1920,
+        1080
+      ],
+      "sha256": [
+        "a5c3d1b66a8655bb57eac1f1423deddd92742a6b552ce0ee1fa0a960ee78bb92",
+        "c742c50918d228707c6891266461161c8aad7139271d11d6f8697203a8f3742e"
+      ],
+      "images": [
+        "visual/before-quality-1920x1.png",
+        "visual/after-quality-1920x1.png"
+      ]
+    },
+    {
+      "view": "overview",
+      "viewport": 1440,
+      "scale": 1,
+      "before": {
+        "name": "overview",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 123,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "overview",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 123,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "overview-1440x1.png",
+      "changedPixels": 0,
+      "box": null,
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "5a37981e418145e4fb14437853b1cd2aa1d3757efd2938e1e12d821f5c73f83e",
+        "5a37981e418145e4fb14437853b1cd2aa1d3757efd2938e1e12d821f5c73f83e"
+      ],
+      "images": [
+        "visual/before-overview-1440x1.png",
+        "visual/before-overview-1440x1.png"
+      ]
+    },
+    {
+      "view": "office",
+      "viewport": 1440,
+      "scale": 1,
+      "before": {
+        "name": "office",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 148.390625,
+        "newY": 99.59375,
+        "calendarY": 420.1875,
+        "header": 66,
+        "clip": []
+      },
+      "after": {
+        "name": "office",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 149.796875,
+        "newY": 92,
+        "calendarY": 423,
+        "header": 84,
+        "clip": []
+      },
+      "file": "office-1440x1.png",
+      "changedPixels": 92742,
+      "box": [
+        241,
+        92,
+        1417,
+        936
+      ],
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "11212e64a7898ac099a52ebf05f82ad17f1aeda6c9b75a1b772ac22680968a58",
+        "6eeb62896a347fb4508aa53eb5d270e21ce4ae83bc502bc79fced4fde785ecf4"
+      ],
+      "images": [
+        "visual/before-office-1440x1.png",
+        "visual/after-office-1440x1.png"
+      ]
+    },
+    {
+      "view": "backups",
+      "viewport": 1440,
+      "scale": 1,
+      "before": {
+        "name": "backups",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "backups",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "backups-1440x1.png",
+      "changedPixels": 4523,
+      "box": [
+        337,
+        356,
+        763,
+        371
+      ],
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "0b664a03876553a1a6643264cfe0eeee5cd63dbb72ca373b8341b139fde207a9",
+        "a29ab5570e4e1853432c01d5b6e24ec6075f7ffaa0323d9791548005d85e4246"
+      ],
+      "images": [
+        "visual/before-backups-1440x1.png",
+        "visual/after-backups-1440x1.png"
+      ]
+    },
+    {
+      "view": "restore",
+      "viewport": 1440,
+      "scale": 1,
+      "before": {
+        "name": "restore",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "restore",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "restore-1440x1.png",
+      "changedPixels": 83617,
+      "box": [
+        294,
+        352,
+        1146,
+        700
+      ],
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "bb2836d8492f6d5002493f7695fceceed5009337daad70f2d3048bf3848d351d",
+        "f55d935d7772c7b048962317f73b296a16b6b9ecde5197b88ea3e5ef704ebf47"
+      ],
+      "images": [
+        "visual/before-restore-1440x1.png",
+        "visual/after-restore-1440x1.png"
+      ]
+    },
+    {
+      "view": "quality",
+      "viewport": 1440,
+      "scale": 1,
+      "before": {
+        "name": "quality",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "quality",
+        "viewport": 1440,
+        "scale": 1,
+        "width": 1440,
+        "scroll": 1440,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "quality-1440x1.png",
+      "changedPixels": 0,
+      "box": null,
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "3f27c3e0e103f897d6734be85133eddd1f7c1e07873d254e23427957ac32f483",
+        "3f27c3e0e103f897d6734be85133eddd1f7c1e07873d254e23427957ac32f483"
+      ],
+      "images": [
+        "visual/before-quality-1440x1.png",
+        "visual/before-quality-1440x1.png"
+      ]
+    },
+    {
+      "view": "overview",
+      "viewport": 1280,
+      "scale": 1,
+      "before": {
+        "name": "overview",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 123,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "overview",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 123,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "overview-1280x1.png",
+      "changedPixels": 0,
+      "box": null,
+      "imageSize": [
+        1280,
+        1080
+      ],
+      "sha256": [
+        "0213134b0aaaad2d953766cdcd3252403a08a2aab4442cc41ed8f5f352c1e889",
+        "0213134b0aaaad2d953766cdcd3252403a08a2aab4442cc41ed8f5f352c1e889"
+      ],
+      "images": [
+        "visual/before-overview-1280x1.png",
+        "visual/before-overview-1280x1.png"
+      ]
+    },
+    {
+      "view": "office",
+      "viewport": 1280,
+      "scale": 1,
+      "before": {
+        "name": "office",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 148.390625,
+        "newY": 99.59375,
+        "calendarY": 420.1875,
+        "header": 66,
+        "clip": []
+      },
+      "after": {
+        "name": "office",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 149.796875,
+        "newY": 92,
+        "calendarY": 423,
+        "header": 84,
+        "clip": []
+      },
+      "file": "office-1280x1.png",
+      "changedPixels": 88230,
+      "box": [
+        223,
+        92,
+        1261,
+        936
+      ],
+      "imageSize": [
+        1280,
+        1080
+      ],
+      "sha256": [
+        "402f9b73c1f2c0503162c4f0a8aff49d8ebc94f348c740f64227ba6697e82079",
+        "95c7f44952d392f0984acbc3bd9155a4bacfa749e58ddeb466f3cbaba5aec2cc"
+      ],
+      "images": [
+        "visual/before-office-1280x1.png",
+        "visual/after-office-1280x1.png"
+      ]
+    },
+    {
+      "view": "backups",
+      "viewport": 1280,
+      "scale": 1,
+      "before": {
+        "name": "backups",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "backups",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "backups-1280x1.png",
+      "changedPixels": 4527,
+      "box": [
+        228,
+        22,
+        697,
+        393
+      ],
+      "imageSize": [
+        1280,
+        1080
+      ],
+      "sha256": [
+        "e83116c3ea4f0938f34ba816fdc46f3e2a848b93e978e87936e65133af26c891",
+        "0728a31910f77899cc21e21f9474d2e8bb6799ba9ab90dc5b36d2c0958a6f1b6"
+      ],
+      "images": [
+        "visual/before-backups-1280x1.png",
+        "visual/after-backups-1280x1.png"
+      ]
+    },
+    {
+      "view": "restore",
+      "viewport": 1280,
+      "scale": 1,
+      "before": {
+        "name": "restore",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "restore",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "restore-1280x1.png",
+      "changedPixels": 86293,
+      "box": [
+        214,
+        356,
+        1066,
+        715
+      ],
+      "imageSize": [
+        1280,
+        1080
+      ],
+      "sha256": [
+        "1f0449203e6d0fc551171c03f8ea4c07d243eb091472402ec5eda89356fca1b3",
+        "5eb3e2a5fd3c955bd30abcdf3ad95f11d74be64b31ecb5ff2c6da1d7d5ff58bb"
+      ],
+      "images": [
+        "visual/before-restore-1280x1.png",
+        "visual/after-restore-1280x1.png"
+      ]
+    },
+    {
+      "view": "quality",
+      "viewport": 1280,
+      "scale": 1,
+      "before": {
+        "name": "quality",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "quality",
+        "viewport": 1280,
+        "scale": 1,
+        "width": 1280,
+        "scroll": 1280,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 148.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "quality-1280x1.png",
+      "changedPixels": 1,
+      "box": [
+        689,
+        22,
+        690,
+        23
+      ],
+      "imageSize": [
+        1280,
+        1080
+      ],
+      "sha256": [
+        "9ee0c2248b777e9cfc332043ecf8df9136ac36e43f662487a9dc8484d2541493",
+        "fae65d383cdd847fef81b90a9dadecd1cfab6828196db8c0223343c2b6d83dad"
+      ],
+      "images": [
+        "visual/before-quality-1280x1.png",
+        "visual/after-quality-1280x1.png"
+      ]
+    },
+    {
+      "view": "overview",
+      "viewport": 1024,
+      "scale": 1,
+      "before": {
+        "name": "overview",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 117,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "overview",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 117,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "overview-1024x1.png",
+      "changedPixels": 0,
+      "box": null,
+      "imageSize": [
+        1024,
+        1080
+      ],
+      "sha256": [
+        "255ef963815dc68b3bae83ab8d9f95a0149ef6a9254ef0cf1b76aace1e65b3de",
+        "255ef963815dc68b3bae83ab8d9f95a0149ef6a9254ef0cf1b76aace1e65b3de"
+      ],
+      "images": [
+        "visual/before-overview-1024x1.png",
+        "visual/before-overview-1024x1.png"
+      ]
+    },
+    {
+      "view": "office",
+      "viewport": 1024,
+      "scale": 1,
+      "before": {
+        "name": "office",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 140.390625,
+        "newY": 93.59375,
+        "calendarY": 410.1875,
+        "header": 66,
+        "clip": []
+      },
+      "after": {
+        "name": "office",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 143.796875,
+        "newY": 88,
+        "calendarY": 417,
+        "header": 84,
+        "clip": []
+      },
+      "file": "office-1024x1.png",
+      "changedPixels": 115169,
+      "box": [
+        195,
+        88,
+        1009,
+        930
+      ],
+      "imageSize": [
+        1024,
+        1080
+      ],
+      "sha256": [
+        "7fd162cd677e32104bfa64f9fbad4ead709c558365e23f863070f88b6b75cbfc",
+        "cdf76c1afc1c67a611d8261be8d10c16e7a83167fdb7e08afad9ee29b640d0df"
+      ],
+      "images": [
+        "visual/before-office-1024x1.png",
+        "visual/after-office-1024x1.png"
+      ]
+    },
+    {
+      "view": "backups",
+      "viewport": 1024,
+      "scale": 1,
+      "before": {
+        "name": "backups",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 140.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "backups",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 140.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "backups-1024x1.png",
+      "changedPixels": 61820,
+      "box": [
+        195,
+        346,
+        1009,
+        800
+      ],
+      "imageSize": [
+        1024,
+        1080
+      ],
+      "sha256": [
+        "f9a1f9af41205262a075d5fd47dbbefab5575d0f42477772fd8bc5e0681383fb",
+        "8176daff81156a05db6f4cf3c65b1218f0cad79f1af7815836a44ced44de08ba"
+      ],
+      "images": [
+        "visual/before-backups-1024x1.png",
+        "visual/after-backups-1024x1.png"
+      ]
+    },
+    {
+      "view": "restore",
+      "viewport": 1024,
+      "scale": 1,
+      "before": {
+        "name": "restore",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 140.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "restore",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 140.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "restore-1024x1.png",
+      "changedPixels": 106632,
+      "box": [
+        86,
+        346,
+        1009,
+        800
+      ],
+      "imageSize": [
+        1024,
+        1080
+      ],
+      "sha256": [
+        "bce4ca561798e8c1aafde68a06f86e19fa22ac8542d6aa35e36b2607eb0a7900",
+        "1de522735e5f69b45d73b9eee4c37a2308d2a114a3e7a32d36d386027f9fd6d6"
+      ],
+      "images": [
+        "visual/before-restore-1024x1.png",
+        "visual/after-restore-1024x1.png"
+      ]
+    },
+    {
+      "view": "quality",
+      "viewport": 1024,
+      "scale": 1,
+      "before": {
+        "name": "quality",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 140.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "quality",
+        "viewport": 1024,
+        "scale": 1,
+        "width": 1024,
+        "scroll": 1024,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 140.390625,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "quality-1024x1.png",
+      "changedPixels": 0,
+      "box": null,
+      "imageSize": [
+        1024,
+        1080
+      ],
+      "sha256": [
+        "d8d64563368b64f21027edd94c9d87fe157fc9dab018e70efeb7aa305ddc6a00",
+        "d8d64563368b64f21027edd94c9d87fe157fc9dab018e70efeb7aa305ddc6a00"
+      ],
+      "images": [
+        "visual/before-quality-1024x1.png",
+        "visual/before-quality-1024x1.png"
+      ]
+    },
+    {
+      "view": "overview",
+      "viewport": 720,
+      "scale": 2,
+      "before": {
+        "name": "overview",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 107,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "after": {
+        "name": "overview",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "全院总览",
+        "titleBottom": 107,
+        "newY": null,
+        "calendarY": null,
+        "header": 44,
+        "clip": []
+      },
+      "file": "overview-720x2.png",
+      "changedPixels": 0,
+      "box": null,
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "fa6b8ebf293dce875714271bd26da89487288680fd9fb1b0db0be120214bc59a",
+        "fa6b8ebf293dce875714271bd26da89487288680fd9fb1b0db0be120214bc59a"
+      ],
+      "images": [
+        "visual/before-overview-720x2.png",
+        "visual/before-overview-720x2.png"
+      ]
+    },
+    {
+      "view": "office",
+      "viewport": 720,
+      "scale": 2,
+      "before": {
+        "name": "office",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 127.59375,
+        "newY": 78.390625,
+        "calendarY": 788.984375,
+        "header": 67.59375,
+        "clip": []
+      },
+      "after": {
+        "name": "office",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "日常办公",
+        "titleBottom": 130.1875,
+        "newY": 72,
+        "calendarY": 794.1875,
+        "header": 85.59375,
+        "clip": []
+      },
+      "file": "office-720x2.png",
+      "changedPixels": 267612,
+      "box": [
+        25,
+        144,
+        1415,
+        1050
+      ],
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "cb81582a4d1d167eb475da8774828f9eb5a24551cf0ef0ee4ea74fe0efb12597",
+        "ccdfadfa8d63262102286604cc7fc8d1af1b85120c69efafa4eef4c3dcee3917"
+      ],
+      "images": [
+        "visual/before-office-720x2.png",
+        "visual/after-office-720x2.png"
+      ]
+    },
+    {
+      "view": "backups",
+      "viewport": 720,
+      "scale": 2,
+      "before": {
+        "name": "backups",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 127.59375,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "backups",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 127.59375,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "backups-720x2.png",
+      "changedPixels": 17740,
+      "box": [
+        127,
+        651,
+        1099,
+        684
+      ],
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "b11e75569b6cafe7b1aaf8e92757697f550c91f925bdfe312363df59060046ed",
+        "0184101613c6ef823c762a161a5bb756119e4074f75067257fa8460d97d07d82"
+      ],
+      "images": [
+        "visual/before-backups-720x2.png",
+        "visual/after-backups-720x2.png"
+      ]
+    },
+    {
+      "view": "restore",
+      "viewport": 720,
+      "scale": 2,
+      "before": {
+        "name": "restore",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 127.59375,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "after": {
+        "name": "restore",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "数据管理",
+        "titleBottom": 127.59375,
+        "newY": null,
+        "calendarY": null,
+        "header": 0,
+        "clip": []
+      },
+      "file": "restore-720x2.png",
+      "changedPixels": 316117,
+      "box": [
+        15,
+        167,
+        1425,
+        887
+      ],
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "d45e5b1add5c66793986166565d6e56476a54541375ba865474cc97c1db09c92",
+        "994e3e4fa9b61d74300387e2c4fc59812533ad13a92147b6944a8c15eb54640d"
+      ],
+      "images": [
+        "visual/before-restore-720x2.png",
+        "visual/after-restore-720x2.png"
+      ]
+    },
+    {
+      "view": "quality",
+      "viewport": 720,
+      "scale": 2,
+      "before": {
+        "name": "quality",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 127.59375,
+        "newY": null,
+        "calendarY": null,
+        "header": 45.59375,
+        "clip": []
+      },
+      "after": {
+        "name": "quality",
+        "viewport": 720,
+        "scale": 2,
+        "width": 720,
+        "scroll": 720,
+        "date": "2026-12-24",
+        "label": "病历质控",
+        "titleBottom": 127.59375,
+        "newY": null,
+        "calendarY": null,
+        "header": 45.59375,
+        "clip": []
+      },
+      "file": "quality-720x2.png",
+      "changedPixels": 0,
+      "box": null,
+      "imageSize": [
+        1440,
+        1050
+      ],
+      "sha256": [
+        "d1fa947956e76712fb86d4f7d6d0de0f7276619979ce4e2868966e01959ba3fe",
+        "d1fa947956e76712fb86d4f7d6d0de0f7276619979ce4e2868966e01959ba3fe"
+      ],
+      "images": [
+        "visual/before-quality-720x2.png",
+        "visual/before-quality-720x2.png"
+      ]
+    }
+  ],
+  "first": {
+    "1024x1": "visual/first-office-1024x1.png",
+    "720x2": "visual/first-office-720x2.png"
+  }
+}

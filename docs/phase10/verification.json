@@ -1,0 +1,338 @@
+{
+  "date": "2026-12-24",
+  "head": "1b812ea2828b586698cc203ce112ca33b02d583e",
+  "gitIndexDigest": "3d2808cb9f2a558bd0b73c155af12e37d631b306da363012de4ec79095df5ac6",
+  "inputCount": 293,
+  "deliveryChanges": [
+    "docs/使用说明.md",
+    "medical_admin/db.py",
+    "medical_admin/excel.py",
+    "medical_admin/migrations.py",
+    "medical_admin/modules.py",
+    "medical_admin/quality.py",
+    "medical_admin/quality_cases.py",
+    "medical_admin/quality_vte.py",
+    "medical_admin/schema.py",
+    "medical_admin/server.py",
+    "medical_admin/static/app.js",
+    "medical_admin/static/data-tools.js",
+    "medical_admin/static/index.html",
+    "medical_admin/static/office.css",
+    "medical_admin/static/office.js",
+    "medical_admin/static/quality-dispatch.js",
+    "medical_admin/static/quality-ui.js",
+    "medical_admin/static/quality.css",
+    "medical_admin/static/quality.js",
+    "medical_admin/static/style.css",
+    "medical_admin/static/workspaces.js",
+    "qc_portal/__init__.py",
+    "qc_portal/exchange.py",
+    "qc_portal/forms.py",
+    "qc_portal/jiangsu.json",
+    "qc_portal/planning.py",
+    "qc_portal/static/forms.css",
+    "qc_portal/static/forms.js",
+    "scripts/packaged_smoke.py"
+  ],
+  "changedInputs": {
+    "medical_admin/db.py": {
+      "before": "fb5a94fc75d2bd4a95a4a616954ae885664977793f3a693af04fbaf188139260",
+      "after": "fb3e12355a3d40831c1120174e2a571a669878bb951e257145d424e8cc6123c7"
+    },
+    "medical_admin/migrations.py": {
+      "before": "d44ade6ea97ac6ee0aed1039db0bc4d7da12348d1b577c5bc7ab4e46290324dc",
+      "after": "0514a60d99e0b43d0e694ef48a883dd228b817aa0bbc773d90eade21ed3a8f30"
+    },
+    "medical_admin/modules.py": {
+      "before": null,
+      "after": "985d737964266dfc6e6810efda3059f4a288245dbff0929c15c7fd1cd37b03ce"
+    },
+    "medical_admin/server.py": {
+      "before": "1525c1a255fe531cd510f28d386d0d80253eb9523d53258a05cac56564e2c7a8",
+      "after": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2"
+    },
+    "medical_admin/static/app.js": {
+      "before": "7c1b81597d601f6cbd3479614a2b69ca9a75472dd3370187c26aa7c2056c71fd",
+      "after": "eaee1a3873e2993590ed2bf6b4919292be0ca986d44444c49c09e2e628e9ee6d"
+    },
+    "medical_admin/static/data-tools.js": {
+      "before": "c249ca2a09539cee1ae863fb72c5ef886e3f1cfa4f5af162b5a71596e349ca9d",
+      "after": "46cfbf5c4e586ada3d505c0fb5e02c17117aedb94e38b33cf6826f0bc01618a9"
+    },
+    "medical_admin/static/office.css": {
+      "before": "436867efe053f9925be7a69e608b318dc6b488ab9f039e17387d96d69546753d",
+      "after": "caa3926569e6a7d9a16fb8bc7230183262fdf14f72387cb17c58402aab907c02"
+    },
+    "medical_admin/static/office.js": {
+      "before": "4c711f0352f2be4d0fc886173eb9a8bb749ebfd4c9bc23f349e47a80b832115f",
+      "after": "eafc40947a6f17368833956d5cf9c7a8ed611b793317ad382e0495733471f130"
+    },
+    "medical_admin/static/quality.js": {
+      "before": "b1c97330ead2fd4669f1466a1b1e2765a2893693da395106a9034863b177b030",
+      "after": "00be0016622b1f2469b3129da6610124ebb4574cc263a15a910a4cb330c41fc3"
+    },
+    "medical_admin/static/workspaces.js": {
+      "before": null,
+      "after": "ac5b0d64c0d61ae8db79a804f3fb82b4b516a277546b1ee1e6391ec0aaee595d"
+    },
+    "scripts/build-macos.sh": {
+      "before": "a29ddf63cf337aee8df8b0e4b14236fc12177748bb26abb9ba1ce743bfa99f22",
+      "after": "a93bc4d2a358a7872adde174cb2fae6a8e4f0a3be3d2191c41c49918cae800e0"
+    },
+    "scripts/build-windows-portable.py": {
+      "before": "32e431b6589d5132bee63e71421e1d65a852f95140c98d6adc2dd7ed4e5e37f7",
+      "after": "c88a7a97064d88688f364d513c39402a53181e3603c71c7cf4e19d430b07fb43"
+    },
+    "scripts/build-windows.ps1": {
+      "before": "8fd24ce2d932161f79208e6427b6b1178100cdd5434896b6a8960a38df5a80a5",
+      "after": "99cbd71495c0ad73136e386e6798f943d89ef84d50c4dd737909281d7e418e11"
+    },
+    "scripts/check_build.py": {
+      "before": "4116c62155a94fa690978c0d70885701a09aa7422ae16e59af40ef65cb5df646",
+      "after": "a836db11136d08a40b6bab92dc74a62fcc920ab4a8bdc90341d7e23eec1ea75f"
+    },
+    "scripts/packaged_smoke.py": {
+      "before": "adb5a2f166209622bd3ea649eba875fb788201527b30f2d23aa464d7ce1f9cba",
+      "after": "18fc6394cb44d96093e4cdd420b10f61de6b8c7cd172a836f54cab97457152da"
+    },
+    "scripts/requirements-build.txt": {
+      "before": null,
+      "after": "70315a0ff0c55eb494cb4a80642048b0d5411feb94ad293480444706d08b0876"
+    },
+    "tests/browser_quality.py": {
+      "before": "69ac15490e60dc271a2a894dfd8be742c2155b2cccdc378d526bc2f1175fc494",
+      "after": "404018da3645f9989aa5fabb63254a4680b4650a14c0c03b1fad5e5afb63a661"
+    },
+    "tests/browser_workspace_lifecycle.py": {
+      "before": null,
+      "after": "920f2850fcf9db350f6c7293abc7bd72f242e44462f83055756bb404d6ef2bdd"
+    },
+    "tests/test_module_integration.py": {
+      "before": null,
+      "after": "90267fba741c7bf00fb61dd83794a77307a0e8717193885ce51c80f465d98bdd"
+    },
+    "tests/test_qc_packaging.py": {
+      "before": "7769c3d139420aef2a1650aa806b68397289080c6ca4c59dc82df3bf2c5af0d9",
+      "after": "d50cbdc6e48539ac16a96a78993cbe45dbf9cde052bbc05f5fda53d4505e4b92"
+    },
+    "tests/test_quality_scope.py": {
+      "before": "bca9d3c89ca7f249ed2a0b23bba8715dc622c34d608088c7936ff889b933591e",
+      "after": "ca324d113c2f2c0d1ec8d0bc59492fd2534540f97801ec258840167389e36756"
+    },
+    "tests/test_verification.py": {
+      "before": null,
+      "after": "f0665f1fc70d5557f7dc3c7e74f6e595c812eb29c904ed899af8787924bcfb22"
+    },
+    "tools/package_static.py": {
+      "before": "6cea6b1863877f754fd1f4e12602626a66e5435811bd7e477fe7d4cd20161dab",
+      "after": "d30c70b7628f97d459d867e174e1cbe0685bbcdceaa4798f7827a4d278372ff5"
+    },
+    "tools/run_phase0.py": {
+      "before": "e443c0035e3e0c3a7da9d44da3080596254613347ef9026813e1de7a5fdbdb46",
+      "after": "8ebd763f1bf339320c2b66e249e942aa756efd5a23fb1ee8903e8f5dd393dd3e"
+    },
+    "tools/verify.py": {
+      "before": null,
+      "after": "4ca73ffeba3a485c035b31b7736b1de20fd5fbb918187c5ce9289602981e0720"
+    }
+  },
+  "first": {
+    "inputDigest": "6a64a169f456848164fd833554f5a0d4ff0a564a74ae89bd33152057bc2d1513",
+    "reportSHA256": "ccb7177ba2b52224be4a189722c632dc057b732f0cfe3833b719863e57fd4e52",
+    "exitCodes": [
+      1,
+      0,
+      0
+    ],
+    "backend": {
+      "executed": 436,
+      "passed": 435,
+      "skipped": [
+        [
+          "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+          "Windows case-insensitive file identity"
+        ]
+      ],
+      "failures": []
+    },
+    "browser": {
+      "executed": 338,
+      "passed": 333,
+      "skipped": [],
+      "failures": [
+        {
+          "test": "browser_csp_tour.CSPTour.test_whole_application",
+          "reason": [
+            "AssertionError: Locator expected to have count '10'",
+            "Actual value: 11"
+          ]
+        },
+        {
+          "test": "browser_person_archive.StaffArchive.test_legacy_person_route_while_state_pending_keeps_last_destination",
+          "reason": [
+            "AssertionError: Locator expected to have text '人员管理'",
+            "Actual value: 全院总览"
+          ]
+        },
+        {
+          "test": "browser_person_archive.StaffArchive.test_person_deep_link_can_retry_failed_startup_without_losing_route",
+          "reason": [
+            "AssertionError: Locator expected to have text '人员管理'",
+            "Actual value: 全院总览"
+          ]
+        },
+        {
+          "test": "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+          "reason": [
+            "AssertionError: Locator expected to have count '10'",
+            "Actual value: 11"
+          ]
+        },
+        {
+          "test": "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile",
+          "reason": [
+            "AssertionError: Locator expected to have count '10'",
+            "Actual value: 11"
+          ]
+        }
+      ]
+    },
+    "diagnosticReruns": {
+      "browser_csp_tour.CSPTour.test_whole_application": false,
+      "browser_person_archive.StaffArchive.test_legacy_person_route_while_state_pending_keeps_last_destination": false,
+      "browser_person_archive.StaffArchive.test_person_deep_link_can_retry_failed_startup_without_losing_route": false,
+      "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation": false,
+      "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile": false
+    },
+    "nodeExit": 0,
+    "smokeExit": 0,
+    "csp": {
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 0,
+      "exitCode": 0
+    },
+    "screenshots": {
+      "exitCode": 0,
+      "captured": 40,
+      "retained": 40,
+      "totalBytes": 8451269,
+      "retainedBytes": 8451269,
+      "pageErrors": []
+    },
+    "protection": {
+      "allowed": 33,
+      "recordedApprovals": 14,
+      "ignoreChecks": 13,
+      "trackedPrivateCount": 0,
+      "baselineScreenshots": 40
+    },
+    "nodePassed": 15,
+    "supplementaryNodePassed": 4,
+    "supplementaryBrowser": [
+      "Office dashboard OK",
+      "Monthly dispatch OK",
+      "Three sessions through remediation and verification OK",
+      "Workbook upload, submission and replay OK",
+      "XLSX summary and archive direct check OK",
+      "Mixed specialty and stage filters OK"
+    ]
+  },
+  "final": {
+    "inputDigest": "3220ffb6c72c83ac4bf470bad64b197cdaa416a2e81da07c012171267ff6a76b",
+    "reportSHA256": "ddf8903c3d5e2227514e5db9d3ba154cce3ecb0ce15edcf8988825bedcf02a3d",
+    "exitCodes": [
+      1,
+      0,
+      0
+    ],
+    "backend": {
+      "executed": 436,
+      "passed": 435,
+      "skipped": [
+        [
+          "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+          "Windows case-insensitive file identity"
+        ]
+      ],
+      "failures": []
+    },
+    "browser": {
+      "executed": 339,
+      "passed": 336,
+      "skipped": [],
+      "failures": [
+        {
+          "test": "browser_csp_tour.CSPTour.test_whole_application",
+          "reason": [
+            "AssertionError: Locator expected to have count '10'",
+            "Actual value: 11"
+          ]
+        },
+        {
+          "test": "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation",
+          "reason": [
+            "AssertionError: Locator expected to have count '10'",
+            "Actual value: 11"
+          ]
+        },
+        {
+          "test": "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile",
+          "reason": [
+            "AssertionError: Locator expected to have count '10'",
+            "Actual value: 11"
+          ]
+        }
+      ]
+    },
+    "diagnosticReruns": {
+      "browser_csp_tour.CSPTour.test_whole_application": false,
+      "browser_workflow.WorkflowBrowser.test_cockpit_visual_match_layout_and_navigation": false,
+      "browser_workflow.WorkflowBrowser.test_top_navigation_and_account_menu_work_on_desktop_and_mobile": false
+    },
+    "nodeExit": 0,
+    "smokeExit": 0,
+    "csp": {
+      "applicationCount": 0,
+      "viewerInternalCount": 0,
+      "browserGeneratedStyleCount": 0,
+      "exitCode": 0
+    },
+    "screenshots": {
+      "exitCode": 0,
+      "captured": 40,
+      "retained": 40,
+      "totalBytes": 8456926,
+      "retainedBytes": 8456926,
+      "pageErrors": []
+    },
+    "protection": {
+      "allowed": 33,
+      "recordedApprovals": 14,
+      "ignoreChecks": 13,
+      "trackedPrivateCount": 0,
+      "baselineScreenshots": 40
+    },
+    "nodePassed": 15,
+    "supplementaryNodePassed": 4,
+    "supplementaryBrowser": [
+      "Office dashboard OK",
+      "Monthly dispatch OK",
+      "Three sessions through remediation and verification OK",
+      "Workbook upload, submission and replay OK",
+      "XLSX summary and archive direct check OK",
+      "Mixed specialty and stage filters OK"
+    ]
+  },
+  "macOS": {
+    "arm64ZIP": {
+      "bytes": 23289639,
+      "sha256": "d8b265a4b5d64b3d4b8fdde4a7a0a4f4a0b5718f166133bc17837dcd384fd967"
+    },
+    "extractedChecks": [
+      "PASS 1366 11 destinations",
+      "PASS 390 11 destinations",
+      "PASS: discard cancel, single confirmed shutdown, no unapproved requests"
+    ]
+  }
+}

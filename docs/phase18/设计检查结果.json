@@ -1,0 +1,2210 @@
+{
+  "date": "2026-12-25",
+  "head": "879728e95a409bb399f304581eff1a2f40c61a2a",
+  "before": "7e4e26e043ec2ad35c282998980fa6833ddcf4369700a3a8ba849c3c1ec17706",
+  "after": "88a3129f42f2d4f060affccea8af3d501af2fc94477bfc58a11fdd52c2599b8e",
+  "verification_inputs": 298,
+  "changed_inputs": [
+    "AGENTS.md"
+  ],
+  "delivery_differences": 29,
+  "coordination": {
+    "exit": 0,
+    "tests": 44
+  },
+  "css": {
+    "tests": 2,
+    "page": 41,
+    "baseline": 60
+  },
+  "browser_tests": 6,
+  "helper_tests": 3,
+  "discovery": {
+    "repo_root": true,
+    "repo_subdir": true,
+    "outside": false
+  },
+  "first_capture_failed": {
+    "dashboard-1024-200-full": [
+      512,
+      2200
+    ],
+    "corrected": [
+      1024,
+      4399
+    ]
+  },
+  "files": {
+    ".agents/README.md": "a5195229a00fc4cd903ac45f795fb73bbeafe6be509d05adf27436e4ad964573",
+    ".agents/skills/workbench-assistant/SKILL.md": "0a06b4c2c3656d0f753a166178385d103b87b38f9d92d35084fc8cad20b1bba8",
+    ".agents/skills/workbench-design/SKILL.md": "aef8b91577a0e3f874b618eaa678a269f04a9ce9b2d467862decbc16261477c6",
+    ".agents/skills/workbench-design/agents/openai.yaml": "e3b417b4a43feb625850d64b1ccc4a57e70f1e5fe6a4f484a371eb01064a2101",
+    ".agents/skills/workbench-design/references/layout.md": "9fbbdf46edc0e6d346e4e21db1edca1d39b8191f9ffa64eeb6f38e5cb4431403",
+    ".agents/skills/workbench-design/scripts/review.py": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+    ".agents/skills/workbench-design/scripts/test_review.py": "911cb05c631b89f079e8d62df2ddc09d228c3c5d83ad0265fe6b28b56ecf7cc2",
+    "AGENTS.md": "e2b8f18beb2b2d96643d57a881d9c89b5480be5c8acaf49f62682f0fba0280ca",
+    "docs/phase18/四档与缩放.png": "a2f2a03aeee5019f9544016a3dd23ba113a75231bb5cfae2a7cd32f31d4975de",
+    "docs/phase18/截取修正对照.png": "a3588cf2374a135b02524802ab1947eccac65d8a7da42535c67986c7f3b854be",
+    "docs/phase18/长科名-1024.png": "be59aa4a276cbb7fa351787241367b5e8e163e90b883e45ccf81715f3d9ad42c"
+  },
+  "runs": [
+    {
+      "config": {
+        "pages": [
+          "login",
+          "dashboard",
+          "office",
+          "people",
+          "training",
+          "consultations",
+          "technology",
+          "quality",
+          "departments",
+          "beds",
+          "contacts",
+          "data",
+          "styleguide"
+        ],
+        "stress": false,
+        "clock": "2026-11-16T12:00:00+08:00",
+        "platform": "darwin",
+        "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+        "browser": "159.0.8154.113"
+      },
+      "summary": {
+        "scenarios": 104,
+        "images": 190,
+        "changed_images": 35,
+        "changed_pixels": 222,
+        "over5": 27,
+        "max_delta": 32
+      },
+      "hints": {},
+      "manifest_hashes": [
+        "3e1543a6df91bd49a745926e3d428708621ace8aa52bf04611b42d4bc94ca08b",
+        "14070e85b3b5ae4c5876a9980ec17d7ea85b8d9c58b6b37aa814a9c21463906a"
+      ],
+      "scenes": {
+        "login-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "login-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            900
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "login-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            846
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "login-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            768
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1110
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            1060
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            984
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1314
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "office-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1267
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "office-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            1263
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "office-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            1255
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "office-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1253
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1247
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            1255
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            1287
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1464
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "training-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "training-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            900
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "training-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            720
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "training-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            768
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "consultations-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "consultations-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            900
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "consultations-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            744
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "consultations-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            768
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "technology-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "technology-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            900
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "technology-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            819
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "technology-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            805
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "quality-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "quality-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            1031
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "quality-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            1023
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "quality-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1296
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1116
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            1112
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            1104
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1126
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "beds-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "beds-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            900
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "beds-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            884
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "beds-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1129
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "contacts-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1503
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "contacts-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            1499
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "contacts-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            1493
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "contacts-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1823
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "data-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "data-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            953
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "data-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            945
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "data-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            953
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "styleguide-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1383
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "styleguide-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            1383
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "styleguide-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            1383
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "styleguide-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1383
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "login-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "login-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            900
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "login-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            865
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "login-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            865
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            2628
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            3374
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            4399
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            4399
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "office-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            4119
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "office-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            4302
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "office-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            4567
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "office-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            6072
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            2973
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            3575
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            3707
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            3811
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "training-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            1177
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "training-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            1529
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "training-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            1651
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "training-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            1776
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "consultations-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            1476
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "consultations-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            1889
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "consultations-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            1969
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "consultations-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            1937
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "technology-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            1609
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "technology-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            1983
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "technology-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            2064
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "technology-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            2156
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "quality-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            2705
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "quality-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            2753
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "quality-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            2993
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "quality-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            3094
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            2392
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            2659
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            2740
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            3161
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "beds-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            2258
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "beds-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            2996
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "beds-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            3152
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "beds-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            3181
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "contacts-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            3750
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "contacts-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            12007
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "contacts-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            12147
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "contacts-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            12303
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "data-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            1947
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "data-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            3075
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "data-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            3156
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "data-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            3320
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "styleguide-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            2766
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "styleguide-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            3058
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "styleguide-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            3058
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "styleguide-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            3058
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        }
+      },
+      "differences": [
+        {
+          "file": "dashboard-1920-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 3
+        },
+        {
+          "file": "dashboard-1920-100-full.png",
+          "pixels": 3,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "dashboard-1440-100-full.png",
+          "pixels": 13,
+          "over5": 0,
+          "maximum": 4
+        },
+        {
+          "file": "dashboard-1280-100.png",
+          "pixels": 9,
+          "over5": 0,
+          "maximum": 3
+        },
+        {
+          "file": "dashboard-1280-100-full.png",
+          "pixels": 9,
+          "over5": 0,
+          "maximum": 3
+        },
+        {
+          "file": "dashboard-1024-100.png",
+          "pixels": 7,
+          "over5": 0,
+          "maximum": 3
+        },
+        {
+          "file": "office-1440-100-full.png",
+          "pixels": 33,
+          "over5": 8,
+          "maximum": 16
+        },
+        {
+          "file": "office-1280-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "office-1280-100-full.png",
+          "pixels": 26,
+          "over5": 4,
+          "maximum": 32
+        },
+        {
+          "file": "office-1024-100.png",
+          "pixels": 9,
+          "over5": 0,
+          "maximum": 3
+        },
+        {
+          "file": "people-1280-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "training-1440-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "training-1280-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "consultations-1920-100.png",
+          "pixels": 6,
+          "over5": 2,
+          "maximum": 11
+        },
+        {
+          "file": "consultations-1440-100.png",
+          "pixels": 7,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "consultations-1280-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "consultations-1280-100-full.png",
+          "pixels": 3,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "technology-1440-100.png",
+          "pixels": 7,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "technology-1280-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "technology-1280-100-full.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "quality-1920-100.png",
+          "pixels": 11,
+          "over5": 4,
+          "maximum": 7
+        },
+        {
+          "file": "quality-1440-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "quality-1280-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "quality-1280-100-full.png",
+          "pixels": 3,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "quality-1024-100-full.png",
+          "pixels": 6,
+          "over5": 2,
+          "maximum": 7
+        },
+        {
+          "file": "departments-1920-100-full.png",
+          "pixels": 3,
+          "over5": 3,
+          "maximum": 19
+        },
+        {
+          "file": "departments-1440-100-full.png",
+          "pixels": 1,
+          "over5": 1,
+          "maximum": 7
+        },
+        {
+          "file": "departments-1280-100.png",
+          "pixels": 11,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "beds-1920-100.png",
+          "pixels": 5,
+          "over5": 0,
+          "maximum": 4
+        },
+        {
+          "file": "beds-1440-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "beds-1280-100-full.png",
+          "pixels": 3,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "data-1440-100.png",
+          "pixels": 3,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "data-1280-100-full.png",
+          "pixels": 7,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "styleguide-1024-100.png",
+          "pixels": 5,
+          "over5": 3,
+          "maximum": 19
+        },
+        {
+          "file": "contacts-1920-200.png",
+          "pixels": 10,
+          "over5": 0,
+          "maximum": 1
+        }
+      ]
+    },
+    {
+      "config": {
+        "pages": [
+          "dashboard",
+          "people",
+          "departments"
+        ],
+        "stress": true,
+        "clock": "2026-11-16T12:00:00+08:00",
+        "platform": "darwin",
+        "fixture": "86c76b42c7b95dd3babd58ef52b5aae42a51ed5a1acf09dfd7baee5f69f3c4df",
+        "script": "290a68711df9a5d86582c7d719d013a7c0820ebe0fcc1483a4ae7459aa96df41",
+        "browser": "159.0.8154.113"
+      },
+      "summary": {
+        "scenarios": 24,
+        "images": 46,
+        "changed_images": 10,
+        "changed_pixels": 6866,
+        "over5": 1571,
+        "max_delta": 65
+      },
+      "hints": {
+        "departments-1440-100": [
+          "工作区标题分成 2 行，核对留白与操作区"
+        ],
+        "departments-1280-100": [
+          "工作区标题分成 2 行，核对留白与操作区"
+        ],
+        "departments-1024-100": [
+          "工作区标题分成 5 行，核对留白与操作区"
+        ],
+        "departments-1920-200": [
+          "工作区标题分成 7 行，核对留白与操作区"
+        ],
+        "departments-1440-200": [
+          "工作区标题分成 2 行，核对留白与操作区"
+        ],
+        "departments-1280-200": [
+          "工作区标题分成 2 行，核对留白与操作区"
+        ],
+        "departments-1024-200": [
+          "工作区标题分成 3 行，核对留白与操作区"
+        ]
+      },
+      "manifest_hashes": [
+        "c5386ca598f8d97bb49b9f2d3df7fa04223fbf6a40f0ede7e0cf381f9e470cd3",
+        "c168520df18042fe5010e8a72a6169aebad0d1e90d36c44bc3f513c50e4bf7f4"
+      ],
+      "scenes": {
+        "dashboard-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1110
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            1060
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            984
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            1314
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            14489
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            14535
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            19005
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            19055
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1920-100": {
+          "css": [
+            1920,
+            1080
+          ],
+          "zoom": 1,
+          "pixels": [
+            1920,
+            1080
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1440-100": {
+          "css": [
+            1440,
+            900
+          ],
+          "zoom": 1,
+          "pixels": [
+            1440,
+            900
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1280-100": {
+          "css": [
+            1280,
+            720
+          ],
+          "zoom": 1,
+          "pixels": [
+            1280,
+            864
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1024-100": {
+          "css": [
+            1024,
+            768
+          ],
+          "zoom": 1,
+          "pixels": [
+            1024,
+            983
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            2628
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            3374
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            4118
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "dashboard-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            4118
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            38119
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            52286
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            52366
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "people-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            52574
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1920-200": {
+          "css": [
+            960,
+            540
+          ],
+          "zoom": 2,
+          "pixels": [
+            1920,
+            2170
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1440-200": {
+          "css": [
+            720,
+            450
+          ],
+          "zoom": 2,
+          "pixels": [
+            1440,
+            2101
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1280-200": {
+          "css": [
+            640,
+            360
+          ],
+          "zoom": 2,
+          "pixels": [
+            1280,
+            2182
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        },
+        "departments-1024-200": {
+          "css": [
+            512,
+            384
+          ],
+          "zoom": 2,
+          "pixels": [
+            1024,
+            2348
+          ],
+          "overflow": 0,
+          "visible": true,
+          "issues": []
+        }
+      },
+      "differences": [
+        {
+          "file": "dashboard-1920-100.png",
+          "pixels": 6822,
+          "over5": 1571,
+          "maximum": 65
+        },
+        {
+          "file": "dashboard-1440-100-full.png",
+          "pixels": 7,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "dashboard-1024-100.png",
+          "pixels": 9,
+          "over5": 0,
+          "maximum": 3
+        },
+        {
+          "file": "dashboard-1024-100-full.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "people-1440-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "people-1440-100-full.png",
+          "pixels": 4,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "people-1280-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "people-1024-100-full.png",
+          "pixels": 14,
+          "over5": 0,
+          "maximum": 2
+        },
+        {
+          "file": "departments-1024-100.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        },
+        {
+          "file": "departments-1024-100-full.png",
+          "pixels": 2,
+          "over5": 0,
+          "maximum": 1
+        }
+      ]
+    }
+  ]
+}
