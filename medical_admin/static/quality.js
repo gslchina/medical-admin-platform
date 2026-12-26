@@ -12,6 +12,12 @@ const verbs={publish:'安排分派',excluded:'未抽中',direct:'开始直抽',d
 const ready=r=>['assigned','accepted','draft','returned'].includes(r.state);
 const direct=r=>r.mode==='direct';
 const due=r=>r.deadline||r.due;
+const byDue=(a,b)=>due(a).localeCompare(due(b))||a.id-b.id;
+const actionsNow=['check','review','verify'];
+const across={todo:actionsNow,checks:['check'],reviews:['review'],verifications:['verify'],
+ collections:['pending'],responses:['rectify']};
+const inboxFilters={todo:'全部行动',checks:'待直抽',reviews:'待审阅',verifications:'待复核'};
+const pageSize=40;
 const tag=r=>el('span','mq-tag mq-'+r.state,states[r.state]);
 const actionFor=r=>r.state==='returned'?(direct(r)?'补充检查':'重新导出'):actions[r.state]||'查看';
 const decision=r=>({yes:'缺陷病历',no:'非缺陷病历'})[r.defect];
@@ -21,8 +27,13 @@ export function create(loading){
  const host=block('mq-stack');
  host.id='quality-workspace';
  host.tabIndex=-1;
+ host.addEventListener('focusin',({target})=>{
+  // Moving the row on pointer-down would make pointer-up miss the button.
+  if(target.matches('[data-mq-origin]:focus-visible'))revealWorkspaceFocus(target,null,target.closest('tr'));
+ });
  loading.replaceWith(host);
  let month=today().slice(0,7),data,dirty=false,busy=false;
+ let view='inbox',inbox={queue:'todo'},crossMonth;
  const active=()=>host.isConnected&&!workstationLocked&&page==='quality';
  const stateOfVisit=()=>({dirty,busy});
  const canLeave=()=>confirmLeave(stateOfVisit(),toast);
@@ -52,7 +63,16 @@ export function create(loading){
  }
  const markDirty=()=>{dirty=true};
  async function load(period=month){
-  data=await call('list',{month:period});month=period;
+  const result=await call('list',{month:period});
+  // Membership comes from the service, including the two different return paths.
+  const index=new Map();
+  for(const key of [...actionsNow,'pending','rectify']){
+   for(const id of [...result.queues[key],...result.otherQueues[key]])index.set(id,key);
+  }
+  const ordered=[...result.rows,...result.other].filter(r=>index.has(r.id)).sort(byDue);
+  crossMonth=Object.fromEntries(Object.entries(across).map(([key,groups])=>
+   [key,ordered.filter(r=>groups.includes(index.get(r.id)))]));
+  data=result;month=period;
  }
  async function home(period=month){
   if(!canLeave())return;
@@ -68,37 +88,200 @@ export function create(loading){
    else{ledger({task});toast('已分派，请按人导出派发表并线下交接')}
   }},mode,kind);
  }
+ function ledgerButton(key,label,opts,cls='link'){
+  const trigger=button(label,()=>{
+   const top=trigger.getBoundingClientRect().top;
+   ledger(typeof opts==='function'?opts():opts,()=>{
+    dashboard();
+    focusAt(document.getElementById(trigger.id)||host.querySelector('.mq-views .active'),top);
+   });
+  },cls);
+  trigger.id='mq-ledger-'+key;
+  return trigger;
+ }
  function metrics(){
-  const strip=block('panel mq-metrics');
+  const strip=block(view==='month'?'panel mq-metrics':'mq-metrics');
   for(const [key,label] of Object.entries(queues)){
-   const b=button('',()=>ledger({queue:key}),'mq-metric');
+   const b=ledgerButton(key,'',{queue:key},'mq-metric');
    b.append(el('span','',label),strong(data.queues[key].length));strip.append(b);
   }
   return strip;
  }
- // A redraw replaces the opener. Restore only the same record and the same action.
- function recordButton(row,slot,label,back){
+ function records(key){
+  if(crossMonth[key])return crossMonth[key];
+  if(key==='other')return data.other.slice().sort(byDue);
+  if(!key)return data.rows;
+  const ids=new Set(data.queues[key]);
+  const rows=data.rows.filter(r=>ids.has(r.id));
+  return key==='closed'?rows:rows.sort(byDue);
+ }
+ function focusAt(target,top){
+  if(!target||!active())return;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  if(top!=null)window.scrollBy(0,target.getBoundingClientRect().top-top);
+  const row=target.closest('tr');
+  revealWorkspaceFocus(target,null,row);
+  const notice=$('#toast:not(.hidden)')?.getBoundingClientRect();
+  if(!notice)return;
+  const ceiling=$('.topbar').getBoundingClientRect().bottom+8;
+  const group=row?.getBoundingClientRect();
+  const box=group&&group.height<=notice.top-ceiling-8?group:target.getBoundingClientRect();
+  if(box.left<notice.right&&box.right>notice.left&&box.top<notice.bottom&&box.bottom>notice.top-8){
+   const shift=Math.min(box.bottom-notice.top+8,box.top-ceiling);
+   if(shift>0)window.scrollBy(0,shift);
+  }
+ }
+ // Keep the original control if possible. A completed row can leave this scope.
+ function recordButton(row,slot,label,back,position){
   const key=slot+'-'+row.id;
-  const trigger=button(label,()=>{
+  const peers=()=>[...host.querySelectorAll('[data-mq-origin^="'+slot+'-"]')];
+  const trigger=button(label,async()=>{
    const top=trigger.getBoundingClientRect().top;
-   return detail(row.id,()=>{
+   const restore=()=>{
     back();
-    const target=host.querySelector('[data-mq-origin="'+CSS.escape(key)+'"]');
-    if(!target||!active())return;
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-    window.scrollBy(0,target.getBoundingClientRect().top-top);
-    revealWorkspaceFocus(target,null,target.closest('tr'));
-   });
-  },slot==='todo'?'mq-todo':'link');
-  trigger.dataset.mqOrigin=key;
+    const buttons=peers();
+    const target=buttons.find(b=>b.dataset.mqOrigin===key)||
+     buttons.find(b=>Number(b.dataset.mqPosition)>=position)||buttons.at(-1);
+    focusAt(target||host.querySelector('input[type=search]')||host.querySelector('.mq-all'),top);
+   };
+   show(panel(note('正在打开病历明细…')));
+   try{await detail(row.id,restore,slot)}
+   catch(error){if(active())restore();throw error}
+  },slot==='todo'?'mq-entry':'link');
+  trigger.dataset.mqOrigin=key;trigger.dataset.mqPosition=String(position);
   return trigger;
  }
+ function filters(opts,choices,source,change){
+  const {queue='',task='',text='',kind='',who=''}=opts;
+  const filter=select(choices,queue,'办理进度');
+  const tasks={'':'全部任务'},people={'':'全部人员'};
+  // A prior-month task can disappear when its last open record is closed.
+  if(task)tasks[task]=opts.taskLabel||'#'+task;
+  if(who)people[who]=opts.workerLabel||who;
+  for(const r of source){
+   tasks[r.task]='#'+r.task+' '+r.title;
+   if(r.inspector)people[r.inspector]=r.worker;
+  }
+  const job=select(tasks,task,'所属任务'),project=select({'':'全部项目',...titles},kind,'检查项目');
+  const worker=select(people,who,'受派人员');
+  const query=input('search',text,'代号、科室、事件');query.setAttribute('aria-label','筛选明细');
+  const fields=[filter,job,project,worker,query];
+  const read=()=>({queue:filter.value,task:job.value,taskLabel:tasks[job.value],kind:project.value,
+   who:worker.value,workerLabel:people[worker.value],text:query.value});
+  const matches=()=>{
+   const selected=read(),needle=selected.text.trim().toLowerCase();
+   return records(selected.queue).filter(r=>(!selected.task||String(r.task)===selected.task)&&
+    (!selected.kind||r.kind===selected.kind)&&(!selected.who||r.inspector===selected.who)&&
+    (!needle||[r.ref,r.dept,r.event,r.title,r.worker].join(' ').toLowerCase().includes(needle)));
+  };
+  for(const ctl of fields)ctl.oninput=()=>change(read());
+  const reset=button('重置',()=>{
+   filter.selectedIndex=0;
+   job.value=project.value=worker.value=query.value='';
+   change(read());focusAt(query);
+  },'quiet');
+  return {bar:block('mq-filters',...fields,reset),read,matches};
+ }
+ function paging(start,length,go){
+  if(length<=pageSize)return null;
+  return split(note('第 '+(start+1)+'–'+Math.min(start+pageSize,length)+' 条，共 '+length+' 条'),
+   line(start?button('上一页',()=>go(start-pageSize)):null,
+    start+pageSize<length?button('下一页',()=>go(start+pageSize)):null));
+ }
+ function entry(r,rank){
+  const b=recordButton(r,'todo','',dashboard,rank);
+  if(rank<=5)b.classList.add('mq-todo');
+  const date=due(r),late=date<data.today,now=date===data.today;
+  const caption=(main,sub,cls='')=>el('span','mq-caption '+cls,main,sub?el('span','mq-note',sub):null);
+  b.append(el('span','mq-rank',String(rank)),caption(strong(r.ref),r.month+' · #'+r.task,'mq-case'),
+   caption(titles[r.kind],r.stage+(r.event?' · '+r.event:''),'mq-project'),
+   caption(r.dept,r.worker,'mq-dept'),tag(r),
+   caption(date,late?'已逾期':now?'今日到期':'','mq-date'+(late?' mq-late':now?' mq-today':'')),
+   el('span','mq-open',actionFor(r)));
+  return b;
+ }
+ function inboxPage(current){
+  const choices=Object.fromEntries(Object.entries(inboxFilters).map(([scope,name])=>
+   [scope,name+' '+crossMonth[scope].length]));
+  const result=stack(),count=note('');count.setAttribute('role','status');
+  const pick=filters(inbox,choices,current,values=>{inbox={...values,offset:0};draw()});
+  const first=button('只看前五',()=>{
+   inbox.first=!inbox.first;inbox.offset=0;draw();
+  });
+  const all=ledgerButton('all','',()=>inbox,'link mq-all');
+  all.title='在检查台账中查看本次筛选的全部待办';
+  const content=panel(head('跨月待办',count,current.length>5||inbox.first?first:null,all),pick.bar,result);
+  function draw(){
+   const list=pick.matches();
+   const length=list.length,limit=inbox.first?5:pageSize;
+   inbox.offset=Math.min(inbox.offset||0,Math.max(0,Math.ceil(length/limit)-1)*limit);
+   const start=inbox.offset;
+   const other=(inbox.first?list.slice(0,5):list).filter(r=>r.month!==month).length;
+   const scope=length<current.length?'当前 '+length+' 条，共 '+current.length+' 条':'共 '+length+' 条';
+   count.textContent=(inbox.first?'前 '+Math.min(5,length)+' 条 · ':'')+scope+(other?' · 含其他月份 '+other+' 条':'');
+   first.disabled=!inbox.first&&length<=5;
+   first.setAttribute('aria-pressed',String(!!inbox.first));
+   first.textContent=inbox.first?'显示全部':'只看前五';
+   all.textContent='全部 '+length;
+   if(!length){
+    result.replaceChildren(note(current.length?'没有符合条件的待办，请调整筛选或重置。':'暂无待办。可安排月度检查，或直接抽检。'));
+    return;
+   }
+   const heading=block('mq-labels',...['序号','代号 / 任务月','项目 / 事件','科室 / 检查人','进度','截止日 ↑','操作'].map(t=>el('span','',t)));
+   const rows=block('mq-entries',heading,...list.slice(start,start+limit).map((r,i)=>entry(r,start+i+1)));
+   result.replaceChildren(rows);
+   if(!inbox.first&&length>pageSize)result.append(paging(start,length,next=>{
+    inbox.offset=next;draw();focusAt(result.querySelector('.mq-entry'));
+   }));
+  }
+  draw();
+  return content;
+ }
  function dashboard(){
+  const current=crossMonth.todo,tabs=block('tabs mq-views');
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','质控视图');
+  for(const [key,label] of [['inbox','医务科待办'],['month','月度管理']]){
+   const tab=button(label,()=>{
+    if(key===view)return;
+    view=key;dashboard();focusAt(host.querySelector('.mq-views .active'));
+   },key===view?'active':'');
+   if(key==='inbox'){
+    tab.append(' ',strong(String(current.length)));
+    tab.setAttribute('aria-label',label);
+    tab.setAttribute('aria-description','跨月共 '+current.length+' 条');
+   }
+   tab.setAttribute('aria-pressed',String(view===key));tabs.append(tab);
+  }
+  const waiting=line(note('跨月等待'),...['collections','responses'].map((queue,i)=>
+   ledgerButton(queue,(i?'待科室回报 ':'待回收 ')+crossMonth[queue].length,{queue})));
+  const switcher=split(tabs,waiting);
+  switcher.classList.add('mq-switch');
+  const previous=data.other.length?ledgerButton('other','其他月份未结 · '+data.other.length+' 条',{queue:'other'}):null;
   const period=input('month',month);period.setAttribute('aria-label','检查月份');
   period.onchange=async()=>{try{if(period.value)await home(period.value);else period.value=month}catch(e){period.value=month;toast(e.message)}};
   const plans=data.tasks.filter(t=>t.mode==='monthly');
   const extras=data.tasks.filter(t=>t.mode!=='monthly');
+  const planned='已安排 '+plans.length+' / '+Object.keys(titles).length+' 项';
+  const add=button('追加专项',()=>arrange('special'),'link');
+  const transfer=panel(head('线下交接'),note('按任务月和人员导出，跨月请从待回收进入。回收时逐项核对，系统不会自动发送。'),
+   line(ledgerButton('export','导出派发表',{queue:'pending'},''),button('回收 Excel',()=>receive(dashboard))));
+  if(view==='inbox'){
+   const unplanned=Object.entries(titles).filter(([key])=>!plans.some(t=>t.kind===key));
+   const summary=panel(head(month+' 月度进度',previous),metrics(),
+    split(note('月度检查'+planned+' · 临时专项与直抽 '+extras.length+' 项'),add),
+    unplanned.length?table(['待安排月检','范围','操作'],unplanned.map(([key,label])=>[
+     strong(label),full.has(key)?'全查':'抽查',button('派发',()=>arrange('monthly',key),'link')])):null);
+   show(switcher,inboxPage(current),block('mq-split-page',summary,transfer));
+  }else{
+   show(switcher,metrics(),block('mq-split-page',monthPlan(plans,extras,planned,add),
+    stack(preview(current,previous),transfer)));
+  }
+  $('#actions').append(el('label','mq-period',el('span','mq-note','任务月'),period),
+   ledgerButton('monthly','检查台账',{},''),button('导出月报',async()=>download(await call('summary',{month}),month+'病历质控月报')),
+   button('直接抽检',()=>arrange('direct')),button('派发检查',()=>arrange(),'primary'));
+ }
+ function monthPlan(plans,extras,planned,add){
   const progress=t=>{
    if(!t)return note('未安排');
    if(!t.population)return note('零申报');
@@ -111,31 +294,27 @@ export function create(loading){
   const projects=Object.entries(titles).map(([key,label])=>{
    const job=plans.find(t=>t.kind===key);
    return [strong(label),full.has(key)?'全查':'抽查',progress(job),job?job.due.slice(5):'—',
-    job?button('明细',()=>ledger({task:job.id}),'link'):button('派发',()=>arrange('monthly',key),'link')];
+    job?ledgerButton('task-'+job.id,'明细',{task:job.id}):button('派发',()=>arrange('monthly',key),'link')];
   });
-  const schedule=panel(head('月度检查',note('已安排 '+plans.length+' / '+projects.length+' 项')),
+  const schedule=panel(head('月度检查',note(planned)),
    table(['检查项目','范围','送审 / 应查明细','截止','操作'],projects),
    note('临床路径专项待补院内检查表。月度全查以本次核对的名单为准。'));
-  const extra=panel(head('临时专项与直抽',button('追加专项',()=>arrange('special'),'link')),
+  const extra=panel(head('临时专项与直抽',add),
    extras.length?table(['检查任务','类型','送审 / 应查明细','操作'],extras.map(t=>[t.title,modes[t.mode],progress(t),
-    button('明细',()=>ledger({task:t.id}),'link')])):note('临时专项、医务科直抽单独安排，不占用月度计划。'));
-  const rows=[...data.other,...data.rows];
-  const inbox=new Set(['verify','review','check'].flatMap(k=>[...data.queues[k],...data.otherQueues[k]]));
-  const current=rows.filter(r=>inbox.has(r.id)).sort((a,b)=>due(a).localeCompare(due(b))||a.id-b.id);
-  const todos=panel(head('医务科待办',button('全部 '+current.length,()=>ledger({queue:'todo'}),'link')),
-   note('直抽、审阅和复核，含其他月份。'));
-  for(const r of current.slice(0,5)){
-   const b=recordButton(r,'todo','',dashboard);
-   b.append(block('mq-caption',strong(titles[r.kind]+' · '+r.ref),note(r.dept+' · '+due(r)+' 前')),tag(r));
+    ledgerButton('task-'+t.id,'明细',{task:t.id})])):note('临时专项、医务科直抽单独安排，不占用月度计划。'));
+  return stack(schedule,extra);
+ }
+ function preview(current,previous){
+  const todos=panel(head('跨月待办 · 前五',ledgerButton('all','全部 '+current.length,{queue:'todo'},'link mq-all')));
+  for(const [i,r] of current.slice(0,5).entries()){
+   const b=recordButton(r,'todo','',dashboard,i+1);
+   b.classList.add('mq-todo');
+   b.append(el('span','mq-caption',strong(titles[r.kind]+' · '+record(r)),el('span','mq-note',r.dept+' · 截止 '+due(r))),tag(r));
    todos.append(b);
   }
   if(!current.length)todos.append(note('暂无待办。可安排月度检查，或直接抽检。'));
-  if(data.other.length)todos.append(button('其他月份未结 · '+data.other.length+' 条',()=>ledger({queue:'other'}),'link'));
-  const transfer=panel(head('线下交接'),note('派发后按人导出，回收时逐项核对。系统不会自动发送。'),
-   line(button('导出派发表',()=>ledger({queue:'pending'})),button('回收 Excel',()=>receive(dashboard))));
-  show(metrics(),block('mq-split-page',stack(schedule,extra),stack(todos,transfer)));
-  $('#actions').append(period,button('检查台账',()=>ledger()),button('导出月报',async()=>download(await call('summary',{month}),month+'病历质控月报')),
-   button('直接抽检',()=>arrange('direct')),button('派发检查',()=>arrange(),'primary'));
+  if(previous)todos.append(previous);
+  return todos;
  }
  function receive(back){
   upload(async(file,filename)=>{
@@ -155,32 +334,16 @@ export function create(loading){
     table(['明细号','病历代号','事件','核对结果'],preview.map(i=>[i.id,i.ref,i.event||'—',i.message]))));
   });
  }
- function ledger(opts={}){
-  const {queue='',task='',text='',kind='',who='',offset=0}=opts;
-  const all=[...data.rows,...data.other];
-  const queueOptions={'':'本月全部',...queues,other:'其他月份未结',todo:'医务科待办（含跨月）'};
-  const filter=select(queueOptions,queue,'办理进度');
-  const tasks=select({'':'全部任务',...Object.fromEntries(all.map(r=>[r.task,'#'+r.task+' '+r.title]))},task,'所属任务');
-  const project=select({'':'全部项目',...titles},kind,'检查项目');
-  const worker=select({'':'全部人员',...Object.fromEntries(all.filter(r=>r.inspector).map(r=>[r.inspector,r.worker]))},who,'受派人员');
-  const query=input('search',text,'代号、科室、事件');query.setAttribute('aria-label','筛选明细');
+ function ledger(opts={},exit=dashboard){
+  const choices={'':'本月全部',...queues,other:'其他月份未结',todo:'医务科待办（含跨月）',
+   checks:'跨月待直抽',reviews:'跨月待审阅',verifications:'跨月待复核',collections:'跨月待回收',responses:'跨月待科室回报'};
+  const pick=filters(opts,choices,[...data.rows,...data.other],()=>{start=0;draw()});
   const result=stack();
-  let start=offset;
-  const curr=()=>({queue:filter.value,task:tasks.value,kind:project.value,who:worker.value,text:query.value,offset:start});
-  const back=()=>ledger(curr());
+  let start=opts.offset||0;
+  const back=()=>ledger({...pick.read(),offset:start},exit);
   function draw(){
-   const opts=curr();
-   let source=data.rows;
-   if(opts.queue==='other')source=data.other;
-   else if(opts.queue==='todo'){
-    const ids=new Set(['check','review','verify'].flatMap(k=>[...data.queues[k],...data.otherQueues[k]]));
-    source=all.filter(r=>ids.has(r.id));
-   }else if(opts.queue){
-    const ids=new Set(data.queues[opts.queue]);source=source.filter(r=>ids.has(r.id));
-   }
-   const list=source.filter(r=>(!opts.task||String(r.task)===opts.task)&&(!opts.kind||r.kind===opts.kind)&&
-    (!opts.who||r.inspector===opts.who)&&[r.ref,r.dept,r.event,r.title,r.worker].join(' ').toLowerCase().includes(opts.text.trim().toLowerCase()))
-    .sort((a,b)=>b.task-a.task||a.id-b.id);
+   const list=pick.matches();
+   const current=data.tasks.find(t=>String(t.id)===pick.read().task);
    const outbound=new Map();
    for(const r of list.filter(r=>ready(r)&&!direct(r))){
     const key=r.task+'/'+r.inspector;
@@ -204,21 +367,27 @@ export function create(loading){
     if(ids.length)exports.push([sample,ids]);
    }
    const out=exports.map(([r,ids])=>button('#'+r.task+' '+r.worker+' · '+ids.length+' 条',()=>exportBook(r,ids),'small'));
-   if(start>=list.length)start=0;
-   const items=list.slice(start,start+40).map(r=>[
-    recordButton(r,'ref',r.ref,back),block('mq-caption',strong(titles[r.kind]),note(r.stage+' · '+(r.event||modes[r.mode]))),
+   start=Math.min(start,Math.max(0,Math.ceil(list.length/pageSize)-1)*pageSize);
+   const items=list.slice(start,start+pageSize).map((r,i)=>[
+    block('mq-caption',recordButton(r,'ref',r.ref,back,start+i+1),note(r.month+' · #'+r.task)),
+    block('mq-caption',strong(titles[r.kind]),note(r.stage+' · '+(r.event||modes[r.mode]))),
     r.dept,r.worker||'—',line(tag(r),r.grade?r.grade+'级':ready(r)?null:decision(r)),due(r),
-    recordButton(r,'action',actionFor(r),back)]);
-   result.replaceChildren(...(out.length?[stack(strong('按人导出派发表'),note('包含同份病历的全部待回收事件，每表最多 100 条明细。'),line(...out))]:[]),
-    items.length?table(['病历代号','项目 / 事件','科室','检查人','进度','期限','操作'],items):note('没有符合条件的明细。'),
-    split(note('共 '+list.length+' 条明细'),line(start?button('上一页',()=>{start-=40;draw()}):null,
-     start+40<list.length?button('下一页',()=>{start+=40;draw()}):null)));
+    recordButton(r,'action',actionFor(r),back,start+i+1)]);
+   const headers=['病历代号 / 任务月','项目 / 事件','科室','检查人','进度','期限','操作'];
+   const grid=table(headers,items);
+   grid.classList.add('record-ledger');
+   for(const row of grid.querySelectorAll('tbody tr')){
+    for(const col of [2,3,5])row.cells[col].dataset.label=headers[col];
+   }
+   result.replaceChildren(...(current&&!current.population?[note(current.title+' · 零申报')]:[]),
+    ...(out.length?[stack(strong('按人导出派发表'),note('包含同份病历的全部待回收事件，每表最多 100 条明细。'),line(...out))]:[]),
+    items.length?grid:note('没有符合条件的明细。'),
+    paging(start,list.length,next=>{
+     start=next;draw();focusAt(result.querySelector('[data-mq-origin]'));
+    })||note('共 '+list.length+' 条明细'));
   }
-  for(const ctl of [filter,tasks,project,worker,query])ctl.oninput=()=>{start=0;draw()};
-  const current=data.tasks.find(t=>String(t.id)===String(task));
-  show(split(button('‹ 返回检查安排',dashboard,'link'),button('回收 Excel',()=>receive(back),'primary')),
-   panel(head('检查台账',note(month)),current&&!current.population?note(current.title+' · 零申报'):null,
-    line(filter,tasks,project,worker,query,button('重置',()=>ledger(),'quiet')),result));
+  show(split(button('‹ 返回检查安排',exit,'link'),button('回收 Excel',()=>receive(back),'primary')),
+   panel(head('检查台账',note('任务月 '+month)),pick.bar,result));
   draw();
  }
  const sourceForTask=r=>(r.month===month?data.rows:data.other).filter(x=>x.task===r.task);
@@ -226,7 +395,7 @@ export function create(loading){
   download(await call('export',{ids}),r.month+'-病历质控-任务'+r.task+'-明细'+ids[0]);
  }
 
- async function detail(id,back){
+ async function detail(id,back,slot){
   const item=await call('detail',{id});
   const group=sourceForTask(item).filter(ready).sort((a,b)=>a.id-b.id);
   const events=group.filter(r=>r.ref===item.ref);
@@ -293,7 +462,7 @@ export function create(loading){
     here.state='draft';
     if(target){
      await load();
-     await detail(target.id,back);
+     await detail(target.id,back,slot);
     }else{
      await load();
      const fresh=sourceForTask(item).find(r=>r.id===id);
@@ -319,10 +488,11 @@ export function create(loading){
     const remaining=sourceForTask(item).filter(ready).sort((a,b)=>a.id-b.id);
     if(remaining.length){
      const target=remaining.find(r=>r.ref===next?.ref)||remaining[0];
-     await detail(target.id,back);toast('上一份已送审，已进入 '+target.ref);
+     await detail(target.id,back,slot);toast('上一份已送审，已进入 '+target.ref);
     }else{
      show(panel(head('本批已全部送审'),note('可逐份审阅，按需要下发整改。'),
-      line(button('返回检查安排',dashboard),button('审阅本批',async()=>{
+      line(button('返回检查安排',slot==='todo'?back:dashboard),
+       slot&&slot!=='todo'?button('返回原台账',back):null,button('审阅本批',async()=>{
        if(month!==item.month)await load(item.month);ledger({task:item.task,queue:'review'});
       },'primary'))));
     }
@@ -344,9 +514,10 @@ export function create(loading){
   async function run(action,body){
    await call(action,{...version(item),...body});dirty=false;
    await load();
-   if(['rectify','reply','redo'].includes(action))await detail(id,back);
-   else back();
+   const stay=['rectify','reply','redo'].includes(action);
+   if(stay)await detail(id,back,slot);
    toast(verbs[action]+'已保存');
+   if(!stay)back();
   }
   if(item.state==='submitted'){
    const opinion=input('textarea','','有缺陷时请写明处理意见或整改要求');

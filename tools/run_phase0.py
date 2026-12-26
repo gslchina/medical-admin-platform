@@ -476,12 +476,14 @@ TEN_SOURCE = PHASE1C_SOURCE | {
 
 
 QUALITY_BASE = '1b812ea2828b586698cc203ce112ca33b02d583e'
-INTEGRATED_SOURCE = TEN_SOURCE | {
+QUALITY_SOURCE = TEN_SOURCE | {
     'medical_admin/modules.py', 'medical_admin/static/workspaces.js',
     'medical_admin/quality.py', 'medical_admin/quality_cases.py', 'medical_admin/quality_vte.py',
     'medical_admin/static/quality.js', 'medical_admin/static/quality-ui.js',
     'medical_admin/static/quality-dispatch.js', 'medical_admin/static/quality.css',
 }
+ICON_BASE = '3f6e19e0c8cd3dba1264ee463d7e4de23faaeb90'
+INTEGRATED_SOURCE = QUALITY_SOURCE | {'medical_admin/static/login.html'}
 
 
 def verify_source_scope(git, *, include_allowed=False):
@@ -501,6 +503,8 @@ def verify_source_scope(git, *, include_allowed=False):
                      ) if NINE_COMMIT in later else set()
     quality = set(git('rev-list', '--ancestry-path', QUALITY_BASE+'..HEAD').stdout.splitlines()
                   ) if QUALITY_BASE in integrated else set()
+    icon = set(git('rev-list', '--ancestry-path', ICON_BASE+'..HEAD').stdout.splitlines()
+               ) if ICON_BASE in quality else set()
     history = git('log', '--full-history', '--diff-merges=separate', '--no-renames',
                   '--name-only', '--format=@%H', 'baseline-before-overhaul..HEAD',
                   '--', 'medical_admin/').stdout
@@ -513,7 +517,9 @@ def verify_source_scope(git, *, include_allowed=False):
             bounds = PHASE1C_SOURCE if commit in later else PHASE2_SOURCE
             if commit in integrated:
                 bounds = TEN_SOURCE
-            check([line], INTEGRATED_SOURCE if commit in quality else bounds, commit)
+            if commit in quality:
+                bounds = INTEGRATED_SOURCE if commit in icon else QUALITY_SOURCE
+            check([line], bounds, commit)
             changed.add(line)
 
     # Paths with the same blob at the boundary and HEAD retain the old
@@ -527,7 +533,7 @@ def verify_source_scope(git, *, include_allowed=False):
 
     current = TEN_SOURCE if NINE_COMMIT in later else PHASE1C_SOURCE
     if QUALITY_BASE in integrated:
-        current = INTEGRATED_SOURCE
+        current = INTEGRATED_SOURCE if ICON_BASE in quality else QUALITY_SOURCE
     for scope in ((), ('--cached',)):
         paths = git('diff', *scope, '--no-renames', '--name-only', '--', 'medical_admin/').stdout.splitlines()
         check(paths, current, 'working tree or index')

@@ -17,13 +17,15 @@ QUALITY_FILES = {
 
 
 class QualityScope(unittest.TestCase):
-    def verify(self, *, stage=(), work=(), new=(), history=(), after_base=True):
+    def verify(self, *, stage=(), work=(), new=(), history=(), after_base=True, after_icon=False):
         def git(*args):
             text = ''
             if args[0] == 'merge-base':
                 text = args[1]
             elif args[0] == 'rev-list':
                 boundaries = ['phase1c', 'nine', 'quality', 'after'] if after_base else ['phase1c', 'nine', 'old']
+                if after_base and after_icon:
+                    boundaries.extend(['icon', 'latest'])
                 index = boundaries.index(args[2].split('..')[0])
                 text = '\n'.join(boundaries[index + 1:])
             elif args[0] == 'log':
@@ -41,7 +43,7 @@ class QualityScope(unittest.TestCase):
             return CompletedProcess(args, 0, text, '')
 
         with patch.multiple(runner, PHASE1C_BASE='phase1c', NINE_COMMIT='nine',
-                            QUALITY_BASE='quality', create=True):
+                            QUALITY_BASE='quality', ICON_BASE='icon', create=True):
             return runner.verify_source_scope(git)
 
     def test_only_seven_additions_after_current_base(self):
@@ -52,7 +54,7 @@ class QualityScope(unittest.TestCase):
 
     def test_workspace_extraction_is_exact_and_not_retroactive(self):
         files = {'medical_admin/modules.py', 'medical_admin/static/workspaces.js'}
-        self.assertEqual(runner.INTEGRATED_SOURCE - runner.TEN_SOURCE, QUALITY_FILES | files)
+        self.assertEqual(runner.QUALITY_SOURCE - runner.TEN_SOURCE, QUALITY_FILES | files)
         for name in sorted(files):
             for entry in ('stage', 'work', 'new'):
                 with self.subTest(entry=entry, name=name):
@@ -64,6 +66,20 @@ class QualityScope(unittest.TestCase):
             for commit in ('nine', 'quality', 'side'):
                 with self.subTest(commit=commit, name=name), self.assertRaisesRegex(AssertionError, 'Outside'):
                     self.verify(history=[(commit, name)])
+
+    def test_login_template_only_after_delivery_boundary(self):
+        name = 'medical_admin/static/login.html'
+        self.assertEqual(runner.INTEGRATED_SOURCE - runner.QUALITY_SOURCE, {name})
+        for entry in ('stage', 'work', 'new'):
+            self.assertEqual(self.verify(after_icon=True, **{entry: [name]}), {name})
+            with self.assertRaisesRegex(AssertionError, 'Outside'):
+                self.verify(**{entry: [name]})
+            with self.assertRaisesRegex(AssertionError, 'Outside'):
+                self.verify(after_icon=True, **{entry: [name + '.copy']})
+        self.assertEqual(self.verify(after_icon=True, history=[('latest', name)]), {name})
+        for commit in ('nine', 'quality', 'after', 'icon', 'side'):
+            with self.subTest(commit=commit), self.assertRaisesRegex(AssertionError, 'Outside'):
+                self.verify(after_icon=True, history=[(commit, name)])
 
     def test_unknown_and_similar_names_rejected_in_all_states(self):
         for name in ('medical_admin/quality_extra.py', 'medical_admin/static/quality-new.js',

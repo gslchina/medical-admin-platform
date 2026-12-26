@@ -827,14 +827,24 @@ function showAppDialog(dialog){
 function requestDialogDismiss(dialog){
  if(!dialog?.open||dialog!==topAppDialog()||dialog.appPending)return;
  if(['editor','edit-confirm'].includes(dialog.id)&&editorContext?.busy)return;
- if(dialog.id==='edit-confirm'){clearEditorPreview();$('#editor button[type=submit]').focus();return;}
+ if(dialog.id==='edit-confirm'||dialog.id==='editor'&&editorContext?.reviewDialog){
+  clearEditorPreview();
+  if(editorContext?.plan)showAppDialog($('#editor'));
+  $('#editor button[type=submit]').focus();return;
+ }
  const dirty=dialog.id==='editor'?editorDirty:dialog.id==='utility'&&dialog.appDirty;
  if(dirty&&!confirm('有未保存的内容，确定放弃？'))return;
+ if(dialog.id==='utility'&&planFlow){
+  if(['choose','read-error'].includes(planFlow.step))backToPlanList(planFlow);
+  else leavePlanList();
+  return;
+ }
+ if(dialog.id==='editor'&&editorContext?.plan){backToPlanList(editorContext.plan);return;}
  if(dialog.id==='editor'){clearEditorPreview();editorDirty=false;++editorSequence;}
  if(dialog.id==='detail')++detailSequence;
  dialog.appDirty=false;dialog.close();
- if(dialog.id==='editor')restoreBedLedgerDetail(editorContext);
- if(dialog.id==='detail')focusBedLedgerOpener(dialog);
+ if(dialog.id==='editor')restoreLedgerDetail(editorContext);
+ if(dialog.id==='detail')focusLedgerOpener(dialog);
 }
 async function keepUtilityOpen(work){
  const dialog=topAppDialog()?.id==='utility'?topAppDialog():null;
@@ -1028,8 +1038,8 @@ function noticeProjection(view){
   const {name,employee_no}=people.get(id);
   const hint=reminders.reasons[id];
   const details=(hint.overdue||[]).map(key=>{
-   const event=activities.get(key);
-   return [event.end,event.kind,event.destination].filter(Boolean).join(' · ');
+   const {id,start,end,kind,destination}=activities.get(key);
+   return {id,start,end,kind,destination};
   });
   return [id,{name,employee_no,returning:hint.returning,ending:hint.rotation_ending,details}];
  }));
@@ -1094,22 +1104,185 @@ function showPlanNotice(){
   ${dismissed?'':'<button type="button" data-plan-dismiss aria-label="收起今日提醒" title="收起今日提醒">×</button>'}
  </div>`;
 }
-function showPlanList(overdueOnly=false){
+// A notice counts people. Only an explicit (person, activity) selection enters the shared editor.
+let planFlow=null;
+function planIdentity(flow){
+ const {person,item}=flow;
+ return `<div class="plan-identity"><strong>${esc(person.name)} · ${esc(person.employee_no)}</strong>
+  <span>${esc(item.kind)} · ${esc(item.destination)}</span>
+  <span>${esc(item.start)} 至 ${esc(item.end)}</span></div>`;
+}
+function planPosition(){
+ const plot=$('#cockpit-chart .cockpit-bars,#cockpit-chart .table-wrap');
+ return {view:departmentWorkspace.overviewState(),date:state.date,route:location.hash,
+  scroll:window.scrollY,chart:plot?.scrollTop||0,left:plot?.scrollLeft||0};
+}
+function restorePlanPosition(origin){
+ if(page!=='dashboard'||location.hash!==origin.route||state.date!==origin.date)return;
+ const plot=$('#cockpit-chart .cockpit-bars,#cockpit-chart .table-wrap');
+ if(plot){plot.scrollTo(origin.left,origin.chart);plot.dispatchEvent(new Event('scroll'));}
+ window.scrollTo(0,origin.scroll);
+}
+function leavePlanList(){
+ const {origin}=planFlow;
+ planFlow=null;
+ $('#utility').close();
+ restorePlanPosition(origin);
+ ($('[data-plan-overdue]')||$('[data-plan-today]')||$('[data-plan-retry]')||$('#main-content')).focus({preventScroll:true});
+}
+function showPlanList(overdueOnly=false,origin=null,selectedKey='',result=''){
  if(notice?.date!==today()){
   refreshNotice(true);toast('正在更新今天的人员安排，请稍后重试');return;
  }
  const {date,reminders,overdue}=notice;
  const {count,ids}=overdueOnly?overdue:reminders;
  const heading=overdueOnly?'今日到期未确认':'人员安排提醒';
+ const canCheck=overdueOnly&&page==='dashboard';
+ planFlow=canCheck?{origin:origin||planPosition(),source:notice,step:'list'}:null;
  const rows=ids.map(id=>{
   const row=notice.rows.get(id);
+  const details=row.details.map(item=>{
+   if(!canCheck)return [item.end,item.kind,item.destination].filter(Boolean).map(esc).join(' · ');
+   return `<div class="plan-item"><div>${esc(item.kind)} · ${esc(item.destination)}
+    <small>${esc(item.start)} 至 ${esc(item.end)}</small></div>
+    <button type="button" data-plan-check="${esc(item.id)}" data-plan-person="${esc(id)}"
+     aria-label="核对 ${esc(row.name)} ${esc(row.employee_no)} ${esc(item.kind)} ${esc(item.start)} 至 ${esc(item.end)} ${esc(item.destination)}"><span class="plan-subject" aria-hidden="true">${esc(row.name)} · ${esc(row.employee_no)}</span>核对</button></div>`;
+  }).join(canCheck?'':'<br>');
   return `<tr><td>${esc(row.name)}<br><small>${esc(row.employee_no)}</small></td>
-   <td>${esc(row.returning||'—')}</td><td>${esc(row.ending||'—')}</td><td>${row.details.map(esc).join('<br>')||'—'}</td></tr>`;
+   <td>${esc(row.returning||'—')}</td><td>${esc(row.ending||'—')}</td><td>${details||'—'}</td></tr>`;
  }).join('');
  const period=overdueOnly?`截至今天 ${date}`:`今天 ${date} 至 ${reminders.end}，含首尾两天`;
- utility(heading+' · '+count+' 人',`<p class="small">${esc(period)}。到期未确认的人员请核对返院或延期。</p>
-  <div class="table-wrap"><table id="plan-alert-list"><thead><tr><th>人员</th><th>预计返回</th><th>轮转阶段结束</th><th>到期未确认</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+ utility(heading+' · '+count+' 人',`${result?`<p role="status">${esc(result)} 请继续核对剩余安排。</p>`:''}<p class="small">${esc(period)}。${canCheck?'按人计数。请逐条核对工号和安排，再登记返回或延期。':'到期未确认的人员请核对返院或延期。'}</p>
+  <div class="table-wrap"><table id="plan-alert-list" ${canCheck?'class="plan-action-list"':''}><thead><tr><th>人员</th><th>预计返回</th><th>轮转阶段结束</th><th>到期未确认</th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${canCheck?'<div class="plan-actions"><button type="button" data-close="utility">返回总览</button></div>':''}`);
+ if(canCheck){
+  const opener=selectedKey&&$$('[data-plan-check]').find(b=>b.dataset.planCheck===selectedKey);
+  (opener||$('#utility [data-close]')).focus();
+ }
 }
+function activePlan(flow){
+ return !workstationLocked&&flow===planFlow&&page==='dashboard'&&location.hash===flow.origin.route;
+}
+function planMessage(flow,message,retryRead=false){
+ if(!activePlan(flow))return;
+ flow.step=retryRead?'read-error':'refresh';
+ utility('重新核对到期安排',`<p role="alert">${esc(message)}</p><div class="plan-actions">
+  <button type="button" class="primary" ${retryRead?'data-plan-read-again':'data-plan-refresh'}>${retryRead?'重读原安排':'刷新名单'}</button>
+  <button type="button" data-close="utility">${retryRead?'返回名单':'返回总览'}</button></div>`);
+ $('#utility .primary').focus();
+}
+async function readPlan(flow){
+ flow.step='loading';
+ utility('核对到期安排','<p role="status">正在读取今天的人员安排…</p>');
+ try{
+  const {view,row}=await loadEditorBaseline('activities',flow.item.id,flow.source.date);
+  if(!activePlan(flow))return;
+  const {item,personId,source}=flow;
+  if(source.date!==today()||view.date!==today())return planMessage(flow,'日期已变，请按今天的名单重新选择。');
+  if(view.revision!==source.revision||row?.person!==personId||row.end!==item.end||
+     !view.medical_metrics.plans.reminders.reasons[personId]?.overdue?.includes(item.id)){
+   return planMessage(flow,'资料已更新或这条安排已处理。请刷新名单，重新选择。');
+  }
+  flow.loaded={view,row};
+  flow.step='choose';
+  utility('核对到期安排',`${planIdentity(flow)}<p class="small">今天 ${esc(view.date)} · 总览查看日 ${esc(flow.origin.date)}</p>
+   <p>已回到岗位，请登记实际返回日期。仍未返回，请核对新的预计结束日期。</p>
+   <div class="plan-actions"><button type="button" class="primary" data-plan-mode="returned">登记返回</button>
+   <button type="button" data-plan-mode="end">延期</button><button type="button" data-close="utility">返回名单</button></div>`);
+  $('[data-plan-mode]').focus();
+ }catch{planMessage(flow,'暂时无法读取这条安排。请重读原安排，或返回名单。',true);}
+}
+function renderPlanFields(c){
+ const {plan,effective}=c,returned=plan.mode==='returned',row=c.row;
+ const label=returned?'实际返回日期':'新的预计结束日期';
+ const title=returned?'登记返回':'延期';
+ $('#edit-title').textContent=title+' · '+row.kind;
+ $('#form-fields').innerHTML=`<div class="field full">${planIdentity(plan)}</div>
+  <label class="field"><span>${label} *</span>
+   <input required type="date" name="${plan.mode}" min="${esc(returned?row.start:effective)}"
+    ${returned?`max="${esc(effective)}" value="${esc(effective)}"`:''}></label>
+  <label class="field"><span>本次生效日期</span><input type="text" name="_effective" readonly tabindex="-1" value="${esc(effective)}"></label>
+  <label class="field full"><span>修改原因</span><input name="_reason" value="${title}"></label>
+  <div class="field full small">总览查看日 ${esc(plan.origin.date)}。${returned?'返回日期是已回岗的第一天，不能晚于今天。':'预计结束日包含当天，延期从今天生效。'}已有后续版本不会自动重写。</div>`;
+ const input=$('#editor [name="'+plan.mode+'"]');
+ if(returned)input.oninput=()=>{
+  c.effective=input.value;
+  $('#editor [name=_effective]').value=input.value;
+ };
+ clearEditorPreview();
+}
+function planReview(c,change,reason){
+ const {item,person,origin}=c.plan;
+ return `<div class="plan-review">
+  <strong>${esc(person.name)} · ${esc(person.employee_no)} · ${esc(item.kind)}</strong>
+  <div class="plan-change">${esc(change.label)}　${esc(change.before||'未登记')} → <strong>${esc(change.after)}</strong></div>
+  <div>生效日 ${esc(c.effective)}　总览查看日 ${esc(origin.date)}</div>
+  <div>${esc(item.start)} 至 ${esc(item.end)} · ${esc(item.destination)}</div>
+  <div class="small">修改原因　${esc(reason)}。后续版本不会自动重写。</div>
+ </div>`;
+}
+function resetPlanEditor(){
+ clearEditorPreview();
+ for(const button of $$('#edit-confirm button,#editor button[type=submit]'))button.disabled=false;
+ $('#edit-confirm-save').textContent='确认保存';
+ $('#editor').close();
+ editorDirty=false;
+ editorContext=null;
+ ++editorSequence;
+ $('#form-fields').replaceChildren();
+ $('#form-error').textContent='';
+}
+function backToPlanList(flow){
+ if(flow.step==='edit')resetPlanEditor();
+ if(flow.source.date!==today()||flow.source.revision!==notice?.revision){
+  planMessage(flow,'日期或资料已更新，请刷新名单后重新选择。');return;
+ }
+ showPlanList(true,flow.origin,flow.item?.id);
+}
+async function syncPlanList(flow){
+ if(!activePlan(flow))return;
+ const {origin}=flow;
+ flow.step='sync';
+ utility('更新人员安排','<p role="status">正在核对今日名单和原总览…</p>');
+ const date=today();
+ ++noticeRequest;++refreshSequence;
+ try{
+  const current=await api('/api/state?date='+encodeURIComponent(date));
+  const view=origin.date===date?current:await api('/api/state?date='+encodeURIComponent(origin.date));
+  if(!activePlan(flow))return;
+  if(date!==today()||current.revision!==view.revision){
+   planMessage(flow,'日期或资料又有变化，请刷新名单。');return;
+  }
+  state=view;notice=noticeProjection(current);noticeFailed=false;
+  departmentWorkspace.applyOverviewState(origin.view);
+  render();showPlanNotice();restorePlanPosition(origin);
+  if(notice.overdue.count)showPlanList(true,origin,'',flow.result);
+  else{
+   leavePlanList();
+   if(flow.result)toast(flow.result);
+  }
+ }catch{
+  planMessage(flow,(flow.result||'')+'暂时无法更新名单，请重试刷新，无需重新提交。');
+ }
+}
+$('#utility-content').addEventListener('click',async event=>{
+ const button=event.target.closest('button'),flow=planFlow;
+ if(!button||!flow||!activePlan(flow)||$('#utility').appPending)return;
+ if(flow.step==='list'&&button.hasAttribute('data-plan-check')){
+  flow.personId=button.dataset.planPerson;
+  flow.person=flow.source.rows.get(flow.personId);
+  flow.item=flow.person?.details.find(row=>row.id===button.dataset.planCheck);
+  if(flow.item)await readPlan(flow);
+ }else if(flow.step==='read-error'&&button.hasAttribute('data-plan-read-again'))await readPlan(flow);
+ else if(flow.step==='refresh'&&button.hasAttribute('data-plan-refresh'))await syncPlanList(flow);
+ else if(flow.step==='choose'&&['returned','end'].includes(button.dataset.planMode)){
+  if(today()!==flow.source.date)return planMessage(flow,'日期已变，请刷新名单后重新选择。');
+  flow.mode=button.dataset.planMode;
+  flow.step='edit';
+  $('#utility').close();
+  await openEditor('activities',flow.item.id,{_effective:flow.source.date},{plan:flow});
+ }
+});
 document.addEventListener('click',event=>{
  const trigger=event.target.closest('[data-plan-list],[data-plan-today],[data-plan-overdue],[data-plan-dismiss],[data-plan-retry]');
  if(!trigger)return;
@@ -1297,6 +1470,104 @@ function installActivityFilters(){
  $('#activity-mode').value=activityMode;
  $('#activity-kind').onchange=e=>{activityKind=e.target.value;drawTable();};$('#activity-state').onchange=e=>{activityState=e.target.value;drawTable();};$('#activity-mode').onchange=e=>{activityMode=e.target.value;drawTable();};
  $('#content .panel').insertAdjacentHTML('beforebegin',`<div class="notice">查看日期：${state.date}。在职人数包含外出人员；脱岗人数按人去重。不脱岗培训仅展示安排，不计入脱岗人数。</div>`);
+}
+// Only retain the ID. A new date or page must resolve it against the rows now displayed.
+const personSummaryRoom=matchMedia('(min-width: 88rem)');
+let personSummaryId='';
+function personSummaryButton(r){
+ return `<button type="button" class="quiet small" data-person-summary="${esc(r.id)}" aria-controls="people-summary" aria-expanded="false" aria-label="摘要 · ${esc(r.name)} · 工号 ${esc(r.employee_no)}">摘要</button>`;
+}
+function personSummaryContent(p){
+ const current=departmentPath(p.current_department)||'待安排';
+ const fields=[
+  ['正式所属',departmentPath(p.department)||'未定科'],['当前科室',current],
+  ['职称',[p.title,p.grade].filter(Boolean).join(' · ')],
+  ['职务',[p.position,p.qc_role].filter(Boolean).join(' · ')]
+ ];
+ const duty=isEmployed(p)?badge(p.off_duty?'脱岗':'在岗',p.off_duty?'amber':''):'';
+ return `<div class="person-summary-head"><h3>人员摘要</h3>
+   <button type="button" class="quiet small" data-summary-close aria-label="收起人员摘要">收起</button></div>
+  <div class="person-summary-body">
+   <strong>${esc(p.name)}</strong>
+   <p class="small">工号 ${esc(p.employee_no)} · ${esc(p.category)}</p>
+   <div class="row-actions">${badge(p.status,isEmployed(p)?'blue':'gray')} ${duty}
+    ${p.rotation_label?badge(p.rotation_label,'amber'):''} ${personActivityBadges(p)}</div>
+   <dl>${fields.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value||'—')}</dd></div>`).join('')}</dl>
+   <p class="small">查看日 <time>${esc(state.date)}</time></p>
+   <button type="button" class="link" data-detail="people" data-id="${esc(p.id)}">查看完整档案</button>
+  </div>`;
+}
+function syncPersonSummary(id=personSummaryId){
+ const panel=$('#people-summary');
+ if(!panel)return;
+ const list=$('#list-table');
+ const enabled=personSummaryRoom.matches&&!selected.size;
+ const trigger=id&&list.querySelector(`[data-person-summary="${CSS.escape(id)}"]`);
+ const person=enabled&&trigger&&find('people',id);
+ const previous=list.querySelector('[data-person-summary][aria-expanded=true]');
+ const active=document.activeElement;
+ const losingButton=!enabled&&(panel.contains(active)?previous:active.closest('[data-person-summary]'));
+ const check=scrollY&&list.contains(active)&&active.matches('[data-select]')?active:null;
+ const top=check?.getBoundingClientRect().top;
+ list.classList.toggle('summary-enabled',enabled);
+ previous?.setAttribute('aria-expanded','false');
+ personSummaryId=person?person.id:'';
+ panel.hidden=!person;
+ if(!person){
+  panel.replaceChildren();
+  delete panel.dataset.id;
+  if(check)window.scrollBy(0,check.getBoundingClientRect().top-top);
+  if(losingButton){
+   const fallback=losingButton.closest('td').querySelector('[data-detail]')||$('#search');
+   fallback.focus({preventScroll:true});
+   revealWorkspaceFocus(fallback,null,fallback.closest('tr'));
+  }
+  return;
+ }
+ trigger.setAttribute('aria-expanded','true');
+ panel.dataset.id=person.id;
+ panel.innerHTML=personSummaryContent(person);
+ panel.scrollTop=0;
+}
+personSummaryRoom.addEventListener('change',()=>syncPersonSummary());
+function setupPersonSummary(){
+ const list=$('#list-table'),frame=document.createElement('div');
+ list.closest('.panel').classList.add('people-panel');
+ frame.className='people-records';
+ list.replaceWith(frame);
+ frame.append(list);
+ frame.insertAdjacentHTML('beforeend','<aside id="people-summary" aria-label="人员摘要" hidden></aside>');
+ function toggle(button,keyboard){
+  const id=button.dataset.personSummary,closing=id===personSummaryId;
+  const top=button.getBoundingClientRect().top;
+  syncPersonSummary(closing?'':id);
+  // Keep the same record under the pointer when wrapping changes earlier row heights.
+  if(scrollY)window.scrollBy(0,button.getBoundingClientRect().top-top);
+  if(closing){
+   button.focus({preventScroll:true});
+   revealWorkspaceFocus(button,null,button.closest('tr'));
+  }else if(keyboard)$('#people-summary [data-summary-close]')?.focus({preventScroll:true});
+ }
+ frame.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button.hasAttribute('data-summary-close'))toggle(list.querySelector('[aria-expanded=true][data-person-summary]'));
+  else if(button.dataset.personSummary)toggle(button,event.detail===0);
+  else if(personSummaryId&&list.contains(button)&&button.dataset.id!==personSummaryId&&
+   (button.dataset.detail==='people'||button.dataset.edit==='people'))syncPersonSummary(button.dataset.id);
+ });
+ frame.addEventListener('keydown',event=>{
+  if(!personSummaryId||topAppDialog())return;
+  const current=list.querySelector('[aria-expanded=true][data-person-summary]');
+  if(event.key==='Escape'){
+   event.preventDefault();
+   toggle(current);
+  }else if(event.key==='Tab'&&event.shiftKey&&event.target.hasAttribute('data-summary-close')){
+   event.preventDefault();
+   current.focus({preventScroll:true});
+   revealWorkspaceFocus(current,null,current.closest('tr'));
+  }
+ });
 }
 function personSummary(p){
  const duty=!isEmployed(p)?p.status:p.off_duty?'脱岗':'在岗';
@@ -1804,6 +2075,7 @@ function renderList(){
   }
   drawFirstPage();
  };
+ if(personnelTab==='people')setupPersonSummary();
  if(k==='people')$('#list-table').addEventListener('click',event=>{
   if(!event.target.closest('[data-find-all-people]'))return;
   filter=gradeFilter=$('#filter').value=$('#grade-filter').value='';
@@ -1845,6 +2117,7 @@ function updateSelection(){
  all.hidden=visibleRows.length<=LIST_PAGE_SIZE;
  all.disabled=selected.size===visibleRows.length;
  $('#clear-selection').disabled=!selected.size;
+ if(personnelTab==='people')syncPersonSummary();
 }
 function syncTableSelection(){
  if(!$('#selection-count'))return;
@@ -1868,6 +2141,11 @@ function prepareLedger(table,identityColumns=1){
  const labels=[...table.tHead.rows[0].cells].map(th=>th.textContent.replace(/ [↑↓]$/,''));
  for(const row of table.tBodies[0].rows){
   for(let i=identityColumns;i<labels.length-1;i++)row.cells[i].dataset.label=labels[i];
+  if(table.dataset.personnelTable==='people'){
+   const number=row.querySelector('[data-column=employee_no]');
+   number.id='people-number-'+row.sectionRowIndex;
+   for(const action of row.querySelectorAll('[data-detail=people],[data-edit=people]'))action.setAttribute('aria-describedby',number.id);
+  }
  }
  table.addEventListener('focusin',event=>{
   const row=event.target.closest('tbody tr');
@@ -1898,7 +2176,7 @@ function drawTable(){const focusedSort=document.activeElement?.dataset.sort;cons
   syncTableSelection();return;
  }
  if(!visibleRows.length){syncTableSelection();$('#list-table').innerHTML=empty(query||filter?'没有匹配的记录':'还没有'+schemas[k].label+'资料','可以手动新增，或下载模板填写后导入。',buttonNew(k));return;}
- $('#list-table').innerHTML=`<div class="table-wrap"><table ${personnelTab?`data-personnel-table="${k}"`:''}><thead><tr>${['beds','people'].includes(k)&&!rotationCurrent?'<th><label class="select-hit"><input type="checkbox" id="select-all" aria-label="选择本页" title="选择本页"></label></th>':''}${displayColumns.map(([h,key])=>`<th data-column="${key}" ${sortKey===key?`aria-sort="${sortAsc?'ascending':'descending'}"`:''}><button class="quiet small" data-sort="${key}">${h}${sortKey===key?(sortAsc?' ↑':' ↓'):''}</button></th>`).join('')}<th>操作</th></tr></thead><tbody>${displayedRows.map(r=>`<tr>${['beds','people'].includes(k)&&!rotationCurrent?`<td><label class="select-hit"><input type="checkbox" class="selection" data-select="${esc(r.id)}" ${selected.has(r.id)?'checked':''} aria-label="选择 ${esc(r.name||r.number)}"></label></td>`:''}${displayColumns.map(([,key])=>`<td data-column="${key}">${cell(k,r,key)}</td>`).join('')}<td><div class="row-actions"><button class="link" data-detail="${r._person?'people':k}" data-id="${esc(r.id)}">详情</button><button class="quiet small" data-edit="${r._person?'people':k}" data-id="${esc(r.id)}">编辑</button></div></td></tr>`).join('')}</tbody></table></div>`;
+ $('#list-table').innerHTML=`<div class="table-wrap"><table ${personnelTab?`data-personnel-table="${k}"`:''}><thead><tr>${['beds','people'].includes(k)&&!rotationCurrent?'<th><label class="select-hit"><input type="checkbox" id="select-all" aria-label="选择本页" title="选择本页"></label></th>':''}${displayColumns.map(([h,key])=>`<th data-column="${key}" ${sortKey===key?`aria-sort="${sortAsc?'ascending':'descending'}"`:''}><button class="quiet small" data-sort="${key}">${h}${sortKey===key?(sortAsc?' ↑':' ↓'):''}</button></th>`).join('')}<th>操作</th></tr></thead><tbody>${displayedRows.map(r=>`<tr>${['beds','people'].includes(k)&&!rotationCurrent?`<td><label class="select-hit"><input type="checkbox" class="selection" data-select="${esc(r.id)}" ${selected.has(r.id)?'checked':''} aria-label="选择 ${esc(r.name||r.number)}${k==='people'?'，工号 '+esc(r.employee_no):''}"></label></td>`:''}${displayColumns.map(([,key])=>`<td data-column="${key}">${cell(k,r,key)}</td>`).join('')}<td><div class="row-actions">${personnelTab==='people'?personSummaryButton(r):''}<button class="link" data-detail="${r._person?'people':k}" data-id="${esc(r.id)}">详情</button><button class="quiet small" data-edit="${r._person?'people':k}" data-id="${esc(r.id)}">编辑</button></div></td></tr>`).join('')}</tbody></table></div>`;
  if(k==='people')prepareLedger($('#list-table [data-personnel-table="people"]'),3);
  if(focusedSort)$$('[data-sort]').find(b=>b.dataset.sort===focusedSort)?.focus({preventScroll:true});
  syncTableSelection();
@@ -1965,15 +2243,49 @@ function editorFields(k,initial,view=state,compact=false,moreOpen=false,personCh
 }
 let editorContext=null,editorSequence=0;
 function editorDiff(baseline,data,fields){return fields.filter(f=>String(baseline[f.key]??'').trim()!==String(data[f.key]??'').trim()).map(f=>({key:f.key,label:f.label,before:baseline[f.key]??'',after:data[f.key]??''}));}
-function editorData(){return Object.fromEntries(schemas[editEntity].fields.map(f=>[f.key,$('#editor [name="'+f.key+'"]').value]));}
+function editorData(){
+ const c=editorContext;
+ return Object.fromEntries(schemas[editEntity].fields.map(({key})=>[
+  key,c?.plan&&key!==c.plan.mode?(c.baseline[key]??''):$('#editor [name="'+key+'"]').value
+ ]));
+}
 async function loadEditorBaseline(entity,id,effective){const view=await api('/api/state?date='+encodeURIComponent(effective));return {view,row:id?(view.data[entity]||[]).find(r=>r.id===id):null};}
 function ensureEditorConfirmation(){
  if($('#edit-confirm'))return;
  document.body.insertAdjacentHTML('beforeend',`<dialog id="edit-confirm" aria-labelledby="edit-confirm-title"><div class="dialog-head"><h2 id="edit-confirm-title">核对本次修改</h2><button type="button" id="edit-confirm-close" class="close" aria-label="返回修改">×</button></div><section id="edit-preview" class="edit-preview" hidden></section><div class="dialog-foot"><button type="button" id="edit-confirm-back" autofocus>返回修改</button><button type="submit" form="edit-form" id="edit-confirm-save" class="primary">确认保存</button></div></dialog>`);
- const back=()=>requestDialogDismiss($('#edit-confirm'));
+ const back=()=>requestDialogDismiss(editorContext?.reviewDialog?$('#editor'):$('#edit-confirm'));
  $('#edit-confirm-back').onclick=back;$('#edit-confirm-close').onclick=back;
 }
-function clearEditorPreview(){if(!editorContext)return;editorContext.fingerprint='';$('#edit-confirm')?.close();const preview=$('#edit-preview');if(preview){preview.hidden=true;preview.innerHTML='';}$('#editor button[type=submit]').textContent='核对并保存';}
+// 从人员详情进入时，借用原核对内容作为抽屉内的下一步，保存完成前不关闭编辑器。
+function showEditorReview(context){
+ const dialog=$('#edit-confirm');
+ if(context.peopleDrawer&&context.ledgerDetail){
+  const step=document.createElement('section');
+  context.reviewDialog=dialog;
+  dialog.remove();
+  step.id=dialog.id;
+  step.append(...dialog.children);
+  $('#edit-form').hidden=true;
+  $('#editor').append(step);
+  $('#editor').setAttribute('aria-labelledby','edit-confirm-title');
+ }else{
+  if(context.plan)$('#editor').close();
+  showAppDialog(dialog);
+ }
+ $('#edit-confirm-back').focus();
+}
+function closeEditorReview(context){
+ const step=$('#edit-confirm');
+ if(!context.reviewDialog){step?.close();return;}
+ const dialog=context.reviewDialog;
+ step.remove();
+ dialog.append(...step.children);
+ document.body.append(dialog);
+ context.reviewDialog=null;
+ $('#editor').setAttribute('aria-labelledby','edit-title');
+ $('#edit-form').hidden=false;
+}
+function clearEditorPreview(){if(!editorContext)return;editorContext.fingerprint='';closeEditorReview(editorContext);const preview=$('#edit-preview');if(preview){preview.hidden=true;preview.innerHTML='';}$('#editor button[type=submit]').textContent='核对并保存';}
 function editorMissingReferences(c,data){return schemas[c.entity].fields.filter(f=>f.kind==='ref'&&data[f.key]&&![UNASSIGNED,MOBILE].includes(data[f.key])&&!(c.view.data[f.options]||[]).some(r=>r.id===data[f.key])).map(f=>`${f.label}“${name(f.options,data[f.key])}”在 ${c.effective} 尚未建档，请先补齐对应资料的早期历史，或选择当日已有记录。`).join(' ');}
 function editorSavePayload(c){
  const data=editorData(),changes=[{entity:c.entity,id:c.id,data,effective:c.effective}];
@@ -2067,9 +2379,10 @@ async function reloadEditorDate(effective,keepChoice){
   renderEditorFields(initial,reason);$('#form-error').textContent=editorMissingReferences(c,initial);$('#editor button[type=submit]').disabled=false;
  }catch(error){if(sequence===editorSequence&&editorContext===c){c.loading=true;$('#form-error').textContent=error.message;}}
 }
-function restoreBedLedgerDetail(context){
+function restoreLedgerDetail(context){
  const origin=context?.ledgerDetail;
- if(!origin||origin.route!==location.hash)return;
+ if(!origin||origin.route!==location.hash||workstationLocked)return;
+ if(context.peopleDrawer&&origin.sequence!==detailSequence)return;
  const dialog=$('#detail');
  if(dialog.dataset.entity!==origin.entity||dialog.dataset.id!==origin.id)return;
  showAppDialog(dialog);
@@ -2077,15 +2390,18 @@ function restoreBedLedgerDetail(context){
 }
 async function openEditor(k,id=null,preset={},options={}){
  const sequence=++editorSequence,effective=preset._effective||today();
- const ledgerRoute=usesBedDrawer(k)?location.hash:null;
- const sourceDetail=$('#detail');
- const ledgerDetail=ledgerRoute&&sourceDetail.open&&sourceDetail.classList.contains('bed-ledger-drawer')
-  ?{route:ledgerRoute,entity:sourceDetail.dataset.entity,id:sourceDetail.dataset.id,trigger:document.activeElement}:null;
+ const sourceDetail=$('#detail'),trigger=document.activeElement;
+ const peopleDrawer=personnelTab==='people'&&!options.plan&&
+  (k==='people'||sourceDetail.open&&sourceDetail.dataset.entity==='people');
+ const ledgerRoute=usesBedDrawer(k)||peopleDrawer?location.hash:null;
+ const ledgerDetail=ledgerRoute&&sourceDetail.open&&sourceDetail.matches('.bed-ledger-drawer,.person-ledger-drawer')
+  ?{route:ledgerRoute,entity:sourceDetail.dataset.entity,id:sourceDetail.dataset.id,trigger,sequence:detailSequence}:null;
  const editor=$('#editor');
- editor.classList.toggle('bed-ledger-drawer',Boolean(ledgerRoute));
+ editor.classList.toggle('bed-ledger-drawer',Boolean(ledgerRoute)&&!peopleDrawer);
+ editor.classList.toggle('person-ledger-drawer',peopleDrawer);
  if(k==='contacts'){editorDirty=false;editorContext=null;}
  contactsUI.beginEditor(k);
- let loaded;try{loaded=await (k==='contacts'?contactsUI.withDeadline(loadEditorBaseline(k,id,effective)):loadEditorBaseline(k,id,effective));
+ let loaded;try{loaded=options.plan?.loaded||await (k==='contacts'?contactsUI.withDeadline(loadEditorBaseline(k,id,effective)):loadEditorBaseline(k,id,effective));
   if(k==='settings'&&ledgerRoute&&!id&&loaded.view.data.settings[0]){
    loaded.row=loaded.view.data.settings[0];
    id=loaded.row.id;
@@ -2096,17 +2412,26 @@ async function openEditor(k,id=null,preset={},options={}){
   if(k==='contacts'&&sequence===editorSequence){contactsUI.editorError(error,()=>openEditor(k,id,preset,options));return;}
   throw error;
  }if(sequence!==editorSequence||(ledgerRoute&&ledgerRoute!==location.hash))return;
+ // A pending read must never replace a newer detail, even when the two people have the same name.
+ if(peopleDrawer&&(ledgerDetail?(!sourceDetail.open||ledgerDetail.sequence!==detailSequence):sourceDetail.open||!trigger.isConnected))return;
  contactsUI.editorReady();
  editEntity=k;editId=id;editorDirty=false;
  const defaults={count_mode:'床位明细',status:k==='people'?'在职':['rotations','activities'].includes(k)?'有效':'启用',kind:k==='activities'?'请假':'个人',off_duty:'脱岗',category:k==='people'?'医生':'临床'};
- editorContext={entity:k,id,effective,view:loaded.view,row:loaded.row,baseline:loaded.row||{},revision:loaded.view.revision,correction:options.correction||null,advanced:preset._advanced,compact:k==='people'&&!!id&&!options.correction&&!options.full,personChange:k==='people'&&id&&!options.correction&&!options.full&&personChangeModes[options.personChange]?options.personChange:'',defaults,loading:false,fingerprint:'',ledgerRoute,ledgerDetail};
+ editorContext={entity:k,id,effective,view:loaded.view,row:loaded.row,baseline:loaded.row||{},revision:loaded.view.revision,correction:options.correction||null,advanced:preset._advanced,compact:k==='people'&&!!id&&!options.correction&&!options.full,personChange:k==='people'&&id&&!options.correction&&!options.full&&personChangeModes[options.personChange]?options.personChange:'',defaults,loading:false,fingerprint:'',ledgerRoute,ledgerDetail,peopleDrawer};
  $('#edit-title').textContent=editorContext.personChange?personChangeModes[editorContext.personChange].label+' · '+loaded.row.name:options.correction?'依据历史版本纠错':(id?'维护':'新增')+schemas[k].label;$('#form-error').textContent='';
+ if(peopleDrawer&&k==='people'&&loaded.row){
+  $('#edit-title').textContent=(editorContext.personChange?personChangeModes[editorContext.personChange].label:$('#edit-title').textContent)+' · '+loaded.row.employee_no+' '+loaded.row.name;
+ }
  ensureEditorConfirmation();
  $('#form-fields').innerHTML='';
- renderEditorFields({...defaults,...editorContext.baseline,...(options.correction?.payload||{}),...preset},options.correction?'依据历史版本纠错':(editorContext.personChange?personChangeModes[editorContext.personChange].label:''));
+ if(options.plan){
+  editorContext.plan=options.plan;
+  renderPlanFields(editorContext);
+ }else renderEditorFields({...defaults,...editorContext.baseline,...(options.correction?.payload||{}),...preset},options.correction?'依据历史版本纠错':(editorContext.personChange?personChangeModes[editorContext.personChange].label:''));
  $('#editor button[type=submit]').disabled=false;
  if(ledgerDetail)sourceDetail.close();
  showAppDialog(editor);
+ if(options.plan)$('#editor [name="'+options.plan.mode+'"]').focus();
  if(editorContext.personChange)$('#editor [name="'+personChangeModes[editorContext.personChange].fields[0]+'"]').focus();
  if(options.correction)editorDirty=true;
 }
@@ -2114,38 +2439,104 @@ $('#edit-form').addEventListener('invalid',event=>{const fold=event.target.close
 $('#edit-form').addEventListener('input',()=>{editorDirty=true;clearEditorPreview();});
 $('#edit-form').addEventListener('submit',async e=>{
  e.preventDefault();const c=editorContext;if(!c||c.loading||c.busy)return;
+ if(c.plan&&(!activePlan(c.plan)||today()!==c.plan.source.date)){
+  resetPlanEditor();planMessage(c.plan,'日期已变，请刷新名单后重新选择。');return;
+ }
  const data=editorData(),effective=c.effective,reason=$('#editor [name=_reason]').value||'手动维护',btn=e.submitter;
  c.busy=true;btn.disabled=true;const buttonLabel=btn.textContent;btn.textContent=c.fingerprint?'正在保存…':'正在核对…';$('#edit-form').setAttribute('aria-busy','true');
  try{
   if(c.entity==='people'&&c.id){const p=c.row||{};if(p.rotation_label&&data.department!==p.department&&!data.completed_date)throw Error('正在轮转的人员请通过轮转计划换科，正式定科请填写正式定科日期');if(data.completed_date&&data.completed_date!==c.baseline.completed_date&&data.completed_date>effective)throw Error('正式定科日期不能晚于本次生效日期');}
+  if(c.plan&&effective<c.row.effective){
+   throw Error('所选返回日早于这条安排的当前版本。请从人员管理核对历史版本后再登记。');
+  }
   const missing=editorMissingReferences(c,data);if(missing)throw Error(missing);
   const payload=editorSavePayload(c);
   const fingerprint=JSON.stringify(payload);
-  if(c.fingerprint!==fingerprint||btn.id!=='edit-confirm-save'||!$('#edit-confirm').open){
+  if(c.fingerprint!==fingerprint||btn.id!=='edit-confirm-save'||!(c.reviewDialog||$('#edit-confirm').open)){
    await api('/api/save',{...payload,preview:true});
    if(editorContext!==c||!$('#editor').open||JSON.stringify(editorSavePayload(c))!==fingerprint)return;
    const label=(key,value)=>{const f=schemas[c.entity].fields.find(f=>f.key===key);if(f.kind!=='ref')return esc(value||'—');if(value===MOBILE)return '机动床位';if(value===UNASSIGNED)return '未定科';const r=(c.view.data[f.options]||[]).find(r=>r.id===value);return esc(r?.name||r?.employee_no||value||'—');};
    const diff=editorDiff(c.baseline,data,schemas[c.entity].fields);
    if(payload.changes.length>1){const dep=(c.view.data.departments||[]).find(d=>d.id===data.department);diff.push({key:'name',label:dep.name+' · 负责人',before:(c.view.data.people||[]).find(p=>p.id===dep.director)?.name||'未指定',after:data.name});}
-   $('#edit-preview').innerHTML=`<p>查看日期：${esc(state.date)} · 本次生效日期：${esc(effective)}${c.correction?' · 历史来源：'+esc(c.correction.effective):''}</p>${c.id&&!c.row?'<p>此纠错将补入该日期尚不存在的早期版本。</p>':''}<div class="table-wrap"><table><thead><tr><th>字段</th><th>原资料</th><th>本次资料</th></tr></thead><tbody>${diff.map(d=>`<tr><td>${esc(d.label)}</td><td>${label(d.key,d.before)}</td><td>${label(d.key,d.after)}</td></tr>`).join('')||'<tr><td colspan="3">资料没有变化</td></tr>'}</tbody></table></div><p class="small">确认后保存；未来已有版本不会自动重写。</p>`;
-   $('#edit-preview').hidden=false;c.fingerprint=fingerprint;$('#form-error').textContent='';showAppDialog($('#edit-confirm'));$('#edit-confirm-back').focus();return;
+   if(c.plan&&today()!==c.plan.source.date){
+    resetPlanEditor();planMessage(c.plan,'日期已变，请刷新名单后重新选择。');return;
+   }
+   if(c.plan){
+    if(diff.length!==1||diff[0].key!==c.plan.mode)throw Error('请核对本次变更的日期。');
+    $('#edit-preview').innerHTML=planReview(c,diff[0],reason);
+    $('#edit-preview').scrollTop=0;
+   }else $('#edit-preview').innerHTML=`<p>查看日期：${esc(state.date)} · 本次生效日期：${esc(effective)}${c.correction?' · 历史来源：'+esc(c.correction.effective):''}</p>${c.id&&!c.row?'<p>此纠错将补入该日期尚不存在的早期版本。</p>':''}<div class="table-wrap"><table><thead><tr><th>字段</th><th>原资料</th><th>本次资料</th></tr></thead><tbody>${diff.map(d=>`<tr><td>${esc(d.label)}</td><td>${label(d.key,d.before)}</td><td>${label(d.key,d.after)}</td></tr>`).join('')||'<tr><td colspan="3">资料没有变化</td></tr>'}</tbody></table></div><p class="small">确认后保存；未来已有版本不会自动重写。</p>`;
+   if(c.peopleDrawer){
+    const person=c.entity==='people'?c.row||data:c.view.data.people.find(p=>p.id===data.person);
+    if(person){
+     const identity=document.createElement('strong');
+     identity.className='person-review-identity';
+     identity.textContent='工号 '+person.employee_no+' · '+person.name;
+     $('#edit-preview').prepend(identity);
+    }
+    $('#edit-preview').scrollTop=0;
+   }
+   $('#edit-preview').hidden=false;c.fingerprint=fingerprint;$('#form-error').textContent='';
+   showEditorReview(c);return;
   }
   for(const button of $$('#edit-confirm button'))button.disabled=true;
-  const saved=await api('/api/save',payload);editorDirty=false;$('#edit-confirm').close();$('#editor').close();++editorSequence;
-  restoreBedLedgerDetail(c);
-  await refresh();
+  const saved=await api('/api/save',payload);editorDirty=false;closeEditorReview(c);$('#editor').close();++editorSequence;
+  if(c.plan){
+   c.plan.result=c.plan.item.kind+(c.plan.mode==='returned'?'已登记返回。':'已延期。');
+   resetPlanEditor();await syncPlanList(c.plan);return;
+  }
+  restoreLedgerDetail(c);
+  try{await refresh();}
+  catch(error){
+   if(!c.peopleDrawer)throw error;
+   if(workstationLocked||editorContext!==c)return;
+   // 保存已完成。读回失败时退出旧档案，防止把旧值当成未保存的草稿。
+   if(c.ledgerRoute===location.hash){
+    if(c.ledgerDetail?.sequence===detailSequence)requestDialogDismiss($('#detail'));
+    if(!topAppDialog()){
+     syncPersonSummary('');
+     $('#search')?.focus();
+    }
+   }
+   toast('资料已保存，页面刷新失败。请重新加载后核对。');
+   return;
+  }
+  if(c.peopleDrawer&&(workstationLocked||editorContext!==c))return;
   if(c.entity==='contacts')contactsUI.saved(saved.ids[0],!c.id);
   if(c.ledgerRoute===location.hash){
    const rowEdit=`[data-edit="${c.entity}"][data-id="${CSS.escape(saved.ids[0])}"]`;
    const detailOpen=c.ledgerDetail&&$('#detail').open;
    const activeLedger=detailOpen?$('#detail'):$('#list-table');
    const fallback=detailOpen?$('#detail [data-close]'):$(`#actions [data-new="${c.entity}"], #actions [data-edit="${c.entity}"]`);
-   (activeLedger?.querySelector(rowEdit)||fallback)?.focus({preventScroll:true});
+   let target=activeLedger?.querySelector(rowEdit)||fallback;
+   if(c.peopleDrawer){
+    if(detailOpen){
+     if(activeLedger.dataset.id!==c.ledgerDetail.id||activeLedger.dataset.entity!==c.ledgerDetail.entity)return;
+     const trigger=c.ledgerDetail.trigger;
+     const action=[...trigger.attributes].filter(a=>a.name.startsWith('data-'))
+      .map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('');
+     target=action&&activeLedger.querySelector(action)||target;
+    }else if(c.id&&!activeLedger?.querySelector(rowEdit))target=$('#search');
+   }
+   target?.focus({preventScroll:!c.peopleDrawer});
+   if(c.peopleDrawer&&target?.closest('tr'))revealWorkspaceFocus(target,null,target.closest('tr'));
   }
   if(c.entity==='departments'&&!$('#detail').open)$(`#workspace-department [data-edit="departments"][data-id="${CSS.escape(c.id)}"]`)?.focus({preventScroll:true});
   const archived=c.entity==='people'&&data.status!==c.baseline.status&&['退休','离职'].includes(data.status);
   toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective+(archived?'。可在人员管理的“全部人员”按工号查档。':''));
- }catch(error){if(editorContext===c){clearEditorPreview();$('#form-error').textContent=error.message;}}finally{c.busy=false;if(editorContext===c){for(const button of $$('#edit-confirm button'))button.disabled=false;btn.disabled=c.loading;if(btn.textContent==='正在保存…'||btn.textContent==='正在核对…')btn.textContent=buttonLabel;}$('#edit-form').removeAttribute('aria-busy');}
+ }catch(error){
+  if(editorContext===c){
+   if(c.plan&&(error.status===409||btn.id==='edit-confirm-save'&&!error.status)){
+    resetPlanEditor();
+    planMessage(c.plan,error.status===409?'资料已更新，本次未保存。请刷新名单后重新选择。':'没有收到完整的保存结果。请先刷新名单核对，避免重复提交。');
+   }else{
+    clearEditorPreview();
+    if(c.plan&&!$('#editor').open)showAppDialog($('#editor'));
+    $('#form-error').textContent=error.message;
+    if(c.peopleDrawer&&c.ledgerDetail&&btn.id==='edit-confirm-save')$('#edit-form button[type=submit]').focus();
+   }
+  }
+ }finally{c.busy=false;if(editorContext===c){for(const button of $$('#edit-confirm button'))button.disabled=false;btn.disabled=c.loading;if(btn.textContent==='正在保存…'||btn.textContent==='正在核对…')btn.textContent=buttonLabel;}$('#edit-form').removeAttribute('aria-busy');}
 });
 let departmentScope='all',departmentTab='people',bedContext=null,pendingBedContext=null,detailSequence=0,detailTrail=[];
 const departmentMembers=(departmentId,scope='all',view=state)=>(view.data.people||[]).filter(p=>isEmployed(p)&&departmentContains(departmentId,p.current_department,view)&&(scope==='all'||(scope==='off_duty'?p.off_duty:!p.off_duty)));
@@ -2167,18 +2558,26 @@ function selectDepartmentTab(tab,resetScroll=true){
  for(const button of $$('#detail [data-department-tab]')){const active=button.dataset.departmentTab===departmentTab;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
  if(resetScroll)$('#detail').scrollTop=0;
 }
-function focusBedLedgerOpener(dialog){
- const origin=dialog.bedLedgerOpener;
- dialog.bedLedgerOpener=null;
+function focusLedgerOpener(dialog){
+ const origin=dialog.ledgerOpener;
+ dialog.ledgerOpener=null;
  if(!origin||origin.route!==location.hash)return;
  const {element}=origin;
+ if(origin.entity==='people'){
+  const selector=`[data-detail="people"][data-id="${CSS.escape(element.dataset.id)}"]`;
+  const row=$('#list-table '+(origin.rowAction||origin.summary?'.row-actions ':'')+selector);
+  const target=(origin.summary&&$('#people-summary '+selector))||row||$('#search');
+  target?.focus({preventScroll:true});
+  if(target)revealWorkspaceFocus(target,null,target.closest('tr'));
+  return;
+ }
  if(element.isConnected){element.focus({preventScroll:true});return;}
  const actionScope=origin.rowAction?'.row-actions ':'';
  const detailSelector='[data-detail="'+CSS.escape(element.dataset.detail)+'"][data-id="'+CSS.escape(element.dataset.id)+'"]';
  const container=origin.entity==='settings'?'#bed-config-approved ':'#list-table ';
  ($(container+actionScope+detailSelector)||$('#search')||$('#actions [data-new], #actions [data-edit]'))?.focus({preventScroll:true});
 }
-function detailScrollArea(){const d=$('#detail');return d.classList.contains('bed-ledger-drawer')?$('#detail-content'):d;}
+function detailScrollArea(){const d=$('#detail');return d.matches('.bed-ledger-drawer,.person-ledger-drawer')?$('#detail-content'):d;}
 function detailContext(){const d=$('#detail');return {entity:d.dataset.entity,id:d.dataset.id,date:d.dataset.date,scope:departmentScope,tab:departmentTab,scrollTop:detailScrollArea().scrollTop,expanded:[...d.querySelectorAll('details.detail-section[open]>summary')].map(s=>s.textContent)};}
 function updateDetailBack(){const back=$('#detail-back'),parent=detailTrail.at(-1);back.hidden=!parent;back.textContent=parent?'返回 '+name(parent.entity,parent.id):'返回上一级';}
 function restoreDetailContext(context){if(context.entity==='departments')selectDepartmentTab(context.tab,false);for(const summary of $$('#detail details.detail-section>summary'))summary.parentElement.open=context.expanded.includes(summary.textContent);detailScrollArea().scrollTop=context.scrollTop;}
@@ -2190,10 +2589,12 @@ function functionalDepartmentOverview(department){
 }
 async function detail(k,id,options={}){
  const r=find(k,id);if(!r)return;
- const sequence=++detailSequence,d=$('#detail'),ledgerDrawer=usesBedDrawer(k);
+ const peopleDrawer=personnelTab==='people'&&k==='people';
+ const sequence=++detailSequence,d=$('#detail'),ledgerDrawer=usesBedDrawer(k)||peopleDrawer;
  const previousContext=d.open?detailContext():null;
  contactsUI.beginDetail(k);
- d.classList.toggle('bed-ledger-drawer',ledgerDrawer);
+ d.classList.toggle('bed-ledger-drawer',ledgerDrawer&&!peopleDrawer);
+ d.classList.toggle('person-ledger-drawer',peopleDrawer);
  const businessDepartment=k==='departments'&&isBusinessDepartment(r);
  const changed=d.dataset.entity!==k||d.dataset.id!==id;
  if(!d.open||d.dataset.date!==state.date)detailTrail=[];else if(changed&&!options.restore)detailTrail.push(previousContext);
@@ -2201,7 +2602,7 @@ async function detail(k,id,options={}){
  if(businessDepartment&&['people','beds','contacts','archive'].includes(options.initialTab))departmentTab=options.initialTab;
  d.classList.toggle('department-workspace',businessDepartment);$('#department-navigation')?.remove();if(businessDepartment)d.querySelector('.dialog-head').insertAdjacentHTML('beforeend',departmentNavigation());
  d.dataset.date=state.date;updateDetailBack();
- $('#detail').dataset.entity=k;$('#detail').dataset.id=id;$('#detail-title').textContent=r.name||r.number||(k==='activities'?name('people',r.person)+' · '+r.kind:'轮转阶段');
+ $('#detail').dataset.entity=k;$('#detail').dataset.id=id;$('#detail-title').textContent=peopleDrawer?r.employee_no+' · '+r.name:r.name||r.number||(k==='activities'?name('people',r.person)+' · '+r.kind:'轮转阶段');
  const fields=`<dl class="details">${schemas[k].fields.map(f=>`<div><dt>${f.label}</dt><dd ${['phone','short_phone'].includes(f.key)?'class="phone"':''}>${f.kind==='ref'?ref(f.options,r[f.key]):esc(r[f.key]||'—')}</dd></div>`).join('')}</dl>`;
  let html=businessDepartment?departmentOverview(r):k==='departments'?functionalDepartmentOverview(r):(k==='people'?personSummary(r)+personChangeActions(r):'')+fields+`<div class="dialog-foot"><button data-edit="${k}" data-id="${esc(id)}">${k==='activities'?'延期／调整':'编辑资料'}</button>${k==='people'?`<button data-new="activities" data-person="${esc(id)}">登记人员安排</button><button data-new="rotations" data-person="${esc(id)}">安排轮转</button><button data-settle="${esc(id)}">正式定科</button>`:''}${k==='activities'&&!r.returned&&r.status==='有效'?`<button data-return="${esc(id)}">登记返回／提前结束</button>`:''}</div>`;
  if(businessDepartment)html+=`<section id="department-archive" data-department-panel="archive"><details class="detail-section"><summary>科室基本资料</summary>${fields}</details>`;
@@ -2216,8 +2617,8 @@ async function detail(k,id,options={}){
  if(businessDepartment)selectDepartmentTab(departmentTab,false);
  if(options.restore)restoreDetailContext(options.restore);else if(changed)detailScrollArea().scrollTop=0;
  if(!d.open){
-  const opener=ledgerDrawer?document.activeElement?.closest('#list-table [data-detail][data-id], #bed-config-approved [data-detail][data-id]'):null;
-  d.bedLedgerOpener=opener?{element:opener,entity:k,route:location.hash,rowAction:Boolean(opener.closest('.row-actions'))}:null;
+  const opener=ledgerDrawer?document.activeElement?.closest('#list-table [data-detail][data-id], #people-summary [data-detail][data-id], #bed-config-approved [data-detail][data-id]'):null;
+  d.ledgerOpener=opener?{element:opener,entity:k,route:location.hash,rowAction:Boolean(opener.closest('.row-actions')),summary:Boolean(opener.closest('#people-summary'))}:null;
   showAppDialog(d);
  }
  contactsUI.detailReady(k);
@@ -2572,6 +2973,10 @@ async function navigate(){
  if(workstationLocked)return;
  if(!workspaces||!state.stats||startupError)return render();
  const route=location.hash;
+ if(planFlow&&route!==planFlow.origin.route){
+  history.replaceState(history.state,'',planFlow.origin.route||location.pathname+location.search);
+  toast('请先结束本次核对，再切换页面。');return;
+ }
  // A deliberate switch back from maintenance keeps the selected ward. A3 navigation starts at the page.
  const restoreWard=route==='#beds/workspace'&&wardWorkspace.date===state.date&&
   document.activeElement?.matches('.bed-view-switch [data-go="beds/workspace"]')?wardWorkspace.ward:null;
@@ -2588,7 +2993,7 @@ async function navigate(){
  }else openOverviewDestination();
  bedContext=pendingBedContext;pendingBedContext=null;listPage=1;query='';filter=departmentWorkspace.relatedPage()?.filterDepartment||'';
  if(filter&&route==='#people/flow')Object.assign(flowState,{mode:'department',department:filter,term:'',range:'current'});
- statusFilter='';gradeFilter='';sortKey='';selected.clear();
+ statusFilter='';gradeFilter='';sortKey='';selected.clear();personSummaryId='';
  setNavigationOpen(false);
  if(returning&&state.date!==returning.date){
   $('#asof').value=returning.date;
@@ -2902,15 +3307,25 @@ function clearWorkstation() {
  workspaces?.release();
  renderSessionWarning(null);
  editorDirty = false;
+ personSummaryId='';
+ if(personnelTab&&personnelTab!=='training')query='';
+ const personHeader=entity=>entity==='people'||entity==='activities';
+ if(personHeader($('#detail').dataset.entity))$('#detail-title').textContent='';
+ const clearPersonBack=personHeader(detailTrail.at(-1)?.entity);
+ if($('#detail').ledgerOpener?.entity==='people')$('#detail').ledgerOpener=null;
+ if(editorContext?.entity==='people')$('#edit-title').textContent='';
+ if(editorContext?.reviewDialog)closeEditorReview(editorContext);
  editorContext = null;
  detailTrail = [];
+ if(clearPersonBack)updateDetailBack();
  ++refreshSequence;
  ++editorSequence;
  ++detailSequence;
  OfficeUI.clearSession();TrainingUI.clearSession();ConsultationUI.clearSession();
  Object.assign(flowState,{mode:'person',term:'',department:'',range:'current'});
  ++noticeRequest;clearTimeout(midnightTimer);
- notice=null;overviewOrigin=null;overviewVisits.clear();
+ notice=null;planFlow=null;overviewOrigin=null;overviewVisits.clear();
+ $('#edit-preview')?.replaceChildren();
  $('#today-notice').replaceChildren();
  departmentWorkspace.clearTools();
  departmentWorkspace.detachChart();
