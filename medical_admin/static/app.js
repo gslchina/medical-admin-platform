@@ -505,7 +505,7 @@ const departmentWorkspace=(()=>{
      <div class="workspace-department-facts"><p>${departmentLeaderHTML(d)}</p><p>位置：${esc(workspaceLocations(d))}</p></div>
      <div class="workspace-department-context"><span>${hierarchy}</span><span>查看日期 <time datetime="${esc(state.date)}">${esc(state.date)}</time></span><span>当前轮转 ${metrics.rotating.count} 人</span><span>到期待处理 ${metrics.pending_rotation.count} 人</span></div>
     </header>
-    <div class="workspace-member-summary" role="group" aria-label="科室统计，打开明细">${Object.entries(workspacePersonLabels).map(([key,label])=>`<button data-workspace-scope="${key}" aria-controls="workspace-pane" aria-pressed="${tab==='people'&&scope===key}"><span>${label}</span><strong>${personSelections[key].count}<small> 人</small></strong></button>`).join('')}<button data-workspace-tab="beds" aria-controls="workspace-pane" aria-pressed="${tab==='beds'}"><span>开放床位</span><strong>${metrics.beds.count}<small> 张</small></strong></button></div>
+    <div class="workspace-member-summary metric-strip" role="group" aria-label="科室统计，打开明细">${Object.entries(workspacePersonLabels).map(([key,label])=>`<button data-workspace-scope="${key}" aria-controls="workspace-pane" aria-pressed="${tab==='people'&&scope===key}"><span>${label}</span><strong class="${personSelections[key].count===0?'is-zero':''}">${personSelections[key].count}<small> 人</small></strong></button>`).join('')}<button data-workspace-tab="beds" aria-controls="workspace-pane" aria-pressed="${tab==='beds'}"><span>开放床位</span><strong class="${metrics.beds.count===0?'is-zero':''}">${metrics.beds.count}<small> 张</small></strong></button></div>
     <nav class="workspace-tabs" aria-label="科室资料分区">${[['people','人员概况'],['beds','病区与床位'],['contacts','联系方式'],['archive','资料与历史']].map(([key,label])=>`<button data-workspace-tab="${key}" aria-controls="workspace-pane" aria-pressed="${tab===key}" class="${tab===key?'active':''}">${label}</button>`).join('')}</nav>
     <div id="workspace-pane" class="panel-body workspace-pane">${paneHTML(d,personSelections,metrics.beds)}</div>
    </section>`;
@@ -581,7 +581,7 @@ const departmentWorkspace=(()=>{
   for(const selector of ['#global-results','#global-control','#quick-contacts-dialog'])$(selector)?.replaceChildren();
  }
  function render(){
-  $('#page-subtitle').textContent='';$('#breadcrumb').textContent='';
+  $('#page-title').ariaDescription='';$('#breadcrumb').textContent='';
   const modes=[['staff','人员状态'],['grades','职称结构'],['beds','床位分布'],['table','表格']];
   $('#content').innerHTML=`${statHTML()}
    <div class="overview-columns cockpit-principal">
@@ -910,7 +910,7 @@ function name(k,id){if(k==='departments'&&id===MOBILE)return '机动床位';if(k
 function ref(k,id){if(k==='departments'&&id===MOBILE)return badge('机动床位','amber');if(k==='departments'&&id===UNASSIGNED)return badge('未定科','amber');return id&&find(k,id)?`<button class="link" data-detail="${k}" data-id="${esc(id)}">${k==='beds'?esc(find('wards',find('beds',id)?.ward)?.building||'')+' · ':''}${esc(k==='departments'?departmentPath(id):name(k,id))}</button>`:'—';}
 function badge(text,kind=''){return `<span class="badge ${kind}">${esc(text)}</span>`;}
 function statusBadge(r){return (r.status==='退休返聘'?badge('退休返聘'):'')+(r.status==='退休返聘'&&!r.rotation_label?'':badge(r.rotation_label||r.status,r.rotation_label?'amber':(['停用','离职','退休','取消'].includes(r.status)?'gray':'')));}
-function empty(title,desc,action=''){return `<div class="empty"><div class="empty-icon">▧</div><h3>${esc(title)}</h3><p>${esc(desc)}</p>${action}</div>`;}
+function empty(title,desc,action=''){return `<div class="empty"><div class="empty-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h5"/></svg></div><h3>${esc(title)}</h3><p>${esc(desc)}</p>${action}</div>`;}
 function buttonNew(k,label){return `<button class="primary" data-new="${k}">＋ ${label||'新增'+schemas[k].label}</button>`;}
 let refreshSequence=0;
 async function refresh(){
@@ -972,8 +972,8 @@ function render(){
   $('#page-title').textContent=current.title;
  }
  if(!current||!schemas.departments||!state.stats||startupError){
-  $('#breadcrumb').textContent=current?'工作空间 / '+current.title:'工作空间';
-  $('#page-subtitle').textContent='';
+  $('#breadcrumb').replaceChildren();
+  $('#page-title').ariaDescription='';
   $('.top-actions').classList.add('hidden');
   $('#actions').replaceChildren();
   if(startupError){
@@ -1008,10 +1008,10 @@ function render(){
  $('.date-label').textContent=exportView?'导出快照日期':'查看日期';
  $('#weekday').textContent='周'+'日一二三四五六'[new Date(state.date+'T12:00:00').getDay()];
  $('#today').hidden=state.date===localDate;
- $('#page-subtitle').textContent=officePage?'当前办公台账 · 今天 '+localDate:current.subtitle;
- $('#breadcrumb').textContent='工作空间 / '+title;
+ $('#page-title').ariaDescription=officePage?'当前办公台账 · 今天 '+localDate:current.subtitle;
+ $('#breadcrumb').replaceChildren();
  $('#footer-date').textContent=currentOnly?'本机今天 '+localDate:(exportView?'导出快照日期 ':'数据日期 ')+state.date;
- if(rotationCurrent)$('#page-subtitle').textContent='按查看日期列出正在轮转的在职人员，每人一行。';
+ if(rotationCurrent)$('#page-title').ariaDescription='按查看日期列出正在轮转的在职人员，每人一行。';
  const hist=state.date!==localDate;
  $('#historical').classList.toggle('hidden',currentOnly||!hist||exportView);
  $('#historical').textContent=!currentOnly&&hist&&!exportView?`正在查看 ${state.date} 的资料。新增和修改请确认生效日期；轮转计划按本次查看日期计算。${state.earliest&&state.date<state.earliest?' 此日期早于建档基准，无历史记录。':''}`:'';
@@ -1021,7 +1021,6 @@ function render(){
  if(page!=='data'&&workspaces.has(page))loadWorkspace(page);
  else if(personnelTab)renderPersonnel();else if(page==='consultations')ConsultationUI.render();else if(page==='office')OfficeUI.render();else if(page==='dashboard')renderDashboard();else if(page==='departments'&&route[1]!=='list'&&route[1]!=='active')departmentWorkspace.renderDepartments();else if(page==='data')renderData();else if(page==='beds'&&bedSection==='workspace')renderWardWorkspace();else if(page==='beds'&&bedTab==='config'&&new URLSearchParams(bedConfigQuery).get('section')==='approved')renderApprovedBedsConfig();else renderList();
  if(page!=='dashboard'&&overviewOrigin){
-  $('#breadcrumb').textContent='';
   const back=document.createElement('button');
   back.type='button';back.className='link return-overview';back.textContent='← 返回全院总览';
   back.onclick=()=>go('dashboard');
@@ -1749,13 +1748,11 @@ function renderPersonnel(){
  const sections=[['people','全部人员','data/people'],['rotations','轮转与定科','rotations'],
   ['activities','人员安排','data/activities'],['flow','人员流向','people/flow']];
  const notes={people:'查看正式所属、当前科室、在职状态和完整经历。',activities:'登记院内跨科、外院进修、外派支援及返院。',rotations:'按阶段排科、检查衔接，核实后办理正式定科。',flow:'按查看日核对人员去向。正式所属与所在科室分开显示。'};
- if(!rotationCurrent)$('#page-subtitle').textContent=notes[personnelTab]||'';
+ if(!rotationCurrent)$('#page-title').ariaDescription=notes[personnelTab]||'';
  if(personnelTab==='training'){
-  $('#breadcrumb').textContent='人员与培养 / 业务培训';
   TrainingUI.render();
   return;
  }
- $('#breadcrumb').textContent='人员管理 / '+sections.find(([key])=>key===personnelTab)[1];
  if(personnelTab==='flow')renderPersonnelFlow();
  else renderList();
  const tabs=sections.map(([key,label,route])=>`<button type="button" data-personnel-tab="${key}" data-go="${route}" class="${key===personnelTab?'active':''}" aria-pressed="${key===personnelTab}">${label}</button>`).join('');
@@ -1765,8 +1762,7 @@ function renderData(){
  if(dataTab==='departments'||dataTab==='buildings'){
   const isDept=dataTab==='departments';
   const heading=isDept?'科室维护':'楼幢维护';
-  $('#breadcrumb').textContent=(isDept?'科室管理':'病区与床位')+' / '+heading;
-  $('#page-subtitle').textContent=isDept?'维护临床、医技、职能和停用科室。全院统计以启用的业务科室为准。':'维护楼幢资料，查阅病区与床位时按楼幢浏览。';
+  $('#page-title').ariaDescription=isDept?'维护临床、医技、职能和停用科室。全院统计以启用的业务科室为准。':'维护楼幢资料，查阅病区与床位时按楼幢浏览。';
   renderList();
   $('#content').insertAdjacentHTML('afterbegin',`<div class="tabs data-tabs" role="group" aria-label="${heading}">
    <button type="button" data-go="${isDept?'departments':'beds/workspace'}">${isDept?'科室目录':'工作区'}</button>
@@ -1938,7 +1934,7 @@ function renderWardWorkspace(){
   wardWorkspace.panel='';
   selected.clear();
  }
- $('#page-subtitle').textContent='按楼幢查看病区、床位与科室分配。';
+ $('#page-title').ariaDescription='按楼幢查看病区、床位与科室分配。';
  $('#actions').innerHTML=`<span class="ward-approved">全院核定 ${approvedBedValue()}</span>`;
  if(wardWorkspace.panel==='hospital'){
   $('#content').innerHTML=bedViewSwitch()+renderWardHospital();
@@ -1967,9 +1963,9 @@ function renderWardWorkspace(){
      <div><h2 id="ward-record-title">${esc(ward.name)}</h2><p>${esc(ward.building||'楼幢未填写')} · ${esc(wardLocation(ward)||'楼层未填写')}</p></div>
      <div class="ward-record-status">${wardStatus(ward)}</div>
     </header>
-    <dl class="ward-metrics">
-     <div><dt>开放床位</dt><dd data-ward-open><strong>${total}</strong> <small>张</small></dd></div>
-     <div><dt>已登记床号</dt><dd data-ward-registered><strong>${registered.length}</strong> <small>个</small></dd></div>
+    <dl class="ward-metrics metric-strip">
+     <div><dt>开放床位</dt><dd data-ward-open><strong class="${total===0?'is-zero':''}">${total}</strong> <small>张</small></dd></div>
+     <div><dt>已登记床号</dt><dd data-ward-registered><strong class="${registered.length===0?'is-zero':''}">${registered.length}</strong> <small>个</small></dd></div>
      <div><dt>统计依据</dt><dd class="ward-mode">${esc(ward.count_mode||'床位明细')}</dd></div>
     </dl>
     <div class="ward-record-grid">${renderWardLedger(ward,groups,registered.length)}${renderWardAllocation(ward,distribution,total)}</div>`:`<h2 id="ward-record-title">暂无病区</h2><p class="ward-empty">${choices.size?'可在当前楼幢新增病区。':'请先在楼幢与核定登记楼幢。'}</p>`}
@@ -2018,21 +2014,21 @@ function bedConfigTabs(section){
  </div>`;
 }
 function approvedBedValue(){
- return items('settings').length?`<strong class="approved-number">${state.stats.approved}</strong><small> 张</small>`:'<span class="subtext">未配置</span>';
+ return items('settings').length?`<strong class="approved-number${state.stats.approved===0?' is-zero':''}">${state.stats.approved}</strong><small> 张</small>`:'<span class="subtext">未配置</span>';
 }
 function renderApprovedBedsConfig(){
  const setting=items('settings')[0];
  $('#actions').innerHTML=setting?`<button type="button" class="primary" data-edit="settings" data-id="${esc(setting.id)}">维护核定床位</button>`:buttonNew('settings','设置核定床位');
  $('#content').innerHTML=bedViewSwitch()+bedTabs()+bedConfigTabs('approved')+`<section id="bed-config-approved" class="panel">
   <div class="panel-body">
-   <dl class="bed-config-metrics">
+   <dl class="bed-config-metrics metric-strip">
     <div><dt>全院核定</dt><dd data-approved-beds>${approvedBedValue()}</dd></div>
-    <div><dt>全院开放</dt><dd data-open-beds><b>${state.stats.beds}</b> 张</dd></div>
+    <div><dt>全院开放</dt><dd data-open-beds><b class="${state.stats.beds===0?'is-zero':''}">${state.stats.beds}</b> 张</dd></div>
    </dl>
    ${setting?`<div class="actions"><span class="small">生效日期 <time datetime="${esc(setting.effective)}">${esc(setting.effective)}</time></span><button type="button" class="quiet" data-detail="settings" data-id="${esc(setting.id)}">查看详情与历史</button></div>`:''}
   </div>
  </section>`;
- $('#page-subtitle').textContent='维护全院核定。';
+ $('#page-title').ariaDescription='维护全院核定。';
 }
 const LIST_PAGE_SIZE=200;
 let listPage=1;
@@ -2058,7 +2054,7 @@ function renderList(){
  const bedSubtitles={wards:'维护病区档案。',beds:'按床号维护开放床位。',allocations:'按病区和科室维护数量台账。',summary:'对照开放张数和已登记床号。',config:'维护楼幢。'};
  const bedPlaceholders={wards:'搜索病区或别称',beds:'搜索床号、房间或科室',allocations:'搜索病区或科室'};
  if(page==='beds'){
-  $('#page-subtitle').textContent=bedSubtitles[bedTab]||resolveWorkspace('#beds').subtitle;
+  $('#page-title').ariaDescription=bedSubtitles[bedTab]||resolveWorkspace('#beds').subtitle;
  }
  if(page==='beds'&&bedTab==='summary'){
   $('#actions').innerHTML=`<a class="export-link" href="/api/report?kind=beds&date=${state.date}">↓ 导出床位汇总 Excel</a>`;
@@ -2205,7 +2201,7 @@ function drawTable(){const focusedSort=document.activeElement?.dataset.sort;cons
   $('#list-table').innerHTML=empty('没有匹配的记录',limited?'可保留搜索内容，取消科室、状态和职称限制，查找退休、离职等人员。':'请核对姓名、工号和查看日期。档案从生效当天起可查。',limited?'<button type="button" data-find-all-people>在全部人员中查找</button>':'');
   syncTableSelection();return;
  }
- if(!visibleRows.length){syncTableSelection();$('#list-table').innerHTML=empty(query||filter?'没有匹配的记录':'还没有'+schemas[k].label+'资料','可以手动新增，或下载模板填写后导入。',buttonNew(k));return;}
+ if(!visibleRows.length){syncTableSelection();$('#list-table').innerHTML=empty(query||filter?'没有匹配的记录':'还没有'+schemas[k].label+'资料','可以手动新增，或下载模板填写后导入。');return;}
  $('#list-table').innerHTML=`<div class="table-wrap"><table ${personnelTab?`data-personnel-table="${k}"`:''}><thead><tr>${['beds','people'].includes(k)&&!rotationCurrent?'<th><label class="select-hit"><input type="checkbox" id="select-all" aria-label="选择本页" title="选择本页"></label></th>':''}${displayColumns.map(([h,key])=>`<th data-column="${key}" ${sortKey===key?`aria-sort="${sortAsc?'ascending':'descending'}"`:''}><button class="quiet small" data-sort="${key}">${h}${sortKey===key?(sortAsc?' ↑':' ↓'):''}</button></th>`).join('')}<th>操作</th></tr></thead><tbody>${displayedRows.map(r=>`<tr>${['beds','people'].includes(k)&&!rotationCurrent?`<td><label class="select-hit"><input type="checkbox" class="selection" data-select="${esc(r.id)}" ${selected.has(r.id)?'checked':''} aria-label="选择 ${esc(r.name||r.number)}${k==='people'?'，工号 '+esc(r.employee_no):''}"></label></td>`:''}${displayColumns.map(([,key])=>`<td data-column="${key}">${cell(k,r,key)}</td>`).join('')}<td><div class="row-actions">${personnelTab==='people'?personSummaryButton(r):''}<button class="link" data-detail="${r._person?'people':k}" data-id="${esc(r.id)}">详情</button><button class="quiet small" data-edit="${r._person?'people':k}" data-id="${esc(r.id)}">编辑</button></div></td></tr>`).join('')}</tbody></table></div>`;
  if(k==='people')prepareLedger($('#list-table [data-personnel-table="people"]'),3);
  if(focusedSort)$$('[data-sort]').find(b=>b.dataset.sort===focusedSort)?.focus({preventScroll:true});

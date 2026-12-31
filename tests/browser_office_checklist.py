@@ -30,7 +30,7 @@ class OfficeChecklistBrowser(unittest.TestCase):
         task = self.open_legacy_item()
         form = task.get_by_role('region', name='子项清单')
         progress = task.locator('summary .office-checklist-progress')
-        expect(progress).to_contain_text('0 / 0')
+        expect(progress).to_have_count(0)
         expect(form).to_contain_text('暂无子项')
         title = '核对 <A组> & 排班'
         form.get_by_role('textbox', name='子项内容').fill(title)
@@ -57,7 +57,7 @@ class OfficeChecklistBrowser(unittest.TestCase):
         form.get_by_role('button',name='删除子项 '+title).click()
         expect(self.page.locator('#office-list')).to_contain_text('暂无匹配')
         self.page.locator('#office-search').fill('')
-        expect(progress).to_contain_text('0 / 0')
+        expect(progress).to_have_count(0)
         expect(task.locator('summary .office-row-status')).to_have_text('已完成')
 
     def test_completion_reminder_lists_unchecked_items_before_saving(self):

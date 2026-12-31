@@ -176,9 +176,13 @@ class WorkspaceLifecycle(unittest.TestCase):
         p, held = self.page, []
         p.route('**/api/backup', lambda route: held.append(route))
         p.locator('#nav a[href="#office"]').click()
+        expect(p.locator('#office-calendar')).to_be_visible()
+        p.evaluate("location.hash='data/backups'")
         with p.expect_request('**/api/backup'):
-            p.locator('[data-office=backup]').click()
+            p.locator('[data-action=backup]').click()
         try:
+            p.locator('#nav a[href="#office"]').click()
+            expect(p.locator('#office-calendar')).to_be_visible()
             p.evaluate("location.hash='data/backups'")
             p.locator('[data-action=backup]').click()
             self.account('shutdown')
@@ -222,7 +226,7 @@ class WorkspaceLifecycle(unittest.TestCase):
         expect(p.locator('#office-calendar')).to_be_visible()
         expect(p.locator('[data-retry-workspace]')).to_have_count(0)
 
-    def test_office_backup_scope_keeps_actions_next_to_heading(self):
+    def test_office_primary_action_next_to_heading(self):
         p = self.page
         p.locator('#nav a[href="#office"]').click()
         expect(p.locator('#office-calendar')).to_be_visible()
@@ -230,17 +234,18 @@ class WorkspaceLifecycle(unittest.TestCase):
             with self.subTest(width=width):
                 p.set_viewport_size({'width': width, 'height': 525 if width == 720 else 1050})
                 title = p.locator('#page-title').bounding_box()
-                for action in ('backup', 'new'):
-                    button = p.locator(f'[data-office="{action}"]').first.bounding_box()
-                    self.assertLess(button['y'], title['y'] + title['height'])
-                self.assertTrue(p.locator('#office-backup-scope').evaluate(
+                expect(p.locator('[data-office=backup]')).to_have_count(0)
+                button = p.locator('#actions [data-office=new]').bounding_box()
+                self.assertLess(button['y'], title['y'] + title['height'])
+                self.assertTrue(p.locator('#actions').evaluate(
                     'el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1'))
                 self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= innerWidth'))
 
-    def test_backup_scope_visible_in_both_workspaces_and_restore(self):
+    def test_backup_scope_in_data_and_restore_only(self):
         p = self.page
         p.locator('#nav a[href="#office"]').click()
-        expect(p.locator('#office-backup-scope')).to_contain_text('病历质控')
+        expect(p.locator('#office-calendar')).to_be_visible()
+        expect(p.locator('#office-backup-scope')).to_have_count(0)
         p.evaluate("location.hash = 'data/backups'")
         expect(p.locator('#content')).to_contain_text('病历质控')
         p.locator('[data-action="restore"]').click()

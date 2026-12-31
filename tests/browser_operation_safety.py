@@ -19,12 +19,13 @@ class OperationSafety(unittest.TestCase):
     def test_full_backup_scope_and_restore_confirmation_are_independent_of_view_date(self):
         self.asof(self.old)
         self.go('office')
-        actions = self.page.locator('#actions')
-        expect(actions.locator('[data-office=backup]')).to_contain_text('完整业务备份')
-        for field in ('人员', '通讯录', '历史', '附件'):
-            expect(actions).to_contain_text(field)
+        expect(self.page.locator('#actions [data-office=new]')).to_be_visible()
+        expect(self.page.locator('[data-office=backup]')).to_have_count(0)
         self.go('data/backups')
         expect(self.page.locator('#backup-list')).to_be_visible()
+        expect(self.page.locator('[data-action=backup]')).to_contain_text('完整业务备份')
+        for field in ('人员', '通讯录', '历史', '附件'):
+            expect(self.page.locator('#content')).to_contain_text(field)
         expect(self.page.locator('#historical')).not_to_be_visible()
         expect(self.page.locator('#asof')).not_to_be_visible()
         expect(self.page.locator('#footer-date')).not_to_contain_text(self.old)

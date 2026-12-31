@@ -51,6 +51,8 @@ class DailyOffice(unittest.TestCase):
         expect(task.locator('summary')).to_contain_text('重点')
         expect(self.page.locator('[data-office-kpi=overdue] strong')).to_contain_text('0')
         expect(self.page.locator('.office-agenda')).to_contain_text('跟进')
+        expect(self.page.locator('#office-extra')).to_be_hidden()
+        self.page.locator('#office-more').press('Enter')
         self.page.locator('#office-tag').select_option('培训')
         self.page.locator('#office-owner').select_option('person:'+staff[1])
         self.page.locator('#office-department').select_option(self.b)
@@ -77,6 +79,8 @@ class DailyOffice(unittest.TestCase):
 
     def test_memo_convert_keeps_original_and_attachment_and_is_not_counted_twice(self):
         self.start()
+        expect(self.page.locator('[data-office="memo-new"]')).to_be_hidden()
+        self.page.locator('[data-office-status=memos]').click()
         self.page.locator('[data-office="memo-new"]').click(timeout=1400)
         form = self.page.locator('#office-form')
         form.locator('[name=title]').fill('交班记录')

@@ -210,7 +210,9 @@ class WorkbenchNavigation(unittest.TestCase):
         p.locator('.personnel-tabs a[href="#people/training"]').click()
         self.selected('业务培训')
         p.locator('#nav a[href="#office"]').click()
-        p.locator('#office-workspace a[href="#consultations"]').click()
+        expect(p.locator('#office-calendar')).to_be_visible()
+        expect(p.locator('#office-workspace a[href="#consultations"]')).to_have_count(0)
+        p.locator('#nav a[href="#consultations"]').click()
         self.selected('会诊管理')
 
     def test_dated_people_lists_and_return_to_each_actual_trigger(self):

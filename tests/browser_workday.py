@@ -59,6 +59,8 @@ class Workday(unittest.TestCase):
     def intersect(self):
         p = self.page
         p.locator('[data-office-kpi=overdue]').press('Enter')
+        expect(p.locator('#office-extra')).to_be_hidden()
+        p.locator('#office-more').press('Enter')
         p.locator('#office-focus').select_option('follow')
 
     def test_scope_and_distinct_counts(self):

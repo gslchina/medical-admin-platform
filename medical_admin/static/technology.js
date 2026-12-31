@@ -65,7 +65,6 @@ export async function render(){
  const host=document.createElement('div');
  host.id='technology-workspace';
  $('#content').replaceChildren(host);
- $('#breadcrumb').textContent='医政管理 / 医疗技术管理';
  let data,sequence=0,tab='project',metric='',annualKey='',query='',department='',status='',busy=false;
  const off=()=>!host.isConnected||workstationLocked||page!=='technology';
  const projectOf=r=>r.project?lookup(data.project,r.project):r;
@@ -114,11 +113,11 @@ export async function render(){
   $('#actions').innerHTML=btn('new-catalog','登记技术','','quiet')+btn('new-project','＋ 登记申报','','primary');
   $('#actions').querySelectorAll('[data-mt]').forEach(b=>{b.onclick=event=>{if(!off())handle(event);};});
   const panels=metrics.map(([key,label,,unit])=>`<button type="button" data-mt="metric" data-key="${key}" aria-pressed="${metric===key}">
-   <span>${label}</span><span><strong>${data.kpis[key].count}</strong> ${unit}</span>
+   <span>${label}</span><span><strong class="${data.kpis[key].count===0?'is-zero':''}">${data.kpis[key].count}</strong> ${unit}</span>
    <small>${key==='pending'?`评价逾期 ${data.kpis.overdue.count} 项`:key==='active'?esc(data.on):key==='catalog'?'跨科去重':'按技术与科室'}</small></button>`).join('');
   const tabs=Object.entries(labels).sort(([a],[b])=>Number(b==='project')-Number(a==='project')).map(([key,label])=>
    `<button type="button" class="${tab===key?'active':''}" aria-pressed="${tab===key}" data-mt="tab" data-key="${key}">${label}</button>`).join('');
-  host.innerHTML=`<section class="panel mt-metrics" aria-label="医疗技术概况">${panels}</section>
+  host.innerHTML=`<section class="panel metric-strip mt-metrics" aria-label="医疗技术概况">${panels}</section>
    <section class="panel mt-ledger">
     <nav class="tabs mt-tabs" aria-label="医疗技术台账">${tabs}</nav>
     ${tab==='annual'?`<div class="toolbar"><label>汇总年度 <input type="number" min="1" max="9999" id="mt-year" value="${esc(data.year)}"></label>
@@ -199,7 +198,7 @@ export async function render(){
   const first=!data.catalog.length?'catalog':!data.project.length&&tab!=='catalog'?'project':tab;
   content.innerHTML=rows.length?table(columns[tab],rows.map(rowCells)):
    data[tab].length?empty('没有匹配的记录','可更换查找条件或查看全部。',btn('reset','查看全部')):
-   empty('还没有'+labels[tab]+'记录',first==='catalog'?'先在全院目录登记技术，再按科室登记申报。':'只登记院内管理节点，不录入患者或诊疗资料。',btn('new-'+first,captions[first],'','primary'));
+   empty('还没有'+labels[tab]+'记录',first==='catalog'?'先在全院目录登记技术，再按科室登记申报。':'只登记院内管理节点，不录入患者或诊疗资料。');
   const ledger=content.querySelector('.mt-table');
   if(ledger&&(tab==='project'||tab==='authorization')){
    const grant=tab==='authorization';

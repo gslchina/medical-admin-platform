@@ -84,7 +84,7 @@ export function createBackupUI(moduleNames){
      <div class="calendar-row"><a href="/api/report?kind=departments&date=${state.date}">导出科室人员汇总</a><a href="/api/report?kind=beds&date=${state.date}">导出床位分配汇总</a></div>
      <p>首次建档日期 ${esc(state.earliest||'尚未建档')} · 当前数据版本 ${state.revision}</p></div></section>`;
   if(dataTab==='backups'){
-   $('#page-subtitle').textContent='完整业务库的备份与恢复不受查看日期限制。';
+   $('#page-title').ariaDescription='完整业务库的备份与恢复不受查看日期限制。';
    $('#content').innerHTML=`<div class="settings-grid"><section class="panel"><div class="panel-head"><h3>备份与恢复</h3></div>
      <div class="panel-body"><p>${esc(backupScope)}</p><div class="actions"><button class="primary" data-action="backup">下载完整业务备份</button>
      <button data-action="restore">从备份恢复</button></div>
@@ -96,7 +96,7 @@ export function createBackupUI(moduleNames){
    return;
   }
   const kinds=['buildings','departments','people','wards','allocations','beds','rotations','contacts','activities'];
-  $('#page-subtitle').textContent='按资料类型下载模板、预检导入或导出快照。导入的生效日期在预检时单独核对。';
+  $('#page-title').ariaDescription='按资料类型下载模板、预检导入或导出快照。导入的生效日期在预检时单独核对。';
   $('#content').innerHTML=`<div class="settings-grid exchange-grid"><section class="panel">
     <div class="panel-head"><h3>Excel 数据交换</h3><span class="small">导出快照 ${state.date}</span></div>
     <div class="panel-body">${kinds.map(k=>`<div class="exchange-row" data-exchange="${k}">
@@ -129,10 +129,10 @@ export function create(loading){
 
 async function render(host){
  if(dataTab==='history'){
-  $('#page-subtitle').textContent='依据原版本纠错时会新增一条医疗版本，原历史仍可回看。';
+  $('#page-title').ariaDescription='依据原版本纠错时会新增一条医疗版本，原历史仍可回看。';
   await historyPage(host);
  }else{
-  $('#page-subtitle').textContent='设置只保存在本机，不随业务备份迁移。';
+  $('#page-title').ariaDescription='设置只保存在本机，不随业务备份迁移。';
   host.className='settings-grid';
   host.innerHTML='<section class="panel" id="backup-settings"></section><section class="panel" id="brief-settings"></section>';
   await Promise.all([backupSettings(host.querySelector('#backup-settings')),briefSettings(host.querySelector('#brief-settings'))]);

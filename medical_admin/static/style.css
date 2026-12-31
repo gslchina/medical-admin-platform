@@ -5,8 +5,8 @@
   /* =========================
      1. 色彩：背景与容器
      ========================= */
-  --color-bg-app: #ecf4fc;          /* 十一入口工作区 */
-  --color-bg-shell: #f4f7fb;        /* 工作区外层 */
+  --color-bg-app: #ecf4fc;          /* 图表轨道及质控等局部底色 */
+  --color-bg-shell: #f4f7fb;        /* 十一入口工作区 */
   --color-bg-card: #ffffff;         /* 卡片、弹窗、导航 */
   --color-bg-subtle: #f8fafc;       /* 次级分区 */
   --color-bg-hover: #f1f5f9;        /* 普通悬停 */
@@ -20,6 +20,7 @@
 
   /* 边框与分割线 */
   --color-border: #d4e2f0;
+  --color-control-line: #d8e2ef;
   --color-border-band: #e2e8f0;     /* A3 指标带 */
   --color-divider-row: #dee4eb;
   --color-divider: #edf1f5;
@@ -32,7 +33,7 @@
   --color-text-value: #0f172a;      /* 固定读数、表单输入 */
   --color-text-unit: #52627a;       /* A3 指标单位 */
   --color-text-placeholder: #64748b;
-  --color-text-zero: #64748b;       /* 白色容器上的非交互零值 */
+  --color-text-zero: #64748b;       /* 白底指标零值 */
   --color-text-disabled: #94a3b8;   /* 真正不可用的内容 */
   --color-text-on-primary: #ffffff;
 
@@ -146,6 +147,8 @@
   --radius-card: var(--radius-lg);
   --radius-control: var(--radius-md);
   --radius-dialog: var(--radius-xl);
+  --radius-pill: 999px;
+  --font-size-strip: 1.75rem;
   --radius-circle: 50%;
   --border-width: 1px;
 
@@ -221,7 +224,7 @@ table { width: 100%; white-space-collapse: collapse; text-wrap-mode: nowrap; }
 .toolbar input, .toolbar select { padding-top: 8px; padding-right: 12px; padding-bottom: 8px; padding-left: 12px; }
 .count { margin-left: auto; }
 .empty { text-align: center; padding-top: 54px; padding-right: 20px; padding-bottom: 54px; padding-left: 20px; }
-.empty .empty-icon { margin-bottom: 9px; }
+.empty .empty-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto var(--space-2); background: var(--color-bg-shell); color: var(--color-text-secondary); border-radius: var(--radius-control); }
 .empty h3 { margin-top: 4px; margin-right: 4px; margin-bottom: 4px; margin-left: 4px; }
 .empty p { margin-top: 6px; margin-right: 0px; margin-bottom: 15px; margin-left: 0px; }
 .activity { padding-top: 14px; padding-right: 0px; padding-bottom: 14px; padding-left: 0px; display: flex; row-gap: 12px; column-gap: 12px; }
@@ -520,8 +523,8 @@ dialog { width: calc(100% - 18px); max-height: 94vh; }
 .workspace-department-facts, .workspace-department-context { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .workspace-department-facts p { color: var(--color-text-primary); white-space: pre-line; }
 .workspace-department-context { color: var(--color-text-secondary); font-size: var(--font-size-caption); font-variant-numeric: var(--numeric-variant); overflow-wrap: anywhere; }
-.workspace-member-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-5) var(--department-padding) var(--space-4); }
-.workspace-member-summary button { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4); text-align: left; border-color: var(--color-border); border-radius: var(--radius-card); background: var(--color-bg-summary); }
+.workspace-member-summary { border: var(--border-width) solid var(--color-border-band); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-5) var(--department-padding) var(--space-4); }
+.workspace-member-summary button { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4); text-align: left; border-color: transparent; border-radius: var(--radius-control); background: var(--color-bg-card); }
 .workspace-member-summary button:hover { background: var(--color-bg-hover); }
 .workspace-member-summary button[aria-pressed="true"] { background: var(--color-bg-selected); border-color: var(--color-primary-border); }
 .workspace-member-summary button strong { color: var(--color-primary); font: var(--font-weight-bold) var(--department-metric-size)/var(--line-height-number) var(--font-numeric); font-variant-numeric: var(--numeric-variant); letter-spacing: var(--numeric-letter-spacing); white-space: nowrap; }
@@ -612,6 +615,7 @@ dialog { width: calc(100% - 18px); max-height: 94vh; }
 .workspace-department-card { --department-padding: var(--space-3); --department-metric-size: var(--font-size-metric); padding-top: var(--space-3); }
 .workspace-department-heading { column-gap: var(--space-2); }
 .workspace-member-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.workspace-member-summary button:nth-child(odd)::before { content: none; }
 .workspace-member-summary button { padding-inline: var(--space-3); }
 .workspace-section-heading { row-gap: 10px; column-gap: 10px; flex-wrap: wrap; padding-bottom: 12px; }
 .workspace-pane .member-record { flex-wrap: wrap; row-gap: 9px; column-gap: 9px; padding-top: 12px; padding-right: 0px; padding-bottom: 12px; padding-left: 0px; }
@@ -712,7 +716,8 @@ dialog:is(.bed-ledger-drawer, .person-ledger-drawer)[open] { display: grid; grid
 .person-ledger-drawer .person-change-actions { flex-wrap: wrap; padding-block: var(--space-3); }
 .person-ledger-drawer .person-change-actions button { min-height: var(--target-size); }
 .bed-config-metrics {
- display: grid;
+ padding: var(--space-3);
+ border: var(--border-width) solid var(--color-border-band);
  grid-template-columns: repeat(2, minmax(0, 1fr));
  column-gap: var(--space-4);
  margin: 0 0 var(--space-4);
@@ -767,7 +772,20 @@ button.danger:hover { background: var(--color-danger-bg); }
 ::selection { color: var(--color-text-primary); background: var(--color-primary-border); }
 input, textarea { caret-color: var(--color-primary); }
 input, select, textarea, .toolbar input, .toolbar select, .field input, .field select, .field textarea, .utility-body input, .utility-body select, .workspace-directory-search input, .workspace-contact-search input, #quick-contact-search, .workspace-mobile-picker select {
- background: var(--color-bg-card); color: var(--color-text-value); border: 1px solid var(--color-border-control); border-radius: var(--radius-control); min-height: var(--control-height); padding: var(--space-2) var(--space-3); font-size: var(--font-size-body); max-width: 100%;
+ background: var(--color-bg-card); color: var(--color-text-value); border: 1px solid var(--color-control-line); border-radius: var(--radius-control); min-height: var(--control-height); padding: var(--space-2) var(--space-3); font-size: var(--font-size-body); max-width: 100%;
+}
+select:not([multiple],[size]) {
+ appearance: none;
+ text-overflow: ellipsis;
+ padding-inline-end: 30px;
+ background-image: linear-gradient(45deg,transparent 50%,var(--color-text-secondary) 50%),linear-gradient(135deg,var(--color-text-secondary) 50%,transparent 50%);
+ background-size: 5px 5px;
+ background-position: calc(100% - 16px) 52%,calc(100% - 11px) 52%;
+ background-repeat: no-repeat;
+}
+:is(input,select,textarea):hover { border-color: var(--color-border-control); }
+@media (forced-colors: active) {
+ select:not([multiple],[size]) { appearance: auto; background-image: none; }
 }
 input[type=checkbox], input[type=radio] { min-height: 0; padding: 0; accent-color: var(--color-primary); }
 input::placeholder, textarea::placeholder { color: var(--color-text-placeholder); opacity: 1; }
@@ -1328,16 +1346,14 @@ html:has(.workspace) { scroll-padding-top: calc(var(--shell-bar) + var(--space-3
 body > .workspace {
   margin-left: var(--shell-width);
   min-height: 100vh;
-  background: var(--color-bg-app);
+  background: var(--color-bg-shell);
 }
-.workspace > main, .workspace > footer {
+.workspace > main {
   width: 100%;
   max-width: var(--page-max-width);
   margin-inline: auto;
-  padding: var(--space-6) var(--shell-gap);
+  padding: 0 var(--shell-gap) var(--space-6);
 }
-.workspace > footer { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; }
-.dashboard-layout .workspace > footer { display: none; }
 .topbar {
   position: sticky;
   top: 0;
@@ -1468,21 +1484,20 @@ body > .workspace {
   gap: var(--space-3) var(--space-4);
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--dashboard-gap);
+  min-height: 76px;
+  padding-block: var(--space-3);
   flex-wrap: wrap;
 }
-.heading-title { min-width: 0; flex: 1 1 260px; }
-#breadcrumb { color: var(--color-text-secondary); font-size: var(--font-size-label); }
-#breadcrumb:empty, #page-subtitle:empty, #actions:empty { display: none; }
-#page-subtitle { margin: var(--space-1) 0 0; font-size: var(--font-size-label); }
-.page-heading #page-title { font-weight: var(--font-weight-bold); font-family: inherit; font-size: var(--font-size-page-title); letter-spacing: 0; line-height: 1.25; margin: 0; }
+.heading-title { min-width: 0; margin-inline-end: auto; }
+#breadcrumb:empty, #actions:empty { display: none; }
+.page-heading #page-title { font-weight: var(--font-weight-bold); font-family: inherit; font-size: var(--font-size-home-title); letter-spacing: 0; line-height: 1.25; margin: 0; }
 .top-actions { display: flex; align-items: center; gap: 10px; color: var(--color-text-secondary); font-size: var(--font-size-label); }
 .date-field {
   display: flex;
   align-items: center;
   padding-left: 12px;
   background: var(--color-bg-card);
-  border: 1px solid var(--color-border-control);
+  border: 1px solid var(--color-control-line);
   border-radius: var(--radius-control);
 }
 .date-field svg { width: 17px; height: 17px; }
@@ -1518,7 +1533,7 @@ body > .workspace {
   .record-ledger [data-personnel-table] tbody tr { padding-block: var(--space-2); }
 }
 .dashboard-layout .workspace > main { padding-block: 0 var(--space-8); }
-.dashboard-layout .page-heading { --font-size-page-title: var(--font-size-home-title); min-height: 76px; margin-bottom: 0; }
+.dashboard-layout .page-heading { min-height: 76px; padding-block: 0; }
 .dashboard-layout .heading-title { flex: 0 0 auto; margin-right: auto; }
 .dashboard-layout #content { display: grid; gap: var(--dashboard-gap); }
 .dashboard-layout .panel { margin: 0; min-width: 0; }
@@ -1551,8 +1566,13 @@ body > .workspace {
 .dashboard-card-header > button { min-height: 44px; padding: 0; white-space: nowrap; }
 
 /* Separate neighbouring counts without outlining every button. */
-:is(.mq-metrics, .mt-metrics, .consult-summary) > button { position: relative; }
-:is(.mq-metrics, .mt-metrics, .consult-summary) > button + button::before {
+.metric-strip { display: grid; background: var(--color-bg-card); border-radius: var(--radius-control); }
+.styleguide .metric-strip { grid-template-columns: repeat(2,1fr); }
+.metric-strip > * { position: relative; min-width: 0; }
+.metric-strip :is(button,div) :is(strong,b).is-zero { color: var(--color-text-zero); }
+.metric-strip > button:has(.is-zero)::after { content: "›"; position: absolute; right: var(--space-2); color: var(--color-text-secondary); top: 50%; transform: translateY(-50%); }
+.metric-strip > button[aria-pressed=true] { box-shadow: inset 0 -2px var(--color-primary); }
+.metric-strip > :is(button + button, section + section, div + div)::before {
   content: "";
   position: absolute;
   inset-block: var(--space-3);
@@ -2168,7 +2188,7 @@ body > .workspace {
   .composition-portraits { max-width: 138px; }
   .composition-duty-chart { padding-right: 40%; min-height: 104px; }
   .composition-links { width: 65%; }
-  .workspace > main { padding-top: var(--space-3); }
+  .page-heading { min-height: 60px; padding-block: var(--space-2); }
   .top-actions, .page-heading { flex-wrap: wrap; }
   #actions { justify-content: flex-start; }
 }
@@ -2396,15 +2416,12 @@ dialog > .session-warning {
 }
 .ward-record-status { align-self: start; }
 .ward-metrics {
- display: grid;
- background: var(--color-bg-summary);
  grid-template-columns: repeat(3, minmax(0, 1fr));
  margin: 0;
  border: var(--border-width) solid var(--color-border);
  border-radius: var(--radius-control);
 }
 .ward-metrics > div { min-inline-size: 0; padding: var(--space-3) var(--space-4); }
-.ward-metrics > div + div { border-inline-start: var(--border-width) solid var(--color-border); }
 .ward-metrics dt { color: var(--color-text-secondary); }
 .ward-metrics dd { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
 .ward-metrics dd strong { font: var(--font-weight-bold) var(--font-size-metric)/var(--line-height-number) var(--font-numeric); }

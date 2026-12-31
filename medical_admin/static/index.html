@@ -73,7 +73,6 @@
    <div class="heading-title">
     <span id="breadcrumb"></span>
     <h1 id="page-title">全院总览</h1>
-    <p id="page-subtitle"></p>
    </div>
    <div class="top-actions hidden">
     <label for="asof" class="date-label">查看日期</label>
@@ -86,9 +85,9 @@
    </div>
    <div id="actions" class="actions"></div>
   </div>
+  <output id="footer-date" class="sr-only" role="status" aria-atomic="true"></output>
   <div id="historical" class="notice hidden"></div><div id="content"></div>
  </main>
- <footer>医务工作台 · 本地版 <span id="footer-date"></span></footer>
 </div>
 <dialog id="editor" aria-labelledby="edit-title"><form id="edit-form"><div class="dialog-head"><div><div class="eyebrow">维护资料</div><h2 id="edit-title"></h2></div><button type="button" class="close" data-close="editor" aria-label="关闭">×</button></div><div id="form-fields" class="form-grid"></div><div id="form-error" class="form-error" role="alert"></div><div class="dialog-foot"><button type="button" data-close="editor">取消</button><button type="submit" class="primary">保存资料</button></div></form></dialog>
 <dialog id="detail" aria-labelledby="detail-title"><div class="dialog-head"><div><button id="detail-back" class="quiet detail-back" type="button" data-detail-back hidden>返回上一级</button><div class="eyebrow">关联档案</div><h2 id="detail-title"></h2></div><button class="close" data-close="detail" aria-label="关闭">×</button></div><div id="detail-content"></div></dialog>

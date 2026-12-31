@@ -96,7 +96,7 @@ class WorkbenchVisuals(unittest.TestCase):
                     getComputedStyle(e).backgroundColor, e.clientHeight >= innerHeight,
                     document.documentElement.scrollWidth <= innerWidth
                 ]""")
-                self.assertEqual(surface, ['rgb(236, 244, 252)', True, True])
+                self.assertEqual(surface, ['rgb(244, 247, 251)', True, True])
 
     def test_record_focus_and_selection_outlast_hover_and_reflow(self):
         page = self.page
@@ -190,7 +190,7 @@ class WorkbenchVisuals(unittest.TestCase):
         self.assertEqual(page.locator('[data-pattern]').count(), 6)
         self.assertEqual(page.locator('[data-density]').count(), 3)
         expect(page.locator('h1')).to_have_css('color', 'rgb(17, 47, 80)')
-        expect(page.locator('input[placeholder="请输入姓名"]')).to_have_css('border-top-color', 'rgb(100, 132, 161)')
+        expect(page.locator('input[placeholder="请输入姓名"]')).to_have_css('border-top-color', 'rgb(216, 226, 239)')
         opener.press('Enter')
         expect(page.locator('dialog[open]')).to_have_count(1)
         page.keyboard.press('Escape')

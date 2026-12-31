@@ -116,9 +116,12 @@ export function create(loading){
  }
  function metrics(){
   const strip=block(view==='month'?'panel mq-metrics':'mq-metrics');
+  strip.classList.add('metric-strip');
   for(const [key,label] of Object.entries(queues)){
    const b=ledgerButton(key,'',{queue:key},'mq-metric');
-   b.append(el('span','',label),strong(data.queues[key].length));strip.append(b);
+   const count=strong(data.queues[key].length);
+   if(!data.queues[key].length)count.classList.add('is-zero');
+   b.append(el('span','',label),count);strip.append(b);
   }
   return strip;
  }
@@ -611,7 +614,6 @@ export function create(loading){
  }
  return {
   start:async()=>{
-   $('#breadcrumb').textContent='医疗质量与安全 / 医务科';
    await home();
   },
   state:stateOfVisit,
