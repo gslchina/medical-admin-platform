@@ -1,0 +1,1286 @@
+{
+  "date": "2026-12-31",
+  "task": "p34d-pm",
+  "authority": "p34d-authorized r697",
+  "scope": "Mac 合成核验及 Windows x64 离线试用包，未做 Windows 实机或用户终验",
+  "sourcesSHA256": {
+    "docs/phase33/保护差异.md": "25afdce032508962efb8e079d15bd072970043d308f9233193361bb5e1551456",
+    "docs/phase33/复验勘误.md": "2df4bb75299cd64b74f3fbeebb14feed5da9311fb32b40b4964b3e2477fd4174",
+    "docs/phase33/总控复验.json": "fe615bed605878a658f907ec3fa5dce419ad5fdc76293c9732f668f80cf9315c",
+    "docs/phase33/隔离预验.json": "a34d34b4cad7dbcfdec49912968d7b8358bc59312bd23e26daacfa8c8c4bc5a3",
+    "docs/phase34/维护核对.md": "5d6075875c22b64131412515343eae2f2bcdb573c4bbeaf78f483739c4badd5b",
+    "docs/phase34/成品独验.md": "74a38410f958e467486aef2ff88bcb30c6829f6a4dfe07b8514e9868cbfad27d",
+    "docs/phase34/成品独验.json": "3ec705b3c84a672f026fcc1e64fd4fdf66699bac3cc43a934501243aced92dd5",
+    "docs/phase34/实机核对.md": "4e7d4d38103bed76bdd1cd7941ebc0e8f24224d1842894d47ea4c6e62d6469ad"
+  },
+  "previousGate": {
+    "number": 37,
+    "digest": "4dfd4b3cbe2d6c469a3a21cce0c61ecea330616e81acbe788287ef5776cc1132",
+    "statuses": [
+      1,
+      0,
+      0
+    ],
+    "failures": [
+      "browser_csp_tour.CSPTour.test_whole_application",
+      "browser_dashboard_headers.DashboardHeaders.test_dashboard_headings_counts_and_scope",
+      "browser_office.OfficeBrowser.test_office_uses_today_after_viewing_medical_history"
+    ],
+    "errors": [
+      "browser_attachments.AttachmentBrowser.test_failed_file_preserves_earlier_upload_and_backup_download",
+      "browser_contacts_v2.ContactsV2.test_visual_polish_edges_headers_copy_hint_and_radius (width=1920)",
+      "browser_contacts_v2.ContactsV2.test_visual_polish_edges_headers_copy_hint_and_radius (width=1024)"
+    ]
+  },
+  "approvedCandidate": {
+    "head": "c1c07aa4e63f8e749e4c040dfb5d95b93ed2d9dd",
+    "tree": "682509b26c8011242388af92965e525ecac01399",
+    "digest": "ac718785a98d6c808ec5ef56d6f72034a233c792b7c759209efa538742586ff8",
+    "counterexamplesReviewed": [
+      "parent",
+      "missing",
+      "extra",
+      "order",
+      "hash",
+      "content",
+      "later",
+      "reverted",
+      "index",
+      "lf",
+      "work"
+    ]
+  },
+  "commits": [
+    {
+      "commit": "7fc714d5fc9b9d9f86466d7eecfb2c4c4b206d9f",
+      "base": "e05db8405ef773f0ab99229dbd3f8cacfc216a90",
+      "tree": "682509b26c8011242388af92965e525ecac01399",
+      "gitBlobs": {
+        "docs/phase0/APPROVED_TEST_CHANGES.json": "a025680f6b6f2a601d52a01ae398ff8675ad4b7a",
+        "tests/browser_attachments.py": "84cd9a499de67334b9e6ea5b8349aeb40fec1c73",
+        "tests/browser_contacts_v2.py": "64cd8b3dab6b207004a86bf876b94723db9c7514",
+        "tests/browser_dashboard_headers.py": "35eef583805421b07a3895dba7ea36ba08415ee3",
+        "tests/browser_office.py": "1f205d499b7c4a533eae672bca2cd3d5297fb04f",
+        "tools/run_phase0.py": "53698d2acce6991a94b0a90ce99cd157900b2dd3"
+      },
+      "fileSHA256": {
+        "docs/phase0/APPROVED_TEST_CHANGES.json": "7039c48acf0037bbb7c8a576b351a8d0855132294d58cccaf74273f1720687f2",
+        "tests/browser_attachments.py": "9c22e72b300a045c272a55cfacfbe57f509f500b5717a0c4f68efcbd9c9a3f80",
+        "tests/browser_contacts_v2.py": "d5c7f26541fc89d7c10e5a7500aa3fc00a395362c9b6d9fcf0a5a16b6f8b6a85",
+        "tests/browser_dashboard_headers.py": "25a64270cbcb3390d0492b161f1322fe13009840ba8c2f339092681b54295f2a",
+        "tests/browser_office.py": "e9158b2313edd6d35fb50bc1d39c11f95c74e63bb9ffd2fc604f8927792c9756",
+        "tools/run_phase0.py": "9fbdc6f0c6d5c37d55996e0fd27dbee58f697e4e5436e0bf00955d845f3c3d98"
+      },
+      "deliveryChanges": [
+        "medical_admin/static/app.js",
+        "medical_admin/static/contacts.js",
+        "medical_admin/static/data-tools.js",
+        "medical_admin/static/index.html",
+        "medical_admin/static/office.css",
+        "medical_admin/static/office.js",
+        "medical_admin/static/quality.js",
+        "medical_admin/static/style.css",
+        "medical_admin/static/technology.js"
+      ]
+    },
+    {
+      "commit": "d08b55b9134e44fc9941e7a67f63b2f5253b53c2",
+      "base": "7fc714d5fc9b9d9f86466d7eecfb2c4c4b206d9f",
+      "tree": "9e88b25e20c4b05610649afa3abd3221ab1eb279",
+      "gitBlobs": {
+        "MASTER_SPEC.md": "16096063d8aa794152da097b317c36c7f0383d55",
+        "medical_admin/static/app.js": "6676f5de028b4678f2c0c605fd0bdee397aeaad9",
+        "medical_admin/static/contacts.js": "43d84be9aa5be2e9b13499679ba8e0e0e1e18021",
+        "medical_admin/static/data-tools.js": "1efafd3e8a045f486bb09dafe725e0b7f91e46ee",
+        "medical_admin/static/index.html": "83fe4a294ed04d419f2877e961ed120a34fccb4f",
+        "medical_admin/static/office.css": "875611c1a2ad49a402e45fd46fa29266307d72b2",
+        "medical_admin/static/office.js": "a2555159631b9dc0d2776c14d922a54368638e20",
+        "medical_admin/static/quality.js": "13d2899b2d4eaf7975a95e8a195018a3578926f0",
+        "medical_admin/static/style.css": "6fdd4427e46e9e6137a6f2175024b1f5d1dbaf35",
+        "medical_admin/static/styleguide.html": "c032fd8da4f70e082dfc9f567de730cad58116b7",
+        "medical_admin/static/technology.js": "61dd4ad807d2b3cc7923b86ffa558c299dd8d1c0",
+        "tests/browser_consultations.py": "1ff95022a0751a6f9b9b6193b111f82f5b1c8633",
+        "tests/browser_office_checklist.py": "02246b108fd8a518090343bf305e34ef91184798",
+        "tests/browser_office_followup.py": "64a314464d1aefcf1455a80d696062d58033ca94",
+        "tests/browser_operation_safety.py": "2a5d22a9b25d0c81f53da8a21cf5d5d8deb611b4",
+        "tests/browser_visual_reduction.py": "88cd28843e7147b364b1e32cace1bfa40fe8798f",
+        "tests/browser_visual_v3.py": "a7efb2d87f1116c26ce3e38c40f88115ff33accc",
+        "tests/browser_ward_views.py": "32fd951b808733ae48dc290b4db805e8dfda4cc8",
+        "tests/browser_workbench_navigation.py": "6aeef68bff156356b74cf6581357298d81cbd1c4",
+        "tests/browser_workday.py": "bef98d2388f1cb8d79be48ca699092a1d00d07e9",
+        "tests/browser_workspace_lifecycle.py": "2a8b9f2240cb7e97f2791061a8783baa7c6c8cd9",
+        "docs/界面设计约定.md": "1f2ff044abaeab468ec4873820244275432bbc53",
+        "docs/reviews/视觉减法-20261231/视觉减法对照.html": "b752d268784d67539ed8e11f76d42e503ac40a40",
+        "docs/reviews/视觉减法-20261231/实测记录.json": "424be1f6aaa63b9331f3c14150c4eb48f60ebfad"
+      },
+      "fileSHA256": {
+        "MASTER_SPEC.md": "c0db2abe01154dfd910ef2b8e5d07114059926f909bb60de91a33109cfd515b5",
+        "medical_admin/static/app.js": "458c62983ef262f7ce7c6416deae238627df5b7778e89450dc3efa43efdcba65",
+        "medical_admin/static/contacts.js": "e436320dcf193c431d1e71b370314a957a41c6c61d55eb39ffd4df84930b9429",
+        "medical_admin/static/data-tools.js": "179915c5dd6107aeeaee31168f42264a86ab046983e05369964f453a7f9f7039",
+        "medical_admin/static/index.html": "a4aff78e72530ed57bc9de55c73a18823110aaa96b5314dcd7f6eb59bc0ec1a0",
+        "medical_admin/static/office.css": "0ff53c47b125e38745ec049ad5375e7d1b42020b593634b478ee1a6535b900d6",
+        "medical_admin/static/office.js": "06a765704a0fefdc4407f7e20f3c29180ac5faba80ce60fc9b8c382ab13463c7",
+        "medical_admin/static/quality.js": "b211ad084a7d0f83319ca9e7e6e3b2a4385aafac5d77481cf1de4f67d3331300",
+        "medical_admin/static/style.css": "5c8ff26bb609592007244b188f20543b560f45149ea276e066caaca6fbec5574",
+        "medical_admin/static/styleguide.html": "ccc349c415612dbe33d7acb199362965f60439cc7e6e4269cc90895687caee9e",
+        "medical_admin/static/technology.js": "797a7e482510876b45603557190c53cb61837409b8de1ea22be5fd5b9a188d0b",
+        "tests/browser_consultations.py": "6f9deecb4071a6949912846a8cae2e927fa60d32ec015b83d2b0667859a3853a",
+        "tests/browser_office_checklist.py": "58ae0d6f837ab890a52d151da90b13f4734e35b1acbac28fa0e4687f9fd04df1",
+        "tests/browser_office_followup.py": "8fef958244e78f24928853b91420c879f646d9d9614179be682ce90539bf1673",
+        "tests/browser_operation_safety.py": "8d31a03353f97f14bd9ade544c820dffd7bcccd6e9ba029c04ec31762fd72a0a",
+        "tests/browser_visual_reduction.py": "65279b4ab15bdd3b90f5097a0a46642df2a1dddb716c2eec709c8b014cf2831c",
+        "tests/browser_visual_v3.py": "38b21c797aa538e0778d37056f5f29da17241888dc1c2950c7262bd38a976539",
+        "tests/browser_ward_views.py": "fe4ebb88754c4ed1493f2c022af9b5e385d1f1a664569bea01e45392ee17ec4c",
+        "tests/browser_workbench_navigation.py": "9b8152e2027c5901390a1c7df62465e39812416a45eca1936693c06ab24da4bf",
+        "tests/browser_workday.py": "d9c7fabc4bc49d4e5eb2927b14b8ad41126b3d480b3669f4e78b173a7be60ae3",
+        "tests/browser_workspace_lifecycle.py": "52bb9240bd35b95d155b72665bb9ffec6091125d5b102e45d2ca97afe673eadd",
+        "docs/界面设计约定.md": "03eaccd13802d9394467eb1cf5aa6a98b2ae66d35f0c544bc800319bd7954ec7",
+        "docs/reviews/视觉减法-20261231/视觉减法对照.html": "2feea6e7d8f9e53b4137a48c9ed13aeabbbaeadc5692cf8c8d49b31af52788cb",
+        "docs/reviews/视觉减法-20261231/实测记录.json": "4d474762d899f6304fcc2011900671e1056a6bf0982c2fbce32ef0116f2c1c15"
+      },
+      "deliveryChanges": []
+    }
+  ],
+  "checkoutDifferences": {
+    "crlf": [
+      "medical_admin/backup.py",
+      "medical_admin/brief.py",
+      "medical_admin/modules.py",
+      "medical_admin/quality.py",
+      "medical_admin/quality_cases.py",
+      "medical_admin/quality_vte.py",
+      "medical_admin/static/data-tools.js",
+      "medical_admin/static/quality-dispatch.js",
+      "medical_admin/static/quality-ui.js",
+      "medical_admin/static/quality.css",
+      "medical_admin/static/quality.js",
+      "medical_admin/static/workspaces.css",
+      "medical_admin/static/workspaces.js",
+      "medical_admin/technology.py",
+      "qc_portal/__init__.py",
+      "qc_portal/__main__.py",
+      "qc_portal/auth.py",
+      "qc_portal/db.py",
+      "qc_portal/exchange.py",
+      "qc_portal/forms.py",
+      "qc_portal/jiangsu.json",
+      "qc_portal/planning.py",
+      "qc_portal/server.py",
+      "qc_portal/static/app.css",
+      "qc_portal/static/app.js",
+      "qc_portal/static/desk.js",
+      "qc_portal/static/dispatch.js",
+      "qc_portal/static/forms.css",
+      "qc_portal/static/forms.js",
+      "qc_portal/static/index.html",
+      "qc_portal/workflow.py",
+      "scripts/.gitattributes",
+      "scripts/build-windows-portable.py",
+      "scripts/package_guide.py",
+      "scripts/requirements-build.txt",
+      "tests/browser_brand_icon.py",
+      "tests/browser_brief.py",
+      "tests/browser_continuous_actions.py",
+      "tests/browser_data_tools.py",
+      "tests/browser_department_workspace.py",
+      "tests/browser_excel_import_preview.py",
+      "tests/browser_import_source_rows.py",
+      "tests/browser_inspector_role.py",
+      "tests/browser_integrated_office.py",
+      "tests/browser_ledger_returns.py",
+      "tests/browser_medical_links.py",
+      "tests/browser_office_checklist.py",
+      "tests/browser_office_followup.py",
+      "tests/browser_operation_safety.py",
+      "tests/browser_overdue_plan.py",
+      "tests/browser_people_summary.py",
+      "tests/browser_person_archive.py",
+      "tests/browser_personnel_workspace.py",
+      "tests/browser_qc_portal.py",
+      "tests/browser_quality.py",
+      "tests/browser_quality_queue.py",
+      "tests/browser_quality_replies.py",
+      "tests/browser_resource_paths.py",
+      "tests/browser_task_visibility.py",
+      "tests/browser_training.py",
+      "tests/browser_training_choices.py",
+      "tests/browser_visual_reduction.py",
+      "tests/browser_visual_v3.py",
+      "tests/browser_workbench_feedback.py",
+      "tests/browser_workbench_navigation.py",
+      "tests/browser_workday.py",
+      "tests/browser_workspace_lifecycle.py",
+      "tests/qc_suggest.test.js",
+      "tests/test_backup_pool.py",
+      "tests/test_brief.py",
+      "tests/test_data_history.py",
+      "tests/test_excel_import_preview.py",
+      "tests/test_import_source_rows.py",
+      "tests/test_inspector_role.py",
+      "tests/test_integrated_office.py",
+      "tests/test_module_integration.py",
+      "tests/test_office_checklist.py",
+      "tests/test_office_followup.py",
+      "tests/test_office_training_choices.py",
+      "tests/test_operation_safety.py",
+      "tests/test_packaging_inputs.py",
+      "tests/test_personnel_flows.py",
+      "tests/test_qc_exchange.py",
+      "tests/test_qc_forms.py",
+      "tests/test_qc_gateway.py",
+      "tests/test_qc_lifecycle.py",
+      "tests/test_qc_packaging.py",
+      "tests/test_qc_server.py",
+      "tests/test_quality.py",
+      "tests/test_quality_cases.py",
+      "tests/test_quality_reply_changes.py",
+      "tests/test_quality_scope.py",
+      "tests/test_research_library.py",
+      "tests/test_running_exchange.py",
+      "tests/test_running_forms.py",
+      "tests/test_technology.py",
+      "tests/test_training.py",
+      "tests/test_training_http.py",
+      "tests/test_vte_exchange.py",
+      "tests/test_workbench_vte.py",
+      "tools/quality_trial.py",
+      "tools/research_library.py",
+      "启动医务工作台-Mac.command",
+      "试用医务科质控.command",
+      "试用病历质控.command"
+    ],
+    "content": [
+      "AGENTS.md",
+      "tests/test_coordination.py",
+      "tests/test_dev_check.py",
+      "tests/test_verification.py",
+      "tools/coordination.py",
+      "tools/dev_check.py",
+      "tools/impact.py",
+      "tools/verify.py"
+    ],
+    "missing": []
+  },
+  "checkoutFirstAttempt": {
+    "task": "p34d-export",
+    "number": 1,
+    "directory": "medical-verify-3_h3d671",
+    "digest": "e852a8790c215eeea6c9c448582c40b4b030426d7ad2cb251ba76f98f41bbd4b",
+    "statuses": [
+      1,
+      0,
+      0
+    ],
+    "backend": 499,
+    "skipped": [
+      [
+        "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+        "Windows case-insensitive file identity"
+      ]
+    ],
+    "browser": 433,
+    "classification": {
+      "knownFailures": {},
+      "expectedFailures": [],
+      "unregisteredFailures": [],
+      "unexpectedSuccesses": [],
+      "missingRegisteredTests": []
+    },
+    "smoke": {
+      "exitCode": 1
+    },
+    "expected": "设置管理员密码",
+    "actual": "欢迎回来",
+    "fixedLoopbackPort": 18876,
+    "approxIntervalsByNodeAndSmokeLogMtime": {
+      "work": [
+        "2026-12-31T12:26:23.589388+08:00",
+        "2026-12-31T12:26:32.347790+08:00"
+      ],
+      "head": [
+        "2026-12-31T12:26:24.419798+08:00",
+        "2026-12-31T12:26:30.496259+08:00"
+      ]
+    },
+    "proofSHA256": {
+      "inputs.json": "e8a86b251e7f110f86df6acaf46c24ae051e027a6f3b90e2fd35ada9ff30266b",
+      "results.json": "31142a62e70235c0bf87c34fbd3c60a677342d7d76ab8ac28caa4730c1724c9f",
+      "logs/1.log": "c1af4040118d81a66f4aa7ba3bad9b69c4f930bbb206afb508bf56581aa59f1b",
+      "logs/2.log": "51ad5eeddf4380c137d710768b5f8cba4f988053a5685738416ed9207b951e57",
+      "logs/3.log": "62bbaf7d5677eefad2e0657010f0141e72c4ae5f920f3c442ac41fd449943119",
+      "source/tools/.cache/phase0/RESULTS-all.json": "ba37987362808dac023fef3ad084d9d8bda58c4c0deaf3a163c14d61b9769379"
+    },
+    "smokeLogSHA256": "2f0cfe5ce9c59d5c2f626052f69af7d104b2931dc0486d70baf828f5f5066f8b"
+  },
+  "workspaceDedicatedSmoke": {
+    "command": [
+      "-B",
+      "tools/run_phase0.py",
+      "--smoke-only"
+    ],
+    "digest": "ac718785a98d6c808ec5ef56d6f72034a233c792b7c759209efa538742586ff8",
+    "exitCode": 0,
+    "logSHA256": "6edae49504b558f7a043fa0b39aa4b78916eda99c0beaff9c594dab89e9fb084"
+  },
+  "package": {
+    "head": "d08b55b9134e44fc9941e7a67f63b2f5253b53c2",
+    "path": "dist/MedicalTrial-20261231-P34-x64.zip",
+    "bytes": 32266532,
+    "sha256": "5e389b66b2a9f746c81b973ef73318382296d9932e42cadcdb2b88b744a4d37e",
+    "previous": "73ae05e1ce98b12df3dc45889ee8be1a9d41e65633943b8ee6d0a6c70b75d115",
+    "oldManifest": "c21340333f7f20c6ad4950bb645d68afde5c9ea72e63296553c9da9df6dc0982",
+    "entries": 2661,
+    "manifestSHA256": "878f406ab2e0c0166fa19914dc9bc2b74149d4d514823dd90e9e3b7550ca7ffd",
+    "verified": 2660,
+    "amd64": 59,
+    "runtime": 2603,
+    "application": {
+      "docs/reviews/personnel-change-20261108/department-1440.webp": {
+        "package": "09c3bd6f119087174bc4b26188ad4099d5572b1765ee09818d524e503f0e2995",
+        "git": "09c3bd6f119087174bc4b26188ad4099d5572b1765ee09818d524e503f0e2995",
+        "checkout": "09c3bd6f119087174bc4b26188ad4099d5572b1765ee09818d524e503f0e2995",
+        "old": "09c3bd6f119087174bc4b26188ad4099d5572b1765ee09818d524e503f0e2995"
+      },
+      "docs/reviews/personnel-change-20261108/person-detail-1440.webp": {
+        "package": "1bdbd172bdb759a644ea3249151e5a7dd98b29210e89bfe8cf0a8bbbf617770b",
+        "git": "1bdbd172bdb759a644ea3249151e5a7dd98b29210e89bfe8cf0a8bbbf617770b",
+        "checkout": "1bdbd172bdb759a644ea3249151e5a7dd98b29210e89bfe8cf0a8bbbf617770b",
+        "old": "1bdbd172bdb759a644ea3249151e5a7dd98b29210e89bfe8cf0a8bbbf617770b"
+      },
+      "docs/人员维护与去向记录.md": {
+        "package": "9b9d95d1542a5b2053be11ffc3932e055b6aca79361960fcd36e3ea038716794",
+        "git": "d62349c10ca6584b6792b5fad06d75ead9531bbb50a7f312f93ef881610179e7",
+        "checkout": "9b9d95d1542a5b2053be11ffc3932e055b6aca79361960fcd36e3ea038716794",
+        "old": "9b9d95d1542a5b2053be11ffc3932e055b6aca79361960fcd36e3ea038716794"
+      },
+      "docs/使用说明.md": {
+        "package": "0b11d5905cc2f3fb6ed1c6789c36e04e92d98e0429d28afc84f475f8a378931f",
+        "git": "3cf4035dca67cd904c6155be5d5738eee71c898bd1571c52512b537832959fad",
+        "checkout": "0b11d5905cc2f3fb6ed1c6789c36e04e92d98e0429d28afc84f475f8a378931f",
+        "old": "0b11d5905cc2f3fb6ed1c6789c36e04e92d98e0429d28afc84f475f8a378931f"
+      },
+      "launcher.py": {
+        "package": "4c36a7f2fb26d88c25ba3c5c599060d32414374b2d8a0b71fb8d819d3e74821d",
+        "git": "17049a524ae21ca8e3ebaa6113335e0af4e6fc39e562ff2986e0e2e1e4259280",
+        "checkout": "4c36a7f2fb26d88c25ba3c5c599060d32414374b2d8a0b71fb8d819d3e74821d",
+        "old": "4c36a7f2fb26d88c25ba3c5c599060d32414374b2d8a0b71fb8d819d3e74821d"
+      },
+      "medical_admin/__init__.py": {
+        "package": "e62fa93f9aff54f9866ba321a6a1559f97922de1edf4b32baf921ac3d4fb00be",
+        "git": "c1484f0b7ad6a3284a301fcd8fa563d79bfcdd4060eae811c8cb2bd365c3640b",
+        "checkout": "e62fa93f9aff54f9866ba321a6a1559f97922de1edf4b32baf921ac3d4fb00be",
+        "old": "e62fa93f9aff54f9866ba321a6a1559f97922de1edf4b32baf921ac3d4fb00be"
+      },
+      "medical_admin/attachments.py": {
+        "package": "30e7cd9c1f30980f08167ea870613be9e1b826e1863200f8bc8c8a4fc975c054",
+        "git": "b673b190cdf823487f3c3f34fb2b89b6ec1adcd2ff0930afa57ad14fa0032c2b",
+        "checkout": "30e7cd9c1f30980f08167ea870613be9e1b826e1863200f8bc8c8a4fc975c054",
+        "old": "30e7cd9c1f30980f08167ea870613be9e1b826e1863200f8bc8c8a4fc975c054"
+      },
+      "medical_admin/auth.py": {
+        "package": "d15cf84f4870a0cef861ac090bc7de972f01588e7cc29277019612e8de3226dd",
+        "git": "dabc2f638b265d1c364f090e8ce7dea53369b9af617fdf4c1807ff478f3c8fea",
+        "checkout": "d15cf84f4870a0cef861ac090bc7de972f01588e7cc29277019612e8de3226dd",
+        "old": "d15cf84f4870a0cef861ac090bc7de972f01588e7cc29277019612e8de3226dd"
+      },
+      "medical_admin/backup.py": {
+        "package": "6908466da00a204f4258a023b8ca98d85fba9b54c4af5ebe1309bc4932c250ef",
+        "git": "6908466da00a204f4258a023b8ca98d85fba9b54c4af5ebe1309bc4932c250ef",
+        "checkout": "3517874a5863ff1bb35fcd17b231fc6a87a9cfc4c0aa2da97534d5ac27e0cfd2",
+        "old": "6908466da00a204f4258a023b8ca98d85fba9b54c4af5ebe1309bc4932c250ef"
+      },
+      "medical_admin/brief.py": {
+        "package": "09c73d9f875372632a4bb064530f7a6e6ba93fb0156a83a0f5e2a930bb63da2f",
+        "git": "09c73d9f875372632a4bb064530f7a6e6ba93fb0156a83a0f5e2a930bb63da2f",
+        "checkout": "331dba5abb7401966378fdb656e20cbb87f9ea11547ebfddd36db47442c68f79",
+        "old": "09c73d9f875372632a4bb064530f7a6e6ba93fb0156a83a0f5e2a930bb63da2f"
+      },
+      "medical_admin/db.py": {
+        "package": "e6a5c96479d0c8bbcfaa33d7b364db52a482f7629a13b92d9db2e2001b975342",
+        "git": "13f3b76ebd27811f621002927e58befb92ddc18ff7909ab90deb501da141d829",
+        "checkout": "e6a5c96479d0c8bbcfaa33d7b364db52a482f7629a13b92d9db2e2001b975342",
+        "old": "e6a5c96479d0c8bbcfaa33d7b364db52a482f7629a13b92d9db2e2001b975342"
+      },
+      "medical_admin/excel.py": {
+        "package": "e426aa2e74415d6b9851df076f6bcb0dc038c081196df986f6558899aa01b175",
+        "git": "70758ef66a3c0fd8f4987670bc18af7fa360a85f8ed9ef0e1e1fca62269e9c4d",
+        "checkout": "e426aa2e74415d6b9851df076f6bcb0dc038c081196df986f6558899aa01b175",
+        "old": "e426aa2e74415d6b9851df076f6bcb0dc038c081196df986f6558899aa01b175"
+      },
+      "medical_admin/metrics.py": {
+        "package": "7dd56d60ebf117bf541b13f27dabb461e1398cd378409b0150139195fad74815",
+        "git": "aba8452a671979d981fb413551015498e2d14643e0546457de6f77327ac4fa6f",
+        "checkout": "7dd56d60ebf117bf541b13f27dabb461e1398cd378409b0150139195fad74815",
+        "old": "7dd56d60ebf117bf541b13f27dabb461e1398cd378409b0150139195fad74815"
+      },
+      "medical_admin/migrations.py": {
+        "package": "0514a60d99e0b43d0e694ef48a883dd228b817aa0bbc773d90eade21ed3a8f30",
+        "git": "566ef615c30504e8ab7e8af8668721ddb5d97ba327a29f2a4b9d297b26cbd225",
+        "checkout": "0514a60d99e0b43d0e694ef48a883dd228b817aa0bbc773d90eade21ed3a8f30",
+        "old": "0514a60d99e0b43d0e694ef48a883dd228b817aa0bbc773d90eade21ed3a8f30"
+      },
+      "medical_admin/modules.py": {
+        "package": "985d737964266dfc6e6810efda3059f4a288245dbff0929c15c7fd1cd37b03ce",
+        "git": "985d737964266dfc6e6810efda3059f4a288245dbff0929c15c7fd1cd37b03ce",
+        "checkout": "5abfd2d9e3a8c65fe29b596f0d244d3b51ec96a870ba49d22abb2ad6f17be02d",
+        "old": "985d737964266dfc6e6810efda3059f4a288245dbff0929c15c7fd1cd37b03ce"
+      },
+      "medical_admin/office.py": {
+        "package": "adb4266160d07035c5de17f9c9ad3ee2294ee4701e625a62b6992c48a276a4bc",
+        "git": "f16e2589c85a2988d4892ddbb86ad0e20817d1baceb7b18db7dc20c240465e99",
+        "checkout": "adb4266160d07035c5de17f9c9ad3ee2294ee4701e625a62b6992c48a276a4bc",
+        "old": "adb4266160d07035c5de17f9c9ad3ee2294ee4701e625a62b6992c48a276a4bc"
+      },
+      "medical_admin/quality.py": {
+        "package": "0ecf1cbfba862e5621a8be5f87fc24bd43eb03fcd66e843d0ab2e503308d9cdc",
+        "git": "0ecf1cbfba862e5621a8be5f87fc24bd43eb03fcd66e843d0ab2e503308d9cdc",
+        "checkout": "44aa7e17dc1bb4a966abdfd5dddfec3316f1df8378200aa866dc67e9b2e96f3c",
+        "old": "0ecf1cbfba862e5621a8be5f87fc24bd43eb03fcd66e843d0ab2e503308d9cdc"
+      },
+      "medical_admin/quality_cases.py": {
+        "package": "ecbf34cc8be8252701912332138c9f3758a46bc476d706738805a6343d2841d0",
+        "git": "ecbf34cc8be8252701912332138c9f3758a46bc476d706738805a6343d2841d0",
+        "checkout": "051214068927c1ff1236cd6755af97b7adc7129b0f2dd44b4d6f9224b531b954",
+        "old": "ecbf34cc8be8252701912332138c9f3758a46bc476d706738805a6343d2841d0"
+      },
+      "medical_admin/quality_vte.py": {
+        "package": "8fbfbcf790f2c96e55c50d5278ae7db51ffb4e6bb734fdb0ec4f8b290920e653",
+        "git": "8fbfbcf790f2c96e55c50d5278ae7db51ffb4e6bb734fdb0ec4f8b290920e653",
+        "checkout": "063205f279d5f8e91f3323e180b06bfc44dd58d0ae906a9f0cb62749579079ff",
+        "old": "8fbfbcf790f2c96e55c50d5278ae7db51ffb4e6bb734fdb0ec4f8b290920e653"
+      },
+      "medical_admin/schema.py": {
+        "package": "d49e894d348b535fc385e51c07c5c4b08478e667914118ad3a74318341e632bc",
+        "git": "c875fa7c64e2914fe085c169b2bac61ca530ffd4b72411f67792ac6f66731182",
+        "checkout": "d49e894d348b535fc385e51c07c5c4b08478e667914118ad3a74318341e632bc",
+        "old": "d49e894d348b535fc385e51c07c5c4b08478e667914118ad3a74318341e632bc"
+      },
+      "medical_admin/server.py": {
+        "package": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2",
+        "git": "ea913c890c6511372c05ddb472c89de46e278c435db84cd53fd32f96b14c2beb",
+        "checkout": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2",
+        "old": "c3ec910af2352826da16be220a1c096c3ec0d05a497bd90e95f5e8bc0f40e2c2"
+      },
+      "medical_admin/static/app.js": {
+        "package": "458c62983ef262f7ce7c6416deae238627df5b7778e89450dc3efa43efdcba65",
+        "git": "fa6ac722a1a5beb2811586205372441cfe13b32caa56a8e5bfd3e171bd5d4b15",
+        "checkout": "458c62983ef262f7ce7c6416deae238627df5b7778e89450dc3efa43efdcba65",
+        "old": "7d7890051ee66def6c2da6571b2ddd0ac3cf9a74029f6ccf30fb304edff48975"
+      },
+      "medical_admin/static/contacts.css": {
+        "package": "b35a44b39dd47a34d41f54d441840c650beb64682b660efd23134fdce7bfdc46",
+        "git": "c710db265dc3084b4a4ee41a9159bd62605e2915ee852a9a5431f90af936010b",
+        "checkout": "b35a44b39dd47a34d41f54d441840c650beb64682b660efd23134fdce7bfdc46",
+        "old": "b35a44b39dd47a34d41f54d441840c650beb64682b660efd23134fdce7bfdc46"
+      },
+      "medical_admin/static/contacts.js": {
+        "package": "e436320dcf193c431d1e71b370314a957a41c6c61d55eb39ffd4df84930b9429",
+        "git": "db13f169b4cd0876a468f59d332ad862b95272b2b1c65c3c984880012fc08ea4",
+        "checkout": "e436320dcf193c431d1e71b370314a957a41c6c61d55eb39ffd4df84930b9429",
+        "old": "c59a635ed4e8f76f9e8b4a20a621541adb6c0fcdbe842e1362ae952ece7445ef"
+      },
+      "medical_admin/static/data-tools.js": {
+        "package": "179915c5dd6107aeeaee31168f42264a86ab046983e05369964f453a7f9f7039",
+        "git": "179915c5dd6107aeeaee31168f42264a86ab046983e05369964f453a7f9f7039",
+        "checkout": "37a1544daf6071370bb5e0b81406cb3f92d0f3a218d95159d45d9bbb49a173a3",
+        "old": "8338e80535e72443356b28ef3d0692b442e41f2f94f0ece273fffa584bf4aa2f"
+      },
+      "medical_admin/static/images/login-hero.png": {
+        "package": "b1002a7256a2f7666e2cbc8804f242048a0b9f0172f43f7d65dcb29865193f25",
+        "git": "b1002a7256a2f7666e2cbc8804f242048a0b9f0172f43f7d65dcb29865193f25",
+        "checkout": "b1002a7256a2f7666e2cbc8804f242048a0b9f0172f43f7d65dcb29865193f25",
+        "old": "b1002a7256a2f7666e2cbc8804f242048a0b9f0172f43f7d65dcb29865193f25"
+      },
+      "medical_admin/static/index.html": {
+        "package": "a4aff78e72530ed57bc9de55c73a18823110aaa96b5314dcd7f6eb59bc0ec1a0",
+        "git": "c169ee75c00715fc342384e1f8c26d28f3bbf1de1af68ba1c2c2a774f9514cf1",
+        "checkout": "a4aff78e72530ed57bc9de55c73a18823110aaa96b5314dcd7f6eb59bc0ec1a0",
+        "old": "9fb601e509cfb31adac8e5e01a58f7bab8e3791b166823a16cffbb89a207f787"
+      },
+      "medical_admin/static/login.css": {
+        "package": "616c82b1e749ca05b6ffec6bbfd4274a422c259ebd5be8612d094dfbf7952213",
+        "git": "9f9ab3dc984ff22691ad7021d373df89c068f590da423e128d253d47cb84876c",
+        "checkout": "616c82b1e749ca05b6ffec6bbfd4274a422c259ebd5be8612d094dfbf7952213",
+        "old": "616c82b1e749ca05b6ffec6bbfd4274a422c259ebd5be8612d094dfbf7952213"
+      },
+      "medical_admin/static/login.html": {
+        "package": "f37089c65cdf552be88b7de27c240095d5f5b6b844225a0661e3105018778758",
+        "git": "9df771e3f87a48c2d6d2d0813ca0a22778d1e3690bfa4b4b8f28bedcf3a2acea",
+        "checkout": "f37089c65cdf552be88b7de27c240095d5f5b6b844225a0661e3105018778758",
+        "old": "f37089c65cdf552be88b7de27c240095d5f5b6b844225a0661e3105018778758"
+      },
+      "medical_admin/static/login.js": {
+        "package": "50f2d90cbf94a8da708e20586332164493ff20074c2b223d2ee1f8db552016ff",
+        "git": "97304454d4efa4ff9a4f19dce3b8e49086ee4adf5ce228a06e14eb0ce4ef1a83",
+        "checkout": "50f2d90cbf94a8da708e20586332164493ff20074c2b223d2ee1f8db552016ff",
+        "old": "50f2d90cbf94a8da708e20586332164493ff20074c2b223d2ee1f8db552016ff"
+      },
+      "medical_admin/static/office.css": {
+        "package": "0ff53c47b125e38745ec049ad5375e7d1b42020b593634b478ee1a6535b900d6",
+        "git": "dce279fa94100c433c76db9bbc3a3f5b6f9370f07a6e8c27d4c48b4ff2092d0e",
+        "checkout": "0ff53c47b125e38745ec049ad5375e7d1b42020b593634b478ee1a6535b900d6",
+        "old": "9d55ae4e962774f009c858d0fe701fee40222c72c8038e419ea7d5cfb4ac9b19"
+      },
+      "medical_admin/static/office.js": {
+        "package": "06a765704a0fefdc4407f7e20f3c29180ac5faba80ce60fc9b8c382ab13463c7",
+        "git": "4f494d043f762dfcf06f0e1f2586f8640e762d0343da5003e03ef86b26609596",
+        "checkout": "06a765704a0fefdc4407f7e20f3c29180ac5faba80ce60fc9b8c382ab13463c7",
+        "old": "6644f53f299a73fcd41b14ee9b619d31dae08d93d4d35a1a1915ae3678fe132b"
+      },
+      "medical_admin/static/personnel-portraits.png": {
+        "package": "cf31d645d92380d769c4ea34cb9c81367af071b34329ee6de92cf07a16cde7a0",
+        "git": "cf31d645d92380d769c4ea34cb9c81367af071b34329ee6de92cf07a16cde7a0",
+        "checkout": "cf31d645d92380d769c4ea34cb9c81367af071b34329ee6de92cf07a16cde7a0",
+        "old": "cf31d645d92380d769c4ea34cb9c81367af071b34329ee6de92cf07a16cde7a0"
+      },
+      "medical_admin/static/pinyin-pro.LICENSE.txt": {
+        "package": "824f6069c5a59b0c1650d0fb9f8d091866c6019eb761c8e658dfc03f001eabd2",
+        "git": "824f6069c5a59b0c1650d0fb9f8d091866c6019eb761c8e658dfc03f001eabd2",
+        "checkout": "824f6069c5a59b0c1650d0fb9f8d091866c6019eb761c8e658dfc03f001eabd2",
+        "old": "824f6069c5a59b0c1650d0fb9f8d091866c6019eb761c8e658dfc03f001eabd2"
+      },
+      "medical_admin/static/pinyin-pro.js": {
+        "package": "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc",
+        "git": "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc",
+        "checkout": "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc",
+        "old": "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc"
+      },
+      "medical_admin/static/quality-dispatch.js": {
+        "package": "96810681aefa805a8c2688ac718472e86fb16b3f507542fdf4078efca92cdb23",
+        "git": "96810681aefa805a8c2688ac718472e86fb16b3f507542fdf4078efca92cdb23",
+        "checkout": "3352f504f1ed89ade78203277855ddebde79a75086b89e83712055d0cd049881",
+        "old": "96810681aefa805a8c2688ac718472e86fb16b3f507542fdf4078efca92cdb23"
+      },
+      "medical_admin/static/quality-ui.js": {
+        "package": "ed6e737dada71a71229bdc332f6eaf44fff3d4870349d6bf57bed89389543377",
+        "git": "ed6e737dada71a71229bdc332f6eaf44fff3d4870349d6bf57bed89389543377",
+        "checkout": "c58aa33da817079acb39c22670501d7ab430eef80ae746134143b4c656116e1f",
+        "old": "ed6e737dada71a71229bdc332f6eaf44fff3d4870349d6bf57bed89389543377"
+      },
+      "medical_admin/static/quality.css": {
+        "package": "74ae28b552306a015a4b08eafd7427e09836002a284c7cd49eb677f936e25788",
+        "git": "74ae28b552306a015a4b08eafd7427e09836002a284c7cd49eb677f936e25788",
+        "checkout": "762395a9b172718904b27836aaa3a57fffb865357262d4aea6fd0dbf453715a5",
+        "old": "74ae28b552306a015a4b08eafd7427e09836002a284c7cd49eb677f936e25788"
+      },
+      "medical_admin/static/quality.js": {
+        "package": "b211ad084a7d0f83319ca9e7e6e3b2a4385aafac5d77481cf1de4f67d3331300",
+        "git": "b211ad084a7d0f83319ca9e7e6e3b2a4385aafac5d77481cf1de4f67d3331300",
+        "checkout": "e8bed2b8d4f0c846cf415a2dc19bbc2f8f46cd5604aa26b112d13602226706ea",
+        "old": "d65fd80b4fabfa02ad896bc4eba524662f19653d1c1103cba97b0a7dc5880428"
+      },
+      "medical_admin/static/search.js": {
+        "package": "057015ea214ea405d294a7525de21bc48c212198d7b4f4217f562684a9e9f462",
+        "git": "b55c54cb501f9b92151dbc93cee17cbccc707e196ee63fb03044607a928cf86e",
+        "checkout": "057015ea214ea405d294a7525de21bc48c212198d7b4f4217f562684a9e9f462",
+        "old": "057015ea214ea405d294a7525de21bc48c212198d7b4f4217f562684a9e9f462"
+      },
+      "medical_admin/static/style.css": {
+        "package": "5c8ff26bb609592007244b188f20543b560f45149ea276e066caaca6fbec5574",
+        "git": "ec22962f26e3513e91a0ef71cc63459d386d63b866e935264d218fbde06f126e",
+        "checkout": "5c8ff26bb609592007244b188f20543b560f45149ea276e066caaca6fbec5574",
+        "old": "61592ae6b3ebd301b7d7e505e11d6abe898fe6e0c053b32056e4653b54210f77"
+      },
+      "medical_admin/static/technology.js": {
+        "package": "797a7e482510876b45603557190c53cb61837409b8de1ea22be5fd5b9a188d0b",
+        "git": "f8db125dfbfd08529925e0ff8dbdde92585bdca72ab3bfc7d1d54d41539b1244",
+        "checkout": "797a7e482510876b45603557190c53cb61837409b8de1ea22be5fd5b9a188d0b",
+        "old": "f1c1f2356b2e188b2904bd9056aa997bd347cd9e4ae10ef2435d576d7b9ea9ff"
+      },
+      "medical_admin/static/workspaces.css": {
+        "package": "38c76987545c48670ad91f8e7b7029dacfbeea773563ce539a2fa561782b36b5",
+        "git": "38c76987545c48670ad91f8e7b7029dacfbeea773563ce539a2fa561782b36b5",
+        "checkout": "00b9bd597a908d6d3f44ae33d3409d24933cba291ba87b167061132b7d615335",
+        "old": "38c76987545c48670ad91f8e7b7029dacfbeea773563ce539a2fa561782b36b5"
+      },
+      "medical_admin/static/workspaces.js": {
+        "package": "ac5b0d64c0d61ae8db79a804f3fb82b4b516a277546b1ee1e6391ec0aaee595d",
+        "git": "ac5b0d64c0d61ae8db79a804f3fb82b4b516a277546b1ee1e6391ec0aaee595d",
+        "checkout": "08c8f8f8b2ac487486ee8a4f972900655e25b7c2f6d46188a8878ab9a662ee2d",
+        "old": "ac5b0d64c0d61ae8db79a804f3fb82b4b516a277546b1ee1e6391ec0aaee595d"
+      },
+      "medical_admin/technology.py": {
+        "package": "5bbddd5e781040a2ec66a6123fb2696ce31e7cd1afe5d8aa363bc70ece0c8ad2",
+        "git": "5bbddd5e781040a2ec66a6123fb2696ce31e7cd1afe5d8aa363bc70ece0c8ad2",
+        "checkout": "06287bc77d0497a62540f41ac073532a38108f532c88a02e135a322ae7847576",
+        "old": "5bbddd5e781040a2ec66a6123fb2696ce31e7cd1afe5d8aa363bc70ece0c8ad2"
+      },
+      "qc_portal/__init__.py": {
+        "package": "1c2bbc3354a83b4f40786942243c5c78c4e27c1ae359e675ec1cc88dcaa4814e",
+        "git": "1c2bbc3354a83b4f40786942243c5c78c4e27c1ae359e675ec1cc88dcaa4814e",
+        "checkout": "dac8cc84742ea2f0e1097faebbdebf7c14111fd9108bbef3fe3ea63f7f695bf4",
+        "old": "1c2bbc3354a83b4f40786942243c5c78c4e27c1ae359e675ec1cc88dcaa4814e"
+      },
+      "qc_portal/exchange.py": {
+        "package": "68d5413f3f14b1439157799ff3c954c9b9d31ea74a8bd0232d2a125a48c29695",
+        "git": "68d5413f3f14b1439157799ff3c954c9b9d31ea74a8bd0232d2a125a48c29695",
+        "checkout": "898f90409078cba2ffc7b8a4b89a758468c7cc5bb3511932cc901c890d3021de",
+        "old": "68d5413f3f14b1439157799ff3c954c9b9d31ea74a8bd0232d2a125a48c29695"
+      },
+      "qc_portal/forms.py": {
+        "package": "7c0b72e5acc28b2a8ce8f8f6fc06e8c9c5cc1a6840f4a5ee28d9076f50613486",
+        "git": "7c0b72e5acc28b2a8ce8f8f6fc06e8c9c5cc1a6840f4a5ee28d9076f50613486",
+        "checkout": "ca20f6de9e01f6d68b2c4c01caa9ec56fdca3472bbb3dc153d20ffbf540dd04b",
+        "old": "7c0b72e5acc28b2a8ce8f8f6fc06e8c9c5cc1a6840f4a5ee28d9076f50613486"
+      },
+      "qc_portal/jiangsu.json": {
+        "package": "7ea0ad174415229a105f6f7995c4861d1642ba78763bd91c5ae0e50b54210172",
+        "git": "7ea0ad174415229a105f6f7995c4861d1642ba78763bd91c5ae0e50b54210172",
+        "checkout": "46308fcf5d48826faea2505586a9677e74c7a96949a42b83bb9fe7fb493e8f5c",
+        "old": "7ea0ad174415229a105f6f7995c4861d1642ba78763bd91c5ae0e50b54210172"
+      },
+      "qc_portal/planning.py": {
+        "package": "74c58ee64e818a058eda57fae822037bd79c2445001b0dbe4dd96a546c7d5e2d",
+        "git": "74c58ee64e818a058eda57fae822037bd79c2445001b0dbe4dd96a546c7d5e2d",
+        "checkout": "cdb759660039fac51f96586715d57fd9d5eee8ef10cf4af8d4a29cf5d2b6f189",
+        "old": "74c58ee64e818a058eda57fae822037bd79c2445001b0dbe4dd96a546c7d5e2d"
+      },
+      "qc_portal/static/forms.css": {
+        "package": "9fca6bb2dadf35b5176ea98f17050662286cfc8cd21d78556d18f2a90659aae0",
+        "git": "9fca6bb2dadf35b5176ea98f17050662286cfc8cd21d78556d18f2a90659aae0",
+        "checkout": "7e63b219c4c61fe7d15668eb9c10e121a2a924abad6851514e16a2bda207d291",
+        "old": "9fca6bb2dadf35b5176ea98f17050662286cfc8cd21d78556d18f2a90659aae0"
+      },
+      "qc_portal/static/forms.js": {
+        "package": "1182b6e4414aafd8d6713ff932e667f8758b4596c5c1ee20c910b4e371f7eda8",
+        "git": "1182b6e4414aafd8d6713ff932e667f8758b4596c5c1ee20c910b4e371f7eda8",
+        "checkout": "1e4e3b398d6ce76d3e960a1307d7ab2439cf1491189639d39dd31bb137533f68",
+        "old": "1182b6e4414aafd8d6713ff932e667f8758b4596c5c1ee20c910b4e371f7eda8"
+      },
+      "requirements.txt": {
+        "package": "6e0ce6fcbb654104d55860c63a672f12270b60078690db5df7cb0ebd02ce2430",
+        "git": "0ff7dc8448632332846d6c1594fa8d48f5012ca6a2cef374190ada995716cf35",
+        "checkout": "6e0ce6fcbb654104d55860c63a672f12270b60078690db5df7cb0ebd02ce2430",
+        "old": "6e0ce6fcbb654104d55860c63a672f12270b60078690db5df7cb0ebd02ce2430"
+      },
+      "scripts/packaged_smoke.py": {
+        "package": "18fc6394cb44d96093e4cdd420b10f61de6b8c7cd172a836f54cab97457152da",
+        "git": "5fb9d7d8238dd0b45f2159ba12619dd13e83097e59b0cca5e760ea3012dea956",
+        "checkout": "18fc6394cb44d96093e4cdd420b10f61de6b8c7cd172a836f54cab97457152da",
+        "old": "18fc6394cb44d96093e4cdd420b10f61de6b8c7cd172a836f54cab97457152da"
+      }
+    },
+    "changed": [
+      "medical_admin/static/app.js",
+      "medical_admin/static/contacts.js",
+      "medical_admin/static/data-tools.js",
+      "medical_admin/static/index.html",
+      "medical_admin/static/office.css",
+      "medical_admin/static/office.js",
+      "medical_admin/static/quality.js",
+      "medical_admin/static/style.css",
+      "medical_admin/static/technology.js"
+    ]
+  },
+  "verifiedQA": {
+    "groups": 8,
+    "primary": 1384,
+    "keyboard": 408,
+    "tabStops": 224,
+    "orders": 48,
+    "orderSteps": 144,
+    "shots": 128,
+    "oldAndNewReach": 8,
+    "writeCases": 4,
+    "finalErrors": 0,
+    "tabContinuation": 4
+  },
+  "qaReportsChecked": 13,
+  "qaPageDown200": [
+    0,
+    1,
+    1,
+    2
+  ],
+  "overviewRemainingReminder": [
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "zoom": 2,
+      "errors": [],
+      "viewport": [
+        512,
+        384,
+        2
+      ],
+      "remainingFocus": [
+        "BUTTON",
+        "",
+        "close",
+        "关闭",
+        28.5234375,
+        72.5234375
+      ],
+      "peopleAndItems": [
+        1,
+        2,
+        1
+      ],
+      "clearedFocus": [
+        "BUTTON",
+        "",
+        "",
+        "今日需核对 1 人，查看名单",
+        4,
+        48
+      ],
+      "preservedDate": "2026-12-27",
+      "dateInput": "2026-12-27",
+      "overflow": 0
+    },
+    {
+      "size": [
+        1280,
+        720
+      ],
+      "zoom": 2,
+      "errors": [],
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "remainingFocus": [
+        "BUTTON",
+        "",
+        "close",
+        "关闭",
+        27.796875,
+        71.796875
+      ],
+      "peopleAndItems": [
+        1,
+        2,
+        1
+      ],
+      "clearedFocus": [
+        "BUTTON",
+        "",
+        "",
+        "今日需核对 1 人，查看名单",
+        4,
+        48
+      ],
+      "preservedDate": "2026-12-27",
+      "dateInput": "2026-12-27",
+      "overflow": 0
+    },
+    {
+      "size": [
+        1440,
+        900
+      ],
+      "zoom": 2,
+      "errors": [],
+      "viewport": [
+        720,
+        450,
+        2
+      ],
+      "remainingFocus": [
+        "BUTTON",
+        "",
+        "close",
+        "关闭",
+        35.6171875,
+        79.6171875
+      ],
+      "peopleAndItems": [
+        1,
+        2,
+        1
+      ],
+      "clearedFocus": [
+        "BUTTON",
+        "",
+        "",
+        "今日需核对 1 人，查看名单",
+        7.5,
+        51.5
+      ],
+      "preservedDate": "2026-12-27",
+      "dateInput": "2026-12-27",
+      "overflow": 0
+    },
+    {
+      "size": [
+        1920,
+        1080
+      ],
+      "zoom": 2,
+      "errors": [],
+      "viewport": [
+        960,
+        540,
+        2
+      ],
+      "remainingFocus": [
+        "BUTTON",
+        "",
+        "close",
+        "关闭",
+        113.5,
+        153.5
+      ],
+      "peopleAndItems": [
+        1,
+        2,
+        1
+      ],
+      "clearedFocus": [
+        "BUTTON",
+        "",
+        "",
+        "今日需核对 1 人，查看名单",
+        7.5,
+        51.5
+      ],
+      "preservedDate": "2026-12-27",
+      "dateInput": "2026-12-27",
+      "overflow": 0
+    },
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "zoom": 1,
+      "errors": [],
+      "viewport": [
+        1024,
+        768,
+        1
+      ],
+      "remainingFocus": [
+        "BUTTON",
+        "",
+        "close",
+        "关闭",
+        227.515625,
+        267.515625
+      ],
+      "peopleAndItems": [
+        1,
+        2,
+        1
+      ],
+      "clearedFocus": [
+        "BUTTON",
+        "",
+        "",
+        "今日需核对 1 人，查看名单",
+        7.5,
+        51.5
+      ],
+      "preservedDate": "2026-12-27",
+      "dateInput": "2026-12-27",
+      "overflow": 0
+    },
+    {
+      "size": [
+        1280,
+        720
+      ],
+      "zoom": 1,
+      "errors": [],
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "remainingFocus": [
+        "BUTTON",
+        "",
+        "close",
+        "关闭",
+        203.515625,
+        243.515625
+      ],
+      "peopleAndItems": [
+        1,
+        2,
+        1
+      ],
+      "clearedFocus": [
+        "BUTTON",
+        "",
+        "",
+        "今日需核对 1 人，查看名单",
+        7.5,
+        51.5
+      ],
+      "preservedDate": "2026-12-27",
+      "dateInput": "2026-12-27",
+      "overflow": 0
+    },
+    {
+      "size": [
+        1440,
+        900
+      ],
+      "zoom": 1,
+      "errors": [],
+      "viewport": [
+        1440,
+        900,
+        1
+      ],
+      "remainingFocus": [
+        "BUTTON",
+        "",
+        "close",
+        "关闭",
+        293.515625,
+        333.515625
+      ],
+      "peopleAndItems": [
+        1,
+        2,
+        1
+      ],
+      "clearedFocus": [
+        "BUTTON",
+        "",
+        "",
+        "今日需核对 1 人，查看名单",
+        11.5,
+        55.5
+      ],
+      "preservedDate": "2026-12-27",
+      "dateInput": "2026-12-27",
+      "overflow": 0
+    },
+    {
+      "size": [
+        1920,
+        1080
+      ],
+      "zoom": 1,
+      "errors": [],
+      "viewport": [
+        1920,
+        1080,
+        1
+      ],
+      "remainingFocus": [
+        "BUTTON",
+        "",
+        "close",
+        "关闭",
+        383.515625,
+        423.515625
+      ],
+      "peopleAndItems": [
+        1,
+        2,
+        1
+      ],
+      "clearedFocus": [
+        "BUTTON",
+        "",
+        "",
+        "今日需核对 1 人，查看名单",
+        11.5,
+        55.5
+      ],
+      "preservedDate": "2026-12-27",
+      "dateInput": "2026-12-27",
+      "overflow": 0
+    }
+  ],
+  "gates": {
+    "workspace": {
+      "number": 38,
+      "task": "p34d-pm",
+      "directory": "medical-verify-l9g6ivil",
+      "inputCount": 318,
+      "index": "fbbc541fa176181ebb83df63c0feac195cdc9e9dc71a7c0c7a5f0c1fa8c4a21d",
+      "head": "d08b55b9134e44fc9941e7a67f63b2f5253b53c2",
+      "digest": "ac718785a98d6c808ec5ef56d6f72034a233c792b7c759209efa538742586ff8",
+      "deliveryChanges": [],
+      "match": true,
+      "statuses": [
+        0,
+        0,
+        0
+      ],
+      "commands": [
+        [
+          ".venv/bin/python",
+          "-B",
+          "tools/run_phase0.py",
+          "--suite",
+          "all"
+        ],
+        [
+          "node",
+          "--test",
+          "tests/qc_suggest.test.js"
+        ],
+        [
+          ".venv/bin/python",
+          "-B",
+          "tests/browser_qc_portal.py",
+          "--channel",
+          "chrome"
+        ]
+      ],
+      "backend": {
+        "tests": 507,
+        "failures": [],
+        "errors": [],
+        "expectedFailures": [],
+        "unexpectedSuccesses": [],
+        "skipped": [
+          [
+            "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+            "Windows case-insensitive file identity"
+          ]
+        ],
+        "passed": 506,
+        "methodsSHA256": "0d0f1368cdb0aee92ee221e516aa517c63557c47e65571f8f479ef4c943dca50"
+      },
+      "browser": {
+        "tests": 433,
+        "failures": [],
+        "errors": [],
+        "expectedFailures": [],
+        "unexpectedSuccesses": [],
+        "skipped": [],
+        "passed": 433,
+        "methodsSHA256": "bba3f26197d54abd911a6d1abae691ef70c3670c0f01e0b47b1ec567b928e81e"
+      },
+      "frozen": {
+        "tests/browser_workflow.py": "a1205c062fb4423e25e8b32d40332cb870316bfd91f0055ee2c25d498b0431e5",
+        "tests/browser_dashboard_headers.py": "25a64270cbcb3390d0492b161f1322fe13009840ba8c2f339092681b54295f2a",
+        "tests/browser_summary_cards.py": "a33eea5e7bdd7337cf86b448f36b254251592c1119b5f19159c3c70c8e7330e3",
+        "tests/browser_search.py": "db94a97c32d02b7bf8b2afe0f2a7be0096956001deff224eed181b8738d337d1",
+        "tests/browser_smoke.py": "9d9656b10ab3ecb64f943d54bbf3a478f700b9e2f2c75b1c234506c6ba58c67d",
+        "tests/browser_1b_idle_session.py": "4c41919a2168b38fdddade23cc55b33a8cb4a6b08d927be46cd3acca76ce26d5",
+        "tests/browser_phase0_formulas.py": "e0169fcd466601f7c3577e810a190a3a54efee623ae810897766d54d3aa148cf",
+        "tests/phase0_known_differences.json": "4d19f6ead526a4742e1cad1c736a8e75b0786007602710870f21eeb6a6f08c12",
+        "tests/browser_office.py": "e9158b2313edd6d35fb50bc1d39c11f95c74e63bb9ffd2fc604f8927792c9756",
+        "tests/browser_1c_office_selectors.py": "36c817017ccca95ea33cf64bde9906ec48cd1d12b4238182813455227c5de4c9",
+        "tests/browser_csp_tour.py": "dbe5d62b034cf3ecf8a0eeda740160686a2a91e53115a7968af44d11bb9cd648",
+        "tests/browser_attachments.py": "9c22e72b300a045c272a55cfacfbe57f509f500b5717a0c4f68efcbd9c9a3f80",
+        "tests/test_attachments.py": "e60821a3763697d7349bdb7d8d590e7c5dbd8ef50126c2276e583a80752e9358",
+        "tests/test_office.py": "782234c7b6706d6ec6cae3a98e243c5782f17e589fc5b3c4038bbbd291274b18",
+        "tests/browser_contacts_v2.py": "d5c7f26541fc89d7c10e5a7500aa3fc00a395362c9b6d9fcf0a5a16b6f8b6a85"
+      },
+      "verifiedMethods": [
+        "browser_attachments.AttachmentBrowser.test_failed_file_preserves_earlier_upload_and_backup_download",
+        "browser_contacts_v2.ContactsV2.test_visual_polish_edges_headers_copy_hint_and_radius",
+        "browser_dashboard_headers.DashboardHeaders.test_dashboard_headings_counts_and_scope",
+        "browser_office.OfficeBrowser.test_office_uses_today_after_viewing_medical_history",
+        "browser_csp_tour.CSPTour.test_whole_application"
+      ],
+      "classification": {
+        "knownFailures": {},
+        "expectedFailures": [],
+        "unregisteredFailures": [],
+        "unexpectedSuccesses": [],
+        "missingRegisteredTests": []
+      },
+      "csp": {
+        "applicationCount": 0,
+        "viewerInternalCount": 0,
+        "browserGeneratedStyleCount": 3,
+        "exitCode": 0
+      },
+      "cspTourSteps": 55,
+      "nodePassed": 15,
+      "smoke": {
+        "exitCode": 0
+      },
+      "screenshots": {
+        "exitCode": 0,
+        "csp": {
+          "applicationCount": 0,
+          "viewerInternalCount": 0,
+          "browserGeneratedStyleCount": 0,
+          "exitCode": 0
+        },
+        "captured": 40,
+        "retained": 40,
+        "totalBytes": 7664702,
+        "retainedBytes": 7664702,
+        "pageErrors": []
+      },
+      "qcNodePassed": 5,
+      "qcScenes": [
+        "Office dashboard OK",
+        "Monthly dispatch OK",
+        "Three sessions through remediation and verification OK",
+        "Workbook upload, submission and replay OK",
+        "XLSX summary and archive direct check OK",
+        "Mixed specialty and stage filters OK"
+      ],
+      "proofSHA256": {
+        "inputs.json": "112c10fc11f368f2c044af5b3080640b697432495be683974a40a87eb76ec87e",
+        "results.json": "71e10864ba935aae147924715e13052459bba3310776ac1266a477efdebce200",
+        "logs/1.log": "fa0682826b51f3d78ea074132430fdf8d5747216937d6136b82310d58fb6b5d6",
+        "logs/2.log": "56a83e85eca0f8eab9f102f4ad8e263dc785fbece3166c83b005531e4353fb37",
+        "logs/3.log": "62bbaf7d5677eefad2e0657010f0141e72c4ae5f920f3c442ac41fd449943119",
+        "source/tools/.cache/phase0/RESULTS-all.json": "79f14025c46b77e608eb839b5bb579a9f01cd7775ed8d117f1720c0b0200b38d"
+      },
+      "smokeLogSHA256": "6edae49504b558f7a043fa0b39aa4b78916eda99c0beaff9c594dab89e9fb084",
+      "approxSmokeIntervalByNodeAndSmokeLogMtime": [
+        "2026-12-31T12:26:23.589388+08:00",
+        "2026-12-31T12:26:32.347790+08:00"
+      ]
+    },
+    "checkout": {
+      "number": 2,
+      "task": "p34d-export",
+      "directory": "medical-verify-7mqeudy_",
+      "inputCount": 318,
+      "index": "fbbc541fa176181ebb83df63c0feac195cdc9e9dc71a7c0c7a5f0c1fa8c4a21d",
+      "head": "d08b55b9134e44fc9941e7a67f63b2f5253b53c2",
+      "digest": "e852a8790c215eeea6c9c448582c40b4b030426d7ad2cb251ba76f98f41bbd4b",
+      "deliveryChanges": [],
+      "match": true,
+      "statuses": [
+        0,
+        0,
+        0
+      ],
+      "commands": [
+        [
+          ".venv/bin/python",
+          "-B",
+          "tools/run_phase0.py",
+          "--suite",
+          "all"
+        ],
+        [
+          "node",
+          "--test",
+          "tests/qc_suggest.test.js"
+        ],
+        [
+          ".venv/bin/python",
+          "-B",
+          "tests/browser_qc_portal.py",
+          "--channel",
+          "chrome"
+        ]
+      ],
+      "backend": {
+        "tests": 499,
+        "failures": [],
+        "errors": [],
+        "expectedFailures": [],
+        "unexpectedSuccesses": [],
+        "skipped": [
+          [
+            "test_restore_cleanup.RestoreCleanup.test_formal_database_case_alias_is_never_swept",
+            "Windows case-insensitive file identity"
+          ]
+        ],
+        "passed": 498,
+        "methodsSHA256": "0bb7fad0359ad0a6f297e904d5296ffa1eb25055ca209d54e8cf8140ab77ce31"
+      },
+      "browser": {
+        "tests": 433,
+        "failures": [],
+        "errors": [],
+        "expectedFailures": [],
+        "unexpectedSuccesses": [],
+        "skipped": [],
+        "passed": 433,
+        "methodsSHA256": "bba3f26197d54abd911a6d1abae691ef70c3670c0f01e0b47b1ec567b928e81e"
+      },
+      "frozen": {
+        "tests/browser_workflow.py": "a1205c062fb4423e25e8b32d40332cb870316bfd91f0055ee2c25d498b0431e5",
+        "tests/browser_dashboard_headers.py": "25a64270cbcb3390d0492b161f1322fe13009840ba8c2f339092681b54295f2a",
+        "tests/browser_summary_cards.py": "a33eea5e7bdd7337cf86b448f36b254251592c1119b5f19159c3c70c8e7330e3",
+        "tests/browser_search.py": "db94a97c32d02b7bf8b2afe0f2a7be0096956001deff224eed181b8738d337d1",
+        "tests/browser_smoke.py": "9d9656b10ab3ecb64f943d54bbf3a478f700b9e2f2c75b1c234506c6ba58c67d",
+        "tests/browser_1b_idle_session.py": "4c41919a2168b38fdddade23cc55b33a8cb4a6b08d927be46cd3acca76ce26d5",
+        "tests/browser_phase0_formulas.py": "e0169fcd466601f7c3577e810a190a3a54efee623ae810897766d54d3aa148cf",
+        "tests/phase0_known_differences.json": "4d19f6ead526a4742e1cad1c736a8e75b0786007602710870f21eeb6a6f08c12",
+        "tests/browser_office.py": "e9158b2313edd6d35fb50bc1d39c11f95c74e63bb9ffd2fc604f8927792c9756",
+        "tests/browser_1c_office_selectors.py": "36c817017ccca95ea33cf64bde9906ec48cd1d12b4238182813455227c5de4c9",
+        "tests/browser_csp_tour.py": "dbe5d62b034cf3ecf8a0eeda740160686a2a91e53115a7968af44d11bb9cd648",
+        "tests/browser_attachments.py": "9c22e72b300a045c272a55cfacfbe57f509f500b5717a0c4f68efcbd9c9a3f80",
+        "tests/test_attachments.py": "e60821a3763697d7349bdb7d8d590e7c5dbd8ef50126c2276e583a80752e9358",
+        "tests/test_office.py": "782234c7b6706d6ec6cae3a98e243c5782f17e589fc5b3c4038bbbd291274b18",
+        "tests/browser_contacts_v2.py": "d5c7f26541fc89d7c10e5a7500aa3fc00a395362c9b6d9fcf0a5a16b6f8b6a85"
+      },
+      "verifiedMethods": [
+        "browser_attachments.AttachmentBrowser.test_failed_file_preserves_earlier_upload_and_backup_download",
+        "browser_contacts_v2.ContactsV2.test_visual_polish_edges_headers_copy_hint_and_radius",
+        "browser_dashboard_headers.DashboardHeaders.test_dashboard_headings_counts_and_scope",
+        "browser_office.OfficeBrowser.test_office_uses_today_after_viewing_medical_history",
+        "browser_csp_tour.CSPTour.test_whole_application"
+      ],
+      "classification": {
+        "knownFailures": {},
+        "expectedFailures": [],
+        "unregisteredFailures": [],
+        "unexpectedSuccesses": [],
+        "missingRegisteredTests": []
+      },
+      "csp": {
+        "applicationCount": 0,
+        "viewerInternalCount": 0,
+        "browserGeneratedStyleCount": 3,
+        "exitCode": 0
+      },
+      "cspTourSteps": 55,
+      "nodePassed": 15,
+      "smoke": {
+        "exitCode": 0
+      },
+      "screenshots": {
+        "exitCode": 0,
+        "csp": {
+          "applicationCount": 0,
+          "viewerInternalCount": 0,
+          "browserGeneratedStyleCount": 0,
+          "exitCode": 0
+        },
+        "captured": 40,
+        "retained": 40,
+        "totalBytes": 7664713,
+        "retainedBytes": 7664713,
+        "pageErrors": []
+      },
+      "qcNodePassed": 5,
+      "qcScenes": [
+        "Office dashboard OK",
+        "Monthly dispatch OK",
+        "Three sessions through remediation and verification OK",
+        "Workbook upload, submission and replay OK",
+        "XLSX summary and archive direct check OK",
+        "Mixed specialty and stage filters OK"
+      ],
+      "proofSHA256": {
+        "inputs.json": "e8a86b251e7f110f86df6acaf46c24ae051e027a6f3b90e2fd35ada9ff30266b",
+        "results.json": "c9949bb14d52e78577fbfc85f2018e82167eff63cf348898dc6a289112b0afb1",
+        "logs/1.log": "4819e0007b50c31b6bc5ec55798aa637a7f57ffe35f8ff0a85fb5ecec9ac59f2",
+        "logs/2.log": "4d55b6f38a67ef995800f9af5b04615c5f3bfa381ff8fb597cc1a5fe6d80fe59",
+        "logs/3.log": "62bbaf7d5677eefad2e0657010f0141e72c4ae5f920f3c442ac41fd449943119",
+        "source/tools/.cache/phase0/RESULTS-all.json": "e901e51cd9c85b1ab957ba7ce1bd3ef6ec0adf888fa2f0bb95c3783adcf3c176"
+      },
+      "smokeLogSHA256": "6edae49504b558f7a043fa0b39aa4b78916eda99c0beaff9c594dab89e9fb084",
+      "approxSmokeIntervalByNodeAndSmokeLogMtime": [
+        "2026-12-31T12:37:44.926563+08:00",
+        "2026-12-31T12:37:53.067954+08:00"
+      ]
+    },
+    "onlyWorkspaceBackendMethods": [
+      "test_coordination.Coordination.test_plan_shows_targeted_checks_without_removing_integration_or_protection",
+      "test_dev_check.DevelopmentPreflight.test_handoff_uses_saved_content_not_claims_or_file_dates",
+      "test_dev_check.DevelopmentPreflight.test_preflight_sees_an_active_file_reverted_to_a_clean_git_state",
+      "test_dev_check.DevelopmentPreflight.test_review_distinguishes_direct_changes_prior_work_and_active_claims",
+      "test_dev_check.DevelopmentPreflight.test_review_never_follows_a_link_replacing_a_claimed_file",
+      "test_verification.Verification.test_handoff_cli_does_not_schedule_tests_or_silently_accept_missing_documents",
+      "test_verification.Verification.test_handoff_refuses_untrusted_inputs_and_missing_status_cannot_match",
+      "test_verification.Verification.test_portable_handoff_matches_files_without_importing_the_ledger"
+    ]
+  }
+}
