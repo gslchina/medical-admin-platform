@@ -40,7 +40,8 @@ const dates=new Set(['applied','technical_on','ethics_on','admitted','first','du
 const required=new Set(['name','code','technology','department','owner','applied','project','person','date','scope','effective']);
 const identity=new Set(['code','category','technology','department','project']);
 const opts=(pairs,value)=>pairs.map(([key,title])=>`<option value="${esc(key)}" ${key===value?'selected':''}>${esc(title)}</option>`).join('');
-const btn=(cmd,title,id='',style='link')=>`<button type="button" class="${style}" data-mt="${cmd}" data-key="${esc(id)}">${esc(title)}</button>`;
+const btn=(cmd,title,id='',style='link',label='')=>
+ `<button type="button" class="${style}" data-mt="${cmd}" data-key="${esc(id)}"${label?' aria-label="'+esc(label)+'"':''}>${esc(title)}</button>`;
 const cell=value=>`<td>${value}</td>`;
 const sub=(main,detail)=>`<strong>${esc(main||'—')}</strong><span class="subtext">${esc(detail||'')}</span>`;
 const lookup=(rows,id)=>rows.find(row=>row.id===id);
@@ -99,7 +100,7 @@ export async function render(){
    if(off()||turn!==sequence)return;
    data=next;
    data.sameNames=repeated(data.people,p=>p.name);
-   data.sameNumbers=repeated(data.training,t=>t.id.slice(-6).toLowerCase());
+   data.taskNumbers=trainingTaskNumbers(data.training);
    layout();
   }catch(error){
    if(off()||turn!==sequence)return;
@@ -162,7 +163,8 @@ export async function render(){
   return rows;
  }
  function rowCells(r){
-  const view=btn('view-'+tab,'查看',r.id);
+  const label=tab==='authorization'?'查看 '+who(r.person)+' · '+projectTitle(projectOf(r)):'';
+  const view=btn('view-'+tab,'查看',r.id,'link',label);
   if(tab==='catalog')return [esc(r.code),esc(r.name),esc(r.category),badge(r.status,statusTone(r.status)),
    String(data.project.filter(p=>p.technology===r.id).length),view];
   if(tab==='project'){
@@ -198,7 +200,12 @@ export async function render(){
   content.innerHTML=rows.length?table(columns[tab],rows.map(rowCells)):
    data[tab].length?empty('没有匹配的记录','可更换查找条件或查看全部。',btn('reset','查看全部')):
    empty('还没有'+labels[tab]+'记录',first==='catalog'?'先在全院目录登记技术，再按科室登记申报。':'只登记院内管理节点，不录入患者或诊疗资料。',btn('new-'+first,captions[first],'','primary'));
-  if(tab==='project')prepareLedger(content.querySelector('.mt-table'));
+  const ledger=content.querySelector('.mt-table');
+  if(ledger&&(tab==='project'||tab==='authorization')){
+   const grant=tab==='authorization';
+   ledger.classList.add(grant?'mt-grants':'mt-projects');
+   prepareLedger(ledger,grant?2:1);
+  }
  }
 
  function choices(kind,key,entry){
@@ -208,10 +215,7 @@ export async function render(){
   if(key==='department')options=data.departments.map(r=>[r.id,r.name+(r.status==='启用'?'':' · '+r.status)]);
   if(key==='owner'||key==='person')options=data.people.map(r=>[r.id,who(r.id)+' · '+dep(r.department)]);
   if(key==='office')options=data.office.map(r=>[r.id,r.title+' · '+r.id.slice(-6)]);
-  if(key==='training')options=data.training.map(({id,title})=>{
-   const suffix=id.slice(-6);
-   return [id,title+' · '+(data.sameNumbers.has(suffix.toLowerCase())?id:suffix)];
-  });
+  if(key==='training')options=data.training.map(({id,title})=>[id,title+' · '+data.taskNumbers.get(id)]);
   if(key==='project')options=data.project.map(r=>[r.id,projectTitle(r)]);
   if(options){
    if(entry[key]&&!options.some(([id])=>id===entry[key]))options.unshift([entry[key],'原记录不可用 · 保留原关联']);

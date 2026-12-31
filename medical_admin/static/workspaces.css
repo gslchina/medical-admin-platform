@@ -41,6 +41,11 @@
 .mapping-fields select { min-width: 0; max-width: 100%; }
 
 /* Ledger layout shared with the existing A3 shell, controls and drawer. */
+#list-table td:has([data-edit="allocations"]) .subtext {
+  max-inline-size: 9em;
+  white-space: normal;
+  text-wrap: balance;
+}
 #technology-workspace { display: grid; gap: var(--section-gap); min-width: 0; }
 .mt-metrics {
   margin-block: 0;
@@ -72,22 +77,27 @@
 .mt-filters select { max-width: min(100%,15rem); }
 #mt-summary { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; padding: var(--space-2) var(--space-4); color: var(--color-text-secondary); background: var(--color-bg-summary); }
 .mt-table td { overflow-wrap: anywhere; white-space: normal; max-width: 22rem; }
-.mt-table td:first-child { min-width: 8rem; }
+.mt-table:not(.mt-grants) td:first-child { min-width: 8rem; }
 .mt-table .subtext { display: block; margin-top: var(--space-1); }
 .mt-table button { white-space: nowrap; }
 @container record-ledger (width < 48rem) {
-  .record-ledger .mt-table tbody tr {
+  .record-ledger .mt-projects tbody tr {
     grid-template-columns: minmax(0,1.2fr) minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1.3fr) minmax(6rem,1.4fr);
   }
-  .mt-table td:first-child { grid-column: 1/-2; }
-  .record-ledger .mt-table td:last-child { grid-column: -2/-1; }
+  .mt-projects td:first-child { grid-column: 1/-2; }
+  .record-ledger .mt-projects td:last-child { grid-column: -2/-1; }
+  .mt-grants td:first-child { grid-column: 1/4; }
+  .mt-grants td:nth-child(2) { grid-column: 4/-3; }
+  .mt-grants td[data-label] { grid-column: span 3; }
+  .record-ledger .mt-grants td:last-child { grid-column: -3/-1; }
 }
 @container record-ledger (width < 28rem) {
-  .record-ledger .mt-table tbody tr { grid-template-columns: repeat(6,minmax(0,1fr)); }
-  .mt-table td:first-child { grid-column: 1/-3; }
-  .mt-table td[data-label] { grid-column: span 2; }
-  .mt-table td:is(:nth-child(5),:nth-child(6)) { grid-column: span 3; }
-  .record-ledger .mt-table td:last-child { grid-column: -3/-1; }
+  .record-ledger .mt-projects tbody tr { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .mt-projects td:first-child { grid-column: 1/-3; }
+  .mt-projects td[data-label] { grid-column: span 2; }
+  .mt-projects td:is(:nth-child(5),:nth-child(6)) { grid-column: span 3; }
+  .record-ledger .mt-projects td:last-child { grid-column: -3/-1; }
+  .mt-grants td[data-label] { grid-column: span 6; }
 }
 .mt-drawer fieldset { margin: var(--space-5) 0; min-width: 0; padding: 0; border: none; }
 .mt-drawer legend { padding: 0 0 var(--space-3); font-weight: var(--font-weight-semibold); }

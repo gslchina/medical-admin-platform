@@ -174,7 +174,8 @@ class Office:
    c.execute('BEGIN')
    snapshot=self.store.snapshot(c,at,entities=('departments','people','rotations'))
    choices=self.owner_choices(snapshot,at)
-   training=[dict(id=r['id'],title=r['title'],date=r.get('start') or r['created'][:10])
+   training=[dict(id=r['id'],title=r['title'],department=r['department'],
+                  date=r.get('start') or r['created'][:10],date_source='start' if r.get('start') else 'created')
              for r in Training._tasks(c).values() if r['kind']=='task']
    prior={key for row in self.rows(c) for key in work_links(row)[0]}
    prior.difference_update(v['id'] for v in choices)

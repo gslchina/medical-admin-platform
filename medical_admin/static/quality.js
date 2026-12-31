@@ -536,12 +536,20 @@ export function create(loading){
   }
   async function run(action,body){
    await call(action,{...version(item),...body});dirty=false;
-   await load();
    const stay=['rectify','reply','redo'].includes(action);
-   const receipt=action==='reply'?el('span','mq-note'):null;
+   const receipt=stay?el('span','mq-note'):null;
    if(receipt)receipt.setAttribute('role','status');
-   if(stay)await detail(id,back,slot,receipt);
    const message=verbs[action]+'已保存';
+   try{
+    await load();
+    if(stay)await detail(id,back,slot,receipt);
+   }catch(error){
+    if(!active()||error.name==='AbortError')throw error;
+    // The mutation succeeded. Discard stale controls and only retry the read.
+    show(panel(head(message),warning('刷新失败，请重新读取，勿重复提交。'),
+     button('重新读取',async()=>{await load();if(stay)await detail(id,back,slot);else back()})));
+    return;
+   }
    if(receipt){
     // The previous step's floating notice can still cover the last line of proof.
     $('#toast').classList.add('hidden');
@@ -575,9 +583,29 @@ export function create(loading){
   }
   if(item.state==='replied'){
    const opinion=input('textarea');
-   controls.append(panel(head('复核科室回报'),field('复核意见',opinion),line(
-    button('退回重新整改',()=>run('redo',{note:opinion.value})),
-    button('复核通过并销号',()=>run('verify',{note:opinion.value}),'primary'))));
+   const error=el('p','mq-warning');
+   error.id='mq-review-error';error.hidden=true;error.setAttribute('role','alert');
+   opinion.setAttribute('aria-describedby',error.id);
+   opinion.addEventListener('input',()=>{
+    error.hidden=true;opinion.removeAttribute('aria-invalid');
+   });
+   async function review(action){
+    const value=opinion.value.trim();
+    if(value&&Array.from(value).length<=1200){
+     try{await run(action,{note:opinion.value});return;}
+     catch(e){
+      if(e.name==='AbortError'||!opinion.isConnected)throw e;
+      error.textContent=e.message;
+     }
+    }else{
+     opinion.setAttribute('aria-invalid','true');
+     error.textContent=value?'复核意见不能超过 1200 字':'请填写复核意见';
+    }
+    error.hidden=false;opinion.focus();error.scrollIntoView({block:'nearest'});
+   }
+   controls.append(panel(head('复核科室回报'),field('复核意见',opinion),error,line(
+    button('退回重新整改',()=>review('redo')),
+    button('复核通过并销号',()=>review('verify'),'primary'))));
   }
   show(top,facts,controls.children.length?controls:null,checks);
  }

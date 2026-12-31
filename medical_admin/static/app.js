@@ -804,15 +804,36 @@ function usesBedDrawer(entity){
 }
 let workstationLocked=false;
 const workstationRequests=new AbortController();
+const toastBox=$('#toast');
 let toastTimer;
-function toast(msg){
+function hideToast(){
+ toastBox.classList.add('hidden');
+ if(toastBox.parentElement!==document.body)document.body.append(toastBox);
+}
+function releaseInlineToast(){
+ if(toastBox.parentElement!==document.body)hideToast();
+}
+function toast(msg,before=null){
  if(workstationLocked)return;
- const box=$('#toast');
+ const box=toastBox;
+ releaseInlineToast();
+ if(before)before.before(box);
  box.textContent=msg;
  box.classList.toggle('toast-brief',box.textContent.length<=12);
  box.classList.remove('hidden');
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>box.classList.add('hidden'),4000);
+ toastTimer=setTimeout(hideToast,4000);
+}
+// 行或抽屉随数据重绘，保存回执也随之移除，不浮在下一次操作上方。
+function saveReceipt(anchor,position,message){
+ if(workstationLocked)return;
+ if(!anchor)return toast(message);
+ hideToast();
+ const receipt=document.createElement('span');
+ receipt.className='subtext';
+ receipt.setAttribute('role','status');
+ anchor.insertAdjacentElement(position,receipt);
+ receipt.textContent=message;
 }
 let appDialogStack=[];
 const registeredDialogs=new WeakSet();
@@ -845,6 +866,7 @@ function requestDialogDismiss(dialog){
  if(dialog.id==='editor'){clearEditorPreview();editorDirty=false;++editorSequence;}
  if(dialog.id==='detail')++detailSequence;
  dialog.appDirty=false;dialog.close();
+ if(dialog.id==='utility')finishUtilityClose();
  if(dialog.id==='editor')restoreLedgerDetail(editorContext);
  if(dialog.id==='detail')focusLedgerOpener(dialog);
 }
@@ -859,12 +881,12 @@ async function apiResponse(path,body,signal=workstationRequests.signal){
  if(response.status===401){lockWorkstation();throw Error('请重新登录');}
  return response;
 }
-async function api(path,body){return keepUtilityOpen(async()=>{
+function api(path,body){return keepUtilityOpen(()=>requestJSON(path,body));}
+async function requestJSON(path,body){
  const r=await apiResponse(path,body);
  let data;try{data=JSON.parse(await r.text());}catch(e){throw Error(body?'未收到完整操作结果，请先刷新核对，避免重复提交。':'未收到完整资料，请点击 Reload 后重试。');}
  if(workstationLocked)throw Error('请重新登录');
  if(!r.ok)throw Object.assign(Error(data.error||'请求失败'),{status:r.status});return data;
-});
 }
 async function downloadExcel(path,body,filename){
  const {ids,...options}=body;
@@ -942,6 +964,7 @@ $('#sidebar').addEventListener('keydown',event=>{
 });
 function render(){
  if(workstationLocked)return;
+ releaseInlineToast();
  const current=workspaces?.resolve(location.hash);
  if(current){
   ({page,dataTab,personnelTab,rotationCurrent}=current);
@@ -1023,12 +1046,17 @@ function renderDashboard(){
  entry.type='button';entry.dataset.go='quality';entry.id='quality-home';
  entry.textContent='病历质控';
  $('#actions').append(entry);
- api('/api/quality/overview').then(counts=>{
+ // 刷新总览时名单可能已经重新打开。后台计数无须占用当前弹窗。
+ requestJSON('/api/quality/overview').then(counts=>{
   if(!entry.isConnected||workstationLocked)return;
   const n=counts.check+counts.review+counts.verify;
   if(n)entry.append(' · 待办 '+n);
   entry.title='当前待直抽 '+counts.check+'、待审阅 '+counts.review+'、待复核 '+counts.verify+' 条，含其他月份';
- }).catch(()=>{entry.title='暂时无法读取待办数，点击进入病历质控重试';});
+ }).catch(()=>{
+  if(!entry.isConnected||workstationLocked)return;
+  entry.textContent='病历质控 · 待办数暂不可用';
+  entry.title='暂时无法读取待办数，点击进入病历质控重试';
+ });
 }
 // The header always refers to today's selector. Retain only the rows needed by the two lists.
 let notice=null,noticeRequest=0,noticeFailed=false,midnightTimer;
@@ -2505,6 +2533,9 @@ $('#edit-form').addEventListener('submit',async e=>{
   }
   if(c.peopleDrawer&&(workstationLocked||editorContext!==c))return;
   if(c.entity==='contacts')contactsUI.saved(saved.ids[0],!c.id);
+  const archived=c.entity==='people'&&data.status!==c.baseline.status&&['退休','离职'].includes(data.status);
+  const message=(c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective+(archived?'。可在人员管理的“全部人员”按工号查档。':'');
+  let receiptCell=null;
   if(c.ledgerRoute===location.hash){
    const rowEdit=`[data-edit="${c.entity}"][data-id="${CSS.escape(saved.ids[0])}"]`;
    const detailOpen=c.ledgerDetail&&$('#detail').open;
@@ -2520,12 +2551,16 @@ $('#edit-form').addEventListener('submit',async e=>{
      target=action&&activeLedger.querySelector(action)||target;
     }else if(c.id&&!activeLedger?.querySelector(rowEdit))target=$('#search');
    }
-   target?.focus({preventScroll:!c.peopleDrawer});
-   if(c.peopleDrawer&&target?.closest('tr'))revealWorkspaceFocus(target,null,target.closest('tr'));
+   if(c.entity==='allocations'&&!detailOpen&&target?.matches(rowEdit)){
+    receiptCell=target.closest('td');
+    if(receiptCell)saveReceipt(receiptCell,'beforeend',message);
+   }
+   const revealRow=c.peopleDrawer||c.entity==='allocations';
+   target?.focus({preventScroll:!revealRow});
+   if(revealRow&&target?.closest('tr'))revealWorkspaceFocus(target,null,target.closest('tr'));
   }
   if(c.entity==='departments'&&!$('#detail').open)$(`#workspace-department [data-edit="departments"][data-id="${CSS.escape(c.id)}"]`)?.focus({preventScroll:true});
-  const archived=c.entity==='people'&&data.status!==c.baseline.status&&['退休','离职'].includes(data.status);
-  toast((c.personChange?personChangeModes[c.personChange].label:'资料')+'已保存，生效日期 '+effective+(archived?'。可在人员管理的“全部人员”按工号查档。':''));
+  if(!receiptCell)toast(message);
  }catch(error){
   if(editorContext===c){
    if(c.plan&&(error.status===409||btn.id==='edit-confirm-save'&&!error.status)){
@@ -2633,7 +2668,22 @@ async function detail(k,id,options={}){
  try{const history=await api(`/api/history?entity=${encodeURIComponent(k)}&id=${encodeURIComponent(id)}`);if(sequence!==detailSequence)return;renderHistory(history);}catch(e){toast(e.message);}
 }
 function rotationWarnings(p){const stages=items('rotations').filter(r=>r.person===p.id&&r.status==='有效').sort((a,b)=>a.start.localeCompare(b.start));const warnings=[];const dayAfter=d=>{const a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+1);return a.toISOString().slice(0,10);};for(let i=1;i<stages.length;i++)if(dayAfter(stages[i-1].end)<stages[i].start)warnings.push(`${stages[i-1].end} 至 ${stages[i].start} 之间有未安排时间`);if(stages.length&&p.rotation_start&&stages[0].start!==p.rotation_start)warnings.push('首段轮转日期与指定起算日期不同');if(stages.length&&p.rotation_end&&stages[stages.length-1].end!==p.rotation_end&&!p.completed_date)warnings.push('最后一段结束日期与总计划结束日期不同，请核对是否为有意调整');return warnings.length?`<div class="panel-body"><div class="notice">${warnings.map(esc).join('<br>')}</div></div>`:'';}
-function utility(title,html){$('#utility').appDirty=false;$('#utility-title').textContent=title;$('#utility-content').innerHTML=`<div class="utility-body">${html}</div>`;if(!$('#utility').open)showAppDialog($('#utility'));}
+// 主动关闭时立即交还焦点。原生 close 会排队，不能再处理已经重开的窗口。
+function finishUtilityClose(){
+ const dialog=$('#utility');
+ if(dialog.open)return;
+ const onClosed=dialog.appClosed;
+ dialog.appClosed=null;
+ onClosed?.();
+}
+$('#utility').addEventListener('close',finishUtilityClose);
+function utility(title,html,onClosed=null){
+ const dialog=$('#utility');
+ dialog.appDirty=false;dialog.appClosed=onClosed;
+ $('#utility-title').textContent=title;
+ $('#utility-content').innerHTML=`<div class="utility-body">${html}</div>`;
+ if(!dialog.open)showAppDialog(dialog);
+}
 function selectHTML(k,id,required=true){return `<select id="${esc(id)}" ${required?'required':''}><option value="">请选择${schemas[k].label}</option>${items(k).map(r=>`<option value="${esc(r.id)}">${esc(r.name||r.number)}</option>`).join('')}</select>`;}
 async function bulk(){
  const k=entity(),rows=visibleRows.filter(r=>selected.has(r.id));
@@ -2683,7 +2733,7 @@ function importDialog(k){
   </div>
   <label>选择 .xlsx 文件 <input id="import-file" type="file" accept=".xlsx"></label>
   <button type="button" class="primary" id="import-preview">预检查</button>
-  <div id="import-result" class="contact-line"></div>`);
+  <div id="import-result" class="contact-line"></div>`,invalidate);
  const dialog=$('#utility'),output=$('#import-result'),check=$('#import-preview');
  const source=$('#import-file'),sheet=$('#import-sheet'),date=$('#import-date');
  const inputs=[source,sheet,date];
@@ -2699,7 +2749,6 @@ function importDialog(k){
  for(const input of inputs){
   input.oninput=input.onchange=invalidate;
  }
- dialog.addEventListener('close',invalidate,{once:true});
  check.onclick=async()=>{
   if(saving)return;
   invalidate();

@@ -230,7 +230,22 @@
 }
 
 .office-list-filter:empty { display: none; }
-.office-list-filter:not(:empty) { grid-column: 1 / -1; }
+.office-list-filter:not(:empty) {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+#office-interruption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
 
 .office-task {
   --office-priority-color: var(--color-text-secondary);
@@ -361,6 +376,13 @@
   padding: var(--space-3) var(--space-5) var(--space-4);
 }
 
+.office-task-body [data-office="related"] {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
 .office-task-detail > .row-actions {
   flex-wrap: wrap;
   padding: var(--space-3) var(--space-5) 0;
@@ -451,7 +473,7 @@
   gap: var(--control-gap);
 }
 .office-assignment select { min-width: 0; max-width: 100%; }
-.office-checklist input[type="text"] { flex: 1 1 12rem; min-width: 0; }
+.office-checklist input[type="text"] { flex: 1 1 12rem; min-width: 0; scroll-margin-block: var(--space-2); }
 .office-checklist [role="status"]:empty { display: none; }
 
 .office-timeline {
@@ -853,6 +875,11 @@
 }
 
 #office-form .form-grid > .full { grid-column: 1 / -1; }
+#office-training-choice {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: var(--numeric-variant);
+}
 #office-form .dialog-foot {
   flex-wrap: wrap;
   padding: var(--space-3) var(--space-5);
@@ -1268,6 +1295,14 @@
   border-color: var(--color-primary-border);
 }
 .consult-ledger .panel-head { flex-wrap: wrap; gap: var(--space-2); }
+.consult-ledger > #toast {
+  position: static;
+  transform: none;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: var(--card-padding);
+  padding: var(--space-2) var(--space-4);
+}
 #consult-result { color: var(--color-text-secondary); font-size: var(--font-size-label); }
 .consult-table { table-layout: fixed; }
 @container record-ledger (width < 48rem) {
