@@ -114,5 +114,31 @@
       "newSha256": "a1205c062fb4423e25e8b32d40332cb870316bfd91f0055ee2c25d498b0431e5",
       "reason": "主规范第 2.1 节和 D4 增加医疗质量与安全分组及病历质控入口。按十一项、四组核对顺序与路由，保留唯一当前项、桌面和移动端操作。"
     }
+  ],
+  "visualTransitions": [
+    {
+      "path": "tests/browser_attachments.py",
+      "oldSha256": "1b71de32ff4be585c3a0d77352acd9fb0000191c6cccb1124f1cf1c94f279e3f",
+      "newSha256": "9c22e72b300a045c272a55cfacfbe57f509f500b5717a0c4f68efcbd9c9a3f80",
+      "reason": "办公页头移除备份。保留部分上传失败及原件留存检查，改从数据管理进入备份恢复，实点下载并检查文件扩展名。CSP 巡检复用同一个方法。"
+    },
+    {
+      "path": "tests/browser_contacts_v2.py",
+      "oldSha256": "595ec57178f3880383373fa63fe238f7cddb7667cbe6cb0e8499fbec4a23881a",
+      "newSha256": "d5c7f26541fc89d7c10e5a7500aa3fc00a395362c9b6d9fcf0a5a16b6f8b6a85",
+      "reason": "原来比较面包屑、页脚、标题的左边缘。改为在原两档比较标题、内容区和主区内边缘，保留 1px 误差，并明确无重复页脚和面包屑。保留表头、号码、悬停、焦点和详情圆角断言。"
+    },
+    {
+      "path": "tests/browser_dashboard_headers.py",
+      "oldSha256": "fb1ee308391c53a4185622fc02bf60385a264fac1e0799da8a15ab3999e8b61b",
+      "newSha256": "25a64270cbcb3390d0492b161f1322fe13009840ba8c2f339092681b54295f2a",
+      "reason": "首页与通讯录去掉装饰性副标题和面包屑。检查首页真实标题、通讯录标题和唯一当前导航。保留首页原读数、下钻、色彩和非空字段检查。"
+    },
+    {
+      "path": "tests/browser_office.py",
+      "oldSha256": "ecd3beb849fea9a8f7a5cc4957a392b9d71b4bd6d860f95dcda5e214e7d36a9a",
+      "newSha256": "e9158b2313edd6d35fb50bc1d39c11f95c74e63bb9ffd2fc604f8927792c9756",
+      "reason": "原副标题撤掉。改查页签旁可见的今天、月日及 time 的完整本机日期。仍核医疗历史日已加载、办公无医疗日期框、回总览保留原日期。"
+    }
   ]
 }

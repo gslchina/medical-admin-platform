@@ -22,9 +22,11 @@ class ContactsV2(unittest.TestCase):
                 self.page.set_viewport_size(dict(width=width,height=1080))
                 edges=self.page.evaluate("""()=>{const x=s=>document.querySelector(s).getBoundingClientRect().x;
                     const inset=s=>{const e=document.querySelector(s);return e.getBoundingClientRect().x+parseFloat(getComputedStyle(e).paddingLeft)};
-                    return {title:x('#page-title'),crumb:x('#breadcrumb'),footer:inset('footer')};}""")
-                self.assertAlmostEqual(edges['title'],edges['crumb'],delta=1)
-                self.assertAlmostEqual(edges['title'],edges['footer'],delta=1)
+                    return {title:x('#page-title'),content:x('#content'),main:inset('#main-content')};}""")
+                self.assertAlmostEqual(edges['title'],edges['content'],delta=1)
+                self.assertAlmostEqual(edges['title'],edges['main'],delta=1)
+                expect(self.page.locator('#breadcrumb')).not_to_be_visible()
+                expect(self.page.locator('.workspace > footer')).to_have_count(0)
         with self.subTest(part='headers'):
             expect(self.page.locator('#list-table th').nth(0)).to_have_text('名称／联系人／类型')
             expect(self.page.locator('#list-table th').nth(2)).to_have_text('主号／分机')

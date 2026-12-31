@@ -51,7 +51,12 @@ class AttachmentBrowser(unittest.TestCase):
   self.page.locator('#office-upload-form button[type=submit]').click();expect(self.page.locator('#office-upload-status')).to_contain_text('已归档 1 份；')
   expect(self.page.locator('.office-file-row')).to_have_count(1)
   self.page.once('dialog',lambda d:d.accept());self.page.locator('#utility [data-close]').click()
-  with self.page.expect_download() as dl:self.page.locator('#actions [data-office=backup]').click()
+  expect(self.page.locator('#actions [data-office=backup]')).to_have_count(0)
+  self.page.locator('#nav [href="#data"]').click()
+  self.page.locator('.data-tabs [data-go="data/backups"]').click()
+  download=self.page.get_by_role('button',name='下载完整业务备份',exact=True)
+  expect(download).to_be_visible()
+  with self.page.expect_download() as dl:download.click()
   self.assertTrue(dl.value.suggested_filename.endswith('.sqlite3'))
 
 if __name__=='__main__':unittest.main(defaultTest='AttachmentBrowser')

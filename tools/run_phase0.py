@@ -217,6 +217,66 @@ def verify_reviewed_test_update(git, path, base, digest, *, prior_history=()):
     return updated
 
 
+VISUAL_BASE = 'e05db8405ef773f0ab99229dbd3f8cacfc216a90'
+VISUAL_REGISTRY_SHA256 = '7039c48acf0037bbb7c8a576b351a8d0855132294d58cccaf74273f1720687f2'
+VISUAL_TESTS = (
+    'tests/browser_attachments.py', 'tests/browser_contacts_v2.py',
+    DASHBOARD_HEADERS_TEST, 'tests/browser_office.py',
+)
+
+
+def verify_prior_update(git, path, base, digest, *, prior_history=()):
+    """Prove the original approval through the parent of the visual transition."""
+    import hashlib
+
+    if path not in (*VISUAL_TESTS, APPROVED_TEST_REGISTRY):
+        return verify_reviewed_test_update(git, path, base, digest, prior_history=prior_history)
+    history = git('log', '--full-history', '--format=%H', base + '..' + VISUAL_BASE, '--', path).stdout.splitlines()
+    if not history or tuple(history[1:]) != prior_history:
+        raise AssertionError('Frozen pre-visual history changed: ' + path)
+    old = history[0]
+    raw = git_blob(old, path)
+    if (len(git('rev-list', '--parents', '-n', '1', old).stdout.split()) != 2
+            or git('merge-base', base, old).stdout.strip() != base
+            or not git('ls-tree', VISUAL_BASE, '--', path).stdout.startswith('100644 blob ')
+            or git_blob(VISUAL_BASE, path) != raw
+            or hashlib.sha256(raw.replace(b'\n', b'\r\n')).hexdigest() != digest):
+        raise AssertionError('Frozen pre-visual approval changed: ' + path)
+    return old
+
+
+def verify_visual_review(git):
+    """Require the exact six files in one commit and freeze all subsequent bytes."""
+    import hashlib
+
+    registry = APPROVED_TEST_REGISTRY
+    revision = verify_reviewed_test_update(git, registry, VISUAL_BASE, VISUAL_REGISTRY_SHA256)
+    files = git('diff', '--no-renames', '--name-only', VISUAL_BASE, revision).stdout.splitlines()
+    if (git('rev-parse', revision + '^').stdout.strip() != VISUAL_BASE
+            or set(files) != {registry, 'tools/run_phase0.py', *VISUAL_TESTS}):
+        raise AssertionError('Frozen visual approval is not atomic')
+    record = json.loads(git_blob(revision, registry))
+    transitions = record.pop('visualTransitions')
+    if (record != json.loads(git_blob(VISUAL_BASE, registry))
+            or [row['path'] for row in transitions] != list(VISUAL_TESTS)):
+        raise AssertionError('Frozen visual registry differs')
+    contact = 'tests/browser_contacts_v2.py'
+    if (git('log', '--full-history', '--format=%H', B03_BASE + '..' + VISUAL_BASE, '--', contact).stdout.strip()
+            or git_blob(VISUAL_BASE, contact) != git_blob(B03_BASE, contact)
+            or not git('ls-tree', VISUAL_BASE, '--', contact).stdout.startswith('100644 blob ')):
+        raise AssertionError('Frozen contact history differs')
+    approved = {}
+    for row in transitions:
+        path = row['path']
+        before = git_blob(VISUAL_BASE, path).replace(b'\n', b'\r\n')
+        if (hashlib.sha256(before).hexdigest() != row['oldSha256']
+                or row['oldSha256'] == row['newSha256']
+                or verify_reviewed_test_update(git, path, VISUAL_BASE, row['newSha256']) != revision):
+            raise AssertionError('Frozen visual transition differs: ' + path)
+        approved[path] = row['newSha256']
+    return approved
+
+
 def verify_cockpit_compatibility(git, oldtests):
     import hashlib
 
@@ -332,7 +392,7 @@ def verify_a3_review(git, ring_blob, ring_hashes, palette_history):
                 raise AssertionError('Historical nine-entry workflow differs')
             reviewed[path] = change['newSha256']
             continue
-        updated = verify_reviewed_test_update(git, path, base, change['newSha256'], prior_history=history)
+        updated = verify_prior_update(git, path, base, change['newSha256'], prior_history=history)
         if updated != revision:
             raise AssertionError('A3 tests must share the registry commit: ' + path)
         reviewed[path] = change['newSha256']
@@ -379,7 +439,7 @@ def verify_a3_review(git, ring_blob, ring_hashes, palette_history):
 
     # Only the registry and workflow have one additional approved transition.
     history = (TEN_COMMIT, NINE_COMMIT, *ring_history)
-    revision = verify_reviewed_test_update(git, APPROVED_TEST_REGISTRY, B03_BASE, ELEVEN_REGISTRY_SHA256,
+    revision = verify_prior_update(git, APPROVED_TEST_REGISTRY, B03_BASE, ELEVEN_REGISTRY_SHA256,
                                            prior_history=history)
     if git('merge-base', TEN_COMMIT, revision).stdout.strip() != TEN_COMMIT:
         raise AssertionError('Eleven-entry review must follow the ten-entry revision')
@@ -571,6 +631,7 @@ def phase1_protection():
             or 'backups' in path.parts or path.parts[0]=='data'):
             raise AssertionError('Private data tracked: '+name)
     oldtests=git('ls-tree','-r','--name-only','baseline-before-overhaul','tests/').stdout.splitlines()
+    visual = verify_visual_review(git)
     approved, tests_changed = verify_cockpit_compatibility(git, [path for path in oldtests if path not in OFFICE_TEST_APPROVALS])
     office_digests = {}
     for path, (digest, prior_history) in OFFICE_TEST_APPROVALS.items():
@@ -578,10 +639,11 @@ def phase1_protection():
             # The complete additional histories were verified together, above.
             office_digests[path] = approved[path]
         else:
-            verify_reviewed_test_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
+            verify_prior_update(git, path, PHASE1C_BASE, digest, prior_history=prior_history)
             office_digests[path] = digest
-    verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, *approved, *office_digests))
+    verify_b03_protection(oldtests, reviewed_late_paths=(APPROVED_TEST_REGISTRY, *approved, *office_digests, *visual))
     approved.update(office_digests)
+    approved.update(visual)
     tests_changed = sorted(set(tests_changed) | (set(oldtests) & office_digests.keys()))
     output=ROOT/'docs/phase0/screenshots'
     manifest=json.loads((output/'manifest.json').read_text(encoding='utf-8'))

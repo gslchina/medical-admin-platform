@@ -22,7 +22,8 @@ class DashboardHeaders(unittest.TestCase):
         self.save('people',dict(employee_no='H001',name='合成缺职称人员',category='医技',department=self.a,position='无',status='在职'),self.old)
         self.page.reload()
         expect(self.page.locator('#breadcrumb')).not_to_be_visible()
-        expect(self.page.locator('#page-subtitle')).to_be_empty()
+        expect(self.page.locator('#page-subtitle')).to_have_count(0)
+        expect(self.page.locator('#page-title')).to_have_text('全院总览')
         expect(self.page.locator('.duty-stat [data-show-off-duty]')).to_have_count(0)
         expect(self.page.locator('.workspace-stats [data-show-off-duty]')).to_have_count(1)
         self.page.locator('[data-show-off-duty]').click()
@@ -40,8 +41,10 @@ class DashboardHeaders(unittest.TestCase):
         expect(self.page.locator('.cockpit-plans .dashboard-count small')).to_have_text(['人','人','人'])
         expect(self.page.locator('.cockpit-plans')).to_contain_text('未来 30 天')
         self.page.locator('#nav a[href="#contacts"]').click()
-        expect(self.page.locator('#breadcrumb')).to_be_visible()
-        expect(self.page.locator('#page-subtitle')).not_to_be_empty()
+        expect(self.page.locator('#page-title')).to_have_text('院内通讯录')
+        expect(self.page.locator('#nav [aria-current="page"]')).to_have_text('院内通讯录')
+        expect(self.page.locator('#breadcrumb')).not_to_be_visible()
+        expect(self.page.locator('#page-subtitle')).to_have_count(0)
 
     def test_responsive_header_geometry_and_synthetic_screenshots(self):
         changes=[dict(entity='people',effective=self.old,data=dict(employee_no=f'HD{i:03}',name=f'合成示例人员{i:03}',category='医生' if i<207 else '医技',department=self.a,position='无',status='在职',grade=['正高','副高','中级','初级','未定级'][i%5])) for i in range(318)]
